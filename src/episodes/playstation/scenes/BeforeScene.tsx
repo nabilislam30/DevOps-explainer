@@ -3,7 +3,8 @@ import React from "react";
 import { AbsoluteFill, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { appear, fadeIn, pop } from "../../../components/anim";
 import { SceneHeader } from "../../../components/SceneHeader";
-import { C, DISPLAY, MONO } from "../../../theme";
+import { Palette, usePalette } from "../../../palettes";
+import { DISPLAY, MONO } from "../../../theme";
 
 export const Layer: React.FC<{ label: string; fill: string; ink: string; style?: React.CSSProperties }> = ({
   label,
@@ -31,19 +32,20 @@ export const Layer: React.FC<{ label: string; fill: string; ink: string; style?:
   </div>
 );
 
-export const LAYERS = [
-  { label: "APP", fill: "#3D7BFF", ink: "#04102A" },
-  { label: "RUNTIME", fill: "#26344A", ink: C.ink },
-  { label: "OS", fill: "#1A2433", ink: C.muted },
+export const getLayers = (p: Palette) => [
+  { label: "APP", fill: p.accent, ink: p.accentInk },
+  { label: "RUNTIME", fill: p.panel2, ink: p.ink },
+  { label: "OS", fill: p.panel3, ink: p.muted },
 ];
 
 const CHORES = ["patch", "update", "monitor"];
 
 export const BeforeScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const p = usePalette();
   return (
     <AbsoluteFill>
-      <SceneHeader label="BEFORE · PS3 & PS4" color={C.muted} title="Virtual servers" sub="AMAZON EC2" />
+      <SceneHeader label="BEFORE · PS3 & PS4" color={p.muted} title="Virtual servers" sub="AMAZON EC2" />
 
       {[0, 1, 2].map((b) => {
         const at = 12 + b * 8;
@@ -58,8 +60,8 @@ export const BeforeScene: React.FC = () => {
               height: 470,
               padding: 18,
               borderRadius: 28,
-              border: `4px solid ${C.line}`,
-              backgroundColor: "#0B111C",
+              border: `4px solid ${p.line}`,
+              backgroundColor: p.panel,
               display: "flex",
               flexDirection: "column",
               justifyContent: "flex-end",
@@ -75,12 +77,12 @@ export const BeforeScene: React.FC = () => {
                 fontFamily: MONO,
                 fontSize: 28,
                 letterSpacing: 3,
-                color: C.muted,
+                color: p.muted,
               }}
             >
               SERVER {b + 1}
             </div>
-            {LAYERS.map((l, i) => (
+            {getLayers(p).map((l, i) => (
               <Layer
                 key={l.label}
                 {...l}
@@ -102,8 +104,8 @@ export const BeforeScene: React.FC = () => {
             textAlign: "center",
             padding: "14px 0",
             borderRadius: 40,
-            border: `3px solid ${C.warn}`,
-            color: C.warn,
+            border: `3px solid ${p.warn}`,
+            color: p.warn,
             fontFamily: MONO,
             fontWeight: 700,
             fontSize: 34,
@@ -125,11 +127,11 @@ export const BeforeScene: React.FC = () => {
           fontWeight: 500,
           fontSize: 58,
           lineHeight: 1.2,
-          color: C.ink,
+          color: p.ink,
           ...appear(frame, 70),
         }}
       >
-        Each one is a <span style={{ color: C.warn, fontWeight: 700 }}>whole computer</span> you have to look after.
+        Each one is a <span style={{ color: p.warn, fontWeight: 700 }}>whole computer</span> you have to look after.
       </div>
 
       {CHORES.map((c, i) => (

@@ -34,7 +34,8 @@
     "render": "node scripts/render.mjs",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "lint": "eslint src && tsc",
+    "palettes": "node scripts/palette-previews.mjs"
   },
   "allowScripts": {
     "esbuild": false

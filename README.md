@@ -12,6 +12,7 @@ npm install
 npm run dev          # Remotion Studio: preview and tweak every scene
 npm run render       # Node.js render → out/CaseFile001-Telegram.mp4, out/CaseFile002-PlayStation.mp4
 npm run audio        # (re)generate the music bed + SFX in public/audio
+npm run palettes     # screenshot boards of every colour palette → out/palettes/
 ```
 
 Render a single episode: `node scripts/render.mjs CaseFile001-Telegram`
@@ -48,6 +49,15 @@ scripts/
   render.mjs                    # Node.js render pipeline (@remotion/bundler + @remotion/renderer)
 public/
   audio/  fonts/
+```
+
+## Colour palettes
+
+`src/palettes.ts` defines 5 palettes: `midnight` (default), `faceButtons`, `ps5White`, `neonArcade`, `obsidianGold`.
+The PlayStation episode takes a `palette` prop: switch it in the Studio props panel, or render with
+
+```bash
+npx remotion render CaseFile002-PlayStation --props='{"palette":"ps5White"}'
 ```
 
 ## Making the next episode

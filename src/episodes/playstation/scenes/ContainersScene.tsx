@@ -3,34 +3,36 @@ import React from "react";
 import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { CL, EASE_OUT, fadeIn, fadeInOut, rise } from "../../../components/anim";
 import { SceneHeader } from "../../../components/SceneHeader";
-import { C, DISPLAY, MONO } from "../../../theme";
-import { Layer, LAYERS } from "./BeforeScene";
+import { usePalette } from "../../../palettes";
+import { DISPLAY, MONO } from "../../../theme";
+import { getLayers, Layer } from "./BeforeScene";
 
-const ACCENT = "#3D7BFF";
-
-export const Container: React.FC<{ w: number; h: number; style?: React.CSSProperties }> = ({ w, h, style }) => (
+export const Container: React.FC<{ w: number; h: number; style?: React.CSSProperties }> = ({ w, h, style }) => {
+  const p = usePalette();
+  return (
   <div
     style={{
       width: w,
       height: h,
       borderRadius: 14,
-      border: `4px solid ${ACCENT}`,
-      backgroundColor: "#13254A",
-      backgroundImage: `repeating-linear-gradient(90deg, transparent 0 14px, ${ACCENT}55 14px 18px)`,
-      boxShadow: `0 0 24px ${ACCENT}66`,
+      border: `4px solid ${p.accent}`,
+      backgroundColor: p.containerFill,
+      backgroundImage: `repeating-linear-gradient(90deg, transparent 0 14px, ${p.accent}55 14px 18px)`,
+      boxShadow: `0 0 24px ${p.accent}66`,
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
       fontFamily: MONO,
       fontWeight: 700,
       fontSize: Math.round(h * 0.3),
-      color: C.ink,
+      color: p.ink,
       ...style,
     }}
   >
     APP
   </div>
-);
+  );
+};
 
 // Phase B: a cluster that grows and shrinks with traffic
 const GRID_COLS = 6;
@@ -57,6 +59,7 @@ for (let f = 161; f <= 215; f++) {
 
 export const ContainersScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const p = usePalette();
   const lift = interpolate(frame, [34, 70], [0, 1], { ...CL, easing: EASE_OUT });
   const phaseA = interpolate(frame, [PHASE_B - 14, PHASE_B], [1, 0], CL);
   const phaseB = fadeIn(frame, PHASE_B - 4, 12);
@@ -65,7 +68,7 @@ export const ContainersScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <SceneHeader label="THE MOVE" color={ACCENT} title="Containers" sub="ON AMAZON ECS" />
+      <SceneHeader label="THE MOVE" color={p.accent} title="Containers" sub="ON AMAZON ECS" />
 
       {/* Phase A: the app lifts out of the server */}
       <div style={{ opacity: phaseA }}>
@@ -78,8 +81,8 @@ export const ContainersScene: React.FC = () => {
             height: 460,
             padding: 18,
             borderRadius: 28,
-            border: `4px solid ${C.line}`,
-            backgroundColor: "#0B111C",
+            border: `4px solid ${p.line}`,
+            backgroundColor: p.panel,
             display: "flex",
             flexDirection: "column",
             justifyContent: "flex-end",
@@ -88,12 +91,12 @@ export const ContainersScene: React.FC = () => {
             translate: rise(frame, 4, -40),
           }}
         >
-          <div style={{ position: "absolute", top: 20, left: 24, fontFamily: MONO, fontSize: 28, letterSpacing: 3, color: C.muted }}>
+          <div style={{ position: "absolute", top: 20, left: 24, fontFamily: MONO, fontSize: 28, letterSpacing: 3, color: p.muted }}>
             SERVER
           </div>
           <div style={{ height: 96 }} />
-          <Layer {...LAYERS[1]} />
-          <Layer {...LAYERS[2]} />
+          <Layer {...getLayers(p)[1]} />
+          <Layer {...getLayers(p)[2]} />
         </div>
         {/* the APP layer travelling → becoming a container */}
         <div
@@ -106,7 +109,7 @@ export const ContainersScene: React.FC = () => {
           }}
         >
           <div style={{ position: "relative", width: 294, height: 96 }}>
-            <Layer {...LAYERS[0]} style={{ position: "absolute", inset: 0, opacity: 1 - lift }} />
+            <Layer {...getLayers(p)[0]} style={{ position: "absolute", inset: 0, opacity: 1 - lift }} />
             <Container w={294} h={96} style={{ position: "absolute", inset: 0, opacity: lift }} />
           </div>
         </div>
@@ -117,7 +120,7 @@ export const ContainersScene: React.FC = () => {
             left: 520,
             fontFamily: MONO,
             fontSize: 30,
-            color: C.muted,
+            color: p.muted,
             letterSpacing: 2,
             opacity: fadeIn(frame, 72),
           }}
@@ -129,15 +132,15 @@ export const ContainersScene: React.FC = () => {
       {/* Phase B: traffic meter + cluster */}
       <div style={{ opacity: phaseB }}>
         <div style={{ position: "absolute", top: 492, left: 80, right: 80, display: "flex", alignItems: "center", gap: 24 }}>
-          <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 3, color: C.muted, width: 170 }}>TRAFFIC</div>
-          <div style={{ flex: 1, height: 28, borderRadius: 14, backgroundColor: C.line, overflow: "hidden" }}>
+          <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 3, color: p.muted, width: 170 }}>TRAFFIC</div>
+          <div style={{ flex: 1, height: 28, borderRadius: 14, backgroundColor: p.line, overflow: "hidden" }}>
             <div
               style={{
                 width: `${traffic * 100}%`,
                 height: "100%",
                 borderRadius: 14,
-                backgroundColor: traffic > 0.7 ? C.warn : ACCENT,
-                boxShadow: `0 0 20px ${traffic > 0.7 ? C.warn : ACCENT}`,
+                backgroundColor: traffic > 0.7 ? p.warn : p.accent,
+                boxShadow: `0 0 20px ${traffic > 0.7 ? p.warn : p.accent}`,
               }}
             />
           </div>
@@ -156,7 +159,7 @@ export const ContainersScene: React.FC = () => {
                 width: SLOT_W,
                 height: SLOT_H,
                 borderRadius: 14,
-                border: `3px dashed ${C.line}`,
+                border: `3px dashed ${p.line}`,
               }}
             >
               <Container w={SLOT_W} h={SLOT_H} style={{ position: "absolute", left: -3, top: -3, scale: String(s), opacity: s }} />
@@ -170,18 +173,18 @@ export const ContainersScene: React.FC = () => {
             left: 80,
             fontFamily: MONO,
             fontSize: 32,
-            color: C.muted,
+            color: p.muted,
             letterSpacing: 2,
           }}
         >
-          RUNNING: <span style={{ color: C.ink, fontWeight: 700 }}>{Math.floor(running)}</span>
+          RUNNING: <span style={{ color: p.ink, fontWeight: 700 }}>{Math.floor(running)}</span>
         </div>
       </div>
 
       {[
-        { from: 20, to: PHASE_B, text: <>A container is just the app, packed in a box that <b style={{ color: ACCENT }}>runs anywhere.</b></> },
-        { from: PHASE_B, to: 240, text: <>Quick to start. Easy to <b style={{ color: C.warn }}>copy</b> when traffic spikes.</> },
-        { from: 240, to: 400, text: <>…and easy to <b style={{ color: ACCENT }}>remove</b> when it drops.</> },
+        { from: 20, to: PHASE_B, text: <>A container is just the app, packed in a box that <b style={{ color: p.accent }}>runs anywhere.</b></> },
+        { from: PHASE_B, to: 240, text: <>Quick to start. Easy to <b style={{ color: p.warn }}>copy</b> when traffic spikes.</> },
+        { from: 240, to: 400, text: <>…and easy to <b style={{ color: p.accent }}>remove</b> when it drops.</> },
       ].map((c) => (
         <div
           key={c.from}
@@ -195,7 +198,7 @@ export const ContainersScene: React.FC = () => {
             fontWeight: 500,
             fontSize: 56,
             lineHeight: 1.2,
-            color: C.ink,
+            color: p.ink,
             opacity: fadeInOut(frame, c.from, c.to),
           }}
         >

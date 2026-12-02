@@ -1,6 +1,7 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { C, DISPLAY, MONO } from "../theme";
+import { usePalette } from "../palettes";
+import { DISPLAY, MONO } from "../theme";
 import { appear, fadeIn } from "./anim";
 
 // Mono label + big title (+ optional sub-label), top-left of the frame.
@@ -11,6 +12,7 @@ export const SceneHeader: React.FC<{
   sub?: string;
 }> = ({ label, color, title, sub }) => {
   const frame = useCurrentFrame();
+  const p = usePalette();
   return (
     <>
       <div
@@ -37,7 +39,7 @@ export const SceneHeader: React.FC<{
           fontWeight: 700,
           fontSize: 104,
           lineHeight: 1.05,
-          color: C.ink,
+          color: p.ink,
           ...appear(frame, 4, 20),
         }}
       >
@@ -52,7 +54,7 @@ export const SceneHeader: React.FC<{
             fontFamily: MONO,
             fontSize: 34,
             letterSpacing: 3,
-            color: C.muted,
+            color: p.muted,
             opacity: fadeIn(frame, 12),
           }}
         >

@@ -1,4 +1,5 @@
-import { Composition, Folder } from "remotion";
+import { Composition, Folder, Still } from "remotion";
+import { PaletteCard } from "./components/PaletteCard";
 import { PlayStationEpisode } from "./episodes/playstation/PlayStationEpisode";
 import { BeforeScene as PSBefore } from "./episodes/playstation/scenes/BeforeScene";
 import { ContainersScene as PSContainers } from "./episodes/playstation/scenes/ContainersScene";
@@ -49,6 +50,7 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
         fps={30}
         durationInFrames={1800}
+        defaultProps={{ palette: "midnight" as const }}
       />
       <Folder name="CaseFile002-Scenes">
         <Composition id="PS-Hook" component={PSHook} width={1080} height={1920} fps={30} durationInFrames={150} />
@@ -59,6 +61,10 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="PS-Results" component={PSResults} width={1080} height={1920} fps={30} durationInFrames={290} />
         <Composition id="PS-Lesson" component={PSLesson} width={1080} height={1920} fps={30} durationInFrames={200} />
         <Composition id="PS-Outro" component={PSOutro} width={1080} height={1920} fps={30} durationInFrames={120} />
+      </Folder>
+
+      <Folder name="Palettes">
+        <Still id="PaletteCard" component={PaletteCard} width={1080} height={1920} defaultProps={{ palette: "midnight" as const }} />
       </Folder>
     </>
   );

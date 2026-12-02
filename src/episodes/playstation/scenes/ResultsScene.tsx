@@ -1,12 +1,12 @@
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { CL, appear, fadeIn } from "../../../components/anim";
-import { C, DISPLAY, MONO } from "../../../theme";
-
-const ACCENT = "#3D7BFF";
+import { usePalette } from "../../../palettes";
+import { DISPLAY, MONO } from "../../../theme";
 
 export const ResultsScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const p = usePalette();
   const deploys = interpolate(frame, [16, 56], [1, 4], { ...CL, easing: Easing.bezier(0.16, 1, 0.3, 1) });
   const after = interpolate(frame, [104, 140], [1, 0.1], { ...CL, easing: Easing.bezier(0.65, 0, 0.35, 1) });
 
@@ -20,7 +20,7 @@ export const ResultsScene: React.FC = () => {
           fontFamily: MONO,
           fontSize: 34,
           letterSpacing: 4,
-          color: C.safe,
+          color: p.safe,
           opacity: fadeIn(frame, 0),
         }}
       >
@@ -38,15 +38,15 @@ export const ResultsScene: React.FC = () => {
           padding: "30px 48px",
           boxSizing: "border-box",
           borderRadius: 36,
-          backgroundColor: "#0B111C",
-          border: `4px solid ${C.line}`,
+          backgroundColor: p.panel,
+          border: `4px solid ${p.line}`,
           ...appear(frame, 8),
         }}
       >
-        <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 200, lineHeight: 1, color: C.safe, letterSpacing: -6 }}>
+        <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 200, lineHeight: 1, color: p.safe, letterSpacing: -6 }}>
           {frame >= 56 ? "~4×" : `${deploys.toFixed(1)}×`}
         </div>
-        <div style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 56, color: C.ink, marginTop: 14 }}>
+        <div style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 56, color: p.ink, marginTop: 14 }}>
           more deployments a year
         </div>
       </div>
@@ -62,20 +62,20 @@ export const ResultsScene: React.FC = () => {
           padding: "30px 48px",
           boxSizing: "border-box",
           borderRadius: 36,
-          backgroundColor: "#0B111C",
-          border: `4px solid ${C.line}`,
+          backgroundColor: p.panel,
+          border: `4px solid ${p.line}`,
           ...appear(frame, 86),
         }}
       >
-        <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 200, lineHeight: 1, color: C.safe, letterSpacing: -6 }}>
+        <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 200, lineHeight: 1, color: p.safe, letterSpacing: -6 }}>
           1/10
         </div>
-        <div style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 56, color: C.ink, marginTop: 14 }}>
+        <div style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 56, color: p.ink, marginTop: 14 }}>
           the time to ship a change
         </div>
         {[
-          { label: "BEFORE", w: 1, color: C.muted },
-          { label: "AFTER", w: after, color: C.safe },
+          { label: "BEFORE", w: 1, color: p.muted },
+          { label: "AFTER", w: after, color: p.safe },
         ].map((b, i) => (
           <div key={b.label} style={{ display: "flex", alignItems: "center", gap: 20, marginTop: i === 0 ? 30 : 14 }}>
             <div style={{ width: 150, fontFamily: MONO, fontSize: 28, letterSpacing: 2, color: b.color }}>{b.label}</div>
@@ -95,11 +95,11 @@ export const ResultsScene: React.FC = () => {
           fontFamily: DISPLAY,
           fontWeight: 500,
           fontSize: 50,
-          color: C.ink,
+          color: p.ink,
           ...appear(frame, 170),
         }}
       >
-        Next step: <b style={{ color: ACCENT }}>Kubernetes on Amazon EKS</b>
+        Next step: <b style={{ color: p.accent }}>Kubernetes on Amazon EKS</b>
       </div>
       <div
         style={{
@@ -110,7 +110,7 @@ export const ResultsScene: React.FC = () => {
           fontFamily: MONO,
           fontSize: 28,
           letterSpacing: 1,
-          color: C.muted,
+          color: p.muted,
           opacity: fadeIn(frame, 180),
         }}
       >

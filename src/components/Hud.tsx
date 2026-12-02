@@ -1,5 +1,6 @@
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
-import { C, MONO } from "../theme";
+import { usePalette } from "../palettes";
+import { MONO } from "../theme";
 
 // Persistent series chrome: case number, topic, and a progress bar.
 export const Hud: React.FC<{ caseNo: string; topic: string; accent: string }> = ({
@@ -9,6 +10,7 @@ export const Hud: React.FC<{ caseNo: string; topic: string; accent: string }> = 
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
+  const p = usePalette();
   const progress = frame / (durationInFrames - 1);
   const intro = interpolate(frame, [0, 12], [0, 1], {
     extrapolateLeft: "clamp",
@@ -40,7 +42,7 @@ export const Hud: React.FC<{ caseNo: string; topic: string; accent: string }> = 
           fontFamily: MONO,
           fontSize: 30,
           letterSpacing: 3,
-          color: C.muted,
+          color: p.muted,
           opacity: intro,
         }}
       >
@@ -50,12 +52,12 @@ export const Hud: React.FC<{ caseNo: string; topic: string; accent: string }> = 
               width: 16,
               height: 16,
               borderRadius: 8,
-              backgroundColor: C.danger,
+              backgroundColor: p.danger,
               opacity: Math.floor(frame / 15) % 2 === 0 ? 1 : 0.25,
             }}
           />
           <span>
-            CASE FILE <span style={{ color: C.ink, fontWeight: 700 }}>#{caseNo}</span>
+            CASE FILE <span style={{ color: p.ink, fontWeight: 700 }}>#{caseNo}</span>
           </span>
         </div>
         <span style={{ color: accent }}>{topic}</span>

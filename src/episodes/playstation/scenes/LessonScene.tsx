@@ -1,11 +1,13 @@
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, Easing, Interactive, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { CL, EASE_OUT, pop } from "../../../components/anim";
-import { C, MONO } from "../../../theme";
+import { usePalette } from "../../../palettes";
+import { MONO } from "../../../theme";
 import { Container } from "./ContainersScene";
 
 export const LessonScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const p = usePalette();
   const strike = interpolate(frame, [44, 58], [0, 1], { ...CL, easing: EASE_OUT });
   const copies = interpolate(frame, [112, 128], [0, 1], { ...CL, easing: Easing.bezier(0.34, 1.56, 0.64, 1) });
 
@@ -19,7 +21,7 @@ export const LessonScene: React.FC = () => {
           fontFamily: MONO,
           fontSize: 34,
           letterSpacing: 4,
-          color: "#3D7BFF",
+          color: p.accent,
         }}
       >
         THE LESSON
@@ -35,7 +37,7 @@ export const LessonScene: React.FC = () => {
           fontWeight: 700,
           fontSize: 96,
           lineHeight: 1.08,
-          color: "#8B97AB",
+          color: p.muted,
           opacity: interpolate(frame, [6, 16], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -53,7 +55,7 @@ export const LessonScene: React.FC = () => {
               height: 12,
               width: `${strike * 104}%`,
               borderRadius: 6,
-              backgroundColor: C.danger,
+              backgroundColor: p.danger,
               rotate: "-2deg",
             }}
           />
@@ -70,7 +72,7 @@ export const LessonScene: React.FC = () => {
           fontWeight: 700,
           fontSize: 96,
           lineHeight: 1.08,
-          color: "#F2F5F9",
+          color: p.ink,
           opacity: interpolate(frame, [64, 74], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -82,7 +84,7 @@ export const LessonScene: React.FC = () => {
           }),
         }}
       >
-        Scale the piece that’s <span style={{ color: "#FFB547" }}>busy.</span>
+        Scale the piece that’s <span style={{ color: p.warn }}>busy.</span>
       </Interactive.Div>
 
       {/* 5 services in a row; the busy one gets copies */}
@@ -102,7 +104,7 @@ export const LessonScene: React.FC = () => {
             <Container
               w={150}
               h={100}
-              style={busy ? { borderColor: C.warn, boxShadow: `0 0 ${30 + 20 * Math.sin(frame / 4)}px ${C.warn}` } : undefined}
+              style={busy ? { borderColor: p.warn, boxShadow: `0 0 ${30 + 20 * Math.sin(frame / 4)}px ${p.warn}` } : undefined}
             />
           </div>
         );
@@ -117,7 +119,7 @@ export const LessonScene: React.FC = () => {
             opacity: copies,
           }}
         >
-          <Container w={150} h={100} style={{ borderColor: C.warn }} />
+          <Container w={150} h={100} style={{ borderColor: p.warn }} />
         </div>
       ))}
 

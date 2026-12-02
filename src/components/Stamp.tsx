@@ -1,5 +1,6 @@
 import React from "react";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { usePalette } from "../palettes";
 import { MONO } from "../theme";
 
 // Rubber-stamp slam: scales down from 2.4x with a quick fade-in.
@@ -11,6 +12,7 @@ export const Stamp: React.FC<{
   children: React.ReactNode;
 }> = ({ at, color, rotate = -8, fontSize = 120, children }) => {
   const frame = useCurrentFrame();
+  const p = usePalette();
   return (
     <div
       style={{
@@ -25,7 +27,7 @@ export const Stamp: React.FC<{
         lineHeight: 1.0,
         letterSpacing: 4,
         textAlign: "center",
-        backgroundColor: "rgba(6,8,13,0.82)",
+        backgroundColor: p.stampBg,
         rotate: `${rotate}deg`,
         opacity: interpolate(frame, [at, at + 5], [0, 1], {
           extrapolateLeft: "clamp",

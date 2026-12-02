@@ -5,6 +5,7 @@ import { slide } from "@remotion/transitions/slide";
 import { AbsoluteFill, interpolate, staticFile } from "remotion";
 import { Background } from "../../components/Background";
 import { Hud } from "../../components/Hud";
+import { PaletteContext, PaletteName, PALETTES } from "../../palettes";
 import { BeforeScene } from "./scenes/BeforeScene";
 import { ContainersScene } from "./scenes/ContainersScene";
 import { HookScene } from "./scenes/HookScene";
@@ -17,10 +18,12 @@ import { ScaleScene } from "./scenes/ScaleScene";
 // CASE FILE #002 — "How does PlayStation Network keep up?"
 // Source: AWS case study (Sony Interactive Entertainment) + Sony's 123M MAU (Dec 2023).
 // 8 scenes, 7 × 15-frame transitions → 1905 − 105 = 1800 frames = 60.0s @ 30fps
-export const PlayStationEpisode: React.FC = () => {
+export const PlayStationEpisode: React.FC<{ palette: PaletteName }> = ({ palette }) => {
+  const p = PALETTES[palette] ?? PALETTES.midnight;
   return (
+    <PaletteContext.Provider value={p}>
     <AbsoluteFill>
-      <Background accent="#3D7BFF" />
+      <Background />
 
       <TransitionSeries>
         <TransitionSeries.Sequence name="Hook" durationInFrames={150}>
@@ -62,7 +65,7 @@ export const PlayStationEpisode: React.FC = () => {
         </TransitionSeries.Sequence>
       </TransitionSeries>
 
-      <Hud caseNo="002" topic="PLAYSTATION" accent="#3D7BFF" />
+      <Hud caseNo="002" topic="PLAYSTATION" accent={p.accent} />
 
       <Audio
         name="Music bed"
@@ -75,5 +78,6 @@ export const PlayStationEpisode: React.FC = () => {
         }
       />
     </AbsoluteFill>
+    </PaletteContext.Provider>
   );
 };

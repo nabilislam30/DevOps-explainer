@@ -11,6 +11,7 @@ import {
 } from "remotion";
 import { Gamepad } from "../../../components/Icons";
 import { shakeAt } from "../../../components/Stamp";
+import { usePalette, withAlpha } from "../../../palettes";
 import { DISPLAY, MONO } from "../../../theme";
 
 const COLS = 9;
@@ -24,6 +25,7 @@ const PADS = Array.from({ length: COLS * ROWS }, (_, i) => ({
 
 export const HookScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const p = usePalette();
   return (
     <AbsoluteFill style={{ translate: shakeAt(frame, 74, 18) }}>
       <Interactive.Div
@@ -36,7 +38,7 @@ export const HookScene: React.FC = () => {
           fontFamily: MONO,
           fontSize: 40,
           letterSpacing: 8,
-          color: "#3D7BFF",
+          color: p.accent,
           opacity: interpolate(frame, [0, 10], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -46,8 +48,8 @@ export const HookScene: React.FC = () => {
         CHRISTMAS MORNING
       </Interactive.Div>
 
-      {PADS.map((p, i) => {
-        const on = interpolate(frame, [p.onAt, p.onAt + 4], [0, 1], {
+      {PADS.map((pad, i) => {
+        const on = interpolate(frame, [pad.onAt, pad.onAt + 4], [0, 1], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         });
@@ -56,14 +58,14 @@ export const HookScene: React.FC = () => {
             key={i}
             style={{
               position: "absolute",
-              left: 92 + p.col * 102,
-              top: 350 + p.row * 82,
+              left: 92 + pad.col * 102,
+              top: 350 + pad.row * 82,
               opacity: 0.35 + 0.65 * on,
-              filter: on > 0.5 ? "drop-shadow(0 0 12px #3D7BFF)" : "none",
+              filter: on > 0.5 ? `drop-shadow(0 0 12px ${p.accent})` : "none",
               scale: String(1 + 0.25 * Math.sin(Math.min(1, on) * Math.PI)),
             }}
           >
-            <Gamepad size={76} color={on > 0.5 ? "#3D7BFF" : "#1E2A3C"} />
+            <Gamepad size={76} color={on > 0.5 ? p.accent : p.line} hole={p.bg} />
           </div>
         );
       })}
@@ -79,7 +81,7 @@ export const HookScene: React.FC = () => {
           fontWeight: 700,
           fontSize: 84,
           lineHeight: 1.1,
-          color: "#F2F5F9",
+          color: p.ink,
           opacity: interpolate(frame, [40, 50], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -107,8 +109,8 @@ export const HookScene: React.FC = () => {
           fontWeight: 700,
           fontSize: 180,
           letterSpacing: -4,
-          color: "#3D7BFF",
-          textShadow: "0 0 60px rgba(61,123,255,0.6)",
+          color: p.accent,
+          textShadow: `0 0 60px ${withAlpha(p.accent, 0.6)}`,
           opacity: interpolate(frame, [74, 78], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",

@@ -2,33 +2,35 @@ import { Audio } from "@remotion/media";
 import { AbsoluteFill, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { appear, pop } from "../../../components/anim";
 import { SceneHeader } from "../../../components/SceneHeader";
-import { C, DISPLAY, MONO } from "../../../theme";
+import { usePalette } from "../../../palettes";
+import { DISPLAY, MONO } from "../../../theme";
 
-const ACCENT = "#3D7BFF";
 // AWS services named in the case study, with what each one does
 const SERVICES = [
-  { name: "DynamoDB", role: "database", color: "#3D7BFF" },
-  { name: "ElastiCache for Redis", role: "cache", color: "#FF4D5E" },
-  { name: "SQS", role: "message queues", color: "#FFB547" },
-  { name: "SNS", role: "notifications", color: "#2EE59D" },
-  { name: "Kinesis", role: "data streams", color: "#B48CFF" },
-  { name: "Step Functions", role: "workflows", color: "#FF8A3D" },
+  { name: "DynamoDB", role: "database" },
+  { name: "ElastiCache for Redis", role: "cache" },
+  { name: "SQS", role: "message queues" },
+  { name: "SNS", role: "notifications" },
+  { name: "Kinesis", role: "data streams" },
+  { name: "Step Functions", role: "workflows" },
 ];
 const TILE_AT = 22;
 const PULSE_FROM = 120;
 
 export const PS5Scene: React.FC = () => {
   const frame = useCurrentFrame();
+  const p = usePalette();
   const active = frame >= PULSE_FROM ? Math.floor((frame - PULSE_FROM) / 9) % SERVICES.length : -1;
 
   return (
     <AbsoluteFill>
-      <SceneHeader label="FOR PS5" color={ACCENT} title="Managed services" sub="THE PS5 SUBMISSION SYSTEM" />
+      <SceneHeader label="FOR PS5" color={p.accent} title="Managed services" sub="THE PS5 SUBMISSION SYSTEM" />
 
       {SERVICES.map((s, i) => {
         const col = i % 2;
         const row = Math.floor(i / 2);
         const on = i === active;
+        const color = p.series[i];
         return (
           <div
             key={s.name}
@@ -41,10 +43,10 @@ export const PS5Scene: React.FC = () => {
               padding: "26px 30px",
               boxSizing: "border-box",
               borderRadius: 28,
-              backgroundColor: "#0B111C",
-              border: `4px solid ${on ? s.color : C.line}`,
-              borderLeft: `14px solid ${s.color}`,
-              boxShadow: on ? `0 0 36px ${s.color}88` : "none",
+              backgroundColor: p.panel,
+              border: `4px solid ${on ? color : p.line}`,
+              borderLeft: `14px solid ${color}`,
+              boxShadow: on ? `0 0 36px ${color}88` : "none",
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
@@ -52,10 +54,10 @@ export const PS5Scene: React.FC = () => {
               scale: String(pop(frame, TILE_AT + i * 12)),
             }}
           >
-            <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: s.name.length > 14 ? 40 : 50, lineHeight: 1.05, color: C.ink }}>
+            <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: s.name.length > 14 ? 40 : 50, lineHeight: 1.05, color: p.ink }}>
               {s.name}
             </div>
-            <div style={{ fontFamily: MONO, fontSize: 30, letterSpacing: 2, color: s.color }}>{s.role}</div>
+            <div style={{ fontFamily: MONO, fontSize: 30, letterSpacing: 2, color: color }}>{s.role}</div>
           </div>
         );
       })}
@@ -70,7 +72,7 @@ export const PS5Scene: React.FC = () => {
           fontFamily: DISPLAY,
           fontWeight: 700,
           fontSize: 60,
-          color: C.ink,
+          color: p.ink,
           ...appear(frame, 110),
         }}
       >
@@ -86,7 +88,7 @@ export const PS5Scene: React.FC = () => {
           fontFamily: DISPLAY,
           fontWeight: 500,
           fontSize: 48,
-          color: C.muted,
+          color: p.muted,
           ...appear(frame, 170),
         }}
       >

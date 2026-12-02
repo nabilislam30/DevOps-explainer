@@ -9,7 +9,8 @@ import {
   useCurrentFrame,
 } from "remotion";
 import { CL, appear, fadeIn, pop } from "../../../components/anim";
-import { C, DISPLAY, MONO } from "../../../theme";
+import { DISPLAY, MONO } from "../../../theme";
+import { usePalette } from "../../../palettes";
 
 // Illustrative traffic curve: a normal daily wave, a smaller launch bump, a 3x holiday spike.
 const W = 920;
@@ -35,6 +36,7 @@ const DRAW_TO = 170;
 
 export const ScaleScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const p = usePalette();
   const users = Math.round(
     interpolate(frame, [6, 50], [0, 123_000_000], { ...CL, easing: Easing.bezier(0.16, 1, 0.3, 1) }),
   );
@@ -52,7 +54,7 @@ export const ScaleScene: React.FC = () => {
           fontFamily: MONO,
           fontSize: 34,
           letterSpacing: 4,
-          color: "#3D7BFF",
+          color: p.accent,
           opacity: interpolate(frame, [0, 10], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -70,7 +72,7 @@ export const ScaleScene: React.FC = () => {
           fontWeight: 700,
           fontSize: 124,
           letterSpacing: -3,
-          color: C.ink,
+          color: p.ink,
           opacity: fadeIn(frame, 4),
         }}
       >
@@ -84,7 +86,7 @@ export const ScaleScene: React.FC = () => {
           left: 80,
           fontFamily: DISPLAY,
           fontSize: 46,
-          color: "#8B97AB",
+          color: p.muted,
           opacity: interpolate(frame, [24, 36], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -103,8 +105,8 @@ export const ScaleScene: React.FC = () => {
           width: W,
           height: H,
           borderRadius: 32,
-          border: `4px solid ${C.line}`,
-          backgroundColor: "#0B111C",
+          border: `4px solid ${p.line}`,
+          backgroundColor: p.panel,
           ...appear(frame, 56),
         }}
       >
@@ -116,7 +118,7 @@ export const ScaleScene: React.FC = () => {
             fontFamily: MONO,
             fontSize: 28,
             letterSpacing: 3,
-            color: C.muted,
+            color: p.muted,
           }}
         >
           TRAFFIC
@@ -124,8 +126,8 @@ export const ScaleScene: React.FC = () => {
         <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
           {[1, 2, 3].map((v) => (
             <g key={v}>
-              <line x1={X0} x2={X1} y1={vToY(v)} y2={vToY(v)} stroke={C.line} strokeWidth={2} strokeDasharray="8 10" />
-              <text x={28} y={vToY(v) + 10} fontFamily={MONO} fontSize={28} fill={C.muted}>
+              <line x1={X0} x2={X1} y1={vToY(v)} y2={vToY(v)} stroke={p.line} strokeWidth={2} strokeDasharray="8 10" />
+              <text x={28} y={vToY(v) + 10} fontFamily={MONO} fontSize={28} fill={p.muted}>
                 {v}×
               </text>
             </g>
@@ -135,19 +137,19 @@ export const ScaleScene: React.FC = () => {
               <rect x={0} y={0} width={X0 + draw * (X1 - X0)} height={H} />
             </clipPath>
             <linearGradient id="ps-fill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="#3D7BFF" stopOpacity={0.45} />
-              <stop offset="100%" stopColor="#3D7BFF" stopOpacity={0} />
+              <stop offset="0%" stopColor={p.accent} stopOpacity={0.45} />
+              <stop offset="100%" stopColor={p.accent} stopOpacity={0} />
             </linearGradient>
           </defs>
           <g clipPath="url(#ps-draw)">
             <path d={AREA} fill="url(#ps-fill)" />
-            <path d={PATH} fill="none" stroke="#3D7BFF" strokeWidth={6} strokeLinejoin="round" />
+            <path d={PATH} fill="none" stroke={p.accent} strokeWidth={6} strokeLinejoin="round" />
           </g>
           <circle
             cx={PEAK.x}
             cy={PEAK.y}
             r={14}
-            fill={C.warn}
+            fill={p.warn}
             style={{ scale: String(pop(frame, peakAt)), transformOrigin: `${PEAK.x}px ${PEAK.y}px`, transformBox: "view-box" }}
           />
           <circle
@@ -155,7 +157,7 @@ export const ScaleScene: React.FC = () => {
             cy={PEAK.y}
             r={14 + 40 * ((Math.max(0, frame - peakAt) % 30) / 30)}
             fill="none"
-            stroke={C.warn}
+            stroke={p.warn}
             strokeWidth={3}
             opacity={frame > peakAt ? 1 - (Math.max(0, frame - peakAt) % 30) / 30 : 0}
           />
@@ -169,8 +171,8 @@ export const ScaleScene: React.FC = () => {
             ...appear(frame, peakAt + 4, 16),
           }}
         >
-          <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 64, color: C.warn }}>2–3×</div>
-          <div style={{ fontFamily: DISPLAY, fontSize: 36, color: C.ink }}>on launches & holidays</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 64, color: p.warn }}>2–3×</div>
+          <div style={{ fontFamily: DISPLAY, fontSize: 36, color: p.ink }}>on launches & holidays</div>
         </div>
       </div>
 
@@ -185,7 +187,7 @@ export const ScaleScene: React.FC = () => {
           fontWeight: 500,
           fontSize: 56,
           lineHeight: 1.2,
-          color: "#8B97AB",
+          color: p.muted,
           opacity: interpolate(frame, [180, 192], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -197,7 +199,7 @@ export const ScaleScene: React.FC = () => {
           }),
         }}
       >
-        <span style={{ color: "#F2F5F9", fontWeight: 700 }}>Hundreds of thousands</span> of requests, every
+        <span style={{ color: p.ink, fontWeight: 700 }}>Hundreds of thousands</span> of requests, every
         second.
       </Interactive.Div>
 
