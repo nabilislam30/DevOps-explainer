@@ -10,7 +10,7 @@ See **[CASE_STUDIES.md](./CASE_STUDIES.md)** for the series plan, the 60-second 
 ```bash
 npm install
 npm run dev          # Remotion Studio: preview and tweak every scene
-npm run render       # Node.js render → out/CaseFile001-Telegram.mp4
+npm run render       # Node.js render → out/CaseFile001-Telegram.mp4, out/CaseFile002-PlayStation.mp4
 npm run audio        # (re)generate the music bed + SFX in public/audio
 ```
 
@@ -33,10 +33,16 @@ src/
     Hud.tsx                     #   "CASE FILE #001" + progress bar
     MessageFlow.tsx             #   You → Server → Friend encryption diagram
     Stamp.tsx                   #   rubber-stamp slam + camera shake
-    Icons.tsx                   #   lock, key, phone, server, check/cross…
+    Icons.tsx                   #   lock, key, phone, server, gamepad, check/cross…
+    SceneHeader.tsx             #   label + title block used by most scenes
+    CaseClosed.tsx              #   shared outro (stamp + next-episode teaser)
+    anim.ts                     #   fade / rise / pop helpers
   episodes/telegram/
     TelegramEpisode.tsx         # 8 scenes in a TransitionSeries + HUD + music
     scenes/*.tsx                # Hook, Myth, CloudChats, SecretChats, Compare, RedFlags, Verdict, Outro
+  episodes/playstation/
+    PlayStationEpisode.tsx      # CASE FILE #002: How PlayStation Network keeps up
+    scenes/*.tsx                # Hook, Scale, Before, Containers, PS5, Results, Lesson, Outro
 scripts/
   generate-audio.mjs            # synthesizes music + SFX from math (no licensing issues)
   render.mjs                    # Node.js render pipeline (@remotion/bundler + @remotion/renderer)

@@ -109,3 +109,19 @@ export const Badge: React.FC<P> = ({ size = 48, color = "currentColor", style })
     <path d="M15 34 C17 28 31 28 33 34" stroke={color} strokeWidth={4.5} fill="none" strokeLinecap="round" />
   </svg>
 );
+
+// Generic game controller (not a brand mark)
+export const Gamepad: React.FC<P> = ({ size = 64, color = "currentColor", style }) => (
+  <svg width={size} height={size * 0.64} viewBox="0 0 64 41" style={style}>
+    <path
+      d="M15 4 H49 C57 4 61 12 62.5 23 C64 34 58 39 52.5 35 L45.5 29 H18.5 L11.5 35 C6 39 0 34 1.5 23 C3 12 7 4 15 4 Z"
+      fill={color}
+    />
+    <rect x={12} y={15.5} width={13} height={4} rx={1.5} fill="#06080D" />
+    <rect x={16.5} y={11} width={4} height={13} rx={1.5} fill="#06080D" />
+    <circle cx={45} cy={13.5} r={2.8} fill="#06080D" />
+    <circle cx={51} cy={19} r={2.8} fill="#06080D" />
+    <circle cx={39} cy={19} r={2.8} fill="#06080D" />
+    <circle cx={45} cy={24.5} r={2.8} fill="#06080D" />
+  </svg>
+);
