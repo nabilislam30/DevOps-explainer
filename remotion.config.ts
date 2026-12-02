@@ -11,3 +11,9 @@ Config.setRspack(true);
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
 Config.setDefaultPremountInSeconds(2);
+
+// Use a locally installed Chrome Headless Shell when REMOTION_BROWSER is set
+// (e.g. sandboxes without access to Remotion's browser download host).
+if (process.env.REMOTION_BROWSER) {
+  Config.setBrowserExecutable(process.env.REMOTION_BROWSER);
+}

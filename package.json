@@ -1,7 +1,7 @@
 {
   "name": "case-files",
   "version": "1.0.0",
-  "description": "My Remotion video",
+  "description": "CASE FILES — 60-second tech case-study animations built with Remotion",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {
@@ -9,7 +9,13 @@
   },
   "private": true,
   "dependencies": {
+    "@remotion/bundler": "4.0.548",
     "@remotion/cli": "4.0.548",
+    "@remotion/fonts": "4.0.548",
+    "@remotion/media": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "@remotion/sfx": "4.0.548",
+    "@remotion/transitions": "4.0.548",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.548"
@@ -24,6 +30,8 @@
   },
   "scripts": {
     "dev": "remotion studio",
+    "audio": "node scripts/generate-audio.mjs",
+    "render": "node scripts/render.mjs",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"
