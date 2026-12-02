@@ -1,10 +1,10 @@
 import { Composition, Folder, Still } from "remotion";
 import { FollowCard } from "./components/FollowCard";
-import { AutoscaleEpisode } from "./episodes/autoscale/AutoscaleEpisode";
-import { AutoscalingLesson } from "./episodes/k8s/AutoscalingLesson";
-import { AutoscalingStory, STORY_FRAMES } from "./episodes/k8s/AutoscalingStory";
-import { IconStyleBoard } from "./irsa/IconStyles";
-import { IrsaExplainer } from "./irsa/IrsaExplainer";
+import { AutoscaleEpisode } from "./episodes/k8s/retired/casefile005/AutoscaleEpisode";
+import { AutoscalingLesson } from "./episodes/k8s/retired/autoscaling-v1/AutoscalingLesson";
+import { AutoscalingStory, STORY_FRAMES } from "./episodes/k8s/ep01-autoscaling/AutoscalingStory";
+import { IconStyleBoard } from "./episodes/k8s/ep02-irsa/IconStyles";
+import { IrsaExplainer } from "./episodes/k8s/ep02-irsa/IrsaExplainer";
 import { PaletteCard } from "./components/PaletteCard";
 import { LiveEpisode } from "./episodes/live/LiveEpisode";
 import { CdnScene as LCdn } from "./episodes/live/scenes/CdnScene";
@@ -120,36 +120,7 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="LS-Outro" component={LOutro} width={1080} height={1920} fps={30} durationInFrames={120} />
       </Folder>
 
-      <Folder name="Kubernetes-Explained">
-        <Composition
-          id="K8sExplained-01-Autoscaling"
-          component={AutoscalingStory}
-          width={1080}
-          height={1920}
-          fps={30}
-          durationInFrames={STORY_FRAMES}
-          defaultProps={{ palette: "royalIndigo" as const }}
-        />
-        <Composition
-          id="Retired-K8sExplained-01-v1"
-          component={AutoscalingLesson}
-          width={1080}
-          height={1920}
-          fps={30}
-          durationInFrames={3600}
-          defaultProps={{ palette: "royalIndigo" as const }}
-        />
-      </Folder>
 
-      <Composition
-        id="Retired-CaseFile005-Autoscaling"
-        component={AutoscaleEpisode}
-        width={1080}
-        height={1920}
-        fps={30}
-        durationInFrames={1890}
-        defaultProps={{ palette: "royalIndigo" as const }}
-      />
 
       <Composition
         id="Backlog-Roblox"
@@ -191,9 +162,40 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="GM-Outro" component={MOutro} width={1080} height={1920} fps={30} durationInFrames={120} />
       </Folder>
 
-      <Folder name="Explainers">
-        <Composition id="IrsaExplainer" component={IrsaExplainer} width={1920} height={1080} fps={60} durationInFrames={1350} />
-        <Still id="IrsaIconStyles" component={IconStyleBoard} width={1920} height={1080} />
+
+      {/* ---------- Kubernetes Explained (teaching series): everything Kubernetes lives here ---------- */}
+      <Folder name="Kubernetes-Explained">
+        <Composition
+          id="K8sExplained-01-Autoscaling"
+          component={AutoscalingStory}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={STORY_FRAMES}
+          defaultProps={{ palette: "royalIndigo" as const }}
+        />
+        <Composition id="K8sExplained-02-IRSA" component={IrsaExplainer} width={1920} height={1080} fps={60} durationInFrames={1350} />
+        <Still id="K8sExplained-02-IRSA-IconStyles" component={IconStyleBoard} width={1920} height={1080} />
+        <Folder name="Kubernetes-Explained-Retired">
+          <Composition
+            id="Retired-K8sExplained-01-v1"
+            component={AutoscalingLesson}
+            width={1080}
+            height={1920}
+            fps={30}
+            durationInFrames={3600}
+            defaultProps={{ palette: "royalIndigo" as const }}
+          />
+          <Composition
+            id="Retired-CaseFile005-Autoscaling"
+            component={AutoscaleEpisode}
+            width={1080}
+            height={1920}
+            fps={30}
+            durationInFrames={1890}
+            defaultProps={{ palette: "royalIndigo" as const }}
+          />
+        </Folder>
       </Folder>
 
       <Folder name="Branding">

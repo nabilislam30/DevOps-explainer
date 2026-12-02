@@ -58,28 +58,14 @@ public/
 
 ## Kubernetes Explained (teaching series)
 
-`src/episodes/k8s/`: vertical lessons, separate from the case studies. The HUD reads "KUBERNETES EXPLAINED". Each lesson tells one real story in short numbered chapters, with captions that match the narration.
-- `K8sExplained-01-Autoscaling`: HPA & Cluster Autoscaler, told through John Lewis (`src/episodes/k8s/story/`; script: `SCRIPT-k8s-explained-autoscaling.md`)
+Everything Kubernetes has its own section, separate from the case studies:
+- **Docs, scripts, sources, history and series rules:** [`kubernetes-explained/README.md`](kubernetes-explained/README.md)
+- **Code:** `src/episodes/k8s/`: #01 Autoscaling (`ep01-autoscaling/`), #02 IRSA (`ep02-irsa/`), plus `shared/` and `retired/`
+- **Studio folder:** Kubernetes-Explained
+- **Videos:** `out/kubernetes-explained/`
 
 ```bash
-node scripts/render.mjs K8sExplained-01-Autoscaling
-```
-
-## Landscape explainers
-
-`src/irsa/IrsaExplainer.tsx`: Kubernetes IRSA (IAM Roles for Service Accounts), 1920×1080 @ 60fps, 1350 frames (22.5s), four `<Sequence>`s:
-
-| Frames | Sequence | File |
-|---|---|---|
-| 0–300 | The Old Way (Static Keys) | `S1OldWay.tsx` |
-| 300–600 | The IRSA Configuration | `S2Config.tsx` |
-| 600–1050 | Dynamic STS Token Exchange | `S3Exchange.tsx` |
-| 1050–1350 | Summary & Cloud Parity | `S4Parity.tsx` |
-
-Space background + cloud-diagram icons: `Tiles.tsx` (K8s-blue heptagon Pod/ServiceAccount, AWS-style S3 / STS / IAM Role / cloud tiles), `Art.tsx` (starfield, key, checks), `style.ts` palette. `IrsaIconStyles` still compares the three icon styles considered (A was chosen). Every entrance uses `spring()` with `{ damping: 12, stiffness: 180 }`.
-
-```bash
-node scripts/render.mjs IrsaExplainer
+node scripts/render.mjs k8s
 ```
 
 ## Creator end card

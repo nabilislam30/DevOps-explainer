@@ -4,6 +4,8 @@
 //   node scripts/render.mjs CaseFile001-Telegram    → renders one
 //
 // Output: out/<composition-id>.mp4 (H.264, ready for TikTok / Reels / Shorts)
+//         Kubernetes Explained lessons go to out/kubernetes-explained/ (retired ones to …/retired/)
+//   node scripts/render.mjs k8s                     → renders every Kubernetes Explained lesson
 //
 // Set REMOTION_BROWSER=/path/to/chrome-headless-shell to use a local browser
 // instead of letting Remotion download one.
@@ -15,7 +17,14 @@ import { renderMedia, selectComposition, getCompositions } from "@remotion/rende
 
 const root = process.cwd();
 const browserExecutable = process.env.REMOTION_BROWSER || null;
-const only = process.argv.slice(2);
+const args = process.argv.slice(2);
+const K8S = (id) => id.startsWith("K8sExplained-") && !id.endsWith("IconStyles");
+const outFor = (id) =>
+  id.startsWith("K8sExplained-")
+    ? path.join("out", "kubernetes-explained")
+    : id.startsWith("Retired-K8s") || id === "Retired-CaseFile005-Autoscaling"
+      ? path.join("out", "kubernetes-explained", "retired")
+      : "out";
 
 console.log("Bundling…");
 const serveUrl = await bundle({
@@ -27,7 +36,7 @@ const serveUrl = await bundle({
 const all = await getCompositions(serveUrl, { browserExecutable });
 const episodes = all
   .map((c) => c.id)
-  .filter((id) => (only.length === 0 ? id.startsWith("CaseFile") : only.includes(id)));
+  .filter((id) => (args.length === 0 ? id.startsWith("CaseFile") : args.includes("k8s") ? K8S(id) : args.includes(id)));
 
 if (episodes.length === 0) {
   console.error("No matching episodes. Available:", all.map((c) => c.id).join(", "));
@@ -36,7 +45,7 @@ if (episodes.length === 0) {
 
 for (const id of episodes) {
   const composition = await selectComposition({ serveUrl, id, browserExecutable });
-  const outputLocation = path.join(root, "out", `${id}.mp4`);
+  const outputLocation = path.join(root, outFor(id), `${id}.mp4`);
   const started = Date.now();
   let last = -1;
   console.log(`\n▶ ${id}  (${composition.durationInFrames} frames @ ${composition.fps}fps, ${composition.width}×${composition.height})`);
