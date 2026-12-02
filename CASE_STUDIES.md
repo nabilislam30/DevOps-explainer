@@ -168,8 +168,8 @@ Video: `out/backlog/Roblox.mp4` · composition `Backlog-Roblox` (not rendered by
 Each outro teases the next episode in this list.
 
 ## 3b. Kubernetes Explained (separate teaching series)
-Not case studies: lessons for beginner → senior, script-first, every term defined, all facts sourced.
-1. **Autoscaling: HPA & Cluster Autoscaler** ✅ (`K8sExplained-01-Autoscaling`, 2:13, Royal Indigo, UK Black Friday). Script, narration and sources: `SCRIPT-k8s-explained-autoscaling.md`. Extra fact detail: `FACTS-005-autoscaling.md`.
+Not case studies: simple, story-led lessons for all levels, built around a real (UK) example. Every line sourced; no quote cards on screen.
+1. **Autoscaling: HPA & Cluster Autoscaler** ✅ (`K8sExplained-01-Autoscaling`, 1:41, Royal Indigo). Story: Black Friday 2026 → how John Lewis's load tests showed Pods waiting for new Nodes, and the fix (topology spread constraints). Script, narration and sources: `SCRIPT-k8s-explained-autoscaling.md`. Extra fact detail: `FACTS-005-autoscaling.md`.
 2. **IRSA: IAM Roles for Service Accounts** ✅ (`IrsaExplainer`, 16:9 @ 60fps)
 
 ---

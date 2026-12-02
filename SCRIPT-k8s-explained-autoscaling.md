@@ -1,69 +1,68 @@
 # Kubernetes Explained · Autoscaling: HPA & Cluster Autoscaler
-**Format:** 9:16 vertical · **Length:** 2:00 exactly (including the 3.5s follow card) · **Audience:** all levels (beginner core + marked Mid-level / Senior callouts)
-**Rule:** every fact, term, command and output below is sourced (see Sources). The real-world examples are UK.
+### The story: how John Lewis got johnlewis.com ready for traffic spikes
+
+**Format:** 9:16 vertical · **Length:** 1:41 (including the 3.5s follow card) · **Audience:** all levels
+**Style:** one real UK story, told practically. Captions on screen match the narration. There are no quote cards on screen; sources are listed at the bottom (for the description or pinned comment).
 
 ---
 
 ## Timing (record to these marks)
 
-| Step | Starts | Ends | On-screen heading |
+| Chapter | Starts | Ends | On screen |
 |---|---|---|---|
-| 1 | 0:00 | 0:13.5 | Why Black Friday breaks websites |
-| 2 | 0:13.5 | 0:33 | 4 words to know first |
-| 3 | 0:33 | 0:58.5 | How the HPA decides |
-| 4 | 0:58.5 | 1:08 | Set it up in one command |
-| 5 | 1:08 | 1:20 | Why Pods get stuck |
-| 6 | 1:20 | 1:40.5 | Adding machines: the Cluster Autoscaler |
-| 7 | 1:40.5 | 1:56.5 | Putting it together |
-| — | 1:56.5 | 2:00 | Follow card (no voice-over) |
+| 1 · The spike | 0:00 | 0:16 | Black Friday 27 Nov 2026 calendar, £1.3bn counter, johnlewis.com and its visitors |
+| 2 · The setup | 0:16 | 0:29 | johnlewis.com runs on a Kubernetes cluster (Google Cloud) · 3 Nodes · 1 Pod each · "Pod / Node" cards |
+| 3 · Scaling up | 0:29 | 0:43 | visitors jump · Pods split 3 → 6 → 12 → 24 → 48 · Horizontal Pod Autoscaler · "Several hundred Pods" |
+| 4 · The problem | 0:43 | 1:07 | new Pods bounce off empty slots · Pending · Cluster Autoscaler adds Nodes (minutes) · "1/4 used" · locks: the one-copy-per-Node rule |
+| 5 · The fix | 1:07 | 1:26 | rule card flips to topology spread constraints · locks open · Pods stack onto existing Nodes · 0 waiting · app teams: no changes |
+| 6 · The lesson | 1:26 | 1:38 | race: Add a Pod (quick) vs Add a Node (minutes) · two takeaways |
+| Follow card | 1:38 | 1:41 | no voice-over |
 
 ---
 
-## Narration (for recording, ~320 words)
+## Narration (~150 words, relaxed pace)
 
-**Step 1 · Why Black Friday breaks websites** *(0:00)*
-Black Friday 2014. Argos, Tesco, Currys and Boots buckled under the traffic. Some shoppers queued online for up to an hour. Last week, the UK spent about £1.3 billion online in one day. How do sites survive that? On Kubernetes: autoscaling.
+**1 · The spike** *(0:00)*
+Black Friday 2026. UK shoppers spent £1.3 billion online in a single day. *(0:07)* So how does a big retailer's website keep up? *(0:12)* Let's look at a real one: John Lewis.
 
-**Step 2 · 4 words to know first** *(0:13.5)*
-First, four words. A Pod is the smallest thing Kubernetes runs: one copy of your app. A Node is the machine Pods run on, usually a virtual machine. A Deployment keeps a set of identical Pods running. And a CPU request is how much processor a Pod asks for, in millicores: a thousand is one core, so 500m is half a core.
+**2 · The setup** *(0:16)*
+johnlewis.com runs on Kubernetes, on Google Cloud. *(0:21)* Each part of the site runs as Pods (copies of the app) on machines called Nodes.
 
-**Step 3 · How the HPA decides** *(0:33)*
-Now the Horizontal Pod Autoscaler, or HPA. Horizontal means more copies of your Pod, not a bigger one. Every 15 seconds, it reads the average CPU from Metrics Server, as a percentage of each Pod's request. Then one sum: current Pods, times current usage, divided by your target, rounded up. Two Pods at 90 percent with a 50 percent target is 3.6. Round up: four Pods.
+**3 · Scaling up** *(0:29)*
+When traffic jumps, Kubernetes adds Pods automatically. *(0:34)* That's the Horizontal Pod Autoscaler. *(0:38)* In John Lewis's load tests, some services jumped to several hundred Pods.
 
-**Step 4 · Set it up in one command** *(0:58.5)*
-To set it up: kubectl autoscale, your deployment, a CPU target, a minimum and a maximum.
+**4 · The problem** *(0:43)*
+But that was more Pods than they had Nodes. *(0:48)* So new Nodes had to be added. That's the Cluster Autoscaler's job, *(0:54)* and new machines take minutes, not seconds. Their scaling slowed down. *(1:00)* The reason? A rule allowed only one copy of each app per Node.
 
-**Step 5 · Why Pods get stuck** *(1:08)*
-But Pods need room. The scheduler picks a Node for every new Pod. When every Node is full, new Pods wait in Pending: insufficient CPU. HPA can add Pods. It can't add Nodes.
+**5 · The fix** *(1:07)*
+Their fix: swap that rule for topology spread constraints, *(1:12)* so busy services can put several copies on one Node. *(1:17)* Pods share Nodes instead of waiting for new ones. *(1:21)* And no team had to change a thing.
 
-**Step 6 · Adding machines: the Cluster Autoscaler** *(1:20)*
-That's the Cluster Autoscaler's job. Every 10 seconds it looks for Pending Pods. If a new Node would fit them, it asks your cloud to add one to a node group, a set of identical machines, like an Auto Scaling group on AWS. That takes minutes, not seconds: about three to four on Google Cloud. When traffic drops, Nodes under half used for ten minutes are removed.
-
-**Step 7 · Putting it together** *(1:40.5)*
-From spike to new Pods running usually takes about five minutes. John Lewis saw this load testing johnlewis.com: workloads burst to hundreds of Pods, more than they had Nodes, and new Nodes slowed their autoscaling. So: HPA adds Pods. Cluster Autoscaler adds Nodes. Load test before Black Friday, not during it.
-
-*(Say "kubectl" however your audience does: "cube control" or "cube C-T-L".)*
+**6 · The lesson** *(1:26)*
+Adding Pods is quick. Adding Nodes takes minutes. *(1:31)* So let your Pods share Nodes, and load test before the big day.
 
 ---
 
-## On screen (no voice-over needed)
-- **Step 1:** "28 Nov 2014 · UK Black Friday"; browser cards for Argos / Tesco / Currys / Boots (screens recreated) · "Online queues of up to an hour" · "£1.3bn · the UK's biggest online spending day on record (Adobe)"
-- **Step 2:** glossary cards: Pod · Node · Deployment · CPU request (`1000m = 1 core · 500m = ½ core`, `resources.requests.cpu: 500m`)
-- **Step 3:** Horizontal vs Vertical panels · "HPA = Horizontal Pod Autoscaler" · loop Pods → Metrics Server → HPA (every 15s) → Deployment · CPU gauge (90% vs 50% target; "90% of a 500m request ≈ 450m in use") · worked formula `⌈ 2 × 90% ÷ 50% ⌉ = ⌈ 3.6 ⌉ = 4 Pods`
-  - **Mid-level:** No CPU request set? HPA can't calculate CPU utilisation for that Pod, so it won't scale on CPU.
-  - **Senior:** Changes within 10% are ignored (tolerance). Scaling down waits 5 min (stabilisation window).
-- **Step 4:** `kubectl autoscale deployment shop --cpu=50% --min=2 --max=20`, each part explained · "kubectl 1.34+ · older versions: --cpu-percent=50"
-- **Step 5:** kube-scheduler · two full Nodes · two Pending Pods · `Warning FailedScheduling default-scheduler · 0/2 nodes available: insufficient cpu` = no Node has enough CPU left for this Pod's request
-- **Step 6:** Cluster Autoscaler panel (every 10s → found 2 Pending → ask the cloud) · node group = identical machines (AWS: Auto Scaling group) · "minutes, not seconds (≈3–4 on Google Cloud)" · node-3 joins, Pods run · "when traffic drops: under 50% requested for 10 min → removed"
-  - **Senior:** CA counts Pod requests, not real CPU usage. The other node autoscaler backed by SIG Autoscaling: Karpenter.
-- **Step 7:** timeline Traffic spikes → HPA adds Pods → Pending → CA adds a Node → Running (≈5 min) · John Lewis quote (Google Cloud blog) · recap
+## Where each line comes from
+
+| Line | Source |
+|---|---|
+| £1.3bn UK online spend on Black Friday 2026; the biggest online spending day Adobe has recorded in the UK | Adobe data, via Retail Week and ShopAppy |
+| Black Friday 2026 = Friday 27 November 2026 | calendar |
+| johnlewis.com runs on Kubernetes on Google Cloud | Google Cloud blog, John Lewis part 1 (e-commerce modernised with Google Kubernetes Engine) |
+| Pod = a running copy of the app; Node = the machine Pods run on | Kubernetes docs: Pods, Nodes |
+| Kubernetes adds Pods automatically = Horizontal Pod Autoscaler | Kubernetes docs: Horizontal Pod Autoscaling |
+| Load tests: some services burst to several hundred Pods, more than the usual number of Nodes, so new Nodes were created and Pod autoscaling slowed | Google Cloud blog, John Lewis part 2 |
+| Adding Nodes is the Cluster Autoscaler's job; a new Node takes about 3–4 minutes on Google Cloud | Cluster Autoscaler FAQ; Kubernetes docs: Node autoscaling |
+| Their default rule allowed no more than one replica per Node (pod anti-affinity, `podAntiAffinity`) | Google Cloud blog, John Lewis part 2; Kubernetes docs: Assigning Pods to Nodes |
+| The fix: topology spread constraints (`topologySpreadConstraints`) let busy services stack several replicas on a Node, with no change needed from the teams using the platform | Google Cloud blog, John Lewis part 2; Kubernetes docs: Pod Topology Spread Constraints |
+
+The cluster on screen is a **simplified view**: the Node and Pod counts are illustrative (the label "simplified view" is shown), not John Lewis's real numbers.
 
 ---
 
 ## Sources
-- UK 2014: [The Drum](https://www.thedrum.com/news/2014/11/28/argos-tesco-currys-boots-buckle-under-weight-black-friday-demand) · [ITPro](https://www.itpro.com/strategy/23626/black-friday-deals-cause-online-meltdown-in-uk) · [HuffPost UK](https://huffingtonpost.co.uk/amp/entry/black-friday-2014-websites-crash_n_6235278)
-- UK 2026: [Retail Week (Adobe data)](https://www.retail-week.com/data/black-friday-weekend-online-spending-hits-record-4-12bn/7052766.article) · [ShopAppy](https://shopappy.com/news/industry-news/black-friday-2026-uk-online-record-footfall)
-- Kubernetes docs: [Pods](https://kubernetes.io/docs/concepts/workloads/pods/) · [Nodes](https://kubernetes.io/docs/concepts/architecture/nodes/) · [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) · [Resource management (CPU units, requests, FailedScheduling)](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) · [Horizontal Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) · [HPA walkthrough](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/) · [kube-scheduler](https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/) · [Pod lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/) · [Node autoscaling](https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/)
-- [Kubernetes v1.34 changelog (`--cpu` flag)](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.34.md)
-- [Cluster Autoscaler FAQ](https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md) · [CA on AWS (Auto Scaling Groups)](https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/cloudprovider/aws/README.md)
+- [Retail Week: Black Friday weekend online spending (Adobe data)](https://www.retail-week.com/data/black-friday-weekend-online-spending-hits-record-4-12bn/7052766.article) · [ShopAppy: Black Friday 2026 UK online record](https://shopappy.com/news/industry-news/black-friday-2026-uk-online-record-footfall)
+- [Google Cloud blog: Simplifying platform engineering at John Lewis, part one](https://cloud.google.com/blog/products/application-development/simplifying-platform-engineering-at-john-lewis-part-one)
 - [Google Cloud blog: Simplifying platform engineering at John Lewis, part two](https://cloud.google.com/blog/products/application-development/simplifying-platform-engineering-at-john-lewis-part-two)
+- Kubernetes docs: [Pods](https://kubernetes.io/docs/concepts/workloads/pods/) · [Nodes](https://kubernetes.io/docs/concepts/architecture/nodes/) · [Horizontal Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) · [Node autoscaling](https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/) · [Assigning Pods to Nodes (pod anti-affinity)](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/) · [Pod Topology Spread Constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)
+- [Cluster Autoscaler FAQ](https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md)

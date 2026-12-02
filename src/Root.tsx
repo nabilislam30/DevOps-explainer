@@ -2,6 +2,7 @@ import { Composition, Folder, Still } from "remotion";
 import { FollowCard } from "./components/FollowCard";
 import { AutoscaleEpisode } from "./episodes/autoscale/AutoscaleEpisode";
 import { AutoscalingLesson } from "./episodes/k8s/AutoscalingLesson";
+import { AutoscalingStory, STORY_FRAMES } from "./episodes/k8s/AutoscalingStory";
 import { IconStyleBoard } from "./irsa/IconStyles";
 import { IrsaExplainer } from "./irsa/IrsaExplainer";
 import { PaletteCard } from "./components/PaletteCard";
@@ -122,6 +123,15 @@ export const RemotionRoot: React.FC = () => {
       <Folder name="Kubernetes-Explained">
         <Composition
           id="K8sExplained-01-Autoscaling"
+          component={AutoscalingStory}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={STORY_FRAMES}
+          defaultProps={{ palette: "royalIndigo" as const }}
+        />
+        <Composition
+          id="Retired-K8sExplained-01-v1"
           component={AutoscalingLesson}
           width={1080}
           height={1920}

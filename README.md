@@ -58,8 +58,8 @@ public/
 
 ## Kubernetes Explained (teaching series)
 
-`src/episodes/k8s/`: vertical lessons, separate from the case studies. The HUD reads "KUBERNETES EXPLAINED", and each scene is a numbered step with every term defined on screen and Mid-level/Senior callouts.
-- `K8sExplained-01-Autoscaling`: HPA & Cluster Autoscaler (script: `SCRIPT-k8s-explained-autoscaling.md`)
+`src/episodes/k8s/`: vertical lessons, separate from the case studies. The HUD reads "KUBERNETES EXPLAINED". Each lesson tells one real story in short numbered chapters, with captions that match the narration.
+- `K8sExplained-01-Autoscaling`: HPA & Cluster Autoscaler, told through John Lewis (`src/episodes/k8s/story/`; script: `SCRIPT-k8s-explained-autoscaling.md`)
 
 ```bash
 node scripts/render.mjs K8sExplained-01-Autoscaling
