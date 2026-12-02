@@ -15,8 +15,8 @@ const EDGES = ["London", "Mumbai", "São Paulo", "Tokyo", "Lagos", "Toronto"].ma
   return { city, x: C0.x + R * Math.cos(a), y: C0.y + R * Math.sin(a), a };
 });
 const SEND = 26;
-const VIEWERS = 100;
-const REPLAY = 170;
+const VIEWERS = 80;
+const REPLAY = 128;
 
 export const CdnScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -144,7 +144,7 @@ export const CdnScene: React.FC = () => {
         The chunks get <b style={{ color: p.accent }}>cached</b> on servers all over the world.
       </Caption>
       <Caption from={VIEWERS} to={400} top={1290}>
-        Viewers download from a server <b style={{ color: p.series[1] }}>near them</b>, not from Priya.
+        Viewers download from a server <b style={{ color: p.series[1] }}>near them</b>, not from Yusuf.
       </Caption>
 
       <Sfx at={SEND} src="whoosh" volume={0.5} />

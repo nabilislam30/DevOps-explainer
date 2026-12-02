@@ -57,7 +57,7 @@ export const LessonScene: React.FC = () => {
       <div style={{ position: "absolute", top: 640, left: 80, right: 80, fontFamily: DISPLAY, fontWeight: 500, fontSize: 60, lineHeight: 1.15, color: p.muted, ...appear(frame, 40) }}>
         It’s not one stream. It’s <span style={{ color: p.ink, fontWeight: 700 }}>chunks, shipped fast.</span>
       </div>
-      {row("PRIYA", 900, 0, p.accent)}
+      {row("YUSUF", 900, 0, p.accent)}
       {row("VIEWER", 1010, lag, p.series[1])}
       <div
         style={{

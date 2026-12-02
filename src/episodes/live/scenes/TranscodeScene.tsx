@@ -14,7 +14,7 @@ const RENDITIONS = [
   { q: "360p", h: 50 },
 ];
 const SPLIT = 40;
-const CHOP = 140;
+const CHOP = 118;
 const STRIP = { x: 250, w: 750 };
 const SEGS = 4;
 

@@ -9,7 +9,7 @@ import { DISPLAY, MONO } from "../../../theme";
 
 const LINES = ["#EXTM3U", "#EXT-X-TARGETDURATION:4", "segment_101.ts", "segment_102.ts", "segment_103.ts"];
 const TYPE_AT = 16;
-const DEVICES = 140;
+const DEVICES = 118;
 
 export const PackageScene: React.FC = () => {
   const frame = useCurrentFrame();

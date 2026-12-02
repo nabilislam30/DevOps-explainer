@@ -7,8 +7,8 @@ import { usePalette, withAlpha } from "../../../palettes";
 import { DISPLAY, MONO } from "../../../theme";
 import { VideoFrame } from "../VideoFrame";
 
-const DROP = 115;
-const RECOVER = 215;
+const DROP = 92;
+const RECOVER = 168;
 const SPEED = 2.4;
 const PITCH = 175;
 const Q_X = 80; // queue left edge (= player entry)
@@ -46,7 +46,7 @@ export const PlayerScene: React.FC = () => {
         </svg>
         {/* progress bar keeps moving: no freezing */}
         <div style={{ position: "absolute", left: 30, right: 30, bottom: 22, height: 10, borderRadius: 5, backgroundColor: withAlpha(p.ink, 0.25) }}>
-          <div style={{ width: `${30 + (frame / 270) * 65}%`, height: "100%", borderRadius: 5, backgroundColor: p.accent }} />
+          <div style={{ width: `${30 + (frame / 225) * 65}%`, height: "100%", borderRadius: 5, backgroundColor: p.accent }} />
         </div>
       </div>
 
@@ -95,8 +95,21 @@ export const PlayerScene: React.FC = () => {
       <Caption from={DROP} to={400} top={1220}>
         Wi-Fi drops? It switches to <b style={{ color: p.series[1] }}>lower quality</b> instead of freezing.
       </Caption>
-      <div style={{ position: "absolute", top: 1400, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontSize: 40, color: p.muted, opacity: fadeIn(frame, RECOVER) }}>
-        Wi-Fi back → back to 1080p.
+      <div
+        style={{
+          position: "absolute",
+          top: 1380,
+          left: 80,
+          right: 80,
+          textAlign: "center",
+          fontFamily: DISPLAY,
+          fontSize: 44,
+          lineHeight: 1.25,
+          color: p.muted,
+          opacity: fadeIn(frame, DROP + 40),
+        }}
+      >
+        That’s <b style={{ color: p.safe }}>adaptive bitrate</b>. HLS and DASH both support it.
       </div>
 
       <Sfx at={DROP} src="denied" volume={0.35} />

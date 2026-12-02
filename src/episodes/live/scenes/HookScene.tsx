@@ -35,7 +35,7 @@ export const HookScene: React.FC = () => {
           opacity: fadeIn(frame, 0),
         }}
       >
-        PRIYA · FIRST STREAM
+        YUSUF · FIRST STREAM
       </div>
 
       <div style={{ position: "absolute", left: 90, top: 320, ...appear(frame, 0, 40) }}>

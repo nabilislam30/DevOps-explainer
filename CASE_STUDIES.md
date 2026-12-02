@@ -53,11 +53,12 @@ Four content pillars, alternated so the feed doesn't feel repetitive:
 - **To check:** what "PS5 submission system" means exactly on the AWS page. If it's a developer-facing system (game/patch submission), tweak the PS5 scene sub-label and VO line.
 
 ### #003 📡 Live streaming, explained ✅ BUILT
-- **Story device:** Priya goes live for the first time. We follow one frame of her video from webcam to 10,000 screens.
-- **Beats:** the challenge (real time, heavy processing, every device) → **encoder** compresses, sends over RTMP to the nearest **point of presence** → **transcoded** into 1080p/720p/480p/360p and **chopped into segments** a few seconds long → **packaged as HLS** (playlist .m3u8 + .ts chunks; plays almost everywhere) → **CDN** caches chunks worldwide; viewers pull from a nearby edge; a copy goes to storage (e.g. S3) for replays → the **player** reads the playlist chunk by chunk and drops quality instead of freezing.
+- **Story device:** Yusuf goes live for the first time. We follow one frame of his video from webcam to 10,000 screens.
+- **Beats:** live vs. regular streaming (sent in real time, latency of a few seconds; used by YouTube Live, TikTok Live, Twitch) → **encoder** compresses, sends over **RTMP** to the nearest **point of presence** → **transcoded** into 1080p/720p/480p/360p and **chopped into segments** a few seconds long → **packaged as HLS** (playlist .m3u8 + .ts chunks) → **the protocols**: RTMP (Macromedia/Flash origin, carries the stream in; video calls like Skype use RTC for lower latency), HLS (H.264/H.265; Apple devices), DASH (alternative, no native Apple support); HLS + DASH both support adaptive bitrate → **CDN** caches chunks worldwide; a copy goes to storage (e.g. S3) for replays → the **player** drops quality instead of freezing (adaptive bitrate).
 - **Twist / lesson:** "Live" is always a few seconds behind, because it's chunks shipped fast, not one stream.
 - **Sources:** ByteByteGo "Live Streaming Explained" (guide + EP19/EP139 newsletters); segment/latency context from Apple HLS guidance, YouTube HLS ingest docs, AWS Media blog.
-- **Palette:** `liveRed` (new): near-black with LIVE-badge red, cyan and violet.
+- **Wording note:** ByteByteGo says "Apple devices accept only HLS" and "DASH does not support Apple devices". The video says *native* support, because DASH can run on recent iPhones through JavaScript players.
+- **Palette:** `liveRed`. **Character:** Yusuf, a Muslim streamer (kufi + beard).
 
 ### #004 🧠 How Google Maps picks your route ✅ BUILT
 - **Story device:** Maya is late for a flight. Every step of her trip reveals one part of the system.
@@ -219,23 +220,24 @@ So here's the lesson. *(beat)* Don't scale the whole machine. Scale the piece th
 That's how you survive Christmas morning.
 Case closed. Next up: live streaming.
 
-### #003 Live streaming, explained (~150 words)
+### #003 Live streaming, explained (~165 words)
 
 **HOOK** *(0:00–0:05)*
-Priya hits Go Live. Seconds later, ten thousand people are watching her.
+Yusuf hits Go Live. Seconds later, ten thousand people are watching him.
 How?
 
 **BEGINNING** *(0:05–0:18)*
-Live is hard. No time to prepare. Every frame gets processed and shipped as it happens.
-First, her encoder compresses the video and sends it to the nearest entry server, a point of presence.
+This is live streaming, like on YouTube, TikTok or Twitch. Unlike normal video, it's sent in real time.
+His encoder compresses the video and sends it over RTMP to the nearest entry server.
 
-**MIDDLE** *(0:18–0:51)*
-There, it's transcoded into several qualities, from 1080p down to 360p, and chopped into segments a few seconds long.
-Then it's packaged as HLS: a playlist, plus the chunks it points to. Almost every device can play it.
-The chunks get cached on servers all over the world. So viewers download from a server near them, not from Priya.
-On your phone, the player reads the playlist and grabs chunk after chunk. Wi-Fi drops? It switches to a lower quality instead of freezing.
+**MIDDLE** *(0:18–0:52)*
+There it's transcoded into several qualities and chopped into segments a few seconds long.
+Then it's packaged as HLS: a playlist, plus the chunks it points to.
+Quick protocol check. RTMP carries video in. It started at Macromedia, for Flash. HLS and DASH carry it out, and Apple devices go with HLS.
+The chunks get cached on servers worldwide, so viewers download from one near them, not from Yusuf.
+Wi-Fi drops? The player switches to a lower quality instead of freezing. That's adaptive bitrate, and both HLS and DASH support it.
 
-**END** *(0:51–1:00)*
+**END** *(0:52–1:00)*
 That's why live is always a few seconds behind. *(beat)* It's chunks, shipped fast.
 Case closed. Next up, Google Maps.
 

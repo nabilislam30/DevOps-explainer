@@ -8,7 +8,7 @@ import { usePalette, withAlpha } from "../../../palettes";
 import { MONO } from "../../../theme";
 import { VideoFrame } from "../VideoFrame";
 
-const PRIYA = { x: 220, y: 1010 };
+const STREAMER = { x: 220, y: 1010 };
 const POPS = [
   { x: 470, y: 760, near: true },
   { x: 760, y: 560 },
@@ -26,7 +26,7 @@ export const IngestScene: React.FC = () => {
   const squeeze = interpolate(frame, [SQUEEZE, SQUEEZE + 26], [0, 1], { ...CL, easing: Easing.bezier(0.65, 0, 0.35, 1) });
   const travel = interpolate(frame, [SEND, ARRIVE], [0, 1], { ...CL, easing: Easing.inOut(Easing.quad) });
   const near = POPS[0];
-  const pkt = { x: PRIYA.x + (near.x - PRIYA.x) * travel, y: PRIYA.y - 40 + (near.y - (PRIYA.y - 40)) * travel };
+  const pkt = { x: STREAMER.x + (near.x - STREAMER.x) * travel, y: STREAMER.y - 40 + (near.y - (STREAMER.y - 40)) * travel };
   const lines = fadeIn(frame, 60, 14);
   const chosen = frame >= ARRIVE;
 
@@ -38,8 +38,8 @@ export const IngestScene: React.FC = () => {
         {POPS.map((s, i) => (
           <line
             key={i}
-            x1={PRIYA.x}
-            y1={PRIYA.y - 40}
+            x1={STREAMER.x}
+            y1={STREAMER.y - 40}
             x2={s.x}
             y2={s.y}
             stroke={s.near && chosen ? p.accent : p.line}
@@ -94,15 +94,15 @@ export const IngestScene: React.FC = () => {
         POINT OF PRESENCE
       </div>
 
-      {/* Priya + encoder */}
-      <div style={{ position: "absolute", left: PRIYA.x - 130, top: PRIYA.y - 120, ...appear(frame, 0, 30) }}>
+      {/* Yusuf + encoder */}
+      <div style={{ position: "absolute", left: STREAMER.x - 130, top: STREAMER.y - 120, ...appear(frame, 0, 30) }}>
         <VideoFrame w={260} h={146} live style={{ scale: String(1 - 0.45 * squeeze), opacity: 1 - 0.6 * squeeze }} />
       </div>
       <div
         style={{
           position: "absolute",
-          left: PRIYA.x - 110,
-          top: PRIYA.y + 50,
+          left: STREAMER.x - 110,
+          top: STREAMER.y + 50,
           width: 220,
           textAlign: "center",
           padding: "10px 0",
@@ -135,8 +135,8 @@ export const IngestScene: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: (PRIYA.x + near.x) / 2 - 150,
-          top: (PRIYA.y - 40 + near.y) / 2 - 16,
+          left: (STREAMER.x + near.x) / 2 - 150,
+          top: (STREAMER.y - 40 + near.y) / 2 - 16,
           padding: "6px 14px",
           borderRadius: 12,
           backgroundColor: p.stampBg,
@@ -151,10 +151,10 @@ export const IngestScene: React.FC = () => {
       </div>
 
       <Caption from={10} to={SEND} top={1240}>
-        Her encoder <b style={{ color: p.series[1] }}>compresses</b> the video…
+        His encoder <b style={{ color: p.series[1] }}>compresses</b> the video…
       </Caption>
       <Caption from={SEND} to={400} top={1240}>
-        …and sends it to the <b style={{ color: p.accent }}>nearest</b> entry server.
+        …and sends it over RTMP to the <b style={{ color: p.accent }}>nearest</b> entry server.
       </Caption>
 
       <Sfx at={SQUEEZE} src="glitch" volume={0.3} />

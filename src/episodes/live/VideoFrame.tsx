@@ -2,7 +2,7 @@ import React from "react";
 import { usePalette, withAlpha } from "../../palettes";
 import { MONO } from "../../theme";
 
-// Stylised video frame of Priya (head + hoodie), with optional LIVE badge and quality label.
+// Stylised video frame of Yusuf (kufi cap, beard, hoodie), with optional LIVE badge and quality label.
 export const VideoFrame: React.FC<{
   w: number;
   h: number;
@@ -53,16 +53,54 @@ export const VideoFrame: React.FC<{
             backgroundColor: "#F3C9A6",
           }}
         />
-        {/* hair */}
+        {/* hair at the sides */}
         <div
           style={{
             position: "absolute",
-            left: w / 2 - head * 0.58,
-            top: h * 0.15,
-            width: head * 1.16,
-            height: head * 0.62,
-            borderRadius: `${head}px ${head}px ${head * 0.2}px ${head * 0.2}px`,
+            left: w / 2 - head * 0.52,
+            top: h * 0.2 + head * 0.14,
+            width: head * 1.04,
+            height: head * 0.22,
+            borderRadius: head * 0.08,
             backgroundColor: "#2A1B22",
+          }}
+        />
+        {/* kufi (prayer cap) */}
+        <div
+          style={{
+            position: "absolute",
+            left: w / 2 - head * 0.54,
+            top: h * 0.2 - head * 0.12,
+            width: head * 1.08,
+            height: head * 0.42,
+            borderRadius: `${head * 0.54}px ${head * 0.54}px ${head * 0.06}px ${head * 0.06}px`,
+            backgroundColor: "#F4F1EA",
+            backgroundImage: `repeating-linear-gradient(90deg, transparent 0 ${head * 0.09}px, rgba(0,0,0,0.07) ${head * 0.09}px ${head * 0.12}px)`,
+            borderBottom: `${Math.max(2, head * 0.05)}px solid #DCD6C8`,
+          }}
+        />
+        {/* beard */}
+        <div
+          style={{
+            position: "absolute",
+            left: w / 2 - head * 0.47,
+            top: h * 0.2 + head * 0.66,
+            width: head * 0.94,
+            height: head * 0.46,
+            borderRadius: `${head * 0.1}px ${head * 0.1}px ${head * 0.47}px ${head * 0.47}px`,
+            backgroundColor: "#2A1B22",
+          }}
+        />
+        {/* mouth gap in the beard */}
+        <div
+          style={{
+            position: "absolute",
+            left: w / 2 - head * 0.16,
+            top: h * 0.2 + head * 0.78,
+            width: head * 0.32,
+            height: head * 0.1,
+            borderRadius: head * 0.05,
+            backgroundColor: "#F3C9A6",
           }}
         />
       </div>
