@@ -1,5 +1,7 @@
 import { Composition, Folder, Still } from "remotion";
 import { FollowCard } from "./components/FollowCard";
+import { IconStyleBoard } from "./irsa/IconStyles";
+import { IrsaExplainer } from "./irsa/IrsaExplainer";
 import { PaletteCard } from "./components/PaletteCard";
 import { LiveEpisode } from "./episodes/live/LiveEpisode";
 import { CdnScene as LCdn } from "./episodes/live/scenes/CdnScene";
@@ -153,6 +155,11 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="GM-Reroute" component={MReroute} width={1080} height={1920} fps={30} durationInFrames={300} />
         <Composition id="GM-Lesson" component={MLesson} width={1080} height={1920} fps={30} durationInFrames={165} />
         <Composition id="GM-Outro" component={MOutro} width={1080} height={1920} fps={30} durationInFrames={120} />
+      </Folder>
+
+      <Folder name="Explainers">
+        <Composition id="IrsaExplainer" component={IrsaExplainer} width={1920} height={1080} fps={60} durationInFrames={1350} />
+        <Still id="IrsaIconStyles" component={IconStyleBoard} width={1920} height={1080} />
       </Folder>
 
       <Folder name="Branding">

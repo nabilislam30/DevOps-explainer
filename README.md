@@ -56,6 +56,23 @@ public/
   audio/  fonts/
 ```
 
+## Landscape explainers
+
+`src/irsa/IrsaExplainer.tsx`: Kubernetes IRSA (IAM Roles for Service Accounts), 1920×1080 @ 60fps, 1350 frames (22.5s), four `<Sequence>`s:
+
+| Frames | Sequence | File |
+|---|---|---|
+| 0–300 | The Old Way (Static Keys) | `S1OldWay.tsx` |
+| 300–600 | The IRSA Configuration | `S2Config.tsx` |
+| 600–1050 | Dynamic STS Token Exchange | `S3Exchange.tsx` |
+| 1050–1350 | Summary & Cloud Parity | `S4Parity.tsx` |
+
+Space background + cloud-diagram icons: `Tiles.tsx` (K8s-blue heptagon Pod/ServiceAccount, AWS-style S3 / STS / IAM Role / cloud tiles), `Art.tsx` (starfield, key, checks), `style.ts` palette. `IrsaIconStyles` still compares the three icon styles considered (A was chosen). Every entrance uses `spring()` with `{ damping: 12, stiffness: 180 }`.
+
+```bash
+node scripts/render.mjs IrsaExplainer
+```
+
 ## Creator end card
 
 Every episode ends (after CASE CLOSED) with a 3-second follow card: headshot, `@handle`, and a cursor that clicks the name.
