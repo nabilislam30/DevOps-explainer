@@ -9,8 +9,8 @@ import { MiniPod } from "../../autoscale/Cluster";
 import { Card, Chapter, CheckDot, Hl, lerp, Person, slotC, SlotLock, Stopwatch, StoryNode, Sub, Subs, Tag } from "./common";
 
 // 4 · THE PROBLEM (0–720)  more Pods than Nodes → Cluster Autoscaler adds Nodes (minutes) → 1 copy per Node rule
-// 5 · THE FIX     (720–1290) topology spread constraints → Pods share Nodes → no team changed anything
-export const PROBLEM_FRAMES = 1290;
+// 5 · THE FIX     (720–1335) topology spread constraints → Pods share Nodes → no team changed anything
+export const PROBLEM_FRAMES = 1335;
 const S5 = 720;
 
 const NX = [60, 390, 720];
@@ -33,11 +33,11 @@ const CA_AT = 160;
 const SLOW_AT = 478;
 const LOCK_AT = 530;
 const RULE_AT = 575;
-const FLIP = S5 + 22; // 742
-const UNLOCK_AT = S5 + 156; // 876
-const WAVE2 = 950;
-const CLEAR_AT = 1030;
-const TEAMS_AT = 1150;
+const FLIP = S5 + 70; // the answer flips in as "They swapped…" starts
+const UNLOCK_AT = S5 + 201;
+const WAVE2 = 995;
+const CLEAR_AT = 1075;
+const TEAMS_AT = 1195;
 
 type WavePod = { drop: number; bounce?: { n: number; s: number; k: number }; land: { n: number; s: number }; landAt: number };
 const WAVE1: WavePod[] = Array.from({ length: 6 }, (_, k) => ({
@@ -117,10 +117,11 @@ export const ProblemFix: React.FC = () => {
     { from: 150, to: 320, text: <>So new Nodes had to be added. That&apos;s the <Hl>Cluster Autoscaler</Hl>&apos;s job,</> },
     { from: 330, to: 500, text: <>and new machines take <Hl c={p.warn}>minutes, not seconds</Hl>. Their scaling slowed down.</> },
     { from: 510, to: 715, text: <>The reason? A rule allowed only <Hl c={p.danger}>one copy</Hl> of each app per Node.</> },
-    { from: S5 + 8, to: 865, text: <>Their fix: swap that rule for <Hl c={p.safe}>topology spread constraints</Hl>,</> },
-    { from: 875, to: 1010, text: <>so busy services can put <Hl c={p.safe}>several copies</Hl> on one Node.</> },
-    { from: 1020, to: 1145, text: <>Pods <Hl c={p.safe}>share Nodes</Hl> instead of waiting for new ones.</> },
-    { from: 1155, to: 1285, text: <>And no team had to <Hl c={p.safe}>change a thing</Hl>.</> },
+    { from: S5 + 8, to: S5 + 62, text: <>So what was the <Hl c={p.safe}>fix</Hl>?</> },
+    { from: S5 + 68, to: 910, text: <>They swapped that rule for <Hl c={p.safe}>topology spread constraints</Hl>,</> },
+    { from: 920, to: 1055, text: <>so busy services can put <Hl c={p.safe}>several copies</Hl> on one Node.</> },
+    { from: 1065, to: 1190, text: <>Pods <Hl c={p.safe}>share Nodes</Hl> instead of waiting for new ones.</> },
+    { from: 1200, to: 1330, text: <>And no team had to <Hl c={p.safe}>change a thing</Hl>.</> },
   ];
 
   return (

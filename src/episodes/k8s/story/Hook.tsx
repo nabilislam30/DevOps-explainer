@@ -14,7 +14,7 @@ const NAME_AT = 360;
 const SUBS: Sub[] = [
   { from: 12, to: 205, text: <>Black Friday 2026. UK shoppers spent <Hl>£1.3 billion</Hl> online in a single day.</> },
   { from: 215, to: 345, text: <>So how does a big retailer&apos;s website <Hl>keep up</Hl>?</> },
-  { from: 355, to: 474, text: <>Let&apos;s look at a real one: <Hl>John Lewis</Hl>.</> },
+  { from: 355, to: 474, text: <>Let&apos;s look at <Hl>John Lewis</Hl> as an example.</> },
 ];
 
 const Bag: React.FC<{ size: number; color: string }> = ({ size, color }) => (

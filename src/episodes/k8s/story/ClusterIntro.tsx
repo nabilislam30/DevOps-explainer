@@ -9,8 +9,8 @@ import { K8S_BLUE, MiniPod } from "../../autoscale/Cluster";
 import { Chapter, Hl, lerp, SHOP, ShopCard, slotC, StoryNode, Sub, Subs, TinyPod } from "./common";
 
 // 2 · THE SETUP  (0–390)   johnlewis.com → Kubernetes on Google Cloud → Nodes → Pods
-// 3 · SCALING UP (390–810) traffic jumps → Pods multiply → "several hundred Pods"
-export const INTRO_FRAMES = 810;
+// 3 · SCALING UP (390–855) traffic jumps → Pods multiply → "several hundred Pods"
+export const INTRO_FRAMES = 855;
 const S3 = 390;
 
 const FR = { x: 40, y: 640, w: 1000, h: 700 }; // the cluster
@@ -21,18 +21,18 @@ const NODE_CARD = 290;
 
 // Pods multiply in generations (each Pod "splits" into two), then zoom out to hundreds.
 const COUNTS = [3, 6, 12, 24, 48, 300];
-const LT = [0, 440, 490, 580, 625, 665];
+const LT = [0, 440, 490, 580, 625, 690];
 const LD = [0, 26, 26, 26, 26, 44];
 const FIELD = { x: 70, y: 712, w: 940, h: 600 };
 const HPA_AT = 545;
-const HUNDREDS_AT = 705;
+const HUNDREDS_AT = 745;
 
 const SUBS: Sub[] = [
   { from: 8, to: 140, text: <>johnlewis.com runs on <Hl>Kubernetes</Hl>, on Google Cloud.</> },
   { from: 150, to: 385, text: <>Each part of the site runs as <Hl>Pods</Hl> (copies of the app) on machines called <Hl>Nodes</Hl>.</> },
   { from: S3 + 8, to: 530, text: <>When traffic jumps, Kubernetes <Hl>adds Pods</Hl> automatically.</> },
-  { from: 540, to: 640, text: <>That&apos;s the <Hl>Horizontal Pod Autoscaler</Hl>.</> },
-  { from: 650, to: 805, text: <>In John Lewis&apos;s load tests, some services jumped to <Hl>several hundred Pods</Hl>.</> },
+  { from: 540, to: 630, text: <>That&apos;s the <Hl>Horizontal Pod Autoscaler</Hl>.</> },
+  { from: 640, to: 850, text: <>When John Lewis tested their site under <Hl>heavy traffic</Hl>, some services grew to <Hl>several hundred Pods</Hl>.</> },
 ];
 
 const grid = (c: number, i: number) => {

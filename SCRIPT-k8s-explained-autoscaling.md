@@ -1,7 +1,7 @@
 # Kubernetes Explained · Autoscaling: HPA & Cluster Autoscaler
 ### The story: how John Lewis got johnlewis.com ready for traffic spikes
 
-**Format:** 9:16 vertical · **Length:** 1:41 (including the 3.5s follow card) · **Audience:** all levels
+**Format:** 9:16 vertical · **Length:** 1:44 (including the 3.5s follow card) · **Audience:** all levels
 **Style:** one real UK story, told practically. Captions on screen match the narration. There are no quote cards on screen; sources are listed at the bottom (for the description or pinned comment).
 
 ---
@@ -12,33 +12,33 @@
 |---|---|---|---|
 | 1 · The spike | 0:00 | 0:16 | Black Friday 27 Nov 2026 calendar, £1.3bn counter, johnlewis.com and its visitors |
 | 2 · The setup | 0:16 | 0:29 | johnlewis.com runs on a Kubernetes cluster (Google Cloud) · 3 Nodes · 1 Pod each · "Pod / Node" cards |
-| 3 · Scaling up | 0:29 | 0:43 | visitors jump · Pods split 3 → 6 → 12 → 24 → 48 · Horizontal Pod Autoscaler · "Several hundred Pods" |
-| 4 · The problem | 0:43 | 1:07 | new Pods bounce off empty slots · Pending · Cluster Autoscaler adds Nodes (minutes) · "1/4 used" · locks: the one-copy-per-Node rule |
-| 5 · The fix | 1:07 | 1:26 | rule card flips to topology spread constraints · locks open · Pods stack onto existing Nodes · 0 waiting · app teams: no changes |
-| 6 · The lesson | 1:26 | 1:38 | race: Add a Pod (quick) vs Add a Node (minutes) · two takeaways |
-| Follow card | 1:38 | 1:41 | no voice-over |
+| 3 · Scaling up | 0:29 | 0:44 | visitors jump · Pods split 3 → 6 → 12 → 24 → 48 · Horizontal Pod Autoscaler · "Several hundred Pods" |
+| 4 · The problem | 0:44 | 1:08 | new Pods bounce off empty slots · Pending · Cluster Autoscaler adds Nodes (minutes) · "1/4 used" · locks: the one-copy-per-Node rule |
+| 5 · The fix | 1:08 | 1:29 | rule card flips to topology spread constraints · locks open · Pods stack onto existing Nodes · 0 waiting · app teams: no changes |
+| 6 · The lesson | 1:29 | 1:41 | race: Add a Pod (quick) vs Add a Node (minutes) · two takeaways |
+| Follow card | 1:41 | 1:44 | no voice-over |
 
 ---
 
-## Narration (~150 words, relaxed pace)
+## Narration (~155 words, relaxed pace)
 
 **1 · The spike** *(0:00)*
-Black Friday 2026. UK shoppers spent £1.3 billion online in a single day. *(0:07)* So how does a big retailer's website keep up? *(0:12)* Let's look at a real one: John Lewis.
+Black Friday 2026. UK shoppers spent £1.3 billion online in a single day. *(0:07)* So how does a big retailer's website keep up? *(0:12)* Let's look at John Lewis as an example.
 
 **2 · The setup** *(0:16)*
 johnlewis.com runs on Kubernetes, on Google Cloud. *(0:21)* Each part of the site runs as Pods (copies of the app) on machines called Nodes.
 
 **3 · Scaling up** *(0:29)*
-When traffic jumps, Kubernetes adds Pods automatically. *(0:34)* That's the Horizontal Pod Autoscaler. *(0:38)* In John Lewis's load tests, some services jumped to several hundred Pods.
+When traffic jumps, Kubernetes adds Pods automatically. *(0:34)* That's the Horizontal Pod Autoscaler. *(0:37)* When John Lewis tested their site under heavy traffic, some services grew to several hundred Pods.
 
-**4 · The problem** *(0:43)*
-But that was more Pods than they had Nodes. *(0:48)* So new Nodes had to be added. That's the Cluster Autoscaler's job, *(0:54)* and new machines take minutes, not seconds. Their scaling slowed down. *(1:00)* The reason? A rule allowed only one copy of each app per Node.
+**4 · The problem** *(0:44)*
+But that was more Pods than they had Nodes. *(0:49)* So new Nodes had to be added. That's the Cluster Autoscaler's job, *(0:55)* and new machines take minutes, not seconds. Their scaling slowed down. *(1:01)* The reason? A rule allowed only one copy of each app per Node.
 
-**5 · The fix** *(1:07)*
-Their fix: swap that rule for topology spread constraints, *(1:12)* so busy services can put several copies on one Node. *(1:17)* Pods share Nodes instead of waiting for new ones. *(1:21)* And no team had to change a thing.
+**5 · The fix** *(1:08)*
+So what was the fix? *(1:10)* They swapped that rule for topology spread constraints, *(1:15)* so busy services can put several copies on one Node. *(1:20)* Pods share Nodes instead of waiting for new ones. *(1:24)* And no team had to change a thing.
 
-**6 · The lesson** *(1:26)*
-Adding Pods is quick. Adding Nodes takes minutes. *(1:31)* So let your Pods share Nodes, and load test before the big day.
+**6 · The lesson** *(1:29)*
+Adding Pods is quick. Adding Nodes takes minutes. *(1:34)* So let your Pods share Nodes, and load test before the big day.
 
 ---
 
