@@ -1,5 +1,15 @@
 import { Composition, Folder, Still } from "remotion";
 import { PaletteCard } from "./components/PaletteCard";
+import { LiveEpisode } from "./episodes/live/LiveEpisode";
+import { CdnScene as LCdn } from "./episodes/live/scenes/CdnScene";
+import { ChallengeScene as LChallenge } from "./episodes/live/scenes/ChallengeScene";
+import { HookScene as LHook } from "./episodes/live/scenes/HookScene";
+import { IngestScene as LIngest } from "./episodes/live/scenes/IngestScene";
+import { LessonScene as LLesson } from "./episodes/live/scenes/LessonScene";
+import { OutroScene as LOutro } from "./episodes/live/scenes/OutroScene";
+import { PackageScene as LPackage } from "./episodes/live/scenes/PackageScene";
+import { PlayerScene as LPlayer } from "./episodes/live/scenes/PlayerScene";
+import { TranscodeScene as LTranscode } from "./episodes/live/scenes/TranscodeScene";
 import { MapsEpisode } from "./episodes/maps/MapsEpisode";
 import { EtaScene as MEta } from "./episodes/maps/scenes/EtaScene";
 import { HookScene as MHook } from "./episodes/maps/scenes/HookScene";
@@ -82,7 +92,28 @@ export const RemotionRoot: React.FC = () => {
       </Folder>
 
       <Composition
-        id="CaseFile003-Roblox"
+        id="CaseFile003-LiveStreaming"
+        component={LiveEpisode}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1800}
+        defaultProps={{ palette: "liveRed" as const }}
+      />
+      <Folder name="CaseFile003-Scenes">
+        <Composition id="LS-Hook" component={LHook} width={1080} height={1920} fps={30} durationInFrames={150} />
+        <Composition id="LS-Challenge" component={LChallenge} width={1080} height={1920} fps={30} durationInFrames={180} />
+        <Composition id="LS-Ingest" component={LIngest} width={1080} height={1920} fps={30} durationInFrames={255} />
+        <Composition id="LS-Transcode" component={LTranscode} width={1080} height={1920} fps={30} durationInFrames={285} />
+        <Composition id="LS-Package" component={LPackage} width={1080} height={1920} fps={30} durationInFrames={240} />
+        <Composition id="LS-CDN" component={LCdn} width={1080} height={1920} fps={30} durationInFrames={255} />
+        <Composition id="LS-Player" component={LPlayer} width={1080} height={1920} fps={30} durationInFrames={270} />
+        <Composition id="LS-Lesson" component={LLesson} width={1080} height={1920} fps={30} durationInFrames={165} />
+        <Composition id="LS-Outro" component={LOutro} width={1080} height={1920} fps={30} durationInFrames={120} />
+      </Folder>
+
+      <Composition
+        id="Backlog-Roblox"
         component={RobloxEpisode}
         width={1080}
         height={1920}
@@ -90,7 +121,7 @@ export const RemotionRoot: React.FC = () => {
         durationInFrames={1800}
         defaultProps={{ palette: "graphite" as const }}
       />
-      <Folder name="CaseFile003-Scenes">
+      <Folder name="Backlog-Roblox-Scenes">
         <Composition id="RB-Hook" component={RHook} width={1080} height={1920} fps={30} durationInFrames={150} />
         <Composition id="RB-Setup" component={RSetup} width={1080} height={1920} fps={30} durationInFrames={270} />
         <Composition id="RB-Fall" component={RFall} width={1080} height={1920} fps={30} durationInFrames={345} />

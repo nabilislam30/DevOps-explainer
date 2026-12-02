@@ -8,7 +8,7 @@ export const OutroScene: React.FC = () => {
       accent={p.accent}
       next={
         <>
-          The <span style={{ color: "#FF4D5E" }}>73-hour outage</span> that rebuilt Roblox
+          How <span style={{ color: "#FF2D55" }}>live streaming</span> works
         </>
       }
     />

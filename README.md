@@ -46,7 +46,8 @@ src/
   episodes/playstation/
     PlayStationEpisode.tsx      # CASE FILE #002: How PlayStation Network keeps up
     scenes/*.tsx                # Hook, Scale, Before, Containers, PS5, Results, Lesson, Outro
-  episodes/roblox/              # CASE FILE #003: the 73-hour outage that rebuilt Roblox
+  episodes/live/                # CASE FILE #003: live streaming, explained
+  episodes/roblox/              # backlog: the 73-hour outage that rebuilt Roblox (composition "Backlog-Roblox")
   episodes/maps/                # CASE FILE #004: how Google Maps picks your route (CityMap.tsx = reusable map)
 scripts/
   generate-audio.mjs            # synthesizes music + SFX from math (no licensing issues)
@@ -57,7 +58,7 @@ public/
 
 ## Colour palettes
 
-`src/palettes.ts` defines 7 palettes: `midnight` (default), `faceButtons`, `ps5White`, `neonArcade`, `obsidianGold`, `graphite` (Roblox), `mapsNight` (Google Maps).
+`src/palettes.ts` defines 8 palettes: `midnight` (default), `faceButtons`, `ps5White`, `neonArcade`, `obsidianGold`, `graphite` (Roblox), `liveRed` (Live Streaming), `mapsNight` (Google Maps).
 The PlayStation episode takes a `palette` prop: switch it in the Studio props panel, or render with
 
 ```bash
