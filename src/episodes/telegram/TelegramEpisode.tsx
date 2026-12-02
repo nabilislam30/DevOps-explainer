@@ -5,6 +5,9 @@ import { slide } from "@remotion/transitions/slide";
 import { AbsoluteFill, interpolate, staticFile } from "remotion";
 import { Background } from "../../components/Background";
 import { Hud } from "../../components/Hud";
+import { FollowCard } from "../../components/FollowCard";
+import { FOLLOW_FRAMES, FOLLOW_TRANSITION } from "../../brand";
+
 import { CloudChatScene } from "./scenes/CloudChatScene";
 import { CompareScene } from "./scenes/CompareScene";
 import { HookScene } from "./scenes/HookScene";
@@ -59,6 +62,10 @@ export const TelegramEpisode: React.FC = () => {
         <TransitionSeries.Sequence name="Outro" durationInFrames={120}>
           <OutroScene />
         </TransitionSeries.Sequence>
+        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: FOLLOW_TRANSITION })} />
+        <TransitionSeries.Sequence name="Follow" durationInFrames={FOLLOW_FRAMES}>
+          <FollowCard accent="#2AABEE" />
+        </TransitionSeries.Sequence>
       </TransitionSeries>
 
       <Hud caseNo="001" topic="TELEGRAM" accent="#2AABEE" />
@@ -67,7 +74,7 @@ export const TelegramEpisode: React.FC = () => {
         name="Music bed"
         src={staticFile("audio/music.wav")}
         volume={(f) =>
-          interpolate(f, [0, 30, 1740, 1800], [0, 0.32, 0.32, 0], {
+          interpolate(f, [0, 30, 1830, 1890], [0, 0.32, 0.32, 0], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           })

@@ -27,7 +27,7 @@ const serveUrl = await bundle({
 const all = await getCompositions(serveUrl, { browserExecutable });
 const episodes = all
   .map((c) => c.id)
-  .filter((id) => id.startsWith("CaseFile") && (only.length === 0 || only.includes(id)));
+  .filter((id) => (only.length === 0 ? id.startsWith("CaseFile") : only.includes(id)));
 
 if (episodes.length === 0) {
   console.error("No matching episodes. Available:", all.map((c) => c.id).join(", "));

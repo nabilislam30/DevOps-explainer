@@ -1,4 +1,5 @@
 import { Composition, Folder, Still } from "remotion";
+import { FollowCard } from "./components/FollowCard";
 import { PaletteCard } from "./components/PaletteCard";
 import { LiveEpisode } from "./episodes/live/LiveEpisode";
 import { CdnScene as LCdn } from "./episodes/live/scenes/CdnScene";
@@ -59,7 +60,7 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         fps={30}
-        durationInFrames={1800}
+        durationInFrames={1890}
       />
       <Folder name="CaseFile001-Scenes">
         <Composition id="TG-Hook" component={HookScene} width={1080} height={1920} fps={30} durationInFrames={170} />
@@ -78,7 +79,7 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         fps={30}
-        durationInFrames={1800}
+        durationInFrames={1890}
         defaultProps={{ palette: "midnight" as const }}
       />
       <Folder name="CaseFile002-Scenes">
@@ -98,7 +99,7 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         fps={30}
-        durationInFrames={1800}
+        durationInFrames={1890}
         defaultProps={{ palette: "liveRed" as const }}
       />
       <Folder name="CaseFile003-Scenes">
@@ -120,7 +121,7 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         fps={30}
-        durationInFrames={1800}
+        durationInFrames={1890}
         defaultProps={{ palette: "graphite" as const }}
       />
       <Folder name="Backlog-Roblox-Scenes">
@@ -140,7 +141,7 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         fps={30}
-        durationInFrames={1800}
+        durationInFrames={1890}
         defaultProps={{ palette: "mapsNight" as const }}
       />
       <Folder name="CaseFile004-Scenes">
@@ -152,6 +153,10 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="GM-Reroute" component={MReroute} width={1080} height={1920} fps={30} durationInFrames={300} />
         <Composition id="GM-Lesson" component={MLesson} width={1080} height={1920} fps={30} durationInFrames={165} />
         <Composition id="GM-Outro" component={MOutro} width={1080} height={1920} fps={30} durationInFrames={120} />
+      </Folder>
+
+      <Folder name="Branding">
+        <Composition id="FollowCard" component={FollowCard} width={1080} height={1920} fps={30} durationInFrames={105} />
       </Folder>
 
       <Folder name="Palettes">

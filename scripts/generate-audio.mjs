@@ -223,10 +223,26 @@ function notify() {
   writeWav("notify.wav", out);
 }
 
+
+function click() {
+  // mouse click: press + release
+  const d = 0.16;
+  const out = make(d);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    const a = (noise() * 0.6 + Math.sin(TAU * 3200 * t)) * Math.exp(-t * 400);
+    const t2 = Math.max(0, t - 0.07);
+    const b = t > 0.07 ? (noise() * 0.5 + Math.sin(TAU * 2600 * t2)) * Math.exp(-t2 * 450) * 0.6 : 0;
+    out[i] = a + b;
+  }
+  highpass(out, 1200);
+  writeWav("click.wav", out);
+}
+
 // ---------- Music bed ----------
 // 60s, 120 BPM, A minor, tense "investigation" vibe.
 function music() {
-  const d = 61;
+  const d = 66;
   const L = make(d);
   const R = make(d);
   const bpm = 120;
@@ -344,4 +360,5 @@ glitch();
 powerDown();
 notify();
 music();
+click();
 console.log("Done.");

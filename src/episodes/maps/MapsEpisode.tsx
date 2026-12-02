@@ -2,6 +2,9 @@ import { linearTiming, TransitionSeries } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
 import { EpisodeShell } from "../../components/EpisodeShell";
+import { FollowCard } from "../../components/FollowCard";
+import { FOLLOW_FRAMES, FOLLOW_TRANSITION } from "../../brand";
+
 import { PaletteName } from "../../palettes";
 import { EtaScene } from "./scenes/EtaScene";
 import { HookScene } from "./scenes/HookScene";
@@ -49,6 +52,10 @@ export const MapsEpisode: React.FC<{ palette: PaletteName }> = ({ palette }) => 
       <TransitionSeries.Transition presentation={fade()} timing={T()} />
       <TransitionSeries.Sequence name="Outro" durationInFrames={120}>
         <OutroScene />
+      </TransitionSeries.Sequence>
+      <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: FOLLOW_TRANSITION })} />
+      <TransitionSeries.Sequence name="Follow" durationInFrames={FOLLOW_FRAMES}>
+        <FollowCard />
       </TransitionSeries.Sequence>
     </TransitionSeries>
   </EpisodeShell>

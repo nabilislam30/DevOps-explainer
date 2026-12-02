@@ -1,6 +1,6 @@
 import { Audio } from "@remotion/media";
 import React from "react";
-import { AbsoluteFill, interpolate, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, interpolate, Sequence, staticFile, useVideoConfig } from "remotion";
 import { PaletteContext, PaletteName, PALETTES } from "../palettes";
 import { Background } from "./Background";
 import { Hud } from "./Hud";
@@ -13,6 +13,7 @@ export const EpisodeShell: React.FC<{
   children: React.ReactNode;
 }> = ({ palette, caseNo, topic, children }) => {
   const p = PALETTES[palette] ?? PALETTES.midnight;
+  const { durationInFrames } = useVideoConfig();
   return (
     <PaletteContext.Provider value={p}>
       <AbsoluteFill>
@@ -23,7 +24,7 @@ export const EpisodeShell: React.FC<{
           name="Music bed"
           src={staticFile("audio/music.wav")}
           volume={(f) =>
-            interpolate(f, [0, 30, 1740, 1800], [0, 0.32, 0.32, 0], {
+            interpolate(f, [0, 30, durationInFrames - 60, durationInFrames], [0, 0.32, 0.32, 0], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             })

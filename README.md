@@ -56,6 +56,12 @@ public/
   audio/  fonts/
 ```
 
+## Creator end card
+
+Every episode ends (after CASE CLOSED) with a 3-second follow card: headshot, `@handle`, and a cursor that clicks the name.
+Change the handle, photo or tagline in `src/brand.ts` (the photo lives in `public/brand/`).
+Preview it on its own as the `FollowCard` composition. Episodes are 1890 frames (63s) because of it.
+
 ## Colour palettes
 
 `src/palettes.ts` defines 8 palettes: `midnight` (default), `faceButtons`, `ps5White`, `neonArcade`, `obsidianGold`, `graphite` (Roblox), `liveRed` (Live Streaming), `mapsNight` (Google Maps).

@@ -15,6 +15,7 @@ Every episode is a "case file". It opens with a question and closes with a verdi
 | 32–46s | **CONTEXT** | A comparison, numbers or a timeline | Telegram vs WhatsApp vs Signal + 2 red flags |
 | 46–56s | **VERDICT** | ✓ / ✗ summary + one-line takeaway + a tip | "A cloud messenger, not a private one." |
 | 56–60s | **OUTRO** | "CASE CLOSED" stamp + next-case teaser | "Next: How Netflix streams to 300M+ subscribers" |
+| 60–63s | **FOLLOW CARD** | Headshot + @nabilislam, cursor clicks the name → "Following ✓" | Same on every episode |
 
 Rules that keep it watchable:
 - **One idea per scene.** If a scene needs two captions at once, split it.
