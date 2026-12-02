@@ -1,12 +1,14 @@
+import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { usePalette } from "../palettes";
 import { MONO } from "../theme";
 
 // Persistent series chrome: case number, topic, and a progress bar.
-export const Hud: React.FC<{ caseNo: string; topic: string; accent: string }> = ({
+export const Hud: React.FC<{ caseNo: string; topic: string; accent: string; label?: React.ReactNode }> = ({
   caseNo,
   topic,
   accent,
+  label,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -56,9 +58,11 @@ export const Hud: React.FC<{ caseNo: string; topic: string; accent: string }> = 
               opacity: Math.floor(frame / 15) % 2 === 0 ? 1 : 0.25,
             }}
           />
-          <span>
-            CASE FILE <span style={{ color: p.ink, fontWeight: 700 }}>#{caseNo}</span>
-          </span>
+          {label ?? (
+            <span>
+              CASE FILE <span style={{ color: p.ink, fontWeight: 700 }}>#{caseNo}</span>
+            </span>
+          )}
         </div>
         <span style={{ color: accent }}>{topic}</span>
       </div>

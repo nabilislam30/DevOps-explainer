@@ -10,8 +10,9 @@ export const EpisodeShell: React.FC<{
   palette: PaletteName;
   caseNo: string;
   topic: string;
+  label?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ palette, caseNo, topic, children }) => {
+}> = ({ palette, caseNo, topic, label, children }) => {
   const p = PALETTES[palette] ?? PALETTES.midnight;
   const { durationInFrames } = useVideoConfig();
   return (
@@ -19,7 +20,7 @@ export const EpisodeShell: React.FC<{
       <AbsoluteFill>
         <Background />
         {children}
-        <Hud caseNo={caseNo} topic={topic} accent={p.accent} />
+        <Hud caseNo={caseNo} topic={topic} accent={p.accent} label={label} />
         <Audio
           name="Music bed"
           src={staticFile("audio/music.wav")}

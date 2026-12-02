@@ -56,6 +56,15 @@ public/
   audio/  fonts/
 ```
 
+## Kubernetes Explained (teaching series)
+
+`src/episodes/k8s/`: vertical lessons, separate from the case studies. The HUD reads "KUBERNETES EXPLAINED", and each scene is a numbered step with every term defined on screen and Mid-level/Senior callouts.
+- `K8sExplained-01-Autoscaling`: HPA & Cluster Autoscaler (script: `SCRIPT-k8s-explained-autoscaling.md`)
+
+```bash
+node scripts/render.mjs K8sExplained-01-Autoscaling
+```
+
 ## Landscape explainers
 
 `src/irsa/IrsaExplainer.tsx`: Kubernetes IRSA (IAM Roles for Service Accounts), 1920×1080 @ 60fps, 1350 frames (22.5s), four `<Sequence>`s:

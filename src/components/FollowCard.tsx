@@ -26,7 +26,11 @@ const Cursor: React.FC<{ press: number }> = ({ press }) => (
   </svg>
 );
 
-export const FollowCard: React.FC<{ accent?: string }> = ({ accent }) => {
+export const FollowCard: React.FC<{ accent?: string; heading?: string; tagline?: string }> = ({
+  accent,
+  heading = "FOLLOW FOR MORE CASE FILES",
+  tagline = BRAND.tagline,
+}) => {
   const frame = useCurrentFrame();
   const p = usePalette();
   const a = accent ?? p.accent;
@@ -61,7 +65,7 @@ export const FollowCard: React.FC<{ accent?: string }> = ({ accent }) => {
           opacity: fadeIn(frame, 4),
         }}
       >
-        FOLLOW FOR MORE CASE FILES
+        {heading}
       </div>
 
       {/* card */}
@@ -164,7 +168,7 @@ export const FollowCard: React.FC<{ accent?: string }> = ({ accent }) => {
           ...appear(frame, 14, 20),
         }}
       >
-        {BRAND.tagline}
+        {tagline}
       </div>
 
       {/* follow button */}

@@ -242,7 +242,7 @@ function click() {
 // ---------- Music bed ----------
 // 60s, 120 BPM, A minor, tense "investigation" vibe.
 function music() {
-  const d = 66;
+  const d = 140;
   const L = make(d);
   const R = make(d);
   const bpm = 120;
