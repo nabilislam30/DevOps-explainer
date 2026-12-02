@@ -1,5 +1,23 @@
 import { Composition, Folder, Still } from "remotion";
 import { PaletteCard } from "./components/PaletteCard";
+import { MapsEpisode } from "./episodes/maps/MapsEpisode";
+import { EtaScene as MEta } from "./episodes/maps/scenes/EtaScene";
+import { HookScene as MHook } from "./episodes/maps/scenes/HookScene";
+import { LessonScene as MLesson } from "./episodes/maps/scenes/LessonScene";
+import { LocationScene as MLocation } from "./episodes/maps/scenes/LocationScene";
+import { OutroScene as MOutro } from "./episodes/maps/scenes/OutroScene";
+import { RerouteScene as MReroute } from "./episodes/maps/scenes/RerouteScene";
+import { RouteScene as MRoute } from "./episodes/maps/scenes/RouteScene";
+import { TilesScene as MTiles } from "./episodes/maps/scenes/TilesScene";
+import { RobloxEpisode } from "./episodes/roblox/RobloxEpisode";
+import { CellsScene as RCells } from "./episodes/roblox/scenes/CellsScene";
+import { FallScene as RFall } from "./episodes/roblox/scenes/FallScene";
+import { HookScene as RHook } from "./episodes/roblox/scenes/HookScene";
+import { LessonScene as RLesson } from "./episodes/roblox/scenes/LessonScene";
+import { OutroScene as ROutro } from "./episodes/roblox/scenes/OutroScene";
+import { ResultsScene as RResults } from "./episodes/roblox/scenes/ResultsScene";
+import { SetupScene as RSetup } from "./episodes/roblox/scenes/SetupScene";
+import { TestScene as RTest } from "./episodes/roblox/scenes/TestScene";
 import { PlayStationEpisode } from "./episodes/playstation/PlayStationEpisode";
 import { BeforeScene as PSBefore } from "./episodes/playstation/scenes/BeforeScene";
 import { ContainersScene as PSContainers } from "./episodes/playstation/scenes/ContainersScene";
@@ -61,6 +79,46 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="PS-Results" component={PSResults} width={1080} height={1920} fps={30} durationInFrames={290} />
         <Composition id="PS-Lesson" component={PSLesson} width={1080} height={1920} fps={30} durationInFrames={200} />
         <Composition id="PS-Outro" component={PSOutro} width={1080} height={1920} fps={30} durationInFrames={120} />
+      </Folder>
+
+      <Composition
+        id="CaseFile003-Roblox"
+        component={RobloxEpisode}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1800}
+        defaultProps={{ palette: "graphite" as const }}
+      />
+      <Folder name="CaseFile003-Scenes">
+        <Composition id="RB-Hook" component={RHook} width={1080} height={1920} fps={30} durationInFrames={150} />
+        <Composition id="RB-Setup" component={RSetup} width={1080} height={1920} fps={30} durationInFrames={270} />
+        <Composition id="RB-Fall" component={RFall} width={1080} height={1920} fps={30} durationInFrames={345} />
+        <Composition id="RB-Cells" component={RCells} width={1080} height={1920} fps={30} durationInFrames={330} />
+        <Composition id="RB-Test" component={RTest} width={1080} height={1920} fps={30} durationInFrames={270} />
+        <Composition id="RB-Results" component={RResults} width={1080} height={1920} fps={30} durationInFrames={255} />
+        <Composition id="RB-Lesson" component={RLesson} width={1080} height={1920} fps={30} durationInFrames={165} />
+        <Composition id="RB-Outro" component={ROutro} width={1080} height={1920} fps={30} durationInFrames={120} />
+      </Folder>
+
+      <Composition
+        id="CaseFile004-GoogleMaps"
+        component={MapsEpisode}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1800}
+        defaultProps={{ palette: "mapsNight" as const }}
+      />
+      <Folder name="CaseFile004-Scenes">
+        <Composition id="GM-Hook" component={MHook} width={1080} height={1920} fps={30} durationInFrames={150} />
+        <Composition id="GM-Tiles" component={MTiles} width={1080} height={1920} fps={30} durationInFrames={285} />
+        <Composition id="GM-Location" component={MLocation} width={1080} height={1920} fps={30} durationInFrames={270} />
+        <Composition id="GM-Route" component={MRoute} width={1080} height={1920} fps={30} durationInFrames={360} />
+        <Composition id="GM-ETA" component={MEta} width={1080} height={1920} fps={30} durationInFrames={255} />
+        <Composition id="GM-Reroute" component={MReroute} width={1080} height={1920} fps={30} durationInFrames={300} />
+        <Composition id="GM-Lesson" component={MLesson} width={1080} height={1920} fps={30} durationInFrames={165} />
+        <Composition id="GM-Outro" component={MOutro} width={1080} height={1920} fps={30} durationInFrames={120} />
       </Folder>
 
       <Folder name="Palettes">

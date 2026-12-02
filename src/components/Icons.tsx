@@ -125,3 +125,11 @@ export const Gamepad: React.FC<P & { hole?: string }> = ({ size = 64, color = "c
     <circle cx={45} cy={24.5} r={2.8} fill={hole} />
   </svg>
 );
+
+// Map pin centred on its tip at (0,0) when used inside an SVG <g transform>.
+export const PinPath: React.FC<{ color: string; hole: string; scale?: number }> = ({ color, hole, scale = 1 }) => (
+  <g transform={`scale(${scale})`}>
+    <path d="M0,0 L-15,-22 C-26,-38 -16,-58 0,-58 C16,-58 26,-38 15,-22 Z" fill={color} />
+    <circle cx={0} cy={-38} r={8} fill={hole} />
+  </g>
+);

@@ -52,7 +52,21 @@ Four content pillars, alternated so the feed doesn't feel repetitive:
 - **Sources:** AWS case study: aws.amazon.com/solutions/case-studies/sony-interactive-ent-case-study/ (the deployment figures come from here); Sony at CES 2024 (123M MAU in Dec 2023).
 - **To check:** what "PS5 submission system" means exactly on the AWS page. If it's a developer-facing system (game/patch submission), tweak the PS5 scene sub-label and VO line.
 
-### #003 ⚙️ How Netflix streams to 300M+ subscribers
+### #003 💥 The 73-hour outage that rebuilt Roblox ✅ BUILT
+- **Hook:** "October 2021. Roblox goes dark. Not for an hour. For 73 hours."
+- **Story:** Super efficient on paper (one deploy tool, HashiCorp Nomad, $10M+ saved on Windows licences) → one shared directory (Consul) chokes under load (new streaming feature + BoltDB bug) and takes everything down. The monitoring ran on Consul too: "the smoke alarms were wired into the burning building." → the rebuild: **cells** behind "blast walls" (≤1,400 servers each, self-contained, defined as code) → the test: one cell fails, the walls hold, the cell is rebuilt.
+- **Result:** MTTM cut 50% two years in a row; ~145,000 servers (3× in two years); goal 99.99% monthly uptime.
+- **Lesson:** "You can't stop every fire. You can stop it spreading."
+- **Sources:** Roblox post-mortem "Roblox Return to Service 10/28–10/31 2021" (about.roblox.com, Jan 2022); InfoQ "Roblox Builds New Cellular Infrastructure" (Jan 2024); Roblox engineering blog (Dec 2023, Feb 2025); HashiCorp/Roblox Nomad case study.
+- **Dropped from the original notes:** "8 weeks → 8 minutes" deploys (no source found). "99.995% uptime achieved" was changed to the sourced *goal* of 99.99%.
+
+### #004 🧠 How Google Maps picks your route ✅ BUILT
+- **Story device:** Maya is late for a flight. Every step of her trip reveals one part of the system.
+- **Beats:** tiles (pre-made per zoom level, served from a CDN; zoom 21 ≈ 4.4 trillion tiles = 4²¹) → location pings sent in batches, which become live traffic → routing tiles in layers (local → main roads → highways) → ETA service + ranker (filters "avoid tolls") → crash on the highway, ETA jumps, faster route pushed to her phone → she makes her flight.
+- **Lesson:** "Every phone on the road is also a traffic sensor."
+- **Sources:** ByteByteGo "Design Google Maps" (guide + Alex Xu's System Design Interview Vol. 2). This is an interview-style design, not Google's published internals; say "system design" rather than "how Google built it". Maya's times are fictional.
+
+### #005 ⚙️ How Netflix streams to 300M+ subscribers
 - **Hook:** "When you press play, the video doesn't come from the cloud."
 - **Myth:** "Netflix streams everything from AWS." Stamp: **ONLY THE BRAINS**.
 - **Mechanism:** Two planes. The *control plane* (AWS) handles login, browsing, recommendations and choosing a server. The *data plane* is **Open Connect**: Netflix's own cache boxes installed inside ISPs, pre-filled overnight with what your region will watch.
@@ -61,7 +75,7 @@ Four content pillars, alternated so the feed doesn't feel repetitive:
 - **Verdict:** "Netflix doesn't beat the internet. It moves next door to you."
 - **Sources:** openconnect.netflix.com, netflixtechblog.com (per-title encoding, Chaos Monkey), Netflix Q4 2024 letter (301.6M paid memberships).
 
-### #004 🧠 How TikTok knows what you want before you do
+### #006 🧠 How TikTok knows what you want before you do
 - **Hook:** "You never told TikTok what you like. It watched you instead."
 - **Mechanism:** Candidate generation (thousands of videos), then ranking (predict watch time, rewatch, share, follow), then the For You feed. Every swipe is a training signal.
 - **Visual centrepiece:** A video card with live signal meters (watch-time %, rewatch, like, share) that feed into a funnel.
@@ -69,7 +83,7 @@ Four content pillars, alternated so the feed doesn't feel repetitive:
 - **Verdict:** "Your thumb is the algorithm's teacher."
 - **Sources:** TikTok newsroom "How TikTok recommends videos #ForYou" (2020), WSJ "Inside TikTok's Algorithm" (2021), arXiv 2209.07663 (Monolith).
 
-### #005 💥 The day CrowdStrike crashed 8.5 million PCs
+### #007 💥 The day CrowdStrike crashed 8.5 million PCs
 - **Hook:** "One file. 8.5 million blue screens. Planes grounded worldwide."
 - **Mechanism:** On July 19, 2024 a content update (Channel File 291) was pushed to every Falcon sensor. The kernel driver read memory out of bounds, so Windows crashed on boot and kept crashing.
 - **Visual centrepiece:** One file fanning out to a wall of PCs that turn blue in a wave.
@@ -77,7 +91,7 @@ Four content pillars, alternated so the feed doesn't feel repetitive:
 - **Verdict:** "Ship to 1% first. Always."
 - **Sources:** CrowdStrike Preliminary Post-Incident Review & RCA (Aug 2024); Microsoft blog (8.5M devices).
 
-### #006 ⚙️ How WhatsApp served 450M users with 32 engineers
+### #008 ⚙️ How WhatsApp served 450M users with 32 engineers
 - **Hook:** "450 million users. 32 engineers. How?"
 - **Mechanism:** Erlang (built for telecom switches; millions of lightweight processes) on FreeBSD; 2M+ connections on a single server (2012).
 - **Visual centrepiece:** One server box filling up with millions of tiny connection dots.
@@ -85,42 +99,42 @@ Four content pillars, alternated so the feed doesn't feel repetitive:
 - **Verdict:** "Choose boring tech and do one thing well."
 - **Sources:** blog.whatsapp.com "1 million is so 2011" (2012); Wired (2015) on 900M users / 50 engineers.
 
-### #007 ⚙️ How Discord stores trillions of messages
+### #009 ⚙️ How Discord stores trillions of messages
 - **Hook:** "Trillions of messages, and one search still takes milliseconds."
 - **Mechanism:** MongoDB → Cassandra (2017) → ScyllaDB (2022). Rust "data services" combine duplicate requests (request coalescing), so a hot channel hits the DB once, not 10,000 times.
 - **Visual centrepiece:** 10,000 identical arrows merge into one arrow before reaching the database.
 - **Context:** 177 Cassandra nodes became 72 ScyllaDB nodes; p99 read latency dropped from 40–125ms to 15ms.
 - **Sources:** discord.com/blog "How Discord Stores Trillions of Messages" (2023).
 
-### #008 🧠 How Shazam names a song in 3 seconds
+### #010 🧠 How Shazam names a song in 3 seconds
 - **Hook:** "Noisy bar, 3 seconds of audio, exact song. How?"
 - **Mechanism:** Audio → spectrogram → keep only the loudest peaks (a "constellation map") → hash pairs of peaks → look up the hashes and find the song whose hashes line up in time.
 - **Visual centrepiece:** A spectrogram dissolves into stars, the stars connect into constellations, and a match lights up. Very visual.
 - **Sources:** Avery Wang, "An Industrial-Strength Audio Search Algorithm" (ISMIR 2003).
 
-### #009 💥 How Facebook disappeared from the internet for 6 hours
+### #011 💥 How Facebook disappeared from the internet for 6 hours
 - **Hook:** "Oct 4, 2021: Facebook, Instagram and WhatsApp vanished. Even employees' badges stopped working."
 - **Mechanism:** A maintenance command accidentally took down the backbone. Facebook's DNS servers then withdrew their BGP routes, so the rest of the internet "forgot" how to reach Facebook.
 - **Visual centrepiece:** An internet map where the routes to Facebook get erased one by one, leaving an island.
 - **Sources:** engineering.fb.com "More details about the October 4 outage" (2021), Cloudflare blog on the same outage.
 
-### #010 🔐 How your password is (supposed to be) stored
+### #012 🔐 How your password is (supposed to be) stored
 - **Hook:** "In 2012, 6.5 million LinkedIn passwords leaked. Most were cracked within days."
 - **Mechanism:** Plaintext (terrible) → hash (SHA-1, unsalted: rainbow tables) → hash + salt → slow hash (bcrypt / Argon2).
 - **Visual centrepiece:** The same password going through each machine. The attacker's speed meter drops from billions per second to a handful.
 - **Sources:** OWASP Password Storage Cheat Sheet; LinkedIn breach reports (2012, re-surfaced 2016 as 117M).
 
-### #011 ⚙️ How Uber finds you a driver in seconds
+### #013 ⚙️ How Uber finds you a driver in seconds
 - **Mechanism:** The world is tiled into hexagons (H3). You and nearby drivers fall into cells, so the search only checks neighbouring cells, not the whole city. Then supply and demand matching.
 - **Visual centrepiece:** A city map snapping into a glowing hex grid.
 - **Sources:** uber.com/blog "H3: Uber's Hexagonal Hierarchical Spatial Index" (2018).
 
-### #012 ⚙️ How Stripe never charges you twice
+### #014 ⚙️ How Stripe never charges you twice
 - **Hook:** "You hit Pay. The Wi-Fi drops. You hit Pay again. Why aren't you charged twice?"
 - **Mechanism:** Idempotency keys. Each request carries a unique key, and the server remembers the result per key, so a retry gets the same answer.
 - **Sources:** stripe.com/blog "Designing robust and predictable APIs with idempotency" (2017).
 
-### #013 💥 The Equifax breach: 147M people, one missed patch
+### #015 💥 The Equifax breach: 147M people, one missed patch
 - **Mechanism:** An Apache Struts vulnerability (CVE-2017-5638) was patched in March 2017, but Equifax didn't apply the patch. Attackers got in in May and stayed for ~76 days.
 - **Sources:** US GAO report GAO-18-559 (2018); US House Oversight Committee report (2018).
 
@@ -129,13 +143,12 @@ Four content pillars, alternated so the feed doesn't feel repetitive:
 ---
 
 ## 3. Suggested release order
-1. #001 Telegram (security, strong hook) ✅, which teases PlayStation
-2. #002 PlayStation (scale + DevOps) ✅, which teases Netflix
-3. #003 Netflix
-4. #005 CrowdStrike (post-mortem, high drama)
-5. #004 TikTok (algorithm, meta for the platform)
-6. #008 Shazam (most visual)
-7. #006 WhatsApp → #007 Discord → #009 Facebook → #010 Passwords → …
+1. #001 Telegram ✅ → teases PlayStation
+2. #002 PlayStation ✅ → teases Roblox
+3. #003 Roblox ✅ → teases Google Maps
+4. #004 Google Maps ✅ → teases Netflix
+5. #005 Netflix
+6. #007 CrowdStrike → #006 TikTok → #010 Shazam → #008 WhatsApp → #009 Discord → …
 
 Each outro teases the next episode in this list.
 
@@ -191,4 +204,44 @@ Next stop for them: Kubernetes.
 **END** *(0:50–1:00)*
 So here's the lesson. *(beat)* Don't scale the whole machine. Scale the piece that's busy.
 That's how you survive Christmas morning.
-Case closed. Next one's Netflix.
+Case closed. Next one's Roblox.
+
+### #003 The 73-hour outage that rebuilt Roblox (~150 words)
+
+**HOOK** *(0:00–0:05)*
+October 2021. Roblox goes dark.
+Not for an hour. *(beat)* For seventy-three hours.
+
+**BEGINNING** *(0:05–0:13)*
+On paper, Roblox was super efficient. One tool deployed every server, saving over ten million dollars. One directory, Consul, connected everything.
+
+**MIDDLE** *(0:13–0:43)*
+Then a new feature and a database bug hit Consul under heavy load. It choked, and everything fell with it.
+Worse, their monitoring ran on Consul too. The smoke alarms were wired into the burning building.
+So Roblox rebuilt. Not one giant backend, but cells. Small, self-contained, up to fourteen hundred servers each, all defined in code.
+Now when a bad deploy takes out a cell, the walls hold. That cell gets rebuilt. Everyone else keeps playing.
+
+**END** *(0:43–1:00)*
+Their time to fix incidents? Cut in half, two years in a row. Across nearly a hundred and forty-five thousand servers.
+Because you can't stop every fire. *(beat)* But you can stop it spreading.
+Case closed. Next up, Google Maps.
+
+### #004 How Google Maps picks your route (~165 words)
+
+**HOOK** *(0:00–0:05)*
+Maya's flight leaves in an hour. She opens Maps, types "airport"…
+So what happens next?
+
+**BEGINNING** *(0:05–0:22)*
+First, the map. It's not one giant picture. It's tiles, tiny squares, pre-made for every zoom level and served from a CDN close to her.
+Meanwhile, her phone keeps track of where she is and sends it in batches. Millions of phones doing that? That's live traffic.
+
+**MIDDLE** *(0:22–0:51)*
+She taps Go. The roads are stored as routing tiles, in layers: local streets, main roads, highways. Start local, jump to the highway layer, drop back down at the airport.
+An ETA service times each route using live and past traffic. A ranker drops the toll road she said to avoid and picks the best. Thirty-eight minutes. She's fine.
+Then, a crash on the highway. Her ETA jumps to 7:41. She'd miss it.
+But a faster route gets pushed straight to her phone.
+
+**END** *(0:51–1:00)*
+She makes her flight. Because every phone on the road is also a traffic sensor.
+Case closed. Next up, Netflix.

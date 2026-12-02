@@ -10,7 +10,7 @@ See **[CASE_STUDIES.md](./CASE_STUDIES.md)** for the series plan, the 60-second 
 ```bash
 npm install
 npm run dev          # Remotion Studio: preview and tweak every scene
-npm run render       # Node.js render → out/CaseFile001-Telegram.mp4, out/CaseFile002-PlayStation.mp4
+npm run render       # Node.js render → out/CaseFile00N-*.mp4 for every episode
 npm run audio        # (re)generate the music bed + SFX in public/audio
 npm run palettes     # screenshot boards of every colour palette → out/palettes/
 ```
@@ -38,12 +38,16 @@ src/
     SceneHeader.tsx             #   label + title block used by most scenes
     CaseClosed.tsx              #   shared outro (stamp + next-episode teaser)
     anim.ts                     #   fade / rise / pop helpers
+    EpisodeShell.tsx            #   palette + background + HUD + music wrapper, <Sfx> helper
+    Caption.tsx                 #   timed caption
   episodes/telegram/
     TelegramEpisode.tsx         # 8 scenes in a TransitionSeries + HUD + music
     scenes/*.tsx                # Hook, Myth, CloudChats, SecretChats, Compare, RedFlags, Verdict, Outro
   episodes/playstation/
     PlayStationEpisode.tsx      # CASE FILE #002: How PlayStation Network keeps up
     scenes/*.tsx                # Hook, Scale, Before, Containers, PS5, Results, Lesson, Outro
+  episodes/roblox/              # CASE FILE #003: the 73-hour outage that rebuilt Roblox
+  episodes/maps/                # CASE FILE #004: how Google Maps picks your route (CityMap.tsx = reusable map)
 scripts/
   generate-audio.mjs            # synthesizes music + SFX from math (no licensing issues)
   render.mjs                    # Node.js render pipeline (@remotion/bundler + @remotion/renderer)
@@ -53,7 +57,7 @@ public/
 
 ## Colour palettes
 
-`src/palettes.ts` defines 5 palettes: `midnight` (default), `faceButtons`, `ps5White`, `neonArcade`, `obsidianGold`.
+`src/palettes.ts` defines 7 palettes: `midnight` (default), `faceButtons`, `ps5White`, `neonArcade`, `obsidianGold`, `graphite` (Roblox), `mapsNight` (Google Maps).
 The PlayStation episode takes a `palette` prop: switch it in the Studio props panel, or render with
 
 ```bash

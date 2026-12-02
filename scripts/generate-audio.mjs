@@ -184,6 +184,45 @@ function glitch() {
   writeWav("glitch.wav", out);
 }
 
+
+function powerDown() {
+  // descending "power off" sweep with a soft thump at the end
+  const d = 1.3;
+  const out = make(d);
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    const f = 520 * Math.exp(-t * 2.6) + 40;
+    ph += (TAU * f) / SR;
+    const env = Math.min(1, t * 40) * Math.exp(-t * 1.4);
+    out[i] = (Math.sin(ph) + 0.4 * Math.sign(Math.sin(ph * 0.5))) * env * 0.6;
+  }
+  lowpass(out, 2200);
+  writeWav("powerdown.wav", out);
+}
+
+function notify() {
+  // two-tone phone notification
+  const d = 0.6;
+  const out = make(d);
+  const tones = [
+    [0, midi(84)],
+    [0.13, midi(91)],
+  ];
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    let s = 0;
+    for (const [t0, f] of tones) {
+      if (t >= t0) {
+        const tt = t - t0;
+        s += (Math.sin(TAU * f * tt) + 0.25 * Math.sin(TAU * f * 2 * tt)) * Math.exp(-tt * 9);
+      }
+    }
+    out[i] = s;
+  }
+  writeWav("notify.wav", out);
+}
+
 // ---------- Music bed ----------
 // 60s, 120 BPM, A minor, tense "investigation" vibe.
 function music() {
@@ -302,5 +341,7 @@ ding();
 denied();
 lockSnap();
 glitch();
+powerDown();
+notify();
 music();
 console.log("Done.");
