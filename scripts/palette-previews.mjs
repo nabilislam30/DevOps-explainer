@@ -14,16 +14,18 @@ import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
 
 const root = process.cwd();
-const outDir = path.join(root, "out", "palettes");
+const outDir = path.join(root, "out", "palettes", process.argv[2] ?? "CaseFile002-PlayStation");
 const tmpDir = path.join(outDir, "frames");
 fs.mkdirSync(tmpDir, { recursive: true });
 const browserExecutable = process.env.REMOTION_BROWSER || null;
 
-const EPISODE = "CaseFile002-PlayStation";
-const FRAMES = { hook: 125, scale: 360, containers: 800, ps5: 1070, results: 1420 };
-
-// Keep in sync with src/palettes.ts
-const PALETTES = ["midnight", "faceButtons", "ps5White", "neonArcade", "obsidianGold"];
+// Usage: node scripts/palette-previews.mjs [episodeId] [palette,palette,...] [frame,frame,frame,frame,frame]
+const [argEp, argPal, argFrames, argStart] = process.argv.slice(2);
+const START = Number(argStart ?? 1);
+const EPISODE = argEp ?? "CaseFile002-PlayStation";
+const frameList = (argFrames ?? "125,360,800,1070,1420").split(",").map(Number);
+const FRAMES = Object.fromEntries(frameList.map((f, i) => [`f${i + 1}`, f]));
+const PALETTES = (argPal ?? "midnight,faceButtons,ps5White,neonArcade,obsidianGold").split(",");
 
 console.log("Bundling…");
 const serveUrl = await bundle({
@@ -36,10 +38,10 @@ const still = async (id, inputProps, frame, output) => {
   await renderStill({ serveUrl, composition, inputProps, frame, output, scale: 0.5, browserExecutable });
 };
 
-for (const palette of PALETTES) {
+for (const [idx, palette] of PALETTES.entries()) {
   console.log(`▶ ${palette}`);
   const props = { palette };
-  await still("PaletteCard", props, 0, path.join(tmpDir, `${palette}-card.png`));
+  await still("PaletteCard", { palette, n: START + idx }, 0, path.join(tmpDir, `${palette}-card.png`));
   for (const [name, frame] of Object.entries(FRAMES)) {
     await still(EPISODE, props, frame, path.join(tmpDir, `${palette}-${name}.png`));
   }
@@ -51,7 +53,7 @@ const GAP = 14;
 
 // one 3×2 board per palette: [card hook scale] / [containers ps5 results]
 PALETTES.forEach((palette, i) => {
-  const tiles = ["card", "hook", "scale", "containers", "ps5", "results"].map((t) =>
+  const tiles = ["card", ...Object.keys(FRAMES)].map((t) =>
     path.join(tmpDir, `${palette}-${t}.png`),
   );
   const layout = [
@@ -62,13 +64,13 @@ PALETTES.forEach((palette, i) => {
     `w0+${GAP}_h0+${GAP}`,
     `w0+w1+${GAP * 2}_h0+${GAP}`,
   ].join("|");
-  const out = path.join(outDir, `${i + 1}-${palette}.png`);
+  const out = path.join(outDir, `${START + i}-${palette}.png`);
   ff([...tiles.flatMap((t) => ["-i", t]), "-filter_complex", `xstack=inputs=6:layout=${layout}:fill=white`, out]);
   console.log(`✓ ${path.relative(root, out)}`);
 });
 
 // comparison: columns = palettes, rows = card / hook / ps5 / results
-const rows = ["card", "hook", "ps5", "results"];
+const rows = ["card", "f1", "f3", "f4"];
 const inputs = [];
 const layout = [];
 const W = 360;
@@ -82,6 +84,6 @@ rows.forEach((row, r) =>
 const n = rows.length * PALETTES.length;
 const scaled = Array.from({ length: n }, (_, k) => `[${k}]scale=${W}:${H}[s${k}]`).join(";");
 const labels = Array.from({ length: n }, (_, k) => `[s${k}]`).join("");
-const compare = path.join(outDir, "compare-all.png");
+const compare = path.join(outDir, `compare-${START}-${START + PALETTES.length - 1}.png`);
 ff([...inputs, "-filter_complex", `${scaled};${labels}xstack=inputs=${n}:layout=${layout.join("|")}:fill=white`, compare]);
 console.log(`✓ ${path.relative(root, compare)}`);

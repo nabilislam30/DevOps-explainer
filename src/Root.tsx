@@ -1,5 +1,6 @@
 import { Composition, Folder, Still } from "remotion";
 import { FollowCard } from "./components/FollowCard";
+import { AutoscaleEpisode } from "./episodes/autoscale/AutoscaleEpisode";
 import { IconStyleBoard } from "./irsa/IconStyles";
 import { IrsaExplainer } from "./irsa/IrsaExplainer";
 import { PaletteCard } from "./components/PaletteCard";
@@ -116,6 +117,16 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="LS-Lesson" component={LLesson} width={1080} height={1920} fps={30} durationInFrames={150} />
         <Composition id="LS-Outro" component={LOutro} width={1080} height={1920} fps={30} durationInFrames={120} />
       </Folder>
+
+      <Composition
+        id="CaseFile005-Autoscaling"
+        component={AutoscaleEpisode}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1890}
+        defaultProps={{ palette: "royalIndigo" as const }}
+      />
 
       <Composition
         id="Backlog-Roblox"

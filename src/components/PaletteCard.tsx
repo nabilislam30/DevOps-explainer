@@ -5,9 +5,9 @@ import { DISPLAY, MONO } from "../theme";
 import { Background } from "./Background";
 
 // A 1080×1920 swatch card describing one palette (rendered as a still).
-export const PaletteCard: React.FC<{ palette: PaletteName }> = ({ palette }) => {
+export const PaletteCard: React.FC<{ palette: PaletteName; n?: number }> = ({ palette, n: num }) => {
   const p = PALETTES[palette] ?? PALETTES.midnight;
-  const n = PALETTE_NAMES.indexOf(palette) + 1;
+  const n = num ?? PALETTE_NAMES.indexOf(palette) + 1;
   const swatches: { role: string; hex: string }[] = [
     { role: "Background", hex: p.bg },
     { role: "Cards", hex: p.panel },

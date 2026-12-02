@@ -67,7 +67,13 @@ Four content pillars, alternated so the feed doesn't feel repetitive:
 - **Lesson:** "Every phone on the road is also a traffic sensor."
 - **Sources:** ByteByteGo "Design Google Maps" (guide + Alex Xu's System Design Interview Vol. 2). This is an interview-style design, not Google's published internals; say "system design" rather than "how Google built it". Maya's times are fictional.
 
-### #005 ⚙️ How Netflix streams to 300M+ subscribers
+### #005 🛒 Black Friday vs. Kubernetes: HPA + Cluster Autoscaler ✅ BUILT
+- **Story device:** Nova Kicks (fictional) on Black Friday at 12:01 PM. Real stats as backdrop: $13.1B US online spend (Adobe), $6.8M/min Shopify merchant peak at 12:01 PM EST (Shopify press release).
+- **Beats:** 2 Pods / 2 nodes → HPA scales 2 → 4 → 8 using the real formula (`ceil(2 × 90% ÷ 50%) = 4`) every 15s → 2 Pods stuck **Pending** (`0/2 nodes available: insufficient cpu`) → Cluster Autoscaler sees them (every 10s), adds a node from the node group (3–4 min on GCE) → real `kubectl` commands and output → midnight: HPA waits 5 min, scales back; CA removes the under-50% node after 10 min → lesson: autoscaling takes minutes, so Shopify starts BFCM prep in March.
+- **Fact sheet:** `FACTS-005-autoscaling.md` maps every on-screen claim, command and output to its source.
+- **Palette:** `royalIndigo` (deep indigo + periwinkle; chosen from 10 options, no yellow/gold).
+
+### #006 ⚙️ How Netflix streams to 300M+ subscribers
 - **Hook:** "When you press play, the video doesn't come from the cloud."
 - **Myth:** "Netflix streams everything from AWS." Stamp: **ONLY THE BRAINS**.
 - **Mechanism:** Two planes. The *control plane* (AWS) handles login, browsing, recommendations and choosing a server. The *data plane* is **Open Connect**: Netflix's own cache boxes installed inside ISPs, pre-filled overnight with what your region will watch.
@@ -76,7 +82,7 @@ Four content pillars, alternated so the feed doesn't feel repetitive:
 - **Verdict:** "Netflix doesn't beat the internet. It moves next door to you."
 - **Sources:** openconnect.netflix.com, netflixtechblog.com (per-title encoding, Chaos Monkey), Netflix Q4 2024 letter (301.6M paid memberships).
 
-### #006 🧠 How TikTok knows what you want before you do
+### #007 🧠 How TikTok knows what you want before you do
 - **Hook:** "You never told TikTok what you like. It watched you instead."
 - **Mechanism:** Candidate generation (thousands of videos), then ranking (predict watch time, rewatch, share, follow), then the For You feed. Every swipe is a training signal.
 - **Visual centrepiece:** A video card with live signal meters (watch-time %, rewatch, like, share) that feed into a funnel.
@@ -84,7 +90,7 @@ Four content pillars, alternated so the feed doesn't feel repetitive:
 - **Verdict:** "Your thumb is the algorithm's teacher."
 - **Sources:** TikTok newsroom "How TikTok recommends videos #ForYou" (2020), WSJ "Inside TikTok's Algorithm" (2021), arXiv 2209.07663 (Monolith).
 
-### #007 💥 The day CrowdStrike crashed 8.5 million PCs
+### #008 💥 The day CrowdStrike crashed 8.5 million PCs
 - **Hook:** "One file. 8.5 million blue screens. Planes grounded worldwide."
 - **Mechanism:** On July 19, 2024 a content update (Channel File 291) was pushed to every Falcon sensor. The kernel driver read memory out of bounds, so Windows crashed on boot and kept crashing.
 - **Visual centrepiece:** One file fanning out to a wall of PCs that turn blue in a wave.
@@ -92,7 +98,7 @@ Four content pillars, alternated so the feed doesn't feel repetitive:
 - **Verdict:** "Ship to 1% first. Always."
 - **Sources:** CrowdStrike Preliminary Post-Incident Review & RCA (Aug 2024); Microsoft blog (8.5M devices).
 
-### #008 ⚙️ How WhatsApp served 450M users with 32 engineers
+### #009 ⚙️ How WhatsApp served 450M users with 32 engineers
 - **Hook:** "450 million users. 32 engineers. How?"
 - **Mechanism:** Erlang (built for telecom switches; millions of lightweight processes) on FreeBSD; 2M+ connections on a single server (2012).
 - **Visual centrepiece:** One server box filling up with millions of tiny connection dots.
@@ -100,42 +106,42 @@ Four content pillars, alternated so the feed doesn't feel repetitive:
 - **Verdict:** "Choose boring tech and do one thing well."
 - **Sources:** blog.whatsapp.com "1 million is so 2011" (2012); Wired (2015) on 900M users / 50 engineers.
 
-### #009 ⚙️ How Discord stores trillions of messages
+### #010 ⚙️ How Discord stores trillions of messages
 - **Hook:** "Trillions of messages, and one search still takes milliseconds."
 - **Mechanism:** MongoDB → Cassandra (2017) → ScyllaDB (2022). Rust "data services" combine duplicate requests (request coalescing), so a hot channel hits the DB once, not 10,000 times.
 - **Visual centrepiece:** 10,000 identical arrows merge into one arrow before reaching the database.
 - **Context:** 177 Cassandra nodes became 72 ScyllaDB nodes; p99 read latency dropped from 40–125ms to 15ms.
 - **Sources:** discord.com/blog "How Discord Stores Trillions of Messages" (2023).
 
-### #010 🧠 How Shazam names a song in 3 seconds
+### #011 🧠 How Shazam names a song in 3 seconds
 - **Hook:** "Noisy bar, 3 seconds of audio, exact song. How?"
 - **Mechanism:** Audio → spectrogram → keep only the loudest peaks (a "constellation map") → hash pairs of peaks → look up the hashes and find the song whose hashes line up in time.
 - **Visual centrepiece:** A spectrogram dissolves into stars, the stars connect into constellations, and a match lights up. Very visual.
 - **Sources:** Avery Wang, "An Industrial-Strength Audio Search Algorithm" (ISMIR 2003).
 
-### #011 💥 How Facebook disappeared from the internet for 6 hours
+### #012 💥 How Facebook disappeared from the internet for 6 hours
 - **Hook:** "Oct 4, 2021: Facebook, Instagram and WhatsApp vanished. Even employees' badges stopped working."
 - **Mechanism:** A maintenance command accidentally took down the backbone. Facebook's DNS servers then withdrew their BGP routes, so the rest of the internet "forgot" how to reach Facebook.
 - **Visual centrepiece:** An internet map where the routes to Facebook get erased one by one, leaving an island.
 - **Sources:** engineering.fb.com "More details about the October 4 outage" (2021), Cloudflare blog on the same outage.
 
-### #012 🔐 How your password is (supposed to be) stored
+### #013 🔐 How your password is (supposed to be) stored
 - **Hook:** "In 2012, 6.5 million LinkedIn passwords leaked. Most were cracked within days."
 - **Mechanism:** Plaintext (terrible) → hash (SHA-1, unsalted: rainbow tables) → hash + salt → slow hash (bcrypt / Argon2).
 - **Visual centrepiece:** The same password going through each machine. The attacker's speed meter drops from billions per second to a handful.
 - **Sources:** OWASP Password Storage Cheat Sheet; LinkedIn breach reports (2012, re-surfaced 2016 as 117M).
 
-### #013 ⚙️ How Uber finds you a driver in seconds
+### #014 ⚙️ How Uber finds you a driver in seconds
 - **Mechanism:** The world is tiled into hexagons (H3). You and nearby drivers fall into cells, so the search only checks neighbouring cells, not the whole city. Then supply and demand matching.
 - **Visual centrepiece:** A city map snapping into a glowing hex grid.
 - **Sources:** uber.com/blog "H3: Uber's Hexagonal Hierarchical Spatial Index" (2018).
 
-### #014 ⚙️ How Stripe never charges you twice
+### #015 ⚙️ How Stripe never charges you twice
 - **Hook:** "You hit Pay. The Wi-Fi drops. You hit Pay again. Why aren't you charged twice?"
 - **Mechanism:** Idempotency keys. Each request carries a unique key, and the server remembers the result per key, so a retry gets the same answer.
 - **Sources:** stripe.com/blog "Designing robust and predictable APIs with idempotency" (2017).
 
-### #015 💥 The Equifax breach: 147M people, one missed patch
+### #016 💥 The Equifax breach: 147M people, one missed patch
 - **Mechanism:** An Apache Struts vulnerability (CVE-2017-5638) was patched in March 2017, but Equifax didn't apply the patch. Attackers got in in May and stayed for ~76 days.
 - **Sources:** US GAO report GAO-18-559 (2018); US House Oversight Committee report (2018).
 
@@ -161,9 +167,10 @@ Video: `out/backlog/Roblox.mp4` · composition `Backlog-Roblox` (not rendered by
 1. #001 Telegram ✅ → teases PlayStation
 2. #002 PlayStation ✅ → teases Live Streaming
 3. #003 Live Streaming ✅ → teases Google Maps
-4. #004 Google Maps ✅ → teases Netflix
-5. #005 Netflix
-6. #007 CrowdStrike → #006 TikTok → #010 Shazam → #008 WhatsApp → #009 Discord → …
+4. #004 Google Maps ✅ → teases Black Friday vs. Kubernetes
+5. #005 Black Friday vs. Kubernetes ✅ → teases Netflix
+6. #006 Netflix
+7. #008 CrowdStrike → #007 TikTok → #011 Shazam → #009 WhatsApp → #010 Discord → …
 
 Each outro teases the next episode in this list.
 
@@ -260,7 +267,28 @@ But a faster route gets pushed straight to her phone.
 
 **END** *(0:51–1:00)*
 She makes her flight. Because every phone on the road is also a traffic sensor.
+Case closed. Next up: Black Friday versus Kubernetes.
+
+### #005 Black Friday vs. Kubernetes (~165 words)
+
+**HOOK** *(0:00–0:05)*
+Black Friday 2026. Thirteen point one billion dollars spent online in the US. In one day.
+
+**BEGINNING** *(0:05–0:19)*
+Meet Nova Kicks. Two Pods, two nodes, all calm. Then it's 12:01.
+Traffic explodes. CPU blows past the fifty percent target. Every fifteen seconds, the Horizontal Pod Autoscaler does the maths and adds Pods. Two, four, eight.
+
+**MIDDLE** *(0:19–0:44)*
+But two of them get stuck. Pending. There's no room left on the nodes. HPA can add Pods. It can't add room.
+That's the Cluster Autoscaler's cue. Every ten seconds it looks for Pending Pods, then asks the cloud for another node. A few minutes later, they're running.
+In your terminal, it's one command. kubectl autoscale, CPU fifty percent, min two, max twenty. Then watch it work.
+
+**END** *(0:44–1:00)*
+At midnight it runs in reverse. HPA waits five minutes, scales back to two. The spare node goes ten minutes later.
+HPA adds Pods. Cluster Autoscaler adds machines. *(beat)* But it takes minutes. So Shopify starts preparing in March.
 Case closed. Next up, Netflix.
+
+*(Say "kubectl" as "cube control" or "cube C-T-L", whichever your audience uses.)*
 
 ### 🗄 Backlog: The 73-hour outage that rebuilt Roblox (~150 words)
 
