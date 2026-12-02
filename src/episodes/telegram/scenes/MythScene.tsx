@@ -106,7 +106,7 @@ export const MythScene: React.FC = () => {
         <Audio src={staticFile("audio/tick.wav")} volume={0.6} />
       </Sequence>
       <Sequence from={61} durationInFrames={20} layout="none">
-        <Audio src={staticFile("audio/stamp.wav")} volume={1} />
+        <Audio src={staticFile("audio/stamp.wav")} volume={0.6} />
       </Sequence>
     </AbsoluteFill>
   );

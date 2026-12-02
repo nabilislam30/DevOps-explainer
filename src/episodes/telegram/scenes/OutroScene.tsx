@@ -85,7 +85,7 @@ export const OutroScene: React.FC = () => {
       </Interactive.Div>
 
       <Sequence from={15} durationInFrames={20} layout="none">
-        <Audio src={staticFile("audio/stamp.wav")} volume={1} />
+        <Audio src={staticFile("audio/stamp.wav")} volume={0.6} />
       </Sequence>
     </AbsoluteFill>
   );

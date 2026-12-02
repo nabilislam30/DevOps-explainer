@@ -147,7 +147,7 @@ export const HookScene: React.FC = () => {
         <Audio src={staticFile("audio/whoosh.wav")} volume={0.5} />
       </Sequence>
       <Sequence from={91} durationInFrames={50} layout="none">
-        <Audio src={staticFile("audio/boom.wav")} volume={0.9} />
+        <Audio src={staticFile("audio/boom.wav")} volume={0.65} />
       </Sequence>
     </AbsoluteFill>
   );
