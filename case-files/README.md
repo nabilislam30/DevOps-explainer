@@ -20,7 +20,7 @@
 #006–#015 are planned in `CASE_STUDIES.md`: TikTok, CrowdStrike, WhatsApp, Discord, Shazam, Facebook outage, password storage, Uber, Stripe, Equifax.
 
 **Remotion Studio:** compositions `CaseFile001-Telegram` … `CaseFile004-GoogleMaps` and `Backlog-Roblox`, each with a `…-Scenes` folder for previewing scenes one at a time.
-**Videos:** `out/CaseFile00X-*.mp4`; Roblox is in `out/backlog/`. Videos aren't stored in git, so re-render them with the command below.
+**Videos:** the finished videos are stored in the repo under `videos/case-files/` (Roblox is in `backlog/`). Fresh renders go to `out/`.
 
 Render every case file:
 ```bash

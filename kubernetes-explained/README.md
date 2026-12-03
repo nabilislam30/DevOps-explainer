@@ -55,7 +55,8 @@ Notes for each episode:
 | · Shared Pod icon (`MiniPod`, `K8S_BLUE`) | `src/episodes/k8s/shared/Cluster.tsx` |
 | · Retired versions | `src/episodes/k8s/retired/` (`autoscaling-v1/` = 2:00 step-by-step version, `casefile005/` = the first attempt as a case study) |
 | Remotion Studio | folder **Kubernetes-Explained**: `K8sExplained-01-Autoscaling`, `K8sExplained-02-IRSA`, `K8sExplained-02-IRSA-IconStyles`, plus the subfolder **Kubernetes-Explained-Retired** |
-| Rendered videos | `out/kubernetes-explained/` (old versions in `retired/`, palette boards in `palettes/`) |
+| Finished videos (in the repo) | `videos/kubernetes-explained/` |
+| Fresh renders | `out/kubernetes-explained/` (old versions in `retired/`, palette boards in `palettes/`) |
 | Scripts and facts | this folder: `kubernetes-explained/` |
 
 ### Render
