@@ -56,6 +56,13 @@ public/
   audio/  fonts/
 ```
 
+## Two series
+
+| Series | What | Hub |
+|---|---|---|
+| **CASE FILES** | Real-life tech case studies, 60s vertical shorts | [`case-files/README.md`](case-files/README.md) (plus `CASE_STUDIES.md` for the slate and scripts) |
+| **Kubernetes Explained** | Teaching series. Every lesson is a real-life case study, like #01 John Lewis | [`kubernetes-explained/README.md`](kubernetes-explained/README.md) |
+
 ## Kubernetes Explained (teaching series)
 
 Everything Kubernetes has its own section, separate from the case studies:

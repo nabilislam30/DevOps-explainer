@@ -20,5 +20,8 @@ Every entrance uses `spring()` with `{ damping: 12, stiffness: 180 }`.
 - Feedback: *"not a fan of the imaging especially the pods and aws."* Three icon styles were compared (`K8sExplained-02-IRSA-IconStyles`, saved as `out/kubernetes-explained/K8sExplained-02-IRSA-IconStyles.png`), and you chose **style A: cloud-diagram tiles**. That means Kubernetes-blue heptagon Pods and ServiceAccounts, and AWS-style S3, STS, IAM Role and cloud tiles (`Tiles.tsx`).
 - The same Pod icon is reused across the series (`src/episodes/k8s/shared/Cluster.tsx`).
 
-## Not done yet (if you want it to match #01)
-- A 9:16 vertical cut, the Royal Indigo palette, a voice-over script with sources, captions, and the follow card at the end.
+## Next: rework it like #01 (John Lewis)
+You want every Kubernetes lesson to follow the John Lewis approach. For IRSA that means:
+1. **Find a real-life case study** where static cloud keys in Kubernetes caused a problem, or where a company moved to IRSA or Workload Identity. Use a UK company where possible, taken from its own engineering blog, a case study or a conference talk, and verify every fact.
+2. **Write the story script** for approval before animating. Use the same shape as #01: the setup, the problem, what caused it, the fix, the lesson. It must sound human and carry no quote cards.
+3. **Rebuild it** as 9:16, Royal Indigo, at most 2 minutes, with captions matching the narration and the follow card. The existing scenes (static key leak, ServiceAccount YAML, OIDC → STS → temporary credentials, cloud parity) can be reused as the animation for the "how it works" and "the fix" parts.

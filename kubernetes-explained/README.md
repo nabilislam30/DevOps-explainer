@@ -10,7 +10,7 @@ This series is **separate from CASE FILES**: it is a teaching series, not case s
 | # | Lesson | Format | Length | Status | Video |
 |---|---|---|---|---|---|
 | 01 | **Autoscaling: HPA & Cluster Autoscaler**, told through John Lewis getting ready for traffic spikes | 9:16 · 1080×1920 · 30fps · Royal Indigo | 1:44 | ✅ Final | `out/kubernetes-explained/K8sExplained-01-Autoscaling.mp4` |
-| 02 | **IRSA: IAM Roles for Service Accounts** (static keys → OIDC trust → STS temporary credentials → cloud parity) | 16:9 · 1920×1080 · 60fps · space navy | 0:22.5 | ✅ Built (no voice-over or follow card yet) | `out/kubernetes-explained/K8sExplained-02-IRSA.mp4` |
+| 02 | **IRSA: IAM Roles for Service Accounts** (static keys → OIDC trust → STS temporary credentials → cloud parity) | 16:9 · 1920×1080 · 60fps · space navy | 0:22.5 | ⚠️ Needs rework into a real-life case study like #01 (see BRIEF) | `out/kubernetes-explained/K8sExplained-02-IRSA.mp4` |
 
 Notes for each episode:
 - **01 Autoscaling:** [`01-autoscaling/SCRIPT.md`](01-autoscaling/SCRIPT.md) holds the voice-over script, timings and sources. [`01-autoscaling/FACTS-earlier-versions.md`](01-autoscaling/FACTS-earlier-versions.md) is the verified fact sheet from the earlier versions.
@@ -21,7 +21,13 @@ Notes for each episode:
 ## Series rules (from your feedback)
 
 **Story and script**
-- **Practical, not theoretical.** Each lesson is one real-world story, a real example that shows why the concept matters. No glossary lectures and no formulas for their own sake.
+- **Every lesson is a real-life case study, like #01 John Lewis.** The shape is:
+  - a real company and the real problem it hit;
+  - what caused it, in Kubernetes terms;
+  - how they fixed it;
+  - the lesson for the viewer.
+  The story should come from the company's own engineering blog, case study or conference talk.
+- **Practical, not theoretical.** Teach the concept through the story. No glossary lectures and no formulas for their own sake.
 - **Real examples are UK ones** where possible, using current events. For example, Black Friday is **2026**, not older years.
 - **Every fact is sourced** from official docs, engineering blogs or reputable articles. That covers commands, terms and numbers. Nothing is AI-made, and any unverified number is left out.
 - **No quotations on screen.** There are no blog or company quote cards. Sources go in the script document, for the description or a pinned comment.
