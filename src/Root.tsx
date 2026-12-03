@@ -1,7 +1,5 @@
 import { Composition, Folder, Still } from "remotion";
 import { FollowCard } from "./components/FollowCard";
-import { AutoscaleEpisode } from "./episodes/k8s/retired/casefile005/AutoscaleEpisode";
-import { AutoscalingLesson } from "./episodes/k8s/retired/autoscaling-v1/AutoscalingLesson";
 import { AutoscalingStory, STORY_FRAMES } from "./episodes/k8s/ep01-autoscaling/AutoscalingStory";
 import { IconStyleBoard } from "./episodes/k8s/ep02-irsa/IconStyles";
 import { IrsaExplainer } from "./episodes/k8s/ep02-irsa/IrsaExplainer";
@@ -163,7 +161,6 @@ export const RemotionRoot: React.FC = () => {
       </Folder>
 
 
-      {/* ---------- Kubernetes Explained (teaching series): everything Kubernetes lives here ---------- */}
       <Folder name="Kubernetes-Explained">
         <Composition
           id="K8sExplained-01-Autoscaling"
@@ -176,26 +173,6 @@ export const RemotionRoot: React.FC = () => {
         />
         <Composition id="K8sExplained-02-IRSA" component={IrsaExplainer} width={1920} height={1080} fps={60} durationInFrames={1350} />
         <Still id="K8sExplained-02-IRSA-IconStyles" component={IconStyleBoard} width={1920} height={1080} />
-        <Folder name="Kubernetes-Explained-Retired">
-          <Composition
-            id="Retired-K8sExplained-01-v1"
-            component={AutoscalingLesson}
-            width={1080}
-            height={1920}
-            fps={30}
-            durationInFrames={3600}
-            defaultProps={{ palette: "royalIndigo" as const }}
-          />
-          <Composition
-            id="Retired-CaseFile005-Autoscaling"
-            component={AutoscaleEpisode}
-            width={1080}
-            height={1920}
-            fps={30}
-            durationInFrames={1890}
-            defaultProps={{ palette: "royalIndigo" as const }}
-          />
-        </Folder>
       </Folder>
 
       <Folder name="Branding">

@@ -4,7 +4,7 @@
 //   node scripts/render.mjs CaseFile001-Telegram    → renders one
 //
 // Output: out/<composition-id>.mp4 (H.264, ready for TikTok / Reels / Shorts)
-//         Kubernetes Explained lessons go to out/kubernetes-explained/ (retired ones to …/retired/)
+//         Kubernetes Explained lessons go to out/kubernetes-explained/
 //   node scripts/render.mjs k8s                     → renders every Kubernetes Explained lesson
 //
 // Set REMOTION_BROWSER=/path/to/chrome-headless-shell to use a local browser
@@ -19,12 +19,7 @@ const root = process.cwd();
 const browserExecutable = process.env.REMOTION_BROWSER || null;
 const args = process.argv.slice(2);
 const K8S = (id) => id.startsWith("K8sExplained-") && !id.endsWith("IconStyles");
-const outFor = (id) =>
-  id.startsWith("K8sExplained-")
-    ? path.join("out", "kubernetes-explained")
-    : id.startsWith("Retired-K8s") || id === "Retired-CaseFile005-Autoscaling"
-      ? path.join("out", "kubernetes-explained", "retired")
-      : "out";
+const outFor = (id) => (id.startsWith("K8sExplained-") ? path.join("out", "kubernetes-explained") : "out");
 
 console.log("Bundling…");
 const serveUrl = await bundle({
