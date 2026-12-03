@@ -1,37 +1,35 @@
 # DevOps Explainer
 
-Short animated videos about real tech, made with Remotion.
+Animated explainers on system design, Kubernetes and the core AWS and Azure services. I take a real system or a real incident and animate how it works, step by step, so you can see the moving parts rather than read about them.
 
-## Videos
+Built in code with Remotion, React and TypeScript. Facts come from the companies' own engineering blogs, post-mortems and official docs.
 
-**Case Files:** real tech stories in about a minute.
-1. Is Telegram actually secure?
-2. How PlayStation Network keeps up
-3. Live streaming, explained
-4. How Google Maps picks your route
-5. The outage that rebuilt Roblox
+## System design
 
-**Kubernetes Explained:** Kubernetes lessons told through real stories.
-1. Autoscaling: how John Lewis handles traffic spikes
-2. IRSA: IAM Roles for Service Accounts (to be redone in the John Lewis style)
+| Video | Covers |
+|---|---|
+| [Is Telegram actually secure?](videos/case-files/CaseFile001-Telegram.mp4) | Client-server vs end-to-end encryption, and Telegram's MTProto protocol |
+| [How PlayStation Network keeps up](videos/case-files/CaseFile002-PlayStation.mp4) | Sony's move from EC2 to containers on Amazon ECS, with DynamoDB, SQS and Kinesis |
+| [Live streaming, explained](videos/case-files/CaseFile003-LiveStreaming.mp4) | Encoding, RTMP ingest, transcoding, HLS and DASH, and CDN delivery |
+| [How Google Maps picks your route](videos/case-files/CaseFile004-GoogleMaps.mp4) | Map tiles, location updates, routing and ETAs |
+| [The outage that rebuilt Roblox](videos/case-files/CaseFile005-Roblox.mp4) | How one overloaded Consul cluster took Roblox offline for 73 hours |
 
-The finished videos are in `videos/`.
+## Kubernetes
 
-## How the videos are made
-- Each one tells a real story, with facts checked against real sources.
-- Simple enough for anyone to follow.
-- I record the voice-over and the animation is synced to it.
-- Every video ends with my follow card (@nabilislam).
+| Video | Covers |
+|---|---|
+| [Autoscaling at John Lewis](videos/kubernetes-explained/K8sExplained-01-Autoscaling.mp4) | Horizontal Pod Autoscaler, Cluster Autoscaler and topology spread constraints |
+| [IRSA](videos/kubernetes-explained/K8sExplained-02-IRSA.mp4) | Giving pods access to AWS through IAM roles instead of static keys |
 
-## Editing a video
-Preview in the browser:
+## Running it locally
+
 ```bash
 npm install
 npm run dev
 ```
-Render a video into `out/`:
-```bash
-node scripts/render.mjs K8sExplained-01-Autoscaling
-```
 
-Each video's code lives in its own folder in `src/episodes/`.
+That opens Remotion Studio, where you can preview every video. To render one to `out/`:
+
+```bash
+node scripts/render.mjs CaseFile001-Telegram
+```
