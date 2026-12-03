@@ -1,6 +1,6 @@
 # DevOps Explainer
 
-Short animated videos explaining system design, Kubernetes and AWS and Azure services, using real companies and real outages as examples.
+Short animated videos explaining system design, Kubernetes and AWS and Azure services.
 
 Made with Remotion (React and TypeScript).
 
