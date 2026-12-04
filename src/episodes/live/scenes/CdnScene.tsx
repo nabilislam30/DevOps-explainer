@@ -116,7 +116,7 @@ export const CdnScene: React.FC = () => {
 
 
       <Caption from={10} to={VIEWERS} top={1290}>
-        The chunks get <b style={{ color: p.accent }}>copied</b> to servers near the viewers…
+        Those chunks get <b style={{ color: p.accent }}>copied</b> to servers close to the viewers…
       </Caption>
       <Caption from={VIEWERS} to={400} top={1290}>
         …so two million phones aren&apos;t all hitting <b style={{ color: p.series[1] }}>the same one.</b>

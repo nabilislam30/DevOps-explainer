@@ -3,7 +3,7 @@
 //   node scripts/palette-previews.mjs
 //
 // For every palette in src/palettes.ts this renders the swatch card + 5 real
-// frames of CaseFile002-PlayStation, then stitches them with ffmpeg into:
+// frames of CaseFile001-PlayStation, then stitches them with ffmpeg into:
 //   out/palettes/<n>-<palette>.png   (one board per palette)
 //   out/palettes/compare-all.png     (every palette side by side)
 
@@ -14,7 +14,7 @@ import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
 
 const root = process.cwd();
-const outDir = path.join(root, "out", "palettes", process.argv[2] ?? "CaseFile002-PlayStation");
+const outDir = path.join(root, "out", "palettes", process.argv[2] ?? "CaseFile001-PlayStation");
 const tmpDir = path.join(outDir, "frames");
 fs.mkdirSync(tmpDir, { recursive: true });
 const browserExecutable = process.env.REMOTION_BROWSER || null;
@@ -22,7 +22,7 @@ const browserExecutable = process.env.REMOTION_BROWSER || null;
 // Usage: node scripts/palette-previews.mjs [episodeId] [palette,palette,...] [frame,frame,frame,frame,frame]
 const [argEp, argPal, argFrames, argStart] = process.argv.slice(2);
 const START = Number(argStart ?? 1);
-const EPISODE = argEp ?? "CaseFile002-PlayStation";
+const EPISODE = argEp ?? "CaseFile001-PlayStation";
 const frameList = (argFrames ?? "125,360,800,1070,1420").split(",").map(Number);
 const FRAMES = Object.fromEntries(frameList.map((f, i) => [`f${i + 1}`, f]));
 const PALETTES = (argPal ?? "midnight,faceButtons,ps5White,neonArcade,obsidianGold").split(",");

@@ -15,7 +15,7 @@ import { SceneHeader } from "../../components/SceneHeader";
 import { PaletteName, usePalette, withAlpha } from "../../palettes";
 import { DISPLAY, MONO } from "../../theme";
 
-// CASE FILE #006 · "What happens when you tap your phone to pay" (Apple Pay)
+// CASE FILE #005 · "What happens when you tap your phone to pay" (Apple Pay)
 // Sources: Apple Pay security and privacy overview (support.apple.com/101554);
 // Apple Platform Security guide: "Payment authorization with Apple Pay".
 // 7 scenes, 6 × 15-frame transitions → 1890 − 90 = 1800 frames = 60s @ 30fps
@@ -178,7 +178,7 @@ const HookScene: React.FC = () => {
         Yusuf taps his phone to pay for a coffee.
       </Caption>
       <Caption from={TAP + 52} to={268} top={CAP}>
-        Done in a second. But the shop <b style={{ color: p.accent }}>never saw his card number.</b>
+        It&apos;s done in a second, but the shop <b style={{ color: p.accent }}>never sees his card number.</b>
       </Caption>
       <Sfx at={4} src="whoosh" volume={0.4} />
       <Sfx at={TAP} src="click" volume={0.7} dur={10} />
@@ -240,7 +240,7 @@ const StandInScene: React.FC = () => {
         When Yusuf added his Barclays card, Barclays created a <b style={{ color: p.accent }}>stand-in number</b> just for his phone.
       </Caption>
       <Caption from={152} to={298} top={CAP}>
-        It&apos;s locked in a separate chip: the <b style={{ color: p.accent }}>Secure Element.</b>
+        It&apos;s kept in a separate chip called the <b style={{ color: p.accent }}>Secure Element.</b>
       </Caption>
       <Sfx at={34} src="tick" volume={0.4} dur={10} />
       <Sfx at={90} src="whoosh" volume={0.4} />
@@ -307,7 +307,7 @@ const ConfirmScene: React.FC = () => {
       </Mover>
 
       <Caption from={8} to={140} top={CAP}>
-        At the till, Yusuf confirms it&apos;s him, with <b style={{ color: p.accent }}>Face ID</b> or his passcode.
+        At the till, Yusuf confirms it&apos;s him with <b style={{ color: p.accent }}>Face ID</b> or his passcode.
       </Caption>
       <Caption from={142} to={283} top={CAP}>
         Only then does the <b style={{ color: p.series[4] }}>Secure Enclave</b> let the payment chip release anything.
@@ -384,10 +384,10 @@ const CodeScene: React.FC = () => {
       </Mover>
 
       <Caption from={8} to={160} top={CAP}>
-        The phone sends the stand-in number, plus a <b style={{ color: p.accent }}>code made for this one payment.</b>
+        The phone sends that stand-in number, along with a <b style={{ color: p.accent }}>code made for this one payment.</b>
       </Caption>
       <Caption from={162} to={328} top={CAP}>
-        Built from a secret key, a counter that goes up every time, and a random number from the card machine.
+        The code is built from a secret key, a counter that goes up each time he pays, and a random number from the card machine.
       </Caption>
       {[20, 50, 80].map((a) => (
         <Sfx key={a} at={a} src="tick" volume={0.4} dur={8} />
@@ -448,7 +448,7 @@ const CheckScene: React.FC = () => {
         Barclays checks that the code is <b style={{ color: p.accent }}>new</b>, and that it <b style={{ color: p.accent }}>really came from his phone</b>…
       </Caption>
       <Caption from={177} to={298} top={CAP}>
-        …before approving.
+        …and then it approves the payment.
       </Caption>
       <Sfx at={40} src="whoosh" volume={0.35} />
       <Sfx at={Q1} src="tick" volume={0.5} dur={10} />
@@ -489,7 +489,7 @@ const VerdictScene: React.FC = () => {
       {col(580, 80, "THE SHOP NEVER GETS", p.danger, [{ t: "The real card number", ok: false }])}
 
       <Caption from={110} to={282} top={CAP}>
-        The shop gets paid, but never gets Yusuf&apos;s <b style={{ color: p.accent }}>real card number.</b>
+        So the shop gets paid, but it never gets Yusuf&apos;s <b style={{ color: p.accent }}>real card number.</b>
       </Caption>
       <Sfx at={4} src="boom" volume={0.4} dur={40} />
       <Sfx at={40} src="tick" volume={0.4} dur={8} />
@@ -514,7 +514,7 @@ const OutroScene: React.FC = () => {
 };
 
 export const ApplePayEpisode: React.FC<{ palette: PaletteName }> = ({ palette }) => (
-  <EpisodeShell palette={palette} caseNo="006" topic="APPLE PAY">
+  <EpisodeShell palette={palette} caseNo="005" topic="APPLE PAY">
     <TransitionSeries>
       <TransitionSeries.Sequence name="Hook" durationInFrames={270}>
         <HookScene />

@@ -16,7 +16,7 @@ import { Yusuf } from "./Yusuf";
 import { PaletteName, usePalette, withAlpha } from "../../palettes";
 import { DISPLAY, MONO } from "../../theme";
 
-// CASE FILE #007 · "How Google blurs faces and number plates on Street View"
+// CASE FILE #006 · "How Google blurs faces and number plates on Street View"
 // Sources: Frome et al., "Large-scale Privacy Protection in Google Street View", ICCV 2009 (Google Research);
 // Google Street View privacy & imagery policy pages; Google Maps Help "Blur Street View imagery".
 // 7 scenes, 6 × 15-frame transitions → 1890 − 90 = 1800 frames = 60s @ 30fps
@@ -183,13 +183,13 @@ const HookScene: React.FC = () => {
       </div>
 
       <Caption from={8} to={ONLINE - 4} top={CAP}>
-        A Google Street View car drives down Wilmslow Road, in Manchester.
+        A Google Street View car drives down Wilmslow Road in Manchester.
       </Caption>
       <Caption from={ONLINE} to={222} top={CAP}>
-        Months later, the street is online, but Yusuf&apos;s <b style={{ color: p.accent }}>face</b> and <b style={{ color: p.accent }}>number plate</b> are blurred.
+        A few months later the street goes online, but Yusuf&apos;s <b style={{ color: p.accent }}>face</b> and his <b style={{ color: p.accent }}>number plate</b> have been blurred.
       </Caption>
       <Caption from={225} to={298} top={CAP} size={84} weight={700}>
-        Who did that?
+        So who did that?
       </Caption>
       <Sfx at={10} src="whoosh" volume={0.45} />
       {[30, 50, 70, 90].map((a) => (
@@ -261,10 +261,10 @@ const AutoScene: React.FC = () => {
       </div>
 
       <Caption from={8} to={MISS - 4} top={CAP}>
-        No one by hand. Google blurs <b style={{ color: p.accent }}>every Street View image</b> automatically.
+        Nobody did it by hand. Google blurs <b style={{ color: p.accent }}>every Street View image</b> automatically.
       </Caption>
       <Caption from={MISS} to={238} top={CAP}>
-        Ready-made face detectors missed too many, so Google&apos;s researchers <b style={{ color: p.accent }}>built their own.</b>
+        Off-the-shelf face detectors were missing too many faces, so Google&apos;s researchers <b style={{ color: p.accent }}>built their own.</b>
       </Caption>
       <Sfx at={4} src="whoosh" volume={0.35} />
       <Sfx at={MISS + 42} src="denied" volume={0.35} dur={14} />
@@ -326,10 +326,10 @@ const CatchScene: React.FC = () => {
         <div style={{ fontFamily: DISPLAY, fontSize: 32, color: p.muted, opacity: fadeIn(f, 180) }}>a sign, a poster, a tyre…</div>
       </div>
       <Caption from={8} to={165} top={CAP}>
-        A detector scans each image, <b style={{ color: p.accent }}>piece by piece.</b>
+        First, a detector scans each image, <b style={{ color: p.accent }}>one small piece at a time.</b>
       </Caption>
       <Caption from={167} to={328} top={CAP}>
-        It flags anything that might be a face or a plate, <b style={{ color: p.danger }}>even if it&apos;s wrong.</b>
+        It flags anything that might be a face or a number plate, <b style={{ color: p.danger }}>even when it&apos;s wrong.</b>
       </Caption>
       {SHOW.map((s) => (
         <Sfx key={s} at={s} src="tick" volume={0.4} dur={8} />
@@ -362,7 +362,7 @@ const CleanScene: React.FC = () => {
         </div>
       </Panel>
       <Caption from={8} to={150} top={CAP}>
-        Then a fast second check throws out the <b style={{ color: p.accent }}>false alarms</b>…
+        Then a quick second check throws out the <b style={{ color: p.accent }}>false alarms</b>…
       </Caption>
       <Caption from={152} to={298} top={CAP}>
         …using clues about street scenes that the first detector doesn&apos;t have.
@@ -414,10 +414,10 @@ const ResultsScene: React.FC = () => {
         </Tag>
       </div>
       <Caption from={8} to={PLATE - 4} top={CAP}>
-        In Google&apos;s tests, it blurred <b style={{ color: p.accent }}>more than 89% of faces</b> and <b style={{ color: p.accent }}>94–96% of number plates.</b>
+        In Google&apos;s own tests, it blurred <b style={{ color: p.accent }}>more than 89% of faces</b> and <b style={{ color: p.accent }}>94 to 96% of number plates.</b>
       </Caption>
       <Caption from={PLATE} to={268} top={CAP}>
-        A plate counted as readable if just <b style={{ color: p.accent }}>three characters</b> could be made out.
+        A plate only counted as readable if <b style={{ color: p.accent }}>three or more characters</b> could be made out.
       </Caption>
       <Sfx at={20} src="whoosh" volume={0.35} />
       <Sfx at={50} src="whoosh" volume={0.35} />
@@ -469,15 +469,15 @@ const SafetyScene: React.FC = () => {
       <div style={{ position: "absolute", top: 600, left: 80, right: 80, textAlign: "center", opacity: fadeIn(f, VERD), translate: `0px ${interpolate(f, [VERD, VERD + 16], [30, 0], CL)}px` }}>
         <div style={{ fontFamily: MONO, fontSize: 34, letterSpacing: 4, color: p.accent }}>THE VERDICT</div>
         <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 92, lineHeight: 1.08, color: p.ink, marginTop: 20 }}>
-          Catch everything first. Then clean up the <span style={{ color: p.accent }}>mistakes.</span>
+          Flag everything first, then clear out the <span style={{ color: p.accent }}>mistakes.</span>
         </div>
       </div>
 
       <Caption from={8} to={150} top={CAP}>
-        Missed something? Anyone can tap <b style={{ color: p.accent }}>Report a problem</b> and ask Google to blur more, even a whole car or house.
+        If it misses something, anyone can tap <b style={{ color: p.accent }}>Report a problem</b> and ask Google to blur more, even a whole car or house.
       </Caption>
       <Caption from={152} to={VERD - 4} top={CAP}>
-        Once it&apos;s blurred, it stays blurred.
+        Once something&apos;s blurred, it stays blurred.
       </Caption>
       <Sfx at={CLICK} src="click" volume={0.6} dur={10} />
       <Sfx at={HOUSE} src="whoosh" volume={0.35} />
@@ -505,7 +505,7 @@ const OutroScene: React.FC = () => {
 };
 
 export const StreetViewEpisode: React.FC<{ palette: PaletteName }> = ({ palette }) => (
-  <EpisodeShell palette={palette} caseNo="007" topic="STREET VIEW">
+  <EpisodeShell palette={palette} caseNo="006" topic="STREET VIEW">
     <TransitionSeries>
       <TransitionSeries.Sequence name="Hook" durationInFrames={300}>
         <HookScene />

@@ -15,12 +15,12 @@ import { PlayerScene } from "./scenes/PlayerScene";
 import { SpoilerScene } from "./scenes/SpoilerScene";
 import { TranscodeScene } from "./scenes/TranscodeScene";
 
-// CASE FILE #003 · "Live streaming, explained" through the Sidemen Charity Match (Wembley, 18 April 2026)
+// CASE FILE #002 · "Live streaming, explained" through the Sidemen Charity Match (Wembley, 18 April 2026)
 // 8 scenes, 7 × 15-frame transitions → 1905 − 105 = 1800 frames = 60.0s @ 30fps
 const T = () => linearTiming({ durationInFrames: 15 });
 
 export const LiveEpisode: React.FC<{ palette: PaletteName }> = ({ palette }) => (
-  <EpisodeShell palette={palette} caseNo="003" topic="LIVE STREAMING">
+  <EpisodeShell palette={palette} caseNo="002" topic="LIVE STREAMING">
     <TransitionSeries>
       <TransitionSeries.Sequence name="Hook" durationInFrames={315}>
         <HookScene />

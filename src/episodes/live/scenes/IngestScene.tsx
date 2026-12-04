@@ -131,10 +131,10 @@ export const IngestScene: React.FC = () => {
       />
 
       <Caption from={10} to={SEND} top={1240}>
-        The cameras feed an <b style={{ color: p.series[1] }}>encoder</b>, which shrinks the video…
+        The cameras send the video to an <b style={{ color: p.series[1] }}>encoder</b>, which shrinks it down…
       </Caption>
       <Caption from={SEND} to={400} top={1240}>
-        …and fires it off to <b style={{ color: p.accent }}>YouTube.</b>
+        …and sends it to <b style={{ color: p.accent }}>YouTube.</b>
       </Caption>
 
       <Sfx at={SQUEEZE} src="glitch" volume={0.3} />

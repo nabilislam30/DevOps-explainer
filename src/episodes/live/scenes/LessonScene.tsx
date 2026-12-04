@@ -52,10 +52,10 @@ export const LessonScene: React.FC = () => {
         THE VERDICT
       </div>
       <div style={{ position: "absolute", top: 300, left: 80, right: 80, fontFamily: DISPLAY, fontWeight: 700, fontSize: 92, lineHeight: 1.08, color: p.ink, ...appear(frame, 4) }}>
-        Live isn’t really <span style={{ color: p.accent }}>live.</span>
+        Live is always a few seconds <span style={{ color: p.accent }}>behind.</span>
       </div>
       <div style={{ position: "absolute", top: 450, left: 80, right: 80, fontFamily: DISPLAY, fontWeight: 500, fontSize: 64, lineHeight: 1.15, color: p.muted, ...appear(frame, 40) }}>
-        It’s tiny chunks, <span style={{ color: p.ink, fontWeight: 700 }}>sent really fast.</span>
+        Your phone downloads it in <span style={{ color: p.ink, fontWeight: 700 }}>tiny chunks.</span>
       </div>
       {row("PITCH", 900, 0, p.accent)}
       {row("PHONE", 1010, lag, p.series[1])}
@@ -78,7 +78,7 @@ export const LessonScene: React.FC = () => {
         a few seconds
       </div>
       <div style={{ position: "absolute", top: 1230, left: 80, right: 80, textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 54, lineHeight: 1.15, color: p.ink, ...appear(frame, 130) }}>
-        The price of reaching <span style={{ color: p.accent }}>millions at once.</span>
+        That’s how millions can <span style={{ color: p.accent }}>watch at once.</span>
       </div>
       <div style={{ position: "absolute", top: 1420, left: 80, right: 80, textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 28, letterSpacing: 1, color: p.safe, opacity: fadeIn(frame, 175) }}>
         The match raised £6.2 million for charity

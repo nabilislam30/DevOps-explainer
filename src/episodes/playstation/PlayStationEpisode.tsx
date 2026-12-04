@@ -18,7 +18,7 @@ import { PS5Scene } from "./scenes/PS5Scene";
 import { ResultsScene } from "./scenes/ResultsScene";
 import { ScaleScene } from "./scenes/ScaleScene";
 
-// CASE FILE #002 — "How does PlayStation Network keep up?"
+// CASE FILE #001 — "How does PlayStation Network keep up?"
 // Source: AWS case study (Sony Interactive Entertainment) + Sony's 123M MAU (Dec 2023).
 // 8 scenes, 7 × 15-frame transitions → 1905 − 105 = 1800 frames = 60.0s @ 30fps
 export const PlayStationEpisode: React.FC<{ palette: PaletteName }> = ({ palette }) => {
@@ -72,7 +72,7 @@ export const PlayStationEpisode: React.FC<{ palette: PaletteName }> = ({ palette
         </TransitionSeries.Sequence>
       </TransitionSeries>
 
-      <Hud caseNo="002" topic="PLAYSTATION" accent={p.accent} />
+      <Hud caseNo="001" topic="PLAYSTATION" accent={p.accent} />
 
       <Audio
         name="Music bed"

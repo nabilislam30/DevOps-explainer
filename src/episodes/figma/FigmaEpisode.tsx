@@ -168,10 +168,10 @@ const HookScene: React.FC = () => {
         </Tag>
       </div>
       <Caption from={8} to={95} top={CAP}>
-        Yusuf and Yaqub are editing the same Figma design.
+        Yusuf and Yaqub are working on the same Figma design.
       </Caption>
       <Caption from={97} to={215} top={CAP}>
-        Same button, same moment. Yusuf turns it <b style={{ color: YUSUF }}>blue.</b> Yaqub turns it <b style={{ color: RED_BTN }}>red.</b>
+        They click the same button at the same moment. Yusuf turns it <b style={{ color: YUSUF }}>blue</b>, and Yaqub turns it <b style={{ color: RED_BTN }}>red.</b>
       </Caption>
       <Caption from={218} to={298} top={CAP} size={76} weight={700}>
         Only one of them can win.
@@ -227,10 +227,10 @@ const ClickScene: React.FC = () => {
       </Mover>
 
       <Caption from={8} to={WS - 6} top={CAP}>
-        When Yusuf clicks, the button turns blue on his screen <b style={{ color: p.safe }}>straight away.</b> No waiting.
+        When Yusuf clicks, the button turns blue on his screen <b style={{ color: p.safe }}>straight away.</b> He doesn&apos;t have to wait.
       </Caption>
       <Caption from={WS - 4} to={328} top={CAP}>
-        His change then flies to Figma through a <b style={{ color: p.accent }}>WebSocket</b>, a connection his browser keeps open the whole time.
+        His change then goes off to Figma through a <b style={{ color: p.accent }}>WebSocket</b>, which is a connection his browser keeps open the whole time.
       </Caption>
       <Sfx at={CLICK} src="click" volume={0.6} dur={10} />
       <Sfx at={CLICK + 2} src="ding" volume={0.35} dur={30} />
@@ -288,7 +288,7 @@ const ProgramScene: React.FC = () => {
         Every Figma file gets its <b style={{ color: p.accent }}>own little program</b> on Figma&apos;s servers.
       </Caption>
       <Caption from={132} to={298} top={CAP}>
-        Everyone in the file talks to that one program, and it has <b style={{ color: p.accent }}>the final say.</b>
+        Everyone working in that file talks to the same program, and it has <b style={{ color: p.accent }}>the final say.</b>
       </Caption>
       {[10, 22, 34].map((a) => (
         <Sfx key={a} at={a} src="tick" volume={0.35} dur={8} />
@@ -385,13 +385,13 @@ const RuleScene: React.FC = () => {
         </div>
       )}
       <Caption from={8} to={PROPS - 4} top={CAP}>
-        Figma skipped the complicated method Google Docs uses, and went for <b style={{ color: p.accent }}>one simple rule.</b>
+        Figma decided not to use the complicated method Google Docs uses. It went with <b style={{ color: p.accent }}>one simple rule</b> instead.
       </Caption>
       <Caption from={PROPS} to={DEMO - 4} top={CAP}>
-        It tracks <b style={{ color: p.accent }}>every property on its own:</b> colour, size, position.
+        It tracks <b style={{ color: p.accent }}>every property on its own</b>, like colour, size and position.
       </Caption>
       <Caption from={DEMO} to={418} top={CAP}>
-        Yusuf changes the colour, Yaqub changes the size? <b style={{ color: p.safe }}>No clash. Both are kept.</b>
+        So if Yusuf changes the colour and Yaqub changes the size, <b style={{ color: p.safe }}>there&apos;s no clash, and both are kept.</b>
       </Caption>
       <Sfx at={10} src="denied" volume={0.3} dur={12} />
       <Sfx at={45} src="ding" volume={0.35} dur={30} />
@@ -457,10 +457,10 @@ const ClashScene: React.FC = () => {
         </svg>
       ) : null}
       <Caption from={8} to={130} top={CAP}>
-        But here, they both changed the colour. So whichever change <b style={{ color: p.accent }}>reaches the server last</b> wins.
+        But this time they both changed the colour. In that case, whichever change <b style={{ color: p.accent }}>reaches the server last</b> wins.
       </Caption>
       <Caption from={132} to={388} top={CAP}>
-        Yaqub&apos;s arrives a split second later, and the button turns <b style={{ color: RED_BTN }}>red on both screens.</b>
+        Yaqub&apos;s gets there a split second later, so the button turns <b style={{ color: RED_BTN }}>red on both their screens.</b>
       </Caption>
       <Sfx at={SEND} src="whoosh" volume={0.4} />
       <Sfx at={Y_ARR} src="tick" volume={0.45} dur={8} />
@@ -483,7 +483,7 @@ const CheckpointScene: React.FC = () => {
     <AbsoluteFill>
       <div style={{ position: "absolute", top: 230, left: 80, right: 80, textAlign: "center", opacity: interpolate(f, [0, 10, 80, 92], [0, 1, 1, 0], CL) }}>
         <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 92, lineHeight: 1.08, color: p.ink, marginTop: 220 }}>
-          Now, what if that server <span style={{ color: p.danger }}>crashes?</span>
+          What if that server <span style={{ color: p.danger }}>crashes?</span>
         </div>
       </div>
       <div style={{ opacity: fadeIn(f, 92) }}>
@@ -519,10 +519,10 @@ const CheckpointScene: React.FC = () => {
         ))}
       </div>
       <Caption from={8} to={90} top={CAP} size={64} weight={700}>
-        Now, what if that server crashes?
+        So what happens if that server crashes?
       </Caption>
       <Caption from={94} to={298} top={CAP}>
-        Every 30 to 60 seconds, Figma saves a full copy of the file to Amazon&apos;s cloud storage. That&apos;s a <b style={{ color: p.accent }}>checkpoint.</b>
+        Every 30 to 60 seconds, Figma saves a full copy of the file to Amazon&apos;s cloud storage. That copy is called a <b style={{ color: p.accent }}>checkpoint.</b>
       </Caption>
       <Sfx at={8} src="glitch" volume={0.35} dur={20} />
       <Sfx at={SAVE1} src="whoosh" volume={0.35} />
@@ -601,13 +601,13 @@ const JournalScene: React.FC = () => {
         </div>
       </Panel>
       <Caption from={8} to={CRASH - 6} top={CAP}>
-        On top of that, every single change goes into a <b style={{ color: p.accent }}>numbered journal</b>, like a diary.
+        On top of that, every single change goes into a <b style={{ color: p.accent }}>numbered journal</b>, a bit like a diary.
       </Caption>
       <Caption from={CRASH - 4} to={360} top={CAP}>
-        After a crash, Figma loads the last checkpoint and <b style={{ color: p.safe }}>replays the diary</b> on top.
+        If the server crashes, Figma loads the last checkpoint and <b style={{ color: p.safe }}>replays the diary</b> on top of it.
       </Caption>
       <Caption from={362} to={448} top={CAP}>
-        The aim: lose <b style={{ color: p.safe }}>less than a second</b> of work.
+        The aim is to lose <b style={{ color: p.safe }}>less than a second</b> of work.
       </Caption>
       {JOURNAL.map((_, i) => (
         <Sfx key={i} at={20 + i * 26} src="tick" volume={0.3} dur={8} />
@@ -624,16 +624,16 @@ const VerdictScene: React.FC = () => {
   const f = useCurrentFrame();
   const p = usePalette();
   const lines = [
-    { t: "Keep conflicts tiny.", at: 10 },
+    { t: "Keep clashes small.", at: 10 },
     { t: "Let one server decide.", at: 60 },
-    { t: "Write everything down.", at: 110 },
+    { t: "Write every change down.", at: 110 },
   ];
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", top: 520, left: 80, right: 80, textAlign: "center" }}>
         <div style={{ fontFamily: MONO, fontSize: 34, letterSpacing: 4, color: p.accent, opacity: fadeIn(f, 0) }}>THE LESSON</div>
         {lines.map((l) => (
-          <div key={l.t} style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 74, lineHeight: 1.15, whiteSpace: "nowrap", color: p.ink, marginTop: 24, ...appear(f, l.at, 24) }}>
+          <div key={l.t} style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 66, lineHeight: 1.15, whiteSpace: "nowrap", color: p.ink, marginTop: 24, ...appear(f, l.at, 24) }}>
             {l.t}
           </div>
         ))}

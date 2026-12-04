@@ -97,10 +97,10 @@ export const TranscodeScene: React.FC = () => {
       })}
 
       <Caption from={10} to={CHOP} top={1200}>
-        YouTube makes a few versions, from <b style={{ color: p.accent }}>sharp HD</b> down to low quality…
+        YouTube makes a few versions of it, from <b style={{ color: p.accent }}>sharp HD</b> down to low quality…
       </Caption>
       <Caption from={CHOP} to={400} top={1200}>
-        …and chops each one into chunks <b style={{ color: p.accent }}>a few seconds long.</b>
+        …and cuts each one into chunks <b style={{ color: p.accent }}>a few seconds long.</b>
       </Caption>
 
       {RENDITIONS.map((r, i) => (

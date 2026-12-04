@@ -90,10 +90,10 @@ export const PlayerScene: React.FC = () => {
       </div>
 
       <Caption from={10} to={DROP} top={1220}>
-        Yusuf&apos;s phone grabs the <b style={{ color: p.accent }}>nearest copy</b>…
+        Yusuf&apos;s phone just grabs the <b style={{ color: p.accent }}>nearest copy</b>…
       </Caption>
       <Caption from={DROP} to={400} top={1220}>
-        …at whatever quality his <b style={{ color: p.series[1] }}>signal</b> can handle.
+        …in whatever quality his <b style={{ color: p.series[1] }}>signal</b> can handle.
       </Caption>
 
       <Sfx at={DROP} src="denied" volume={0.35} />

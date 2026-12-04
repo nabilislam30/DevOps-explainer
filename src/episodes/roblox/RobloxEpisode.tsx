@@ -15,12 +15,12 @@ import { ResultsScene } from "./scenes/ResultsScene";
 import { SetupScene } from "./scenes/SetupScene";
 import { TestScene } from "./scenes/TestScene";
 
-// CASE FILE #003 — "The 73-hour outage that rebuilt Roblox"
+// CASE FILE #004 — "The 73-hour outage that rebuilt Roblox"
 // 8 scenes, 7 × 15-frame transitions → 1905 − 105 = 1800 frames = 60.0s @ 30fps
 const T = () => linearTiming({ durationInFrames: 15 });
 
 export const RobloxEpisode: React.FC<{ palette: PaletteName }> = ({ palette }) => (
-  <EpisodeShell palette={palette} caseNo="005" topic="ROBLOX">
+  <EpisodeShell palette={palette} caseNo="004" topic="ROBLOX">
     <TransitionSeries>
       <TransitionSeries.Sequence name="Hook" durationInFrames={150}>
         <HookScene />

@@ -15,12 +15,12 @@ import { RerouteScene } from "./scenes/RerouteScene";
 import { RouteScene } from "./scenes/RouteScene";
 import { TilesScene } from "./scenes/TilesScene";
 
-// CASE FILE #004 — "How Google Maps finds your fastest route" (system design per ByteByteGo)
+// CASE FILE #003 — "How Google Maps finds your fastest route" (system design per ByteByteGo)
 // 8 scenes, 7 × 15-frame transitions → 1905 − 105 = 1800 frames = 60.0s @ 30fps
 const T = () => linearTiming({ durationInFrames: 15 });
 
 export const MapsEpisode: React.FC<{ palette: PaletteName }> = ({ palette }) => (
-  <EpisodeShell palette={palette} caseNo="004" topic="GOOGLE MAPS">
+  <EpisodeShell palette={palette} caseNo="003" topic="GOOGLE MAPS">
     <TransitionSeries>
       <TransitionSeries.Sequence name="Hook" durationInFrames={150}>
         <HookScene />

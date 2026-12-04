@@ -75,7 +75,7 @@ export const SpoilerScene: React.FC = () => {
       </div>
 
       <Caption from={TEXT_AT + 10} to={STAMP_AT - 4} top={1220}>
-        On Yusuf&apos;s screen, the ball <b style={{ color: p.warn }}>hasn&apos;t gone in yet.</b>
+        But on Yusuf&apos;s screen, the ball <b style={{ color: p.warn }}>still hasn&apos;t gone in.</b>
       </Caption>
 
       <div style={{ position: "absolute", top: 1200, width: "100%", display: "flex", justifyContent: "center", opacity: frame >= STAMP_AT ? 1 : 0 }}>

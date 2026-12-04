@@ -15,7 +15,7 @@ import { shakeAt, Stamp } from "../../components/Stamp";
 import { PaletteName, usePalette, withAlpha } from "../../palettes";
 import { DISPLAY, MONO } from "../../theme";
 
-// CASE FILE #008 · FINALE · "How one flight plan stopped UK flights" (NATS, 28 August 2023)
+// CASE FILE #007 · FINALE · "How one flight plan stopped UK flights" (NATS, 28 August 2023)
 // Sources: NATS Major Incident Investigation Final Report & Preliminary Report (published by the CAA);
 // CAA Independent Review (CAP2993, Nov 2024).
 // 7 scenes, 6 × 15-frame transitions → 2130 − 90 = 2040 frames = 68s @ 30fps (+ follow card)
@@ -104,13 +104,13 @@ const HookScene: React.FC = () => {
       <Sys x={550} y={1000} w={470} label="BACKUP" offAt={BACKUP_OFF} at={30} offText="OFF" />
 
       <Caption from={8} to={100} top={CAP}>
-        28 August 2023. 8:32 in the morning.
+        It&apos;s 8:32 in the morning on 28 August 2023.
       </Caption>
       <Caption from={102} to={198} top={CAP}>
         The system that processes flight plans for UK air traffic control <b style={{ color: p.danger }}>switches itself off.</b>
       </Caption>
       <Caption from={200} to={298} top={CAP} size={68} weight={700}>
-        Then so does its <span style={{ color: p.danger }}>backup.</span>
+        And then its <span style={{ color: p.danger }}>backup</span> does the same.
       </Caption>
       <Sfx at={50} src="tick" volume={0.5} dur={10} />
       <Sfx at={MAIN_OFF} src="powerdown" volume={0.5} dur={40} />
@@ -183,7 +183,7 @@ const FlowScene: React.FC = () => {
         Flight plans come in from <b style={{ color: p.accent }}>Europe&apos;s central flight-planning system.</b>
       </Caption>
       <Caption from={134} to={268} top={CAP}>
-        A NATS system called <b style={{ color: p.accent }}>FPRSA-R</b> converts them for the UK&apos;s air traffic control computers.
+        A NATS system called <b style={{ color: p.accent }}>FPRSA-R</b> then converts them into a format the UK&apos;s air traffic control computers can use.
       </Caption>
       <Sfx at={6} src="tick" volume={0.35} dur={8} />
       <Sfx at={40} src="tick" volume={0.35} dur={8} />
@@ -264,10 +264,10 @@ const TriggerScene: React.FC = () => {
         </Tag>
       </div>
       <Caption from={8} to={132} top={CAP}>
-        That morning, a <b style={{ color: p.safe }}>perfectly valid</b> flight plan arrived, for a flight from Los Angeles to Paris Orly.
+        That morning, a <b style={{ color: p.safe }}>perfectly valid</b> flight plan came in for a flight from Los Angeles to Paris Orly.
       </Caption>
       <Caption from={134} to={298} top={CAP}>
-        Its route passed two different places with the same three-letter name: <b style={{ color: p.warn }}>DVL.</b>
+        Its route went past two different places with the same three-letter name, <b style={{ color: p.warn }}>DVL.</b>
       </Caption>
       <Sfx at={40} src="ding" volume={0.35} dur={30} />
       <Sfx at={HI} src="glitch" volume={0.35} dur={20} />
@@ -328,13 +328,13 @@ const CrashScene: React.FC = () => {
       </div>
 
       <Caption from={8} to={112} top={CAP}>
-        Together with <b style={{ color: p.warn }}>five other rare details</b>, it triggered an error the software couldn&apos;t handle.
+        Along with <b style={{ color: p.warn }}>five other rare details</b>, that triggered an error the software couldn&apos;t handle.
       </Caption>
       <Caption from={114} to={190} top={CAP}>
-        It shut down, rather than risk sending controllers <b style={{ color: p.danger }}>wrong information.</b>
+        So it shut itself down rather than risk sending controllers <b style={{ color: p.danger }}>the wrong information.</b>
       </Caption>
       <Caption from={192} to={298} top={CAP}>
-        The backup got the same flight plan, and did <b style={{ color: p.danger }}>exactly the same.</b>
+        The backup then got the same flight plan and did <b style={{ color: p.danger }}>exactly the same thing.</b>
       </Caption>
       {[14, 24, 34, 44, 54, 64].map((a) => (
         <Sfx key={a} at={a} src="tick" volume={0.3} dur={6} />
@@ -411,16 +411,16 @@ const FalloutScene: React.FC = () => {
       </div>
 
       <Caption from={8} to={RATE - 4} top={CAP}>
-        Flight plans had to be <b style={{ color: p.accent }}>typed in by hand.</b>
+        From then on, flight plans had to be <b style={{ color: p.accent }}>typed in by hand.</b>
       </Caption>
       <Caption from={RATE} to={CUT - 4} top={CAP}>
-        The system normally handles <b style={{ color: p.safe }}>over 800 an hour</b> at peak.
+        Normally the system handles <b style={{ color: p.safe }}>more than 800 an hour</b> at its busiest.
       </Caption>
       <Caption from={CUT} to={PAX - 4} top={CAP}>
-        Capacity was cut, at one point to <b style={{ color: p.danger }}>40 flights an hour</b> through Swanwick, and 20 through Prestwick.
+        Capacity was cut, at one point to <b style={{ color: p.danger }}>40 flights an hour</b> through Swanwick and 20 through Prestwick.
       </Caption>
       <Caption from={PAX} to={418} top={CAP}>
-        Over <b style={{ color: p.danger }}>1,600 flights</b> were cancelled. More than <b style={{ color: p.danger }}>700,000 passengers</b> were affected.
+        In the end, more than <b style={{ color: p.danger }}>1,600 flights</b> were cancelled and over <b style={{ color: p.danger }}>700,000 passengers</b> were affected.
       </Caption>
       {Array.from({ length: 8 }, (_, i) => (
         <Sfx key={i} at={14 + i * 9} src="click" volume={0.2} dur={5} />
@@ -514,7 +514,7 @@ const FinaleScene: React.FC = () => {
 };
 
 export const NatsEpisode: React.FC<{ palette: PaletteName }> = ({ palette }) => (
-  <EpisodeShell palette={palette} caseNo="008" topic="UK AIR TRAFFIC CONTROL">
+  <EpisodeShell palette={palette} caseNo="007" topic="UK AIR TRAFFIC CONTROL">
     <TransitionSeries>
       <TransitionSeries.Sequence name="Hook" durationInFrames={300}>
         <HookScene />

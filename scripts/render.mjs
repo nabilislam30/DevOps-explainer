@@ -1,7 +1,7 @@
 // Render episodes with the Remotion Node.js API.
 //
 //   node scripts/render.mjs                         → renders every episode
-//   node scripts/render.mjs CaseFile001-Telegram    → renders one
+//   node scripts/render.mjs CaseFile001-PlayStation    → renders one
 //
 // Output: out/<composition-id>.mp4 (H.264, ready for TikTok / Reels / Shorts)
 //         Kubernetes Explained lessons go to out/kubernetes-explained/
