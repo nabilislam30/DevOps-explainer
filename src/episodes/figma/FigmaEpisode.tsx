@@ -24,7 +24,7 @@ const SCENES = [300, 330, 300, 420, 390, 300, 450, 210, 120];
 export const FIGMA_FRAMES = SCENES.reduce((a, b) => a + b, 0) - (SCENES.length - 1) * 15 + FOLLOW_FRAMES - FOLLOW_TRANSITION;
 
 const YUSUF = "#3B82F6";
-const SARA = "#FF8A3D";
+const YAQUB = "#FF8A3D";
 const BLUE_BTN = "#2563EB";
 const RED_BTN = "#E5484D";
 
@@ -158,20 +158,20 @@ const HookScene: React.FC = () => {
         <div style={{ position: "absolute", left: 540 - 180 * ring, top: 720 - 180 * ring, width: 360 * ring, height: 360 * ring, borderRadius: "50%", border: `6px solid ${p.accent}`, opacity: 1 - ring }} />
       ) : null}
       <Cursor x={y.x} y={y.y} color={YUSUF} name="Yusuf" press={press} />
-      <Cursor x={s.x} y={s.y} color={SARA} name="Sara" press={press} />
+      <Cursor x={s.x} y={s.y} color={YAQUB} name="Yaqub" press={press} />
       <div style={{ position: "absolute", top: 1060, width: "100%", display: "flex", justifyContent: "center", gap: 20, opacity: fadeIn(f, CLICK + 10) }}>
         <Tag color={BLUE_BTN} ink="#FFFFFF" size={28}>
           YUSUF: BLUE
         </Tag>
         <Tag color={RED_BTN} ink="#FFFFFF" size={28}>
-          SARA: RED
+          YAQUB: RED
         </Tag>
       </div>
       <Caption from={8} to={95} top={CAP}>
-        Yusuf and Sara are editing the same Figma design.
+        Yusuf and Yaqub are editing the same Figma design.
       </Caption>
       <Caption from={97} to={215} top={CAP}>
-        Same button, same moment. Yusuf turns it <b style={{ color: YUSUF }}>blue.</b> Sara turns it <b style={{ color: RED_BTN }}>red.</b>
+        Same button, same moment. Yusuf turns it <b style={{ color: YUSUF }}>blue.</b> Yaqub turns it <b style={{ color: RED_BTN }}>red.</b>
       </Caption>
       <Caption from={218} to={298} top={CAP} size={76} weight={700}>
         Only one of them can win.
@@ -266,12 +266,12 @@ const ProgramScene: React.FC = () => {
       {/* both users connect to the same program */}
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: fadeIn(f, 60) }}>
         <path d="M200 960 Q200 820 225 712" stroke={YUSUF} strokeWidth={6} fill="none" strokeDasharray="12 8" />
-        <path d="M420 960 Q420 820 260 712" stroke={SARA} strokeWidth={6} fill="none" strokeDasharray="12 8" />
+        <path d="M420 960 Q420 820 260 712" stroke={YAQUB} strokeWidth={6} fill="none" strokeDasharray="12 8" />
       </svg>
       <div style={{ position: "absolute", left: 110, top: 960, display: "flex", gap: 40, opacity: fadeIn(f, 60) }}>
         {[
           { n: "Yusuf", c: YUSUF },
-          { n: "Sara", c: SARA },
+          { n: "Yaqub", c: YAQUB },
         ].map((u) => (
           <div key={u.n} style={{ width: 170, padding: "12px 0", textAlign: "center", borderRadius: 16, backgroundColor: withAlpha(u.c, 0.18), border: `3px solid ${u.c}`, fontFamily: DISPLAY, fontWeight: 700, fontSize: 30, color: p.ink }}>
             {u.n}
@@ -371,7 +371,7 @@ const RuleScene: React.FC = () => {
             title="THE BUTTON'S PROPERTIES"
             rows={[
               { k: "COLOUR", v: f >= DEMO + 20 ? "BLUE" : "GREY", c: YUSUF, who: "Yusuf", at: DEMO + 20 },
-              { k: "SIZE", v: f >= DEMO + 50 ? "LARGE" : "MEDIUM", c: SARA, who: "Sara", at: DEMO + 50 },
+              { k: "SIZE", v: f >= DEMO + 50 ? "LARGE" : "MEDIUM", c: YAQUB, who: "Yaqub", at: DEMO + 50 },
               { k: "POSITION", v: "x 420 · y 300" },
             ]}
           />
@@ -391,7 +391,7 @@ const RuleScene: React.FC = () => {
         It tracks <b style={{ color: p.accent }}>every property on its own:</b> colour, size, position.
       </Caption>
       <Caption from={DEMO} to={418} top={CAP}>
-        Yusuf changes the colour, Sara changes the size? <b style={{ color: p.safe }}>No clash. Both are kept.</b>
+        Yusuf changes the colour, Yaqub changes the size? <b style={{ color: p.safe }}>No clash. Both are kept.</b>
       </Caption>
       <Sfx at={10} src="denied" volume={0.3} dur={12} />
       <Sfx at={45} src="ding" volume={0.35} dur={30} />
@@ -429,7 +429,7 @@ const ClashScene: React.FC = () => {
         </Tag>
       </Mover>
       <Mover from={{ x: 850, y: 1000 }} to={{ x: 640, y: 650 }} at={SEND} dur={52}>
-        <Tag color={SARA} ink="#FFFFFF" size={24}>
+        <Tag color={YAQUB} ink="#FFFFFF" size={24}>
           COLOUR → RED · 2nd
         </Tag>
       </Mover>
@@ -441,7 +441,7 @@ const ClashScene: React.FC = () => {
       {/* both screens */}
       {[
         { x: 80, who: "YUSUF", c: YUSUF, own: BLUE_BTN },
-        { x: 560, who: "SARA", c: SARA, own: RED_BTN },
+        { x: 560, who: "YAQUB", c: YAQUB, own: RED_BTN },
       ].map((s) => (
         <React.Fragment key={s.who}>
           <div style={{ position: "absolute", left: s.x, top: 820, fontFamily: MONO, fontSize: 22, letterSpacing: 2, color: s.c }}>{s.who}&apos;S SCREEN</div>
@@ -460,7 +460,7 @@ const ClashScene: React.FC = () => {
         But here, they both changed the colour. So whichever change <b style={{ color: p.accent }}>reaches the server last</b> wins.
       </Caption>
       <Caption from={132} to={388} top={CAP}>
-        Sara&apos;s arrives a split second later, and the button turns <b style={{ color: RED_BTN }}>red on both screens.</b>
+        Yaqub&apos;s arrives a split second later, and the button turns <b style={{ color: RED_BTN }}>red on both screens.</b>
       </Caption>
       <Sfx at={SEND} src="whoosh" volume={0.4} />
       <Sfx at={Y_ARR} src="tick" volume={0.45} dur={8} />
@@ -535,8 +535,8 @@ const CheckpointScene: React.FC = () => {
 
 // ---------- 7 · Journal + crash + replay ----------
 const JOURNAL = [
-  { n: 1041, t: "colour → red", who: "Sara" },
-  { n: 1042, t: "size → large", who: "Sara" },
+  { n: 1041, t: "colour → red", who: "Yaqub" },
+  { n: 1042, t: "size → large", who: "Yaqub" },
   { n: 1043, t: "text → Buy now", who: "Yusuf" },
   { n: 1044, t: "x → 420", who: "Yusuf" },
 ];
@@ -574,7 +574,7 @@ const JournalScene: React.FC = () => {
               >
                 <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 28, color: p.accent }}>#{j.n}</div>
                 <div style={{ flex: 1, fontFamily: MONO, fontSize: 28, color: p.ink }}>{j.t}</div>
-                <div style={{ fontFamily: DISPLAY, fontSize: 24, color: j.who === "Sara" ? SARA : YUSUF }}>{j.who}</div>
+                <div style={{ fontFamily: DISPLAY, fontSize: 24, color: j.who === "Yaqub" ? YAQUB : YUSUF }}>{j.who}</div>
                 {replayed ? <Tick size={36} color={p.safe} /> : null}
               </div>
             );
