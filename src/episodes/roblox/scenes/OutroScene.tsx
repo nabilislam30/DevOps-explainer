@@ -6,10 +6,9 @@ export const OutroScene: React.FC = () => {
   return (
     <CaseClosed
       accent={p.accent}
-      label="NEXT · KUBERNETES EXPLAINED"
       next={
         <>
-          How John Lewis handles <span style={{ color: "#818CF8" }}>traffic spikes</span>
+          What happens when you tap your phone to <span style={{ color: "#3DF2B5" }}>pay</span>
         </>
       }
     />

@@ -1,5 +1,8 @@
 import { Composition, Folder, Still } from "remotion";
 import { FollowCard } from "./components/FollowCard";
+import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
+import { StreetViewEpisode } from "./episodes/streetview/StreetViewEpisode";
+import { NATS_FRAMES, NatsEpisode } from "./episodes/nats/NatsEpisode";
 import { AutoscalingStory, STORY_FRAMES } from "./episodes/k8s/ep01-autoscaling/AutoscalingStory";
 import { PaletteCard } from "./components/PaletteCard";
 import { LiveEpisode } from "./episodes/live/LiveEpisode";
@@ -153,6 +156,33 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="GM-Lesson" component={MLesson} width={1080} height={1920} fps={30} durationInFrames={165} />
         <Composition id="GM-Outro" component={MOutro} width={1080} height={1920} fps={30} durationInFrames={120} />
       </Folder>
+      <Composition
+        id="CaseFile006-ApplePay"
+        component={ApplePayEpisode}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1890}
+        defaultProps={{ palette: "mintRush" as const }}
+      />
+      <Composition
+        id="CaseFile007-StreetView"
+        component={StreetViewEpisode}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={1890}
+        defaultProps={{ palette: "monoBlue" as const }}
+      />
+      <Composition
+        id="CaseFile008-AirTrafficControl"
+        component={NatsEpisode}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={NATS_FRAMES}
+        defaultProps={{ palette: "arcticIce" as const }}
+      />
 
 
       <Folder name="Kubernetes-Explained">
