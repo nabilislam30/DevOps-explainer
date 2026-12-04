@@ -13,6 +13,9 @@ Made with Remotion (React and TypeScript).
 | [Live streaming, explained](videos/case-files/CaseFile003-LiveStreaming.mp4) | How the Sidemen Charity Match reached 2 million+ live viewers: encoding, transcoding, chunks and CDNs |
 | [How Google Maps picks your route](videos/case-files/CaseFile004-GoogleMaps.mp4) | Map tiles, location updates, routing and ETAs |
 | [The outage that rebuilt Roblox](videos/case-files/CaseFile005-Roblox.mp4) | How one overloaded Consul cluster took Roblox offline for 73 hours |
+| [What happens when you tap to pay](videos/case-files/CaseFile006-ApplePay.mp4) | Apple Pay: stand-in card numbers, the Secure Element and one-time payment codes |
+| [How Street View blurs faces and number plates](videos/case-files/CaseFile007-StreetView.mp4) | Google's two-step detection: catch everything, then drop the false alarms |
+| [How one flight plan stopped UK flights](videos/case-files/CaseFile008-AirTrafficControl.mp4) | The 2023 NATS failure: a duplicate waypoint name, and a backup running the same code |
 
 ## Kubernetes
 
