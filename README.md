@@ -16,6 +16,7 @@ Made with Remotion (React and TypeScript).
 | [What happens when you tap to pay](videos/case-files/CaseFile006-ApplePay.mp4) | Apple Pay: stand-in card numbers, the Secure Element and one-time payment codes |
 | [How Street View blurs faces and number plates](videos/case-files/CaseFile007-StreetView.mp4) | Google's two-step detection: catch everything, then drop the false alarms |
 | [How one flight plan stopped UK flights](videos/case-files/CaseFile008-AirTrafficControl.mp4) | The 2023 NATS failure: a duplicate waypoint name, and a backup running the same code |
+| [Two people, one button: Figma multiplayer](videos/system-design/SystemDesign-Figma.mp4) | WebSockets, one server program per file, last change wins per property, checkpoints and a numbered journal |
 
 ## Kubernetes
 
