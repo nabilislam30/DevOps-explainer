@@ -136,9 +136,6 @@ const StreetViewCar: React.FC<{ x: number; flash: number }> = ({ x, flash }) => 
     <line x1={153} y1={116} x2={153} y2={154} stroke="#CFCFCF" strokeWidth={2} />
     <path d="M236 128 L246 134" stroke="#9AD0FF" strokeWidth={4} strokeLinecap="round" />
     <rect x={14} y={128} width={8} height={10} rx={2} fill="#FF4A4A" />
-    <text x={150} y={142} textAnchor="middle" fontFamily={DISPLAY} fontWeight={700} fontSize={15} fill="#4A4A4A">
-      Google Street View
-    </text>
     <circle cx={62} cy={158} r={19} fill="#1A1A1A" />
     <circle cx={62} cy={158} r={10} fill="#BFC5CC" />
     <circle cx={200} cy={158} r={19} fill="#1A1A1A" />
