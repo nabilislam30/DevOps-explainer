@@ -1,9 +1,21 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { CL, fadeIn, pop } from "../../../components/anim";
-import { heptagon, IsoCubeGlyph } from "../ep02-irsa/IconStyles";
 import { usePalette, withAlpha } from "../../../palettes";
 import { DISPLAY, MONO } from "../../../theme";
+
+const heptagon = (r: number) =>
+  Array.from({ length: 7 }, (_, i) => {
+    const a = -Math.PI / 2 + (i / 7) * Math.PI * 2;
+    return `${100 + Math.cos(a) * r},${100 + Math.sin(a) * r}`;
+  }).join(" ");
+
+const IsoCubeGlyph: React.FC<{ stroke: string; w?: number }> = ({ stroke, w = 7 }) => (
+  <g fill="none" stroke={stroke} strokeWidth={w} strokeLinejoin="round">
+    <path d="M100 58 L140 80 L140 124 L100 146 L60 124 L60 80 Z" />
+    <path d="M60 80 L100 102 L140 80 M100 102 L100 146" />
+  </g>
+);
 
 export const K8S_BLUE = "#326CE5";
 

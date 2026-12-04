@@ -19,7 +19,6 @@ Made with Remotion (React and TypeScript).
 | Video | Covers |
 |---|---|
 | [Autoscaling at John Lewis](videos/kubernetes-explained/K8sExplained-01-Autoscaling.mp4) | Horizontal Pod Autoscaler, Cluster Autoscaler and topology spread constraints |
-| [IRSA](videos/kubernetes-explained/K8sExplained-02-IRSA.mp4) | Giving pods access to AWS through IAM roles instead of static keys |
 
 ## Running it locally
 
