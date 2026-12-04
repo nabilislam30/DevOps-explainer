@@ -158,7 +158,7 @@ const FlowScene: React.FC = () => {
           </React.Fragment>
         );
       })}
-      <div style={{ position: "absolute", top: 1060, left: 120, right: 120, display: "flex", gap: 20, opacity: fadeIn(f, 110) }}>
+      <div style={{ position: "absolute", top: 1045, left: 120, right: 120, display: "flex", gap: 20, opacity: fadeIn(f, 110) }}>
         {[
           { name: "SWANWICK", where: "Hampshire", covers: "southern UK, inc. London" },
           { name: "PRESTWICK", where: "Ayrshire", covers: "northern UK + transatlantic" },
@@ -173,6 +173,11 @@ const FlowScene: React.FC = () => {
             </div>
           </div>
         ))}
+      </div>
+      <div style={{ position: "absolute", top: 1180, width: "100%", display: "flex", justifyContent: "center", opacity: fadeIn(f, 150) }}>
+        <Tag color={p.panel2} ink={p.ink} size={24}>
+          e.g. LONDON → EDINBURGH: SWANWICK, THEN PRESTWICK
+        </Tag>
       </div>
       <Caption from={8} to={132} top={CAP}>
         Flight plans come in from <b style={{ color: p.accent }}>Europe&apos;s central flight-planning system.</b>
@@ -238,7 +243,7 @@ const TriggerScene: React.FC = () => {
       {/* same name, two places */}
       {[
         { x: 80, name: "Devil's Lake", where: "North Dakota, USA", at: PLACES },
-        { x: 570, name: "Deauville", where: "France", at: PLACES + 12 },
+        { x: 570, name: "Deauville", where: "Normandy, France", at: PLACES + 12 },
       ].map((c) => (
         <Panel key={c.name} x={c.x} y={820} w={430} h={220} at={c.at} color={p.warn}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", gap: 6 }}>
@@ -254,8 +259,8 @@ const TriggerScene: React.FC = () => {
         <path d="M300 820 Q540 700 790 820" fill="none" stroke={p.warn} strokeWidth={5} strokeDasharray="12 10" pathLength={1} strokeDashoffset={0} opacity={arc} />
       </svg>
       <div style={{ position: "absolute", top: 1075, width: "100%", textAlign: "center", opacity: fadeIn(f, PLACES + 50) }}>
-        <Tag color={p.panel2} ink={p.ink} size={28}>
-          SAME NAME · DIFFERENT PLACES
+        <Tag color={p.panel2} ink={p.ink} size={26}>
+          SAME CODE · DIFFERENT PLACES · FROM THE NATS REPORT
         </Tag>
       </div>
       <Caption from={8} to={132} top={CAP}>

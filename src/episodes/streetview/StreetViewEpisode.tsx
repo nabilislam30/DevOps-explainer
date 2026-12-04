@@ -28,8 +28,8 @@ const BOXES: Box[] = [
   { x: 662, y: 132, w: 76, h: 76, kind: "face", real: false }, // round shop sign
   { x: 384, y: 196, w: 66, h: 76, kind: "face", real: false }, // face on a poster
   { x: 218, y: 268, w: 64, h: 64, kind: "face", real: true }, // Yusuf
-  { x: 592, y: 478, w: 96, h: 32, kind: "plate", real: true }, // number plate
-  { x: 524, y: 486, w: 44, h: 34, kind: "plate", real: false }, // wheel trim
+  { x: 592, y: 474, w: 96, h: 32, kind: "plate", real: true }, // number plate
+  { x: 498, y: 466, w: 46, h: 54, kind: "plate", real: false }, // tyre
 ];
 const SW = 940;
 const SH = (SW / 900) * 520;
@@ -87,27 +87,36 @@ const Street: React.FC<{
       <rect x={260} y={476} width={80} height={8} fill="#E9E9E9" />
       {/* Yusuf */}
       <g>
-        <rect x={228} y={330} width={44} height={82} rx={18} fill="#2F6FD6" />
+        <rect x={214} y={342} width={14} height={50} rx={7} fill="#2A62BF" />
+        <rect x={272} y={342} width={14} height={50} rx={7} fill="#2A62BF" />
+        <path d="M222 410 V354 Q222 331 250 331 Q278 331 278 354 V410 Z" fill="#2F6FD6" />
+        <rect x={244} y={320} width={12} height={12} fill="#E9BB94" />
         <g filter={blurFace > 0 ? `url(#bf-${uid})` : undefined}>
-          <circle cx={250} cy={300} r={24} fill="#E2B48C" />
-          <rect x={229} y={276} width={42} height={12} rx={5} fill="#F4F4F4" />
-          <path d="M232 306 Q250 330 268 306 Z" fill="#2B1D16" />
-          <circle cx={242} cy={298} r={3} fill="#2B1D16" />
-          <circle cx={258} cy={298} r={3} fill="#2B1D16" />
+          <circle cx={250} cy={300} r={23} fill="#F1C6A0" />
+          <path d="M228 291 Q229 274 250 272 Q271 274 272 291 Z" fill="#FFFFFF" />
+          <path d="M228 302 Q229 328 250 330 Q271 328 272 302 Q265 312 250 312 Q235 312 228 302 Z" fill="#4A3426" />
+          <path d="M243 317 Q250 322 257 317" stroke="#F6D2B5" strokeWidth={2.6} fill="none" strokeLinecap="round" />
+          <circle cx={242} cy={299} r={2.6} fill="#2B1D16" />
+          <circle cx={258} cy={299} r={2.6} fill="#2B1D16" />
+          <path d="M238 294 Q242 292 246 294 M254 294 Q258 292 262 294" stroke="#4A3426" strokeWidth={2} fill="none" strokeLinecap="round" />
         </g>
       </g>
-      {/* parked car */}
-      <rect x={500} y={448} width={260} height={50} rx={16} fill="#C93C3C" />
-      <path d="M540 448 L570 418 H690 L720 448 Z" fill="#B23434" />
-      <rect x={580} y={424} width={50} height={22} fill="#CFE0EE" />
-      <rect x={640} y={424} width={50} height={22} fill="#CFE0EE" />
-      <text x={575} y={470} fontFamily={DISPLAY} fontWeight={700} fontSize={15} fill="#FFFFFF" opacity={0.9}>Ford Fiesta</text>
-      <circle cx={546} cy={502} r={16} fill="#1C1C1C" />
-      <circle cx={546} cy={502} r={7} fill="#9A9A9A" />
-      <circle cx={714} cy={502} r={16} fill="#1C1C1C" />
+      {/* parked car: a modern hatchback seen from behind (no badges) */}
+      <rect x={503} y={470} width={36} height={46} rx={9} fill="#151515" />
+      <rect x={721} y={470} width={36} height={46} rx={9} fill="#151515" />
+      <ellipse cx={494} cy={424} rx={10} ry={7} fill="#2E3A4C" />
+      <ellipse cx={766} cy={424} rx={10} ry={7} fill="#2E3A4C" />
+      <path d="M560 392 Q566 382 580 382 H680 Q694 382 700 392 L730 436 H530 Z" fill="#2E3A4C" />
+      <path d="M574 398 Q578 390 588 390 H672 Q682 390 686 398 L708 430 H552 Z" fill="#141B26" />
+      <path d="M586 396 L604 396" stroke="rgba(255,255,255,0.25)" strokeWidth={3} strokeLinecap="round" />
+      <rect x={496} y={432} width={268} height={70} rx={24} fill="#3A4B63" />
+      <rect x={508} y={446} width={244} height={7} rx={3.5} fill="#FF4A4A" />
+      <rect x={508} y={444} width={46} height={16} rx={6} fill="#FF4A4A" />
+      <rect x={706} y={444} width={46} height={16} rx={6} fill="#FF4A4A" />
+      <rect x={502} y={492} width={256} height={14} rx={7} fill="#2A3749" />
       <g filter={blurPlate > 0 ? `url(#bp-${uid})` : undefined}>
-        <rect x={596} y={482} width={88} height={24} rx={3} fill="#F7D33B" />
-        <text x={640} y={500} textAnchor="middle" fontFamily={MONO} fontWeight={700} fontSize={17} fill="#111">
+        <rect x={596} y={478} width={88} height={24} rx={3} fill="#F7D33B" />
+        <text x={640} y={496} textAnchor="middle" fontFamily={MONO} fontWeight={700} fontSize={17} fill="#111">
           QX12 ABC
         </text>
       </g>
@@ -119,16 +128,24 @@ const Street: React.FC<{
 
 const StreetViewCar: React.FC<{ x: number; flash: number }> = ({ x, flash }) => (
   <svg width={260} height={190} viewBox="0 0 260 190" style={{ position: "absolute", left: x, top: 0 }}>
-    <rect x={126} y={10} width={8} height={90} fill="#3A3A3A" />
+    <rect x={126} y={10} width={8} height={84} fill="#3A3A3A" />
     <circle cx={130} cy={14} r={20} fill="#1E1E1E" stroke="#D9D9D9" strokeWidth={4} />
     {[0, 1, 2, 3].map((i) => (
       <circle key={i} cx={130 + Math.cos(i * 1.6) * 11} cy={14 + Math.sin(i * 1.6) * 11} r={4} fill={flash > 0 ? "#FFFFFF" : "#5B9BFF"} />
     ))}
-    <rect x={20} y={120} width={220} height={46} rx={14} fill="#F2F2F2" />
-    <path d="M60 120 L86 92 H180 L206 120 Z" fill="#E0E0E0" />
-    <text x={130} y={150} textAnchor="middle" fontFamily={DISPLAY} fontWeight={700} fontSize={17} fill="#3A3A3A">Google Street View</text>
-    <circle cx={64} cy={168} r={16} fill="#1C1C1C" />
-    <circle cx={196} cy={168} r={16} fill="#1C1C1C" />
+    <path d="M14 150 L16 132 Q18 122 30 120 L70 114 Q96 92 130 90 L178 90 Q204 92 222 110 L240 124 Q248 130 248 142 V152 Q248 158 242 158 H20 Q14 158 14 150 Z" fill="#F4F4F4" stroke="#CFCFCF" strokeWidth={2} />
+    <path d="M82 114 Q100 98 128 96 L150 96 L150 114 Z" fill="#1E2A38" />
+    <path d="M156 96 H178 Q198 98 212 112 L214 114 H156 Z" fill="#1E2A38" />
+    <line x1={153} y1={116} x2={153} y2={154} stroke="#CFCFCF" strokeWidth={2} />
+    <path d="M236 128 L246 134" stroke="#9AD0FF" strokeWidth={4} strokeLinecap="round" />
+    <rect x={14} y={128} width={8} height={10} rx={2} fill="#FF4A4A" />
+    <text x={150} y={142} textAnchor="middle" fontFamily={DISPLAY} fontWeight={700} fontSize={15} fill="#4A4A4A">
+      Google Street View
+    </text>
+    <circle cx={62} cy={158} r={19} fill="#1A1A1A" />
+    <circle cx={62} cy={158} r={10} fill="#BFC5CC" />
+    <circle cx={200} cy={158} r={19} fill="#1A1A1A" />
+    <circle cx={200} cy={158} r={10} fill="#BFC5CC" />
   </svg>
 );
 
@@ -312,7 +329,7 @@ const CatchScene: React.FC = () => {
         <Tag color={p.danger} ink="#FFFFFF" size={30}>
           FLAGGED: {flagged}
         </Tag>
-        <div style={{ fontFamily: DISPLAY, fontSize: 32, color: p.muted, opacity: fadeIn(f, 180) }}>a sign, a poster, a wheel…</div>
+        <div style={{ fontFamily: DISPLAY, fontSize: 32, color: p.muted, opacity: fadeIn(f, 180) }}>a sign, a poster, a tyre…</div>
       </div>
       <Caption from={8} to={165} top={CAP}>
         A detector scans each image, <b style={{ color: p.accent }}>piece by piece.</b>
