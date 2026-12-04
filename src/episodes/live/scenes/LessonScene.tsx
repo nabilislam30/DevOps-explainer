@@ -54,7 +54,7 @@ export const LessonScene: React.FC = () => {
       <div style={{ position: "absolute", top: 300, left: 80, right: 80, fontFamily: DISPLAY, fontWeight: 700, fontSize: 92, lineHeight: 1.08, color: p.ink, ...appear(frame, 4) }}>
         Live is always a few seconds <span style={{ color: p.accent }}>behind.</span>
       </div>
-      <div style={{ position: "absolute", top: 450, left: 80, right: 80, fontFamily: DISPLAY, fontWeight: 500, fontSize: 64, lineHeight: 1.15, color: p.muted, ...appear(frame, 40) }}>
+      <div style={{ position: "absolute", top: 560, left: 80, right: 80, fontFamily: DISPLAY, fontWeight: 500, fontSize: 60, lineHeight: 1.15, color: p.muted, ...appear(frame, 40) }}>
         Your phone downloads it in <span style={{ color: p.ink, fontWeight: 700 }}>tiny chunks.</span>
       </div>
       {row("PITCH", 900, 0, p.accent)}
