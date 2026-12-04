@@ -4,7 +4,7 @@ import { Caption } from "../../../components/Caption";
 import { Sfx } from "../../../components/EpisodeShell";
 import { SceneHeader } from "../../../components/SceneHeader";
 import { usePalette, withAlpha } from "../../../palettes";
-import { DISPLAY, MONO } from "../../../theme";
+import { MONO } from "../../../theme";
 import { VideoFrame } from "../VideoFrame";
 
 const DROP = 92;
@@ -25,7 +25,7 @@ export const PlayerScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <SceneHeader label="STEP 5 · PLAY" color={p.accent} title="Smooth playback" />
+      <SceneHeader label="STEP 4 · PLAY" color={p.accent} title="On Yusuf’s phone" />
 
       {/* the viewer's player */}
       <div style={{ position: "absolute", left: 80, top: 450, ...appear(frame, 0, 30) }}>
@@ -86,31 +86,15 @@ export const PlayerScene: React.FC = () => {
         })}
       </div>
       <div style={{ position: "absolute", left: 80, top: 1130, fontFamily: MONO, fontSize: 26, letterSpacing: 2, color: p.muted, opacity: fadeIn(frame, 14) }}>
-        ← NEXT CHUNKS, FROM THE PLAYLIST
+        ← NEXT CHUNKS, FROM THE NEAREST SERVER
       </div>
 
       <Caption from={10} to={DROP} top={1220}>
-        The player reads the playlist and grabs <b style={{ color: p.accent }}>chunk after chunk.</b>
+        Yusuf&apos;s phone grabs the <b style={{ color: p.accent }}>nearest copy</b>…
       </Caption>
       <Caption from={DROP} to={400} top={1220}>
-        Wi-Fi drops? It switches to <b style={{ color: p.series[1] }}>lower quality</b> instead of freezing.
+        …at whatever quality his <b style={{ color: p.series[1] }}>signal</b> can handle.
       </Caption>
-      <div
-        style={{
-          position: "absolute",
-          top: 1380,
-          left: 80,
-          right: 80,
-          textAlign: "center",
-          fontFamily: DISPLAY,
-          fontSize: 44,
-          lineHeight: 1.25,
-          color: p.muted,
-          opacity: fadeIn(frame, DROP + 40),
-        }}
-      >
-        That’s <b style={{ color: p.safe }}>adaptive bitrate</b>. HLS and DASH both support it.
-      </div>
 
       <Sfx at={DROP} src="denied" volume={0.35} />
       <Sfx at={DROP + 8} src="whoosh" volume={0.35} />

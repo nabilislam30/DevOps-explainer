@@ -27,7 +27,7 @@ export const TranscodeScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <SceneHeader label="STEP 2 · TRANSCODE" color={p.accent} title="Resize & slice" />
+      <SceneHeader label="STEP 2 · TRANSCODE" color={p.accent} title="Versions & chunks" />
 
       {RENDITIONS.map((r, i) => {
         const at = SPLIT + i * 14;
@@ -97,10 +97,10 @@ export const TranscodeScene: React.FC = () => {
       })}
 
       <Caption from={10} to={CHOP} top={1200}>
-        Transcoded into <b style={{ color: p.accent }}>several qualities</b>, 1080p down to 360p…
+        YouTube makes a few versions, from <b style={{ color: p.accent }}>sharp HD</b> down to low quality…
       </Caption>
       <Caption from={CHOP} to={400} top={1200}>
-        …and chopped into segments <b style={{ color: p.accent }}>a few seconds long.</b>
+        …and chops each one into chunks <b style={{ color: p.accent }}>a few seconds long.</b>
       </Caption>
 
       {RENDITIONS.map((r, i) => (

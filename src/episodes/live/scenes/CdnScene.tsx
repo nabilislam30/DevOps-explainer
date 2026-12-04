@@ -23,7 +23,7 @@ export const CdnScene: React.FC = () => {
   const p = usePalette();
   return (
     <AbsoluteFill>
-      <SceneHeader label="STEP 4 · DELIVER" color={p.accent} title="Cached worldwide" />
+      <SceneHeader label="STEP 3 · DELIVER" color={p.accent} title="Copied near you" />
 
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         {EDGES.map((e, i) => (
@@ -114,37 +114,12 @@ export const CdnScene: React.FC = () => {
         <VideoFrame w={220} h={124} live />
       </div>
 
-      <div
-        style={{
-          position: "absolute",
-          top: 1205,
-          left: 80,
-          right: 80,
-          textAlign: "center",
-          opacity: fadeIn(frame, REPLAY),
-        }}
-      >
-        <span
-          style={{
-            display: "inline-block",
-            padding: "12px 24px",
-            borderRadius: 16,
-            border: `3px solid ${p.series[2]}`,
-            fontFamily: MONO,
-            fontWeight: 700,
-            fontSize: 28,
-            color: p.series[2],
-          }}
-        >
-          + a copy goes to storage (e.g. S3) for replays
-        </span>
-      </div>
 
       <Caption from={10} to={VIEWERS} top={1290}>
-        The chunks get <b style={{ color: p.accent }}>cached</b> on servers all over the world.
+        The chunks get <b style={{ color: p.accent }}>copied</b> to servers near the viewers…
       </Caption>
       <Caption from={VIEWERS} to={400} top={1290}>
-        Viewers download from a server <b style={{ color: p.series[1] }}>near them</b>, not from Yusuf.
+        …so two million phones aren&apos;t all hitting <b style={{ color: p.series[1] }}>the same one.</b>
       </Caption>
 
       <Sfx at={SEND} src="whoosh" volume={0.5} />

@@ -7,56 +7,46 @@ import { FOLLOW_FRAMES, FOLLOW_TRANSITION } from "../../brand";
 
 import { PaletteName } from "../../palettes";
 import { CdnScene } from "./scenes/CdnScene";
-import { CompareScene } from "./scenes/CompareScene";
 import { HookScene } from "./scenes/HookScene";
 import { IngestScene } from "./scenes/IngestScene";
 import { LessonScene } from "./scenes/LessonScene";
 import { OutroScene } from "./scenes/OutroScene";
-import { PackageScene } from "./scenes/PackageScene";
 import { PlayerScene } from "./scenes/PlayerScene";
-import { ProtocolsScene } from "./scenes/ProtocolsScene";
+import { SpoilerScene } from "./scenes/SpoilerScene";
 import { TranscodeScene } from "./scenes/TranscodeScene";
 
-// CASE FILE #003 — "Live streaming, explained" (pipeline per ByteByteGo)
-// 10 scenes, 9 × 15-frame transitions → 1935 − 135 = 1800 frames = 60.0s @ 30fps
+// CASE FILE #003 · "Live streaming, explained" through the Sidemen Charity Match (Wembley, 18 April 2026)
+// 8 scenes, 7 × 15-frame transitions → 1905 − 105 = 1800 frames = 60.0s @ 30fps
 const T = () => linearTiming({ durationInFrames: 15 });
 
 export const LiveEpisode: React.FC<{ palette: PaletteName }> = ({ palette }) => (
   <EpisodeShell palette={palette} caseNo="003" topic="LIVE STREAMING">
     <TransitionSeries>
-      <TransitionSeries.Sequence name="Hook" durationInFrames={150}>
+      <TransitionSeries.Sequence name="Hook" durationInFrames={315}>
         <HookScene />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={fade()} timing={T()} />
-      <TransitionSeries.Sequence name="Live vs regular" durationInFrames={195}>
-        <CompareScene />
+      <TransitionSeries.Sequence name="Spoiler" durationInFrames={240}>
+        <SpoilerScene />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={T()} />
-      <TransitionSeries.Sequence name="Ingest" durationInFrames={225}>
+      <TransitionSeries.Sequence name="Send to YouTube" durationInFrames={255}>
         <IngestScene />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={T()} />
-      <TransitionSeries.Sequence name="Transcode" durationInFrames={225}>
+      <TransitionSeries.Sequence name="Versions & chunks" durationInFrames={300}>
         <TranscodeScene />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={T()} />
-      <TransitionSeries.Sequence name="Package" durationInFrames={210}>
-        <PackageScene />
-      </TransitionSeries.Sequence>
-      <TransitionSeries.Transition presentation={fade()} timing={T()} />
-      <TransitionSeries.Sequence name="Protocols" durationInFrames={240}>
-        <ProtocolsScene />
-      </TransitionSeries.Sequence>
-      <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={T()} />
-      <TransitionSeries.Sequence name="CDN" durationInFrames={195}>
+      <TransitionSeries.Sequence name="CDN" durationInFrames={225}>
         <CdnScene />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={T()} />
-      <TransitionSeries.Sequence name="Player" durationInFrames={225}>
+      <TransitionSeries.Sequence name="Player" durationInFrames={210}>
         <PlayerScene />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={fade()} timing={T()} />
-      <TransitionSeries.Sequence name="Lesson" durationInFrames={150}>
+      <TransitionSeries.Sequence name="Verdict" durationInFrames={240}>
         <LessonScene />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={fade()} timing={T()} />

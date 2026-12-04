@@ -10,7 +10,7 @@ Made with Remotion (React and TypeScript).
 |---|---|
 | [Is Telegram actually secure?](videos/case-files/CaseFile001-Telegram.mp4) | Client-server vs end-to-end encryption, and Telegram's MTProto protocol |
 | [How PlayStation Network keeps up](videos/case-files/CaseFile002-PlayStation.mp4) | Sony's move from EC2 to containers on Amazon ECS, with DynamoDB, SQS and Kinesis |
-| [Live streaming, explained](videos/case-files/CaseFile003-LiveStreaming.mp4) | Encoding, RTMP ingest, transcoding, HLS and DASH, and CDN delivery |
+| [Live streaming, explained](videos/case-files/CaseFile003-LiveStreaming.mp4) | How the Sidemen Charity Match reached 2 million+ live viewers: encoding, transcoding, chunks and CDNs |
 | [How Google Maps picks your route](videos/case-files/CaseFile004-GoogleMaps.mp4) | Map tiles, location updates, routing and ETAs |
 | [The outage that rebuilt Roblox](videos/case-files/CaseFile005-Roblox.mp4) | How one overloaded Consul cluster took Roblox offline for 73 hours |
 

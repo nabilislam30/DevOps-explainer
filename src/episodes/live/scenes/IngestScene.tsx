@@ -9,13 +9,7 @@ import { MONO } from "../../../theme";
 import { VideoFrame } from "../VideoFrame";
 
 const STREAMER = { x: 220, y: 1010 };
-const POPS = [
-  { x: 470, y: 760, near: true },
-  { x: 760, y: 560 },
-  { x: 900, y: 860 },
-  { x: 700, y: 1060 },
-  { x: 300, y: 560 },
-];
+const POPS = [{ x: 760, y: 640, near: true }];
 const SQUEEZE = 26;
 const SEND = 96;
 const ARRIVE = 132;
@@ -32,7 +26,7 @@ export const IngestScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <SceneHeader label="STEP 1 · INGEST" color={p.accent} title="The nearest door" />
+      <SceneHeader label="STEP 1 · SEND" color={p.accent} title="Off to YouTube" />
 
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         {POPS.map((s, i) => (
@@ -91,10 +85,13 @@ export const IngestScene: React.FC = () => {
           opacity: fadeIn(frame, ARRIVE + 4),
         }}
       >
-        POINT OF PRESENCE
+        YOUTUBE
       </div>
 
-      {/* Yusuf + encoder */}
+      {/* the cameras at Wembley + encoder */}
+      <div style={{ position: "absolute", left: STREAMER.x - 130, top: STREAMER.y - 170, width: 260, textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 2, color: p.muted, opacity: fadeIn(frame, 4) }}>
+        WEMBLEY CAMERAS
+      </div>
       <div style={{ position: "absolute", left: STREAMER.x - 130, top: STREAMER.y - 120, ...appear(frame, 0, 30) }}>
         <VideoFrame w={260} h={146} live style={{ scale: String(1 - 0.45 * squeeze), opacity: 1 - 0.6 * squeeze }} />
       </div>
@@ -118,7 +115,7 @@ export const IngestScene: React.FC = () => {
         ENCODER
       </div>
 
-      {/* compressed packet travelling over RTMP */}
+      {/* compressed video travelling to YouTube */}
       <div
         style={{
           position: "absolute",
@@ -132,29 +129,12 @@ export const IngestScene: React.FC = () => {
           opacity: frame >= SQUEEZE + 20 && frame < ARRIVE + 10 ? 1 : 0,
         }}
       />
-      <div
-        style={{
-          position: "absolute",
-          left: (STREAMER.x + near.x) / 2 - 150,
-          top: (STREAMER.y - 40 + near.y) / 2 - 16,
-          padding: "6px 14px",
-          borderRadius: 12,
-          backgroundColor: p.stampBg,
-          fontFamily: MONO,
-          fontWeight: 700,
-          fontSize: 28,
-          color: p.ink,
-          opacity: fadeIn(frame, SEND),
-        }}
-      >
-        RTMP
-      </div>
 
       <Caption from={10} to={SEND} top={1240}>
-        His encoder <b style={{ color: p.series[1] }}>compresses</b> the video…
+        The cameras feed an <b style={{ color: p.series[1] }}>encoder</b>, which shrinks the video…
       </Caption>
       <Caption from={SEND} to={400} top={1240}>
-        …and sends it over RTMP to the <b style={{ color: p.accent }}>nearest</b> entry server.
+        …and fires it off to <b style={{ color: p.accent }}>YouTube.</b>
       </Caption>
 
       <Sfx at={SQUEEZE} src="glitch" volume={0.3} />
