@@ -20,7 +20,7 @@ import { TestScene } from "./scenes/TestScene";
 const T = () => linearTiming({ durationInFrames: 15 });
 
 export const RobloxEpisode: React.FC<{ palette: PaletteName }> = ({ palette }) => (
-  <EpisodeShell palette={palette} caseNo="003" topic="ROBLOX">
+  <EpisodeShell palette={palette} caseNo="005" topic="ROBLOX">
     <TransitionSeries>
       <TransitionSeries.Sequence name="Hook" durationInFrames={150}>
         <HookScene />

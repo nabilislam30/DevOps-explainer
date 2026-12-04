@@ -99,7 +99,7 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
         fps={30}
         durationInFrames={1890}
-        defaultProps={{ palette: "liveRed" as const }}
+        defaultProps={{ palette: "floodlightBlue" as const }}
       />
       <Folder name="CaseFile003-Scenes">
         <Composition id="LS-Hook" component={LHook} width={1080} height={1920} fps={30} durationInFrames={315} />
@@ -115,7 +115,7 @@ export const RemotionRoot: React.FC = () => {
 
 
       <Composition
-        id="Backlog-Roblox"
+        id="CaseFile005-Roblox"
         component={RobloxEpisode}
         width={1080}
         height={1920}
@@ -123,7 +123,7 @@ export const RemotionRoot: React.FC = () => {
         durationInFrames={1890}
         defaultProps={{ palette: "graphite" as const }}
       />
-      <Folder name="Backlog-Roblox-Scenes">
+      <Folder name="CaseFile005-Scenes">
         <Composition id="RB-Hook" component={RHook} width={1080} height={1920} fps={30} durationInFrames={150} />
         <Composition id="RB-Setup" component={RSetup} width={1080} height={1920} fps={30} durationInFrames={270} />
         <Composition id="RB-Fall" component={RFall} width={1080} height={1920} fps={30} durationInFrames={345} />

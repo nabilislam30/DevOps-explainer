@@ -7,7 +7,7 @@ import { appear, fadeIn } from "./anim";
 import { shakeAt, Stamp } from "./Stamp";
 
 // Series outro: CASE CLOSED stamp + next-episode teaser.
-export const CaseClosed: React.FC<{ accent: string; next: React.ReactNode }> = ({ next }) => {
+export const CaseClosed: React.FC<{ accent: string; next: React.ReactNode; label?: string }> = ({ next, label = "NEXT CASE FILE" }) => {
   const frame = useCurrentFrame();
   const p = usePalette();
   return (
@@ -30,7 +30,7 @@ export const CaseClosed: React.FC<{ accent: string; next: React.ReactNode }> = (
           opacity: fadeIn(frame, 30),
         }}
       >
-        NEXT CASE FILE
+        {label}
       </div>
       <div
         style={{
