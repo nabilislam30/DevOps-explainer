@@ -18,10 +18,10 @@ import { DISPLAY, MONO } from "../../theme";
 // CASE FILE #008 · FINALE · "How one flight plan stopped UK flights" (NATS, 28 August 2023)
 // Sources: NATS Major Incident Investigation Final Report & Preliminary Report (published by the CAA);
 // CAA Independent Review (CAP2993, Nov 2024).
-// 7 scenes, 6 × 15-frame transitions → 2100 − 90 = 2010 frames = 67s @ 30fps (+ follow card)
+// 7 scenes, 6 × 15-frame transitions → 2130 − 90 = 2040 frames = 68s @ 30fps (+ follow card)
 const T = () => linearTiming({ durationInFrames: 15 });
 const CAP = 1250;
-export const NATS_FRAMES = 2100 - 90 + FOLLOW_FRAMES - FOLLOW_TRANSITION;
+export const NATS_FRAMES = 2130 - 90 + FOLLOW_FRAMES - FOLLOW_TRANSITION;
 
 // ---------- server box with on / safe-mode state ----------
 const Sys: React.FC<{ x: number; y: number; w?: number; label: string; offAt: number; at?: number; offText?: string }> = ({
@@ -144,7 +144,7 @@ const FlowScene: React.FC = () => {
       <SceneHeader label="HOW IT WORKS" color={p.accent} title="The converter" />
       {box(450, 6, "Europe's central flight-planning system", "WHERE FLIGHT PLANS ARRIVE FROM", p.line)}
       {box(650, 40, "FPRSA-R", "NATS · CONVERTS EACH FLIGHT PLAN · MAIN + BACKUP", p.accent, 170)}
-      {box(870, 70, "UK air traffic control computers", "FEED THE CONTROLLERS' SCREENS", p.line)}
+      {box(870, 70, "UK air traffic control computers", "FEED THE CONTROLLERS AT NATS'S TWO CENTRES", p.line)}
       {[0, 1, 2].map((k) => {
         const at = 40 + k * 60;
         return (
@@ -158,10 +158,19 @@ const FlowScene: React.FC = () => {
           </React.Fragment>
         );
       })}
-      <div style={{ position: "absolute", top: 1060, width: "100%", display: "flex", justifyContent: "center", gap: 22, opacity: fadeIn(f, 110) }}>
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} style={{ width: 150, height: 92, borderRadius: 14, backgroundColor: p.panel, border: `3px solid ${p.line}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <Plane size={50} color={p.accent} />
+      <div style={{ position: "absolute", top: 1060, left: 120, right: 120, display: "flex", gap: 20, opacity: fadeIn(f, 110) }}>
+        {[
+          { name: "SWANWICK", where: "Hampshire", covers: "southern UK, inc. London" },
+          { name: "PRESTWICK", where: "Ayrshire", covers: "northern UK + transatlantic" },
+        ].map((c) => (
+          <div key={c.name} style={{ flex: 1, padding: "14px 18px", borderRadius: 18, backgroundColor: p.panel, border: `3px solid ${p.line}`, display: "flex", alignItems: "center", gap: 14 }}>
+            <Plane size={44} color={p.accent} />
+            <div>
+              <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 24, color: p.ink }}>
+                {c.name} <span style={{ color: p.muted, fontWeight: 400 }}>· {c.where}</span>
+              </div>
+              <div style={{ fontFamily: DISPLAY, fontSize: 24, color: p.muted }}>{c.covers}</div>
+            </div>
           </div>
         ))}
       </div>
@@ -192,7 +201,7 @@ const TriggerScene: React.FC = () => {
       <Panel x={80} y={450} w={920} h={290} at={6} color={p.line}>
         <div style={{ padding: "24px 30px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 28, letterSpacing: 2, color: p.muted }}>FLIGHT PLAN · ROUTE</div>
+            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 23, letterSpacing: 1, color: p.muted, whiteSpace: "nowrap" }}>FLIGHT PLAN · LOS ANGELES → PARIS ORLY</div>
             <div style={{ display: "flex", alignItems: "center", gap: 10, opacity: fadeIn(f, 40) }}>
               <Tick size={40} color={p.safe} />
               <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, color: p.safe }}>VALID</div>
@@ -250,7 +259,7 @@ const TriggerScene: React.FC = () => {
         </Tag>
       </div>
       <Caption from={8} to={132} top={CAP}>
-        That morning, a <b style={{ color: p.safe }}>perfectly valid</b> flight plan arrived.
+        That morning, a <b style={{ color: p.safe }}>perfectly valid</b> flight plan arrived, for a flight from Los Angeles to Paris Orly.
       </Caption>
       <Caption from={134} to={298} top={CAP}>
         Its route passed two different places with the same three-letter name: <b style={{ color: p.warn }}>DVL.</b>
@@ -339,48 +348,61 @@ const FalloutScene: React.FC = () => {
   const p = usePalette();
   const RATE = 100;
   const CUT = 190;
-  const PAX = 285;
+  const PAX = 290;
   const typed = "FLIGHT PLAN · ROUTE · LEVEL · TIME".slice(0, Math.max(0, Math.floor((f - 14) / 2)));
-  const cap = Math.round(interpolate(f, [CUT + 10, CUT + 60], [300, 40], { ...CL, easing: Easing.inOut(Easing.cubic) }));
-  const pax = Math.round(interpolate(f, [PAX, PAX + 50], [0, 700000], { ...CL, easing: Easing.out(Easing.cubic) }));
+  const ease = { ...CL, easing: Easing.inOut(Easing.cubic) };
+  const bars = [
+    { name: "SWANWICK", from: 300, to: 40 },
+    { name: "PRESTWICK", from: 60, to: 20 },
+  ];
+  const flights = Math.round(interpolate(f, [PAX, PAX + 45], [0, 1600], { ...CL, easing: Easing.out(Easing.cubic) }));
+  const pax = Math.round(interpolate(f, [PAX + 20, PAX + 65], [0, 700000], { ...CL, easing: Easing.out(Easing.cubic) }));
   return (
     <AbsoluteFill>
       <SceneHeader label="THE FALLOUT" color={p.accent} title="Typed by hand" />
-      {/* typing by hand */}
-      <Panel x={80} y={450} w={920} h={130} at={4} color={p.line}>
+      <Panel x={80} y={450} w={920} h={120} at={4} color={p.line}>
         <div style={{ display: "flex", alignItems: "center", height: "100%", padding: "0 28px", fontFamily: MONO, fontWeight: 700, fontSize: 32, color: p.ink }}>
           {typed}
           <span style={{ opacity: Math.floor(f / 8) % 2 ? 1 : 0, color: p.accent }}>▍</span>
         </div>
       </Panel>
-      {/* automatic vs by hand */}
-      <div style={{ position: "absolute", left: 80, right: 80, top: 620, display: "flex", gap: 20, opacity: fadeIn(f, RATE) }}>
-        <div style={{ flex: 1, padding: "18px 22px", borderRadius: 20, backgroundColor: p.panel, border: `3px solid ${p.safe}` }}>
+      <div style={{ position: "absolute", left: 80, right: 80, top: 600, display: "flex", gap: 20, opacity: fadeIn(f, RATE) }}>
+        <div style={{ flex: 1, padding: "16px 22px", borderRadius: 20, backgroundColor: p.panel, border: `3px solid ${p.safe}` }}>
           <div style={{ fontFamily: MONO, fontSize: 22, color: p.safe, letterSpacing: 2 }}>AUTOMATIC, AT PEAK</div>
           <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 42, color: p.ink, whiteSpace: "nowrap" }}>800+ an hour</div>
         </div>
-        <div style={{ flex: 1, padding: "18px 22px", borderRadius: 20, backgroundColor: p.panel, border: `3px solid ${p.danger}` }}>
+        <div style={{ flex: 1, padding: "16px 22px", borderRadius: 20, backgroundColor: p.panel, border: `3px solid ${p.danger}` }}>
           <div style={{ fontFamily: MONO, fontSize: 22, color: p.danger, letterSpacing: 2 }}>BY HAND</div>
           <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 42, color: p.ink, whiteSpace: "nowrap" }}>couldn&apos;t keep up</div>
         </div>
       </div>
-      {/* capacity cut */}
-      <div style={{ position: "absolute", left: 80, right: 80, top: 820, opacity: fadeIn(f, CUT) }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-          <div style={{ fontFamily: MONO, fontSize: 24, letterSpacing: 2, color: p.muted }}>FLIGHTS AN HOUR · SWANWICK</div>
-          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 56, color: cap <= 40 ? p.danger : p.warn }}>{cap}</div>
-        </div>
-        <div style={{ marginTop: 10, height: 36, borderRadius: 18, backgroundColor: p.panel2, overflow: "hidden" }}>
-          <div style={{ width: `${(cap / 300) * 100}%`, height: "100%", borderRadius: 18, backgroundColor: cap <= 40 ? p.danger : p.warn }} />
-        </div>
+      {bars.map((b, i) => {
+        const v = Math.round(interpolate(f, [CUT + 10 + i * 10, CUT + 60 + i * 10], [b.from, b.to], ease));
+        return (
+          <div key={b.name} style={{ position: "absolute", left: 80, right: 80, top: 790 + i * 105, opacity: fadeIn(f, CUT + i * 10) }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+              <div style={{ fontFamily: MONO, fontSize: 24, letterSpacing: 2, color: p.muted }}>{b.name} · FLIGHTS AN HOUR</div>
+              <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 44, color: v <= b.to ? p.danger : p.warn }}>{v}</div>
+            </div>
+            <div style={{ marginTop: 8, height: 26, borderRadius: 13, backgroundColor: p.panel2, overflow: "hidden" }}>
+              <div style={{ width: `${(v / 300) * 100}%`, height: "100%", borderRadius: 13, backgroundColor: v <= b.to ? p.danger : p.warn }} />
+            </div>
+          </div>
+        );
+      })}
+      <div style={{ position: "absolute", left: 80, right: 80, top: 1010, display: "flex", gap: 20, opacity: fadeIn(f, PAX) }}>
+        {[
+          { n: `${flights.toLocaleString("en-GB")}${f >= PAX + 45 ? "+" : ""}`, t: "flights cancelled" },
+          { n: `${pax.toLocaleString("en-GB")}${f >= PAX + 65 ? "+" : ""}`, t: "passengers affected" },
+        ].map((x) => (
+          <div key={x.t} style={{ flex: 1, textAlign: "center" }}>
+            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 70, color: p.ink }}>{x.n}</div>
+            <div style={{ fontFamily: DISPLAY, fontSize: 32, color: p.muted }}>{x.t}</div>
+          </div>
+        ))}
       </div>
-      {/* passengers */}
-      <div style={{ position: "absolute", top: 990, width: "100%", textAlign: "center", opacity: fadeIn(f, PAX) }}>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 110, color: p.ink, textShadow: `0 0 40px ${withAlpha(p.danger, 0.4)}` }}>
-          {pax.toLocaleString("en-GB")}
-          {f >= PAX + 50 ? "+" : ""}
-        </div>
-        <div style={{ fontFamily: DISPLAY, fontSize: 40, color: p.muted }}>passengers affected</div>
+      <div style={{ position: "absolute", top: 1170, width: "100%", textAlign: "center", fontFamily: MONO, fontSize: 24, color: p.muted, opacity: fadeIn(f, PAX + 75) }}>
+        British Airways alone cancelled 396 flights over 28–30 August
       </div>
 
       <Caption from={8} to={RATE - 4} top={CAP}>
@@ -390,10 +412,10 @@ const FalloutScene: React.FC = () => {
         The system normally handles <b style={{ color: p.safe }}>over 800 an hour</b> at peak.
       </Caption>
       <Caption from={CUT} to={PAX - 4} top={CAP}>
-        Capacity was cut, at one point to <b style={{ color: p.danger }}>40 flights an hour</b> through Swanwick.
+        Capacity was cut, at one point to <b style={{ color: p.danger }}>40 flights an hour</b> through Swanwick, and 20 through Prestwick.
       </Caption>
-      <Caption from={PAX} to={388} top={CAP}>
-        More than <b style={{ color: p.danger }}>700,000 passengers</b> were affected.
+      <Caption from={PAX} to={418} top={CAP}>
+        Over <b style={{ color: p.danger }}>1,600 flights</b> were cancelled. More than <b style={{ color: p.danger }}>700,000 passengers</b> were affected.
       </Caption>
       {Array.from({ length: 8 }, (_, i) => (
         <Sfx key={i} at={14 + i * 9} src="click" volume={0.2} dur={5} />
@@ -476,6 +498,9 @@ const FinaleScene: React.FC = () => {
           First up: how John Lewis handles <b style={{ color: p.ink }}>traffic spikes</b>
         </div>
       </div>
+      <div style={{ position: "absolute", top: 1480, left: 80, right: 80, textAlign: "center", fontFamily: MONO, fontSize: 22, color: p.muted, opacity: fadeIn(f, 60) }}>
+        Not affiliated with or endorsed by NATS or any organisation named.
+      </div>
       <Sfx at={15} src="stamp" volume={0.6} dur={20} />
       <Sfx at={120} src="boom" volume={0.45} dur={40} />
       <Sfx at={160} src="ding" volume={0.4} dur={40} />
@@ -502,7 +527,7 @@ export const NatsEpisode: React.FC<{ palette: PaletteName }> = ({ palette }) => 
         <CrashScene />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={T()} />
-      <TransitionSeries.Sequence name="The fallout" durationInFrames={390}>
+      <TransitionSeries.Sequence name="The fallout" durationInFrames={420}>
         <FalloutScene />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={fade()} timing={T()} />

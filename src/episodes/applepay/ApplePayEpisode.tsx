@@ -145,7 +145,7 @@ const HookScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", top: 230, width: "100%", textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 6, color: p.accent, opacity: fadeIn(f, 0) }}>
-        ONE TAP · ONE COFFEE
+        A CAFÉ ON DEANSGATE, MANCHESTER
       </div>
       <div style={{ position: "absolute", left: 600, top: 420, ...appear(f, 0, 30) }}>
         <Terminal w={360} approved={f >= TAP + 14 ? 1 : 0} />
@@ -157,7 +157,7 @@ const HookScene: React.FC = () => {
       <div style={{ position: "absolute", left: 90 + 270 * move, top: 470 - 30 * move, rotate: `${-14 + 10 * move}deg`, opacity: fadeIn(f, 4) }}>
         <IPhone w={240}>
           <div style={{ position: "absolute", left: 18, right: 18, top: 120 }}>
-            <CardFace w={194} number="•••• 2045" label="WALLET" color="#326CE5" />
+            <CardFace w={194} number="•••• 2045" label="BARCLAYS DEBIT" color="#326CE5" />
           </div>
         </IPhone>
       </div>
@@ -198,13 +198,13 @@ const StandInScene: React.FC = () => {
       <SceneHeader label="STEP 1 · ADD THE CARD" color={p.accent} title="A stand-in" />
 
       <div style={{ position: "absolute", left: 80, top: 480, ...appear(f, 6, 30) }}>
-        <CardFace w={330} number="4921 7730 1186 2045" label="REAL CARD" color="#326CE5" />
+        <CardFace w={330} number="4921 7730 1186 2045" label="BARCLAYS DEBIT" color="#326CE5" />
       </div>
       <Wire x1={420} y1={585} x2={760} y2={585} at={30} color={p.muted} />
       <Panel x={760} y={480} w={240} h={220} at={34} color={p.series[1]}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", gap: 8 }}>
           <Server size={90} color={p.ink} />
-          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, color: p.ink }}>HIS BANK</div>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, color: p.ink }}>BARCLAYS</div>
         </div>
       </Panel>
 
@@ -237,7 +237,7 @@ const StandInScene: React.FC = () => {
       </div>
 
       <Caption from={8} to={150} top={CAP}>
-        When Yusuf added his card, his bank created a <b style={{ color: p.accent }}>stand-in number</b> just for his phone.
+        When Yusuf added his Barclays card, Barclays created a <b style={{ color: p.accent }}>stand-in number</b> just for his phone.
       </Caption>
       <Caption from={152} to={298} top={CAP}>
         It&apos;s locked in a separate chip: the <b style={{ color: p.accent }}>Secure Element.</b>
@@ -406,7 +406,7 @@ const CheckScene: React.FC = () => {
   const nodes = [
     { x: 80, label: "CARD MACHINE" },
     { x: 400, label: "CARD NETWORK" },
-    { x: 720, label: "YUSUF'S BANK" },
+    { x: 720, label: "BARCLAYS" },
   ];
   const Q1 = 110;
   const Q2 = 145;
@@ -445,7 +445,7 @@ const CheckScene: React.FC = () => {
       </div>
 
       <Caption from={8} to={175} top={CAP}>
-        His bank checks that the code is <b style={{ color: p.accent }}>new</b>, and that it <b style={{ color: p.accent }}>really came from his phone</b>…
+        Barclays checks that the code is <b style={{ color: p.accent }}>new</b>, and that it <b style={{ color: p.accent }}>really came from his phone</b>…
       </Caption>
       <Caption from={177} to={298} top={CAP}>
         …before approving.
@@ -503,6 +503,7 @@ const OutroScene: React.FC = () => {
   return (
     <CaseClosed
       accent={p.accent}
+      disclaimer="Not affiliated with or endorsed by the companies named."
       next={
         <>
           How Google blurs your face on <span style={{ color: "#5B9BFF" }}>Street View</span>

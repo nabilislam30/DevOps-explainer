@@ -101,13 +101,14 @@ const Street: React.FC<{
       <path d="M540 448 L570 418 H690 L720 448 Z" fill="#B23434" />
       <rect x={580} y={424} width={50} height={22} fill="#CFE0EE" />
       <rect x={640} y={424} width={50} height={22} fill="#CFE0EE" />
+      <text x={575} y={470} fontFamily={DISPLAY} fontWeight={700} fontSize={15} fill="#FFFFFF" opacity={0.9}>Ford Fiesta</text>
       <circle cx={546} cy={502} r={16} fill="#1C1C1C" />
       <circle cx={546} cy={502} r={7} fill="#9A9A9A" />
       <circle cx={714} cy={502} r={16} fill="#1C1C1C" />
       <g filter={blurPlate > 0 ? `url(#bp-${uid})` : undefined}>
         <rect x={596} y={482} width={88} height={24} rx={3} fill="#F7D33B" />
         <text x={640} y={500} textAnchor="middle" fontFamily={MONO} fontWeight={700} fontSize={17} fill="#111">
-          AB12 CDE
+          QX12 ABC
         </text>
       </g>
       {scan ? <rect x={scan.x} y={scan.y} width={96} height={96} fill={withAlpha(p.accent, 0.12)} stroke={p.accent} strokeWidth={5} /> : null}
@@ -125,6 +126,7 @@ const StreetViewCar: React.FC<{ x: number; flash: number }> = ({ x, flash }) => 
     ))}
     <rect x={20} y={120} width={220} height={46} rx={14} fill="#F2F2F2" />
     <path d="M60 120 L86 92 H180 L206 120 Z" fill="#E0E0E0" />
+    <text x={130} y={150} textAnchor="middle" fontFamily={DISPLAY} fontWeight={700} fontSize={17} fill="#3A3A3A">Google Street View</text>
     <circle cx={64} cy={168} r={16} fill="#1C1C1C" />
     <circle cx={196} cy={168} r={16} fill="#1C1C1C" />
   </svg>
@@ -141,7 +143,7 @@ const HookScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", top: 230, width: "100%", textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 6, color: p.accent }}>
-        {online ? "MONTHS LATER · ONLINE" : "YUSUF'S ROAD"}
+        {online ? "MONTHS LATER · ONLINE" : "DEANSGATE, MANCHESTER"}
       </div>
       <div style={{ position: "absolute", left: 70, top: 420, ...appear(f, 0, 30) }}>
         <div style={{ position: "relative", borderRadius: 30, padding: online ? 14 : 0, backgroundColor: online ? p.panel2 : "transparent" }}>
@@ -170,10 +172,10 @@ const HookScene: React.FC = () => {
       </div>
 
       <Caption from={8} to={ONLINE - 4} top={CAP}>
-        A Street View car drives down Yusuf&apos;s road.
+        A Google Street View car drives down Deansgate, in Manchester.
       </Caption>
       <Caption from={ONLINE} to={222} top={CAP}>
-        Months later, his street is online, but his <b style={{ color: p.accent }}>face</b> and <b style={{ color: p.accent }}>number plate</b> are blurred.
+        Months later, the street is online, but Yusuf&apos;s <b style={{ color: p.accent }}>face</b> and <b style={{ color: p.accent }}>number plate</b> are blurred.
       </Caption>
       <Caption from={225} to={298} top={CAP} size={84} weight={700}>
         Who did that?
@@ -390,7 +392,7 @@ const ResultsScene: React.FC = () => {
 
       <div style={{ position: "absolute", top: 880, width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 18, opacity: fadeIn(f, PLATE) }}>
         <div style={{ display: "flex", gap: 6, padding: "10px 18px", borderRadius: 10, backgroundColor: "#F7D33B" }}>
-          {"AB1·····".split("").map((c, i) => (
+          {"QX1·····".split("").map((c, i) => (
             <div key={i} style={{ width: 52, textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 64, color: "#111", filter: i < 3 ? undefined : "blur(7px)", opacity: i === 3 ? 0 : 1 }}>
               {i < 3 ? c : "X"}
             </div>
@@ -480,6 +482,7 @@ const OutroScene: React.FC = () => {
   return (
     <CaseClosed
       accent={p.accent}
+      disclaimer="Not affiliated with or endorsed by the companies named."
       label="NEXT · THE FINAL CASE FILE"
       next={
         <>

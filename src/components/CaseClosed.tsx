@@ -7,7 +7,7 @@ import { appear, fadeIn } from "./anim";
 import { shakeAt, Stamp } from "./Stamp";
 
 // Series outro: CASE CLOSED stamp + next-episode teaser.
-export const CaseClosed: React.FC<{ accent: string; next: React.ReactNode; label?: string }> = ({ next, label = "NEXT CASE FILE" }) => {
+export const CaseClosed: React.FC<{ accent: string; next: React.ReactNode; label?: string; disclaimer?: string }> = ({ next, label = "NEXT CASE FILE", disclaimer }) => {
   const frame = useCurrentFrame();
   const p = usePalette();
   return (
@@ -49,6 +49,9 @@ export const CaseClosed: React.FC<{ accent: string; next: React.ReactNode; label
       >
         {next}
       </div>
+      {disclaimer ? (
+        <div style={{ position: "absolute", top: 1480, left: 80, right: 80, textAlign: "center", fontFamily: MONO, fontSize: 22, color: p.muted, opacity: fadeIn(frame, 40) }}>{disclaimer}</div>
+      ) : null}
       <Sequence from={15} durationInFrames={20} layout="none">
         <Audio src={staticFile("audio/stamp.wav")} volume={0.6} />
       </Sequence>
