@@ -27,9 +27,9 @@ type Box = { x: number; y: number; w: number; h: number; kind: "face" | "plate";
 const BOXES: Box[] = [
   { x: 662, y: 132, w: 76, h: 76, kind: "face", real: false }, // round shop sign
   { x: 384, y: 196, w: 66, h: 76, kind: "face", real: false }, // face on a poster
-  { x: 218, y: 268, w: 64, h: 64, kind: "face", real: true }, // Yusuf
-  { x: 592, y: 474, w: 96, h: 32, kind: "plate", real: true }, // number plate
-  { x: 498, y: 466, w: 46, h: 54, kind: "plate", real: false }, // tyre
+  { x: 216, y: 258, w: 68, h: 74, kind: "face", real: true }, // Yusuf
+  { x: 526, y: 449, w: 58, h: 27, kind: "plate", real: true }, // number plate
+  { x: 722, y: 460, w: 44, h: 44, kind: "plate", real: false }, // tyre
 ];
 const SW = 940;
 const SH = (SW / 900) * 520;
@@ -88,38 +88,62 @@ const Street: React.FC<{
       <rect x={0} y={440} width={900} height={80} fill="#3E434B" />
       <rect x={60} y={476} width={80} height={8} fill="#E9E9E9" />
       <rect x={260} y={476} width={80} height={8} fill="#E9E9E9" />
-      {/* Yusuf */}
+      {/* Yusuf: friendly flat-illustration style */}
       <g>
-        <rect x={214} y={342} width={14} height={50} rx={7} fill="#2A62BF" />
-        <rect x={272} y={342} width={14} height={50} rx={7} fill="#2A62BF" />
-        <path d="M222 410 V354 Q222 331 250 331 Q278 331 278 354 V410 Z" fill="#2F6FD6" />
-        <rect x={244} y={320} width={12} height={12} fill="#E9BB94" />
+        <rect x={236} y={384} width={12} height={24} rx={5} fill="#2B2F3A" />
+        <rect x={252} y={384} width={12} height={24} rx={5} fill="#2B2F3A" />
+        <ellipse cx={242} cy={409} rx={9} ry={4} fill="#1A1A1A" />
+        <ellipse cx={258} cy={409} rx={9} ry={4} fill="#1A1A1A" />
+        <path d="M228 342 Q216 362 219 382" stroke="#2F6FD6" strokeWidth={12} strokeLinecap="round" fill="none" />
+        <path d="M272 342 Q284 362 281 382" stroke="#2F6FD6" strokeWidth={12} strokeLinecap="round" fill="none" />
+        <circle cx={219} cy={385} r={6} fill="#F2C9A5" />
+        <circle cx={281} cy={385} r={6} fill="#F2C9A5" />
+        <path d="M224 390 V352 Q224 329 250 329 Q276 329 276 352 V390 Z" fill="#2F6FD6" />
+        <path d="M235 331 Q250 344 265 331" stroke="#6E9DEB" strokeWidth={4} fill="none" strokeLinecap="round" />
+        <line x1={245} y1={339} x2={245} y2={354} stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" />
+        <line x1={255} y1={339} x2={255} y2={354} stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" />
+        <rect x={244} y={318} width={12} height={13} fill="#E8B892" />
         <g filter={blurFace > 0 ? `url(#bf-${uid})` : undefined}>
-          <circle cx={250} cy={300} r={23} fill="#F1C6A0" />
-          <path d="M228 291 Q229 274 250 272 Q271 274 272 291 Z" fill="#FFFFFF" />
-          <path d="M228 302 Q229 328 250 330 Q271 328 272 302 Q265 312 250 312 Q235 312 228 302 Z" fill="#4A3426" />
-          <path d="M243 317 Q250 322 257 317" stroke="#F6D2B5" strokeWidth={2.6} fill="none" strokeLinecap="round" />
-          <circle cx={242} cy={299} r={2.6} fill="#2B1D16" />
-          <circle cx={258} cy={299} r={2.6} fill="#2B1D16" />
-          <path d="M238 294 Q242 292 246 294 M254 294 Q258 292 262 294" stroke="#4A3426" strokeWidth={2} fill="none" strokeLinecap="round" />
+          <circle cx={224} cy={298} r={5} fill="#EDBF99" />
+          <circle cx={276} cy={298} r={5} fill="#EDBF99" />
+          <ellipse cx={250} cy={296} rx={26} ry={27} fill="#F2C9A5" />
+          <path d="M225 301 Q228 325 250 327 Q272 325 275 301 Q271 315 262 319 Q250 323 238 319 Q229 315 225 301 Z" fill="#7A5541" />
+          <path d="M224 289 Q225 266 250 264 Q275 266 276 289 Z" fill="#FFFFFF" />
+          <path d="M224 289 H276" stroke="#DDE2E8" strokeWidth={3} />
+          <path d="M236 291 Q241 288.5 246 291 M254 291 Q259 288.5 264 291" stroke="#5A3E2C" strokeWidth={2} fill="none" strokeLinecap="round" />
+          <ellipse cx={241} cy={298} rx={4.2} ry={4.6} fill="#FFFFFF" />
+          <ellipse cx={259} cy={298} rx={4.2} ry={4.6} fill="#FFFFFF" />
+          <circle cx={241.6} cy={298.6} r={2.7} fill="#2B1D16" />
+          <circle cx={259.6} cy={298.6} r={2.7} fill="#2B1D16" />
+          <circle cx={242.6} cy={297.3} r={0.9} fill="#FFFFFF" />
+          <circle cx={260.6} cy={297.3} r={0.9} fill="#FFFFFF" />
+          <path d="M250 301 Q248 305 251 306" stroke="#D9A07E" strokeWidth={1.8} fill="none" strokeLinecap="round" />
+          <circle cx={233} cy={307} r={4} fill="#F29A8E" opacity={0.45} />
+          <circle cx={267} cy={307} r={4} fill="#F29A8E" opacity={0.45} />
+          <path d="M243 310 Q250 317 257 310" stroke="#8C3B2E" strokeWidth={2.6} fill="none" strokeLinecap="round" />
         </g>
       </g>
-      {/* parked car: a modern hatchback seen from behind (no badges) */}
-      <rect x={503} y={470} width={36} height={46} rx={9} fill="#151515" />
-      <rect x={721} y={470} width={36} height={46} rx={9} fill="#151515" />
-      <ellipse cx={494} cy={424} rx={10} ry={7} fill="#2E3A4C" />
-      <ellipse cx={766} cy={424} rx={10} ry={7} fill="#2E3A4C" />
-      <path d="M560 392 Q566 382 580 382 H680 Q694 382 700 392 L730 436 H530 Z" fill="#2E3A4C" />
-      <path d="M574 398 Q578 390 588 390 H672 Q682 390 686 398 L708 430 H552 Z" fill="#141B26" />
-      <path d="M586 396 L604 396" stroke="rgba(255,255,255,0.25)" strokeWidth={3} strokeLinecap="round" />
-      <rect x={496} y={432} width={268} height={70} rx={24} fill="#3A4B63" />
-      <rect x={508} y={446} width={244} height={7} rx={3.5} fill="#FF4A4A" />
-      <rect x={508} y={444} width={46} height={16} rx={6} fill="#FF4A4A" />
-      <rect x={706} y={444} width={46} height={16} rx={6} fill="#FF4A4A" />
-      <rect x={502} y={492} width={256} height={14} rx={7} fill="#2A3749" />
+      {/* parked car: modern hatchback at the kerb, seen from the back corner (no badges) */}
+      <ellipse cx={655} cy={491} rx={140} ry={7} fill="rgba(0,0,0,0.28)" />
+      <path d="M585 432 L600 404 Q606 396 618 395 L705 393 Q722 393 734 404 L760 428 Q780 432 786 446 L788 470 Q788 482 778 484 L585 484 Z" fill="#3A4B63" />
+      <path d="M525 440 Q526 428 538 426 L585 424 L585 484 L530 484 Q524 484 524 476 Z" fill="#2E3D52" />
+      <path d="M538 426 L552 404 Q556 398 566 398 L600 397 L585 424 Z" fill="#141B26" />
+      <path d="M606 426 L618 402 L662 400 L662 426 Z" fill="#141B26" />
+      <path d="M668 400 L706 399 Q718 400 727 409 L742 426 L668 426 Z" fill="#141B26" />
+      <path d="M622 405 L640 404" stroke="rgba(255,255,255,0.25)" strokeWidth={3} strokeLinecap="round" />
+      <rect x={530} y={436} width={52} height={7} rx={3} fill="#FF4A4A" />
+      <rect x={585} y={434} width={14} height={7} rx={3} fill="#FF4A4A" />
+      <line x1={664} y1={428} x2={664} y2={480} stroke="#2E3D52" strokeWidth={2} />
+      <ellipse cx={750} cy={420} rx={7} ry={5} fill="#2E3D52" />
+      <path d="M778 446 L788 450" stroke="#CFE8FF" strokeWidth={4} strokeLinecap="round" />
+      <rect x={524} y={476} width={62} height={9} rx={4} fill="#253244" />
+      <circle cx={612} cy={482} r={17} fill="#151515" />
+      <circle cx={612} cy={482} r={9} fill="#AEB6C0" />
+      <circle cx={744} cy={482} r={17} fill="#151515" />
+      <circle cx={744} cy={482} r={9} fill="#AEB6C0" />
       <g filter={blurPlate > 0 ? `url(#bp-${uid})` : undefined}>
-        <rect x={596} y={478} width={88} height={24} rx={3} fill="#F7D33B" />
-        <text x={640} y={496} textAnchor="middle" fontFamily={MONO} fontWeight={700} fontSize={17} fill="#111">
+        <rect x={532} y={455} width={46} height={15} rx={2} fill="#F7D33B" />
+        <text x={555} y={466} textAnchor="middle" fontFamily={MONO} fontWeight={700} fontSize={8.5} fill="#111">
           QX12 ABC
         </text>
       </g>
@@ -177,7 +201,7 @@ const HookScene: React.FC = () => {
           </div>
         </div>
         {!online ? (
-          <div style={{ position: "absolute", left: 0, top: SH - 230, width: SW, height: 200, overflow: "hidden" }}>
+          <div style={{ position: "absolute", left: 0, top: SH - 180, width: SW, height: 180, overflow: "hidden" }}>
             <StreetViewCar x={carX} flash={Math.floor(f / 6) % 2} />
           </div>
         ) : null}

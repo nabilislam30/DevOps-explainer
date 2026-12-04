@@ -2,6 +2,7 @@ import { Composition, Folder, Still } from "remotion";
 import { FollowCard } from "./components/FollowCard";
 import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
 import { StreetViewEpisode } from "./episodes/streetview/StreetViewEpisode";
+import { YusufOptions } from "./episodes/streetview/Yusuf";
 import { NATS_FRAMES, NatsEpisode } from "./episodes/nats/NatsEpisode";
 import { AutoscalingStory, STORY_FRAMES } from "./episodes/k8s/ep01-autoscaling/AutoscalingStory";
 import { PaletteCard } from "./components/PaletteCard";
@@ -198,6 +199,7 @@ export const RemotionRoot: React.FC = () => {
       </Folder>
 
       <Folder name="Branding">
+        <Still id="Yusuf-Options" component={YusufOptions} width={1600} height={900} />
         <Composition id="FollowCard" component={FollowCard} width={1080} height={1920} fps={30} durationInFrames={105} />
       </Folder>
 
