@@ -4,6 +4,7 @@ import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
 import { StreetViewEpisode } from "./episodes/streetview/StreetViewEpisode";
 import { YusufOptions } from "./episodes/streetview/Yusuf";
 import { NATS_FRAMES, NatsEpisode } from "./episodes/nats/NatsEpisode";
+import { FIGMA_FRAMES, FigmaEpisode } from "./episodes/figma/FigmaEpisode";
 import { AutoscalingStory, STORY_FRAMES } from "./episodes/k8s/ep01-autoscaling/AutoscalingStory";
 import { PaletteCard } from "./components/PaletteCard";
 import { LiveEpisode } from "./episodes/live/LiveEpisode";
@@ -183,6 +184,15 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         durationInFrames={NATS_FRAMES}
         defaultProps={{ palette: "arcticIce" as const }}
+      />
+      <Composition
+        id="SystemDesign-Figma"
+        component={FigmaEpisode}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={FIGMA_FRAMES}
+        defaultProps={{ palette: "electricViolet" as const }}
       />
 
 
