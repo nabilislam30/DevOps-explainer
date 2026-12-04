@@ -78,6 +78,9 @@ const Street: React.FC<{
       {/* building with a round sign */}
       <rect x={590} y={110} width={290} height={300} fill="#7D8899" />
       <circle cx={700} cy={170} r={34} fill="#F5D0A0" stroke="#3B4452" strokeWidth={5} />
+      <rect x={752} y={120} width={118} height={44} rx={4} fill="#FFFFFF" stroke="#111111" strokeWidth={3} />
+      <text x={811} y={142} textAnchor="middle" fontFamily={DISPLAY} fontWeight={700} fontSize={15} fill="#111111">WILMSLOW ROAD</text>
+      <text x={811} y={157} textAnchor="middle" fontFamily={DISPLAY} fontSize={11} fill="#B3261E">MANCHESTER</text>
       <rect x={620} y={240} width={60} height={60} fill="#CFE0EE" />
       <rect x={760} y={240} width={60} height={60} fill="#CFE0EE" />
       {/* pavement + road */}
@@ -160,7 +163,7 @@ const HookScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", top: 230, width: "100%", textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 6, color: p.accent }}>
-        {online ? "MONTHS LATER · ONLINE" : "DEANSGATE, MANCHESTER"}
+        {online ? "MONTHS LATER · ONLINE" : "WILMSLOW ROAD, MANCHESTER"}
       </div>
       <div style={{ position: "absolute", left: 70, top: 420, ...appear(f, 0, 30) }}>
         <div style={{ position: "relative", borderRadius: 30, padding: online ? 14 : 0, backgroundColor: online ? p.panel2 : "transparent" }}>
@@ -189,7 +192,7 @@ const HookScene: React.FC = () => {
       </div>
 
       <Caption from={8} to={ONLINE - 4} top={CAP}>
-        A Google Street View car drives down Deansgate, in Manchester.
+        A Google Street View car drives down Wilmslow Road, in Manchester.
       </Caption>
       <Caption from={ONLINE} to={222} top={CAP}>
         Months later, the street is online, but Yusuf&apos;s <b style={{ color: p.accent }}>face</b> and <b style={{ color: p.accent }}>number plate</b> are blurred.
