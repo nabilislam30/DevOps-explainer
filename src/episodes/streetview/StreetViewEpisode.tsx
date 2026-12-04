@@ -12,6 +12,7 @@ import { FollowCard } from "../../components/FollowCard";
 import { Lock } from "../../components/Icons";
 import { Nope, Panel, Tag, Tick } from "../../components/Kit";
 import { SceneHeader } from "../../components/SceneHeader";
+import { Yusuf } from "./Yusuf";
 import { PaletteName, usePalette, withAlpha } from "../../palettes";
 import { DISPLAY, MONO } from "../../theme";
 
@@ -27,7 +28,7 @@ type Box = { x: number; y: number; w: number; h: number; kind: "face" | "plate";
 const BOXES: Box[] = [
   { x: 662, y: 132, w: 76, h: 76, kind: "face", real: false }, // round shop sign
   { x: 384, y: 196, w: 66, h: 76, kind: "face", real: false }, // face on a poster
-  { x: 216, y: 258, w: 68, h: 74, kind: "face", real: true }, // Yusuf
+  { x: 216, y: 260, w: 68, h: 70, kind: "face", real: true }, // Yusuf
   { x: 526, y: 449, w: 58, h: 27, kind: "plate", real: true }, // number plate
   { x: 722, y: 460, w: 44, h: 44, kind: "plate", real: false }, // tyre
 ];
@@ -88,40 +89,9 @@ const Street: React.FC<{
       <rect x={0} y={440} width={900} height={80} fill="#3E434B" />
       <rect x={60} y={476} width={80} height={8} fill="#E9E9E9" />
       <rect x={260} y={476} width={80} height={8} fill="#E9E9E9" />
-      {/* Yusuf: friendly flat-illustration style */}
-      <g>
-        <rect x={236} y={384} width={12} height={24} rx={5} fill="#2B2F3A" />
-        <rect x={252} y={384} width={12} height={24} rx={5} fill="#2B2F3A" />
-        <ellipse cx={242} cy={409} rx={9} ry={4} fill="#1A1A1A" />
-        <ellipse cx={258} cy={409} rx={9} ry={4} fill="#1A1A1A" />
-        <path d="M228 342 Q216 362 219 382" stroke="#2F6FD6" strokeWidth={12} strokeLinecap="round" fill="none" />
-        <path d="M272 342 Q284 362 281 382" stroke="#2F6FD6" strokeWidth={12} strokeLinecap="round" fill="none" />
-        <circle cx={219} cy={385} r={6} fill="#F2C9A5" />
-        <circle cx={281} cy={385} r={6} fill="#F2C9A5" />
-        <path d="M224 390 V352 Q224 329 250 329 Q276 329 276 352 V390 Z" fill="#2F6FD6" />
-        <path d="M235 331 Q250 344 265 331" stroke="#6E9DEB" strokeWidth={4} fill="none" strokeLinecap="round" />
-        <line x1={245} y1={339} x2={245} y2={354} stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" />
-        <line x1={255} y1={339} x2={255} y2={354} stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" />
-        <rect x={244} y={318} width={12} height={13} fill="#E8B892" />
-        <g filter={blurFace > 0 ? `url(#bf-${uid})` : undefined}>
-          <circle cx={224} cy={298} r={5} fill="#EDBF99" />
-          <circle cx={276} cy={298} r={5} fill="#EDBF99" />
-          <ellipse cx={250} cy={296} rx={26} ry={27} fill="#F2C9A5" />
-          <path d="M225 301 Q228 325 250 327 Q272 325 275 301 Q271 315 262 319 Q250 323 238 319 Q229 315 225 301 Z" fill="#7A5541" />
-          <path d="M224 289 Q225 266 250 264 Q275 266 276 289 Z" fill="#FFFFFF" />
-          <path d="M224 289 H276" stroke="#DDE2E8" strokeWidth={3} />
-          <path d="M236 291 Q241 288.5 246 291 M254 291 Q259 288.5 264 291" stroke="#5A3E2C" strokeWidth={2} fill="none" strokeLinecap="round" />
-          <ellipse cx={241} cy={298} rx={4.2} ry={4.6} fill="#FFFFFF" />
-          <ellipse cx={259} cy={298} rx={4.2} ry={4.6} fill="#FFFFFF" />
-          <circle cx={241.6} cy={298.6} r={2.7} fill="#2B1D16" />
-          <circle cx={259.6} cy={298.6} r={2.7} fill="#2B1D16" />
-          <circle cx={242.6} cy={297.3} r={0.9} fill="#FFFFFF" />
-          <circle cx={260.6} cy={297.3} r={0.9} fill="#FFFFFF" />
-          <path d="M250 301 Q248 305 251 306" stroke="#D9A07E" strokeWidth={1.8} fill="none" strokeLinecap="round" />
-          <circle cx={233} cy={307} r={4} fill="#F29A8E" opacity={0.45} />
-          <circle cx={267} cy={307} r={4} fill="#F29A8E" opacity={0.45} />
-          <path d="M243 310 Q250 317 257 310" stroke="#8C3B2E" strokeWidth={2.6} fill="none" strokeLinecap="round" />
-        </g>
+      {/* Yusuf (character option C) */}
+      <g transform="translate(190 236)">
+        <Yusuf v="C" headFilter={blurFace > 0 ? `url(#bf-${uid})` : undefined} />
       </g>
       {/* parked car: modern hatchback at the kerb, seen from the back corner (no badges) */}
       <ellipse cx={655} cy={491} rx={140} ry={7} fill="rgba(0,0,0,0.28)" />
