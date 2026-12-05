@@ -29,7 +29,6 @@ const Cursor: React.FC<{ press: number }> = ({ press }) => (
 export const FollowCard: React.FC<{ accent?: string; heading?: string; tagline?: string }> = ({
   accent,
   heading = "FOLLOW FOR MORE CASE FILES",
-  tagline = BRAND.tagline,
 }) => {
   const frame = useCurrentFrame();
   const p = usePalette();
@@ -75,7 +74,7 @@ export const FollowCard: React.FC<{ accent?: string; heading?: string; tagline?:
           top: 540,
           left: 130,
           right: 130,
-          height: 800,
+          height: 720,
           borderRadius: 56,
           backgroundColor: withAlpha(p.panel, 0.88),
           border: `3px solid ${p.line}`,
@@ -156,23 +155,8 @@ export const FollowCard: React.FC<{ accent?: string; heading?: string; tagline?:
           />
         </span>
       </div>
-      <div
-        style={{
-          position: "absolute",
-          top: 1090,
-          width: "100%",
-          textAlign: "center",
-          fontFamily: DISPLAY,
-          fontSize: 40,
-          color: p.muted,
-          ...appear(frame, 14, 20),
-        }}
-      >
-        {tagline}
-      </div>
-
       {/* follow button */}
-      <div style={{ position: "absolute", top: 1180, width: "100%", display: "flex", justifyContent: "center" }}>
+      <div style={{ position: "absolute", top: 1120, width: "100%", display: "flex", justifyContent: "center" }}>
         <div
           style={{
             width: 400,

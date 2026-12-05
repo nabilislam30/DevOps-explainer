@@ -3,10 +3,9 @@ import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remo
 import { usePalette } from "../palettes";
 import { MONO } from "../theme";
 
-// Persistent series chrome: case number, topic, and a progress bar.
+// Persistent series chrome: case number and a progress bar (the topic prop is kept for callers but not shown).
 export const Hud: React.FC<{ caseNo: string; topic: string; accent: string; label?: React.ReactNode }> = ({
   caseNo,
-  topic,
   accent,
   label,
 }) => {
@@ -64,7 +63,6 @@ export const Hud: React.FC<{ caseNo: string; topic: string; accent: string; labe
             </span>
           )}
         </div>
-        <span style={{ color: accent }}>{topic}</span>
       </div>
     </AbsoluteFill>
   );
