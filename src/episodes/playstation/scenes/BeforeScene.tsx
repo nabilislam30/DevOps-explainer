@@ -5,6 +5,7 @@ import { appear, fadeIn, pop } from "../../../components/anim";
 import { SceneHeader } from "../../../components/SceneHeader";
 import { Palette, usePalette } from "../../../palettes";
 import { DISPLAY, MONO } from "../../../theme";
+import { local, sfx } from "../timing";
 
 export const Layer: React.FC<{ label: string; fill: string; ink: string; style?: React.CSSProperties }> = ({
   label,
@@ -38,7 +39,14 @@ export const getLayers = (p: Palette) => [
   { label: "OS", fill: p.panel3, ink: p.muted },
 ];
 
-const CHORES = ["patch", "update", "monitor"];
+// Each chore pops on its word: "patch, update and keep an eye on"
+const CHORES = [
+  { label: "patch", at: local("before", "patch") },
+  { label: "update", at: local("before", "update") },
+  { label: "keep an eye on", at: local("before", "keepAnEye") },
+];
+const RAN = local("before", "ran");
+const EACH_ONE = local("before", "eachOne");
 
 export const BeforeScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -48,7 +56,7 @@ export const BeforeScene: React.FC = () => {
       <SceneHeader label="BEFORE · PS3 & PS4" color={p.muted} title="Virtual servers" sub="AMAZON EC2" />
 
       {[0, 1, 2].map((b) => {
-        const at = 12 + b * 8;
+        const at = RAN + b * 10;
         return (
           <div
             key={b}
@@ -95,7 +103,7 @@ export const BeforeScene: React.FC = () => {
 
       {CHORES.map((c, i) => (
         <div
-          key={c}
+          key={c.label}
           style={{
             position: "absolute",
             top: 1000,
@@ -108,11 +116,12 @@ export const BeforeScene: React.FC = () => {
             color: p.warn,
             fontFamily: MONO,
             fontWeight: 700,
-            fontSize: 34,
-            scale: String(pop(frame, 110 + i * 10)),
+            fontSize: c.label.length > 8 ? 27 : 34,
+            lineHeight: "42px",
+            scale: String(pop(frame, c.at)),
           }}
         >
-          {c}
+          {c.label}
         </div>
       ))}
 
@@ -128,15 +137,15 @@ export const BeforeScene: React.FC = () => {
           fontSize: 58,
           lineHeight: 1.2,
           color: p.ink,
-          ...appear(frame, 70),
+          ...appear(frame, EACH_ONE - 4),
         }}
       >
-        Each one is a <span style={{ color: p.warn, fontWeight: 700 }}>whole computer</span> you have to look after.
+        Each one is a <span style={{ color: p.warn, fontWeight: 700 }}>whole computer.</span>
       </div>
 
-      {CHORES.map((c, i) => (
-        <Sequence key={c} from={110 + i * 10} durationInFrames={10} layout="none">
-          <Audio src={staticFile("audio/tick.wav")} volume={0.5} />
+      {CHORES.map((c) => (
+        <Sequence key={c.label} from={c.at} durationInFrames={10} layout="none">
+          <Audio src={staticFile("audio/tick.wav")} volume={sfx(0.5)} />
         </Sequence>
       ))}
     </AbsoluteFill>

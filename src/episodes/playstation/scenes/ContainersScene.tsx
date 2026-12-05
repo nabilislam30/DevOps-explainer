@@ -6,6 +6,7 @@ import { SceneHeader } from "../../../components/SceneHeader";
 import { usePalette } from "../../../palettes";
 import { DISPLAY, MONO } from "../../../theme";
 import { getLayers, Layer } from "./BeforeScene";
+import { local, sfx } from "../timing";
 
 export const Container: React.FC<{ w: number; h: number; style?: React.CSSProperties }> = ({ w, h, style }) => {
   const p = usePalette();
@@ -42,10 +43,21 @@ const SLOT_H = 92;
 const GAP_X = 28;
 const GAP_Y = 24;
 const GRID_TOP = 590;
-const PHASE_B = 118;
+// Cues from the voiceover
+const MOVED = local("containers", "moved");
+const INTO_CONTAINERS = local("containers", "intoContainers");
+const A_CONTAINER = local("containers", "aContainer");
+const RUNS_ANYWHERE = local("containers", "runsAnywhere");
+const PHASE_B = local("containers", "quickToStart") - 6;
+const COPY = local("containers", "copy");
+const SPIKES_END = local("containers", "spikesEnd");
+const AND_EASY = local("containers", "andEasy");
+const REMOVE = local("containers", "remove");
+const DROPS_END = local("containers", "dropsEnd");
 
+// Traffic climbs on "copy when traffic spikes" and falls on "remove when it drops"
 const trafficAt = (f: number) =>
-  interpolate(f, [PHASE_B, 160, 215, 262, 312], [0.22, 0.22, 0.95, 0.95, 0.3], {
+  interpolate(f, [PHASE_B, COPY - 2, SPIKES_END, REMOVE, DROPS_END], [0.22, 0.22, 0.95, 0.95, 0.3], {
     ...CL,
     easing: Easing.inOut(Easing.quad),
   });
@@ -53,14 +65,14 @@ const runningAt = (f: number) => interpolate(trafficAt(f), [0.22, 0.95], [4, 18]
 
 // one tick each time a container is added
 const ADD_FRAMES: number[] = [];
-for (let f = 161; f <= 215; f++) {
+for (let f = COPY - 1; f <= SPIKES_END; f++) {
   if (Math.floor(runningAt(f)) > Math.floor(runningAt(f - 1))) ADD_FRAMES.push(f);
 }
 
 export const ContainersScene: React.FC = () => {
   const frame = useCurrentFrame();
   const p = usePalette();
-  const lift = interpolate(frame, [34, 70], [0, 1], { ...CL, easing: EASE_OUT });
+  const lift = interpolate(frame, [MOVED, INTO_CONTAINERS + 12], [0, 1], { ...CL, easing: EASE_OUT });
   const phaseA = interpolate(frame, [PHASE_B - 14, PHASE_B], [1, 0], CL);
   const phaseB = fadeIn(frame, PHASE_B - 4, 12);
   const traffic = trafficAt(frame);
@@ -122,7 +134,7 @@ export const ContainersScene: React.FC = () => {
             fontSize: 30,
             color: p.muted,
             letterSpacing: 2,
-            opacity: fadeIn(frame, 72),
+            opacity: fadeIn(frame, RUNS_ANYWHERE),
           }}
         >
           runs anywhere ✓
@@ -182,9 +194,11 @@ export const ContainersScene: React.FC = () => {
       </div>
 
       {[
-        { from: 20, to: PHASE_B, text: <>A container is just the app, packed in a box that <b style={{ color: p.accent }}>runs anywhere.</b></> },
-        { from: PHASE_B, to: 240, text: <>Quick to start. Easy to <b style={{ color: p.warn }}>copy</b> when traffic spikes.</> },
-        { from: 240, to: 400, text: <>…and easy to <b style={{ color: p.accent }}>remove</b> when it drops.</> },
+        { from: A_CONTAINER - 4, to: PHASE_B, text: <>A container is just the app, packed in a box that <b style={{ color: p.accent }}>runs anywhere.</b></> },
+        { from: PHASE_B, to: AND_EASY - 2, text: <>It’s quick to start, easy to <b style={{ color: p.warn }}>copy</b> when traffic spikes,</> },
+        { from: AND_EASY - 2, to: 600, text: <>and easy to <b style={{ color: p.accent }}>remove</b>
+          <br />
+          when it drops.</> },
       ].map((c) => (
         <div
           key={c.from}
@@ -206,12 +220,12 @@ export const ContainersScene: React.FC = () => {
         </div>
       ))}
 
-      <Sequence from={34} durationInFrames={25} layout="none">
-        <Audio src={staticFile("audio/whoosh.wav")} volume={0.45} />
+      <Sequence from={MOVED} durationInFrames={25} layout="none">
+        <Audio src={staticFile("audio/whoosh.wav")} volume={sfx(0.45)} />
       </Sequence>
       {ADD_FRAMES.map((f) => (
         <Sequence key={f} from={f} durationInFrames={8} layout="none">
-          <Audio src={staticFile("audio/tick.wav")} volume={0.3} />
+          <Audio src={staticFile("audio/tick.wav")} volume={sfx(0.3)} />
         </Sequence>
       ))}
     </AbsoluteFill>

@@ -1,5 +1,7 @@
 import { Composition, Folder, Still } from "remotion";
 import { FollowCard } from "./components/FollowCard";
+import { BRAND } from "./brand";
+import { PS_FRAMES, sceneLength } from "./episodes/playstation/timing";
 import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
 import { StreetViewEpisode } from "./episodes/streetview/StreetViewEpisode";
 import { YusufOptions } from "./episodes/streetview/Yusuf";
@@ -50,24 +52,34 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
 
+      {/* Case File #001 is voiced: one cut per end-card handle */}
       <Composition
-        id="CaseFile001-PlayStation"
+        id="CaseFile001-PlayStation-LinkedIn"
         component={PlayStationEpisode}
         width={1080}
         height={1920}
         fps={30}
-        durationInFrames={1890}
-        defaultProps={{ palette: "midnight" as const }}
+        durationInFrames={PS_FRAMES}
+        defaultProps={{ palette: "midnight" as const, handle: BRAND.handle }}
+      />
+      <Composition
+        id="CaseFile001-PlayStation-InstagramTikTok"
+        component={PlayStationEpisode}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={PS_FRAMES}
+        defaultProps={{ palette: "midnight" as const, handle: BRAND.socialHandle }}
       />
       <Folder name="CaseFile001-Scenes">
-        <Composition id="PS-Hook" component={PSHook} width={1080} height={1920} fps={30} durationInFrames={150} />
-        <Composition id="PS-Scale" component={PSScale} width={1080} height={1920} fps={30} durationInFrames={260} />
-        <Composition id="PS-Before" component={PSBefore} width={1080} height={1920} fps={30} durationInFrames={225} />
-        <Composition id="PS-Containers" component={PSContainers} width={1080} height={1920} fps={30} durationInFrames={345} />
-        <Composition id="PS-PS5" component={PSPS5} width={1080} height={1920} fps={30} durationInFrames={315} />
-        <Composition id="PS-Results" component={PSResults} width={1080} height={1920} fps={30} durationInFrames={290} />
-        <Composition id="PS-Lesson" component={PSLesson} width={1080} height={1920} fps={30} durationInFrames={200} />
-        <Composition id="PS-Outro" component={PSOutro} width={1080} height={1920} fps={30} durationInFrames={120} />
+        <Composition id="PS-Hook" component={PSHook} width={1080} height={1920} fps={30} durationInFrames={sceneLength("hook")} />
+        <Composition id="PS-Scale" component={PSScale} width={1080} height={1920} fps={30} durationInFrames={sceneLength("scale")} />
+        <Composition id="PS-Before" component={PSBefore} width={1080} height={1920} fps={30} durationInFrames={sceneLength("before")} />
+        <Composition id="PS-Containers" component={PSContainers} width={1080} height={1920} fps={30} durationInFrames={sceneLength("containers")} />
+        <Composition id="PS-PS5" component={PSPS5} width={1080} height={1920} fps={30} durationInFrames={sceneLength("ps5")} />
+        <Composition id="PS-Results" component={PSResults} width={1080} height={1920} fps={30} durationInFrames={sceneLength("results")} />
+        <Composition id="PS-Lesson" component={PSLesson} width={1080} height={1920} fps={30} durationInFrames={sceneLength("lesson")} />
+        <Composition id="PS-Outro" component={PSOutro} width={1080} height={1920} fps={30} durationInFrames={sceneLength("outro")} />
       </Folder>
 
       <Composition

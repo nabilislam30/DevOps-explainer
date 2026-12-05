@@ -11,6 +11,7 @@ import {
 import { CL, appear, fadeIn, pop } from "../../../components/anim";
 import { DISPLAY, MONO } from "../../../theme";
 import { usePalette } from "../../../palettes";
+import { local, sfx } from "../timing";
 
 // Illustrative traffic curve: a normal daily wave, a smaller launch bump, a 3x holiday spike.
 const W = 920;
@@ -31,17 +32,26 @@ const PATH = Array.from({ length: 241 }, (_, i) => {
 const AREA = `${PATH} L${X1},470 L${X0},470 Z`;
 const PEAK = { x: X0 + SPIKE_X * (X1 - X0), y: vToY(value(SPIKE_X)) };
 
-const DRAW_FROM = 70;
-const DRAW_TO = 170;
+// Cues from the voiceover
+const DECEMBER = local("scale", "december");
+const COUNT_FROM = local("scale", "hundredAnd");
+const COUNT_TO = local("scale", "millionEnd");
+const PLAYERS = local("scale", "players");
+const LAUNCH = local("scale", "launch");
+const DOUBLE = local("scale", "double");
+const HUNDREDS = local("scale", "hundreds");
+// Linear draw: the launch bump (x = 0.33) lands on "launch days", the spike (x = 0.74) on "holidays".
+const DRAW_FROM = LAUNCH - 15;
+const DRAW_TO = DRAW_FROM + 66;
 
 export const ScaleScene: React.FC = () => {
   const frame = useCurrentFrame();
   const p = usePalette();
   const users = Math.round(
-    interpolate(frame, [6, 50], [0, 123_000_000], { ...CL, easing: Easing.bezier(0.16, 1, 0.3, 1) }),
+    interpolate(frame, [COUNT_FROM, COUNT_TO], [0, 123_000_000], { ...CL, easing: Easing.bezier(0.33, 0, 0.3, 1) }),
   );
-  const draw = interpolate(frame, [DRAW_FROM, DRAW_TO], [0, 1], { ...CL, easing: Easing.inOut(Easing.quad) });
-  const peakAt = DRAW_FROM + 0.78 * (DRAW_TO - DRAW_FROM);
+  const draw = interpolate(frame, [DRAW_FROM, DRAW_TO], [0, 1], CL);
+  const peakAt = DOUBLE;
 
   return (
     <AbsoluteFill>
@@ -73,7 +83,7 @@ export const ScaleScene: React.FC = () => {
           fontSize: 124,
           letterSpacing: -3,
           color: p.ink,
-          opacity: fadeIn(frame, 4),
+          opacity: fadeIn(frame, DECEMBER - 6),
         }}
       >
         {users.toLocaleString("en-US")}
@@ -87,7 +97,7 @@ export const ScaleScene: React.FC = () => {
           fontFamily: DISPLAY,
           fontSize: 46,
           color: p.muted,
-          opacity: interpolate(frame, [24, 36], [0, 1], {
+          opacity: interpolate(frame, [PLAYERS - 4, PLAYERS + 6], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -107,7 +117,7 @@ export const ScaleScene: React.FC = () => {
           borderRadius: 32,
           border: `4px solid ${p.line}`,
           backgroundColor: p.panel,
-          ...appear(frame, 56),
+          ...appear(frame, LAUNCH - 22),
         }}
       >
         <div
@@ -188,32 +198,31 @@ export const ScaleScene: React.FC = () => {
           fontSize: 56,
           lineHeight: 1.2,
           color: p.muted,
-          opacity: interpolate(frame, [180, 192], [0, 1], {
+          opacity: interpolate(frame, [HUNDREDS - 4, HUNDREDS + 8], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
-          translate: interpolate(frame, [180, 196], ["0px 30px", "0px 0px"], {
+          translate: interpolate(frame, [HUNDREDS - 4, HUNDREDS + 12], ["0px 30px", "0px 0px"], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
             easing: Easing.bezier(0.16, 1, 0.3, 1),
           }),
         }}
       >
-        <span style={{ color: p.ink, fontWeight: 700 }}>Hundreds of thousands</span> of requests, every
-        second.
+        <span style={{ color: p.ink, fontWeight: 700 }}>Hundreds of thousands</span> of requests a second.
       </Interactive.Div>
 
-      <Sequence from={6} durationInFrames={10} layout="none">
-        <Audio src={staticFile("audio/tick.wav")} volume={0.5} />
+      <Sequence from={COUNT_FROM} durationInFrames={10} layout="none">
+        <Audio src={staticFile("audio/tick.wav")} volume={sfx(0.5)} />
       </Sequence>
       <Sequence from={DRAW_FROM} durationInFrames={25} layout="none">
-        <Audio src={staticFile("audio/whoosh.wav")} volume={0.35} />
+        <Audio src={staticFile("audio/whoosh.wav")} volume={sfx(0.35)} />
       </Sequence>
       <Sequence from={Math.round(peakAt)} durationInFrames={20} layout="none">
-        <Audio src={staticFile("audio/denied.wav")} volume={0.4} />
+        <Audio src={staticFile("audio/denied.wav")} volume={sfx(0.4)} />
       </Sequence>
-      <Sequence from={180} durationInFrames={10} layout="none">
-        <Audio src={staticFile("audio/tick.wav")} volume={0.5} />
+      <Sequence from={HUNDREDS} durationInFrames={10} layout="none">
+        <Audio src={staticFile("audio/tick.wav")} volume={sfx(0.5)} />
       </Sequence>
     </AbsoluteFill>
   );

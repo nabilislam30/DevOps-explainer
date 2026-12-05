@@ -1,15 +1,25 @@
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, Easing, Interactive, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
-import { CL, EASE_OUT, pop } from "../../../components/anim";
+import { CL, EASE_OUT, appear, pop } from "../../../components/anim";
 import { usePalette } from "../../../palettes";
-import { MONO } from "../../../theme";
+import { DISPLAY, MONO } from "../../../theme";
+import { local, sfx } from "../timing";
 import { Container } from "./ContainersScene";
+
+// Cues from the voiceover
+const SO_WHEN = local("lesson", "soWhen");
+const YOU_DONT = local("lesson", "youDont");
+const EVERYTHING = local("lesson", "everything");
+const EVERYTHING_END = local("lesson", "everythingEnd");
+const JUST = local("lesson", "justThePart");
+const BUSY = local("lesson", "busy");
+const THATS_HOW = local("lesson", "thatsHow");
 
 export const LessonScene: React.FC = () => {
   const frame = useCurrentFrame();
   const p = usePalette();
-  const strike = interpolate(frame, [44, 58], [0, 1], { ...CL, easing: EASE_OUT });
-  const copies = interpolate(frame, [112, 128], [0, 1], { ...CL, easing: Easing.bezier(0.34, 1.56, 0.64, 1) });
+  const strike = interpolate(frame, [EVERYTHING + 4, EVERYTHING_END + 4], [0, 1], { ...CL, easing: EASE_OUT });
+  const copies = interpolate(frame, [BUSY, BUSY + 16], [0, 1], { ...CL, easing: Easing.bezier(0.34, 1.56, 0.64, 1) });
 
   return (
     <AbsoluteFill>
@@ -38,7 +48,7 @@ export const LessonScene: React.FC = () => {
           fontSize: 96,
           lineHeight: 1.08,
           color: p.muted,
-          opacity: interpolate(frame, [6, 16], [0, 1], {
+          opacity: interpolate(frame, [YOU_DONT - 6, YOU_DONT + 4], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -73,11 +83,11 @@ export const LessonScene: React.FC = () => {
           fontSize: 96,
           lineHeight: 1.08,
           color: p.ink,
-          opacity: interpolate(frame, [64, 74], [0, 1], {
+          opacity: interpolate(frame, [JUST - 4, JUST + 6], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
-          translate: interpolate(frame, [64, 80], ["0px 40px", "0px 0px"], {
+          translate: interpolate(frame, [JUST - 4, JUST + 12], ["0px 40px", "0px 0px"], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
             easing: Easing.bezier(0.16, 1, 0.3, 1),
@@ -97,7 +107,7 @@ export const LessonScene: React.FC = () => {
               position: "absolute",
               left: 80 + i * 192,
               top: 1060,
-              scale: String(pop(frame, 84 + i * 4)),
+              scale: String(pop(frame, SO_WHEN + i * 4)),
               opacity: busy ? 1 : 0.45,
             }}
           >
@@ -123,14 +133,32 @@ export const LessonScene: React.FC = () => {
         </div>
       ))}
 
-      <Sequence from={44} durationInFrames={20} layout="none">
-        <Audio src={staticFile("audio/whoosh.wav")} volume={0.4} />
+      <div
+        style={{
+          position: "absolute",
+          top: 1400,
+          left: 80,
+          right: 80,
+          textAlign: "center",
+          fontFamily: DISPLAY,
+          fontWeight: 500,
+          fontSize: 50,
+          lineHeight: 1.25,
+          color: p.muted,
+          ...appear(frame, THATS_HOW - 4),
+        }}
+      >
+        That’s how PlayStation gets through <span style={{ color: p.ink, fontWeight: 700 }}>Christmas morning.</span>
+      </div>
+
+      <Sequence from={EVERYTHING + 4} durationInFrames={20} layout="none">
+        <Audio src={staticFile("audio/whoosh.wav")} volume={sfx(0.4)} />
       </Sequence>
-      <Sequence from={66} durationInFrames={45} layout="none">
-        <Audio src={staticFile("audio/boom.wav")} volume={0.5} />
+      <Sequence from={JUST} durationInFrames={45} layout="none">
+        <Audio src={staticFile("audio/boom.wav")} volume={sfx(0.5)} />
       </Sequence>
-      <Sequence from={114} durationInFrames={10} layout="none">
-        <Audio src={staticFile("audio/tick.wav")} volume={0.5} />
+      <Sequence from={BUSY + 2} durationInFrames={10} layout="none">
+        <Audio src={staticFile("audio/tick.wav")} volume={sfx(0.5)} />
       </Sequence>
     </AbsoluteFill>
   );

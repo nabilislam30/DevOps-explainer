@@ -3,12 +3,22 @@ import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFram
 import { CL, appear, fadeIn } from "../../../components/anim";
 import { usePalette } from "../../../palettes";
 import { DISPLAY, MONO } from "../../../theme";
+import { local, sfx } from "../timing";
+
+// Cues from the voiceover
+const RELEASING = local("results", "releasing");
+const ALMOST = local("results", "almost");
+const FOUR_TIMES = local("results", "fourTimes");
+const EACH_ONE = local("results", "eachOneWent");
+const TENTH = local("results", "tenth");
+const TIME_END = local("results", "timeEnd");
+const THESE_DAYS = local("results", "theseDays");
 
 export const ResultsScene: React.FC = () => {
   const frame = useCurrentFrame();
   const p = usePalette();
-  const deploys = interpolate(frame, [16, 56], [1, 4], { ...CL, easing: Easing.bezier(0.16, 1, 0.3, 1) });
-  const after = interpolate(frame, [104, 140], [1, 0.1], { ...CL, easing: Easing.bezier(0.65, 0, 0.35, 1) });
+  const deploys = interpolate(frame, [ALMOST, FOUR_TIMES], [1, 4], { ...CL, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+  const after = interpolate(frame, [TENTH - 8, TIME_END], [1, 0.1], { ...CL, easing: Easing.bezier(0.65, 0, 0.35, 1) });
 
   return (
     <AbsoluteFill>
@@ -40,11 +50,11 @@ export const ResultsScene: React.FC = () => {
           borderRadius: 36,
           backgroundColor: p.panel,
           border: `4px solid ${p.line}`,
-          ...appear(frame, 8),
+          ...appear(frame, RELEASING - 6),
         }}
       >
         <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 200, lineHeight: 1, color: p.safe, letterSpacing: -6 }}>
-          {frame >= 56 ? "~4×" : `${deploys.toFixed(1)}×`}
+          {frame >= FOUR_TIMES ? "~4×" : `${deploys.toFixed(1)}×`}
         </div>
         <div style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 56, color: p.ink, marginTop: 14 }}>
           more deployments a year
@@ -64,7 +74,7 @@ export const ResultsScene: React.FC = () => {
           borderRadius: 36,
           backgroundColor: p.panel,
           border: `4px solid ${p.line}`,
-          ...appear(frame, 86),
+          ...appear(frame, EACH_ONE - 6),
         }}
       >
         <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 200, lineHeight: 1, color: p.safe, letterSpacing: -6 }}>
@@ -94,12 +104,13 @@ export const ResultsScene: React.FC = () => {
           right: 80,
           fontFamily: DISPLAY,
           fontWeight: 500,
-          fontSize: 50,
+          fontSize: 46,
+          whiteSpace: "nowrap",
           color: p.ink,
-          ...appear(frame, 170),
+          ...appear(frame, THESE_DAYS - 4),
         }}
       >
-        Next step: <b style={{ color: p.accent }}>Kubernetes on Amazon EKS</b>
+        These days: <b style={{ color: p.accent }}>Kubernetes on Amazon EKS</b>
       </div>
       <div
         style={{
@@ -111,23 +122,23 @@ export const ResultsScene: React.FC = () => {
           fontSize: 28,
           letterSpacing: 1,
           color: p.muted,
-          opacity: fadeIn(frame, 180),
+          opacity: fadeIn(frame, THESE_DAYS + 12),
         }}
       >
         Source: AWS case study, Sony Interactive Entertainment
       </div>
 
-      <Sequence from={20} durationInFrames={45} layout="none">
-        <Audio src={staticFile("audio/ding.wav")} volume={0.45} />
+      <Sequence from={FOUR_TIMES} durationInFrames={45} layout="none">
+        <Audio src={staticFile("audio/ding.wav")} volume={sfx(0.45)} />
       </Sequence>
-      <Sequence from={104} durationInFrames={25} layout="none">
-        <Audio src={staticFile("audio/whoosh.wav")} volume={0.4} />
+      <Sequence from={TENTH - 8} durationInFrames={25} layout="none">
+        <Audio src={staticFile("audio/whoosh.wav")} volume={sfx(0.4)} />
       </Sequence>
-      <Sequence from={140} durationInFrames={45} layout="none">
-        <Audio src={staticFile("audio/ding.wav")} volume={0.45} />
+      <Sequence from={TIME_END} durationInFrames={45} layout="none">
+        <Audio src={staticFile("audio/ding.wav")} volume={sfx(0.45)} />
       </Sequence>
-      <Sequence from={170} durationInFrames={10} layout="none">
-        <Audio src={staticFile("audio/tick.wav")} volume={0.5} />
+      <Sequence from={THESE_DAYS} durationInFrames={10} layout="none">
+        <Audio src={staticFile("audio/tick.wav")} volume={sfx(0.5)} />
       </Sequence>
     </AbsoluteFill>
   );

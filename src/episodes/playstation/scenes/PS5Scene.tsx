@@ -4,6 +4,7 @@ import { appear, pop } from "../../../components/anim";
 import { SceneHeader } from "../../../components/SceneHeader";
 import { usePalette } from "../../../palettes";
 import { DISPLAY, MONO } from "../../../theme";
+import { local, sfx } from "../timing";
 
 // AWS services named in the case study, with what each one does
 const SERVICES = [
@@ -14,13 +15,14 @@ const SERVICES = [
   { name: "Kinesis", role: "data streams" },
   { name: "Step Functions", role: "workflows" },
 ];
-const TILE_AT = 22;
-const PULSE_FROM = 120;
+// Tiles pop in on "services Amazon runs for them"; database, cache and queues light up as they're named.
+const TILE_AT = local("ps5", "services") - 4;
+const NAMED_AT = [local("ps5", "database"), local("ps5", "cache"), local("ps5", "queues")];
+const MUCH_LESS = local("ps5", "muchLess");
 
 export const PS5Scene: React.FC = () => {
   const frame = useCurrentFrame();
   const p = usePalette();
-  const active = frame >= PULSE_FROM ? Math.floor((frame - PULSE_FROM) / 9) % SERVICES.length : -1;
 
   return (
     <AbsoluteFill>
@@ -29,7 +31,7 @@ export const PS5Scene: React.FC = () => {
       {SERVICES.map((s, i) => {
         const col = i % 2;
         const row = Math.floor(i / 2);
-        const on = i === active;
+        const on = i < NAMED_AT.length && frame >= NAMED_AT[i];
         const color = p.series[i];
         return (
           <div
@@ -51,7 +53,7 @@ export const PS5Scene: React.FC = () => {
               flexDirection: "column",
               justifyContent: "center",
               gap: 8,
-              scale: String(pop(frame, TILE_AT + i * 12)),
+              scale: String(pop(frame, TILE_AT + i * 6)),
             }}
           >
             <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: s.name.length > 14 ? 40 : 50, lineHeight: 1.05, color: p.ink }}>
@@ -73,31 +75,21 @@ export const PS5Scene: React.FC = () => {
           fontWeight: 700,
           fontSize: 60,
           color: p.ink,
-          ...appear(frame, 110),
+          ...appear(frame, MUCH_LESS - 4),
         }}
       >
-        Less to patch. Less to babysit.
+        Much less for Sony
+        <br />
+        to look after.
       </div>
-      <div
-        style={{
-          position: "absolute",
-          top: 1270,
-          left: 80,
-          right: 80,
-          textAlign: "center",
-          fontFamily: DISPLAY,
-          fontWeight: 500,
-          fontSize: 48,
-          color: p.muted,
-          ...appear(frame, 170),
-        }}
-      >
-        AWS runs the servers underneath.
-      </div>
-
       {SERVICES.map((s, i) => (
-        <Sequence key={s.name} from={TILE_AT + i * 12} durationInFrames={8} layout="none">
-          <Audio src={staticFile("audio/tick.wav")} volume={0.45} />
+        <Sequence key={s.name} from={TILE_AT + i * 6} durationInFrames={8} layout="none">
+          <Audio src={staticFile("audio/tick.wav")} volume={sfx(0.45)} />
+        </Sequence>
+      ))}
+      {NAMED_AT.map((f) => (
+        <Sequence key={f} from={f} durationInFrames={10} layout="none">
+          <Audio src={staticFile("audio/tick.wav")} volume={sfx(0.6)} />
         </Sequence>
       ))}
     </AbsoluteFill>

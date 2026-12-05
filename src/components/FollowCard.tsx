@@ -26,9 +26,10 @@ const Cursor: React.FC<{ press: number }> = ({ press }) => (
   </svg>
 );
 
-export const FollowCard: React.FC<{ accent?: string; heading?: string; tagline?: string }> = ({
+export const FollowCard: React.FC<{ accent?: string; heading?: string; tagline?: string; handle?: string }> = ({
   accent,
   heading = "FOLLOW FOR MORE CASE FILES",
+  handle = BRAND.handle,
 }) => {
   const frame = useCurrentFrame();
   const p = usePalette();
@@ -141,7 +142,7 @@ export const FollowCard: React.FC<{ accent?: string; heading?: string; tagline?:
             scale: String(1 + 0.04 * hover - 0.03 * press),
           }}
         >
-          @{BRAND.handle}
+          @{handle}
           <span
             style={{
               position: "absolute",

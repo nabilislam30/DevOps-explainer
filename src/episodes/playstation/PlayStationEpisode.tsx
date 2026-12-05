@@ -2,11 +2,11 @@ import { Audio } from "@remotion/media";
 import { linearTiming, TransitionSeries } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
-import { AbsoluteFill, interpolate, staticFile } from "remotion";
+import { AbsoluteFill, interpolate, Sequence, staticFile } from "remotion";
 import { Background } from "../../components/Background";
 import { Hud } from "../../components/Hud";
 import { FollowCard } from "../../components/FollowCard";
-import { FOLLOW_FRAMES, FOLLOW_TRANSITION } from "../../brand";
+import { BRAND, FOLLOW_TRANSITION } from "../../brand";
 
 import { PaletteContext, PaletteName, PALETTES } from "../../palettes";
 import { BeforeScene } from "./scenes/BeforeScene";
@@ -17,11 +17,13 @@ import { OutroScene } from "./scenes/OutroScene";
 import { PS5Scene } from "./scenes/PS5Scene";
 import { ResultsScene } from "./scenes/ResultsScene";
 import { ScaleScene } from "./scenes/ScaleScene";
+import { CUE, PS_FRAMES, SCENE_START, sceneLength, TRANSITION, VO_FRAMES, VO_START } from "./timing";
 
-// CASE FILE #001 — "How does PlayStation Network keep up?"
+// CASE FILE #001 — "How does PlayStation Network cope?"
 // Source: AWS case study (Sony Interactive Entertainment) + Sony's 123M MAU (Dec 2023).
-// 8 scenes, 7 × 15-frame transitions → 1905 − 105 = 1800 frames = 60.0s @ 30fps
-export const PlayStationEpisode: React.FC<{ palette: PaletteName }> = ({ palette }) => {
+// Timed to the recorded voiceover: see timing.ts. `handle` picks the end-card handle
+// (LinkedIn uses BRAND.handle, Instagram and TikTok use BRAND.socialHandle).
+export const PlayStationEpisode: React.FC<{ palette: PaletteName; handle?: string }> = ({ palette, handle = BRAND.handle }) => {
   const p = PALETTES[palette] ?? PALETTES.midnight;
   return (
     <PaletteContext.Provider value={p}>
@@ -29,59 +31,66 @@ export const PlayStationEpisode: React.FC<{ palette: PaletteName }> = ({ palette
       <Background />
 
       <TransitionSeries>
-        <TransitionSeries.Sequence name="Hook" durationInFrames={150}>
+        <TransitionSeries.Sequence name="Hook" durationInFrames={sceneLength("hook")}>
           <HookScene />
         </TransitionSeries.Sequence>
-        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: 15 })} />
-        <TransitionSeries.Sequence name="Scale" durationInFrames={260}>
+        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: TRANSITION })} />
+        <TransitionSeries.Sequence name="Scale" durationInFrames={sceneLength("scale")}>
           <ScaleScene />
         </TransitionSeries.Sequence>
-        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: 15 })} />
-        <TransitionSeries.Sequence name="Before" durationInFrames={225}>
+        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: TRANSITION })} />
+        <TransitionSeries.Sequence name="Before" durationInFrames={sceneLength("before")}>
           <BeforeScene />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition
           presentation={slide({ direction: "from-right" })}
-          timing={linearTiming({ durationInFrames: 15 })}
+          timing={linearTiming({ durationInFrames: TRANSITION })}
         />
-        <TransitionSeries.Sequence name="Containers" durationInFrames={345}>
+        <TransitionSeries.Sequence name="Containers" durationInFrames={sceneLength("containers")}>
           <ContainersScene />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition
           presentation={slide({ direction: "from-right" })}
-          timing={linearTiming({ durationInFrames: 15 })}
+          timing={linearTiming({ durationInFrames: TRANSITION })}
         />
-        <TransitionSeries.Sequence name="PS5" durationInFrames={315}>
+        <TransitionSeries.Sequence name="PS5" durationInFrames={sceneLength("ps5")}>
           <PS5Scene />
         </TransitionSeries.Sequence>
-        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: 15 })} />
-        <TransitionSeries.Sequence name="Results" durationInFrames={290}>
+        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: TRANSITION })} />
+        <TransitionSeries.Sequence name="Results" durationInFrames={sceneLength("results")}>
           <ResultsScene />
         </TransitionSeries.Sequence>
-        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: 15 })} />
-        <TransitionSeries.Sequence name="Lesson" durationInFrames={200}>
+        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: TRANSITION })} />
+        <TransitionSeries.Sequence name="Lesson" durationInFrames={sceneLength("lesson")}>
           <LessonScene />
         </TransitionSeries.Sequence>
-        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: 15 })} />
-        <TransitionSeries.Sequence name="Outro" durationInFrames={120}>
+        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: TRANSITION })} />
+        <TransitionSeries.Sequence name="Outro" durationInFrames={sceneLength("outro")}>
           <OutroScene />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: FOLLOW_TRANSITION })} />
-        <TransitionSeries.Sequence name="Follow" durationInFrames={FOLLOW_FRAMES}>
-          <FollowCard />
+        <TransitionSeries.Sequence name="Follow" durationInFrames={sceneLength("follow")}>
+          <FollowCard handle={handle} />
         </TransitionSeries.Sequence>
       </TransitionSeries>
 
       <Hud caseNo="001" topic="PLAYSTATION" accent={p.accent} />
 
+      <Sequence name="Voiceover" from={VO_START} durationInFrames={VO_FRAMES} layout="none">
+        <Audio src={staticFile("audio/vo/playstation.wav")} />
+      </Sequence>
+
+      {/* Music sits about 17 dB under the voice, then comes back up for the end cards */}
       <Audio
         name="Music bed"
         src={staticFile("audio/music.wav")}
         volume={(f) =>
-          interpolate(f, [0, 30, 1830, 1890], [0, 0.32, 0.32, 0], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          })
+          interpolate(
+            f,
+            [0, 6, CUE.christmas - 4, CUE.morningEnd + 6, SCENE_START.outro + 10, PS_FRAMES - 45, PS_FRAMES],
+            [0, 0.3, 0.13, 0.13, 0.3, 0.3, 0],
+            { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+          )
         }
       />
     </AbsoluteFill>

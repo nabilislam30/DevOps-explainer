@@ -1,6 +1,7 @@
 // Creator branding used on every episode's end card.
 export const BRAND = {
-  handle: "nabilislam",
+  handle: "nabilislam", // LinkedIn
+  socialHandle: "devwithnabil", // Instagram and TikTok
   headshot: "brand/nabilislam.png", // in public/
   tagline: "Tech case studies in 60 seconds",
 };

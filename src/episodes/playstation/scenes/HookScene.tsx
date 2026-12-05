@@ -13,21 +13,25 @@ import { Gamepad } from "../../../components/Icons";
 import { shakeAt } from "../../../components/Stamp";
 import { usePalette, withAlpha } from "../../../palettes";
 import { DISPLAY, MONO } from "../../../theme";
+import { local, sfx } from "../timing";
 
 const COLS = 9;
 const ROWS = 7;
 const PADS = Array.from({ length: COLS * ROWS }, (_, i) => ({
   col: i % COLS,
   row: Math.floor(i / COLS),
-  // later pads switch on faster and faster → feels like a surge
-  onAt: 6 + 62 * Math.sqrt(random(`pad-${i}`)),
+  // pads switch on through "millions of new PS5s are being switched on at once", faster and faster
+  onAt: local("hook", "millions") + (local("hook", "onceEnd") - local("hook", "millions") - 6) * Math.sqrt(random(`pad-${i}`)),
 }));
+
+const HOW = local("hook", "how");
+const COPE = local("hook", "cope");
 
 export const HookScene: React.FC = () => {
   const frame = useCurrentFrame();
   const p = usePalette();
   return (
-    <AbsoluteFill style={{ translate: shakeAt(frame, 74, 18) }}>
+    <AbsoluteFill style={{ translate: shakeAt(frame, COPE, 18) }}>
       <Interactive.Div
         name="Label"
         style={{
@@ -39,7 +43,7 @@ export const HookScene: React.FC = () => {
           fontSize: 40,
           letterSpacing: 8,
           color: p.accent,
-          opacity: interpolate(frame, [0, 10], [0, 1], {
+          opacity: interpolate(frame, [local("hook", "christmas") - 10, local("hook", "christmas")], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -82,11 +86,11 @@ export const HookScene: React.FC = () => {
           fontSize: 84,
           lineHeight: 1.1,
           color: p.ink,
-          opacity: interpolate(frame, [40, 50], [0, 1], {
+          opacity: interpolate(frame, [HOW - 6, HOW + 4], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
-          translate: interpolate(frame, [40, 56], ["0px 40px", "0px 0px"], {
+          translate: interpolate(frame, [HOW - 6, HOW + 10], ["0px 40px", "0px 0px"], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
             easing: Easing.bezier(0.16, 1, 0.3, 1),
@@ -111,11 +115,11 @@ export const HookScene: React.FC = () => {
           letterSpacing: -4,
           color: p.accent,
           textShadow: `0 0 60px ${withAlpha(p.accent, 0.6)}`,
-          opacity: interpolate(frame, [74, 78], [0, 1], {
+          opacity: interpolate(frame, [COPE, COPE + 4], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
-          scale: interpolate(frame, [74, 82], [1.8, 1], {
+          scale: interpolate(frame, [COPE, COPE + 8], [1.8, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
             easing: Easing.bezier(0.5, 0, 0.75, 0),
@@ -123,14 +127,14 @@ export const HookScene: React.FC = () => {
           }),
         }}
       >
-        keep up?
+        cope?
       </Interactive.Div>
 
       <Sequence from={4} durationInFrames={25} layout="none">
-        <Audio src={staticFile("audio/whoosh.wav")} volume={0.45} />
+        <Audio src={staticFile("audio/whoosh.wav")} volume={sfx(0.45)} />
       </Sequence>
-      <Sequence from={81} durationInFrames={50} layout="none">
-        <Audio src={staticFile("audio/boom.wav")} volume={0.65} />
+      <Sequence from={COPE + 6} durationInFrames={50} layout="none">
+        <Audio src={staticFile("audio/boom.wav")} volume={sfx(0.65)} />
       </Sequence>
     </AbsoluteFill>
   );
