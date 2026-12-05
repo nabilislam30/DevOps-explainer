@@ -44,9 +44,9 @@ export const LessonScene: React.FC = () => {
           }),
         }}
       >
-        Don’t scale the{" "}
+        Don’t scale up{" "}
         <span style={{ position: "relative", display: "inline-block" }}>
-          whole machine.
+          everything.
           <span
             style={{
               position: "absolute",
@@ -84,7 +84,7 @@ export const LessonScene: React.FC = () => {
           }),
         }}
       >
-        Scale the piece that’s <span style={{ color: p.warn }}>busy.</span>
+        Just the part that’s <span style={{ color: p.warn }}>busy.</span>
       </Interactive.Div>
 
       {/* 5 services in a row; the busy one gets copies */}

@@ -33,4 +33,5 @@ npm run dev
 That opens Remotion Studio, where you can preview every video. To render one to `out/`:
 
 ```bash
+npm run render -- CaseFile001-PlayStation
 ```
