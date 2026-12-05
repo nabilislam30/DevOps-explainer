@@ -158,7 +158,7 @@ export const CellsScene: React.FC = () => {
         So Roblox rebuilt it.
       </Caption>
       <Caption from={WALLS_AT + 10} to={400} top={1260}>
-        Not one giant backend. <b style={{ color: p.accent }}>Many small, separate cells.</b>
+        Instead of one giant backend, <b style={{ color: p.accent }}>lots of separate cells.</b>
       </Caption>
 
       <Sfx at={WALLS_AT} src="whoosh" volume={0.5} />

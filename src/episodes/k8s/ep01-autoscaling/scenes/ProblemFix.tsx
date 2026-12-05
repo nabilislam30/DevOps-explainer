@@ -116,7 +116,7 @@ export const ProblemFix: React.FC = () => {
     { from: 8, to: 140, text: <>But that was <Hl>more Pods</Hl> than they had <Hl>Nodes</Hl>.</> },
     { from: 150, to: 320, text: <>So new Nodes had to be added. That&apos;s the <Hl>Cluster Autoscaler</Hl>&apos;s job,</> },
     { from: 330, to: 500, text: <>and new machines take <Hl c={p.warn}>minutes, not seconds</Hl>. Their scaling slowed down.</> },
-    { from: 510, to: 715, text: <>The reason? A rule allowed only <Hl c={p.danger}>one copy</Hl> of each app per Node.</> },
+    { from: 510, to: 715, text: <>That’s because a rule allowed only <Hl c={p.danger}>one copy</Hl> of each app per Node.</> },
     { from: S5 + 8, to: S5 + 62, text: <>So what was the <Hl c={p.safe}>fix</Hl>?</> },
     { from: S5 + 68, to: 910, text: <>They swapped that rule for <Hl c={p.safe}>topology spread constraints</Hl>,</> },
     { from: 920, to: 1055, text: <>so busy services can put <Hl c={p.safe}>several copies</Hl> on one Node.</> },

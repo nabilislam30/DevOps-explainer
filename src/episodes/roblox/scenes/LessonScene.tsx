@@ -27,7 +27,7 @@ export const LessonScene: React.FC = () => {
           ...appear(frame, 6),
         }}
       >
-        You can’t stop every fire.
+        Things still<br />go wrong.
       </div>
       <div
         style={{
@@ -43,7 +43,7 @@ export const LessonScene: React.FC = () => {
           ...appear(frame, 52),
         }}
       >
-        You can stop it <span style={{ color: p.accent }}>spreading.</span>
+        Now it stays<br />in <span style={{ color: p.accent }}>one cell.</span>
       </div>
 
       {[0, 1, 2].map((i) => {

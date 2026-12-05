@@ -147,7 +147,7 @@ export const TestScene: React.FC = () => {
         A bad deploy takes out one cell…
       </Caption>
       <Caption from={150} to={400} top={1240}>
-        …the <b style={{ color: p.accent }}>walls hold.</b> Everyone else keeps playing.
+        …the damage <b style={{ color: p.accent }}>stays inside it.</b> Everyone else keeps playing.
       </Caption>
 
       <Sfx at={FIRE} src="denied" volume={0.5} />

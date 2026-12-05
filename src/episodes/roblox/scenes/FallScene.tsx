@@ -144,7 +144,7 @@ export const FallScene: React.FC = () => {
           </text>
         </svg>
         <div style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 52, color: p.ink, marginTop: 16 }}>
-          It ran on Consul too.
+          It relied on Consul too.
         </div>
       </div>
 
@@ -158,7 +158,7 @@ export const FallScene: React.FC = () => {
         …Consul choked, and <b style={{ color: p.danger }}>everything</b> fell with it.
       </Caption>
       <Caption from={TWIST + 10} to={400} top={1240}>
-        The smoke alarms were wired into the <b style={{ color: p.danger }}>burning building.</b>
+        Even their monitoring relied on Consul, so <b style={{ color: p.danger }}>they lost that too.</b>
       </Caption>
 
       <Sfx at={CHOKE} src="glitch" volume={0.5} />
