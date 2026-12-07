@@ -23,6 +23,12 @@ Made with Remotion (React and TypeScript).
 |---|---|
 | [Autoscaling at John Lewis](videos/kubernetes-explained/K8sExplained-01-Autoscaling.mp4) | Horizontal Pod Autoscaler, Cluster Autoscaler and topology spread constraints |
 
+## Terraform Deep Dive
+
+| Video | Covers |
+|---|---|
+| Series trailer ([LinkedIn](videos/terraform-deep-dive/TerraformDeepDive-Trailer-LinkedIn.mp4), [Instagram and TikTok](videos/terraform-deep-dive/TerraformDeepDive-Trailer-InstagramTikTok.mp4)) | What the 16 clips cover, across four seasons |
+
 ## Running it locally
 
 ```bash
