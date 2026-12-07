@@ -1,6 +1,7 @@
 import { Composition, Folder, Still } from "remotion";
 import { FollowCard } from "./components/FollowCard";
 import { BRAND } from "./brand";
+import { TerraformTrailer, TF_TRAILER_FRAMES } from "./episodes/terraform-trailer/TerraformTrailer";
 import { PS_FRAMES, sceneLength } from "./episodes/playstation/timing";
 import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
 import { StreetViewEpisode } from "./episodes/streetview/StreetViewEpisode";
@@ -51,6 +52,27 @@ import { ScaleScene as PSScale } from "./episodes/playstation/scenes/ScaleScene"
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+
+      <Folder name="TerraformDeepDive">
+        <Composition
+          id="TerraformDeepDive-Trailer-LinkedIn"
+          component={TerraformTrailer}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={TF_TRAILER_FRAMES}
+          defaultProps={{ handle: BRAND.handle }}
+        />
+        <Composition
+          id="TerraformDeepDive-Trailer-InstagramTikTok"
+          component={TerraformTrailer}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={TF_TRAILER_FRAMES}
+          defaultProps={{ handle: BRAND.socialHandle }}
+        />
+      </Folder>
 
       {/* Case File #001 is voiced: one cut per end-card handle */}
       <Composition
