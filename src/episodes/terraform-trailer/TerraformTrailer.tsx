@@ -962,11 +962,11 @@ export const TerraformTrailer: React.FC<{ handle?: string }> = ({ handle = BRAND
         }
       />
       {KICKS.map((at) => (
-        <Sfx key={`k${at}`} at={at} src="kick" volume={0.7} dur={18} />
+        <Sfx key={`k${at}`} at={at} src="kick" volume={0.5} dur={18} />
       ))}
       <Sfx at={10} src="click" volume={0.35} dur={10} />
       <Sfx at={B.destroy[0] + 8} src="glitch" volume={0.3} dur={20} />
-      <Sfx at={B.destroy[0] + 26} src="boom" volume={0.75} dur={48} />
+      <Sfx at={B.destroy[0] + 26} src="boom" volume={0.6} dur={48} />
       <Sfx at={B.lock[0] + 52} src="lock" volume={0.6} dur={20} />
       <Sfx at={B.lock[0] + 60} src="denied" volume={0.35} dur={20} />
       <Sfx at={B.drift[0] + 22} src="whoosh" volume={0.3} dur={25} />
@@ -976,8 +976,8 @@ export const TerraformTrailer: React.FC<{ handle?: string }> = ({ handle = BRAND
       ))}
       <Sfx at={B.fork[0] + 26} src="whoosh" volume={0.3} dur={25} />
       <Sfx at={B.build[1] - 90} src="riser" volume={0.6} dur={90} />
-      <Sfx at={B.reveal[0] + SLAM[0]} src="boom" volume={0.85} dur={48} />
-      <Sfx at={B.reveal[0] + TITLE_AT} src="boom" volume={0.7} dur={48} />
+      <Sfx at={B.reveal[0] + SLAM[0]} src="boom" volume={0.55} dur={48} />
+      <Sfx at={B.reveal[0] + TITLE_AT} src="boom" volume={0.55} dur={48} />
       <Sfx at={B.reveal[0] + TITLE_AT} src="stamp" volume={0.35} dur={20} />
     </AbsoluteFill>
   </PaletteContext.Provider>
