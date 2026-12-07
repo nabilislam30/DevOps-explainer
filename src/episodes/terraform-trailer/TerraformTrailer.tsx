@@ -21,11 +21,13 @@ const B = {
   drift: [375, 480],
   secret: [480, 585],
   graph: [585, 690],
-  fork: [690, 795],
-  montage: [795, 975],
-  build: [975, 1185],
-  reveal: [1185, 1455],
-  end: [1455, 1695],
+  providers: [690, 795],
+  fork: [795, 900],
+  policy: [900, 1005],
+  montage: [1005, 1185],
+  build: [1185, 1395],
+  reveal: [1395, 1545],
+  end: [1545, 1695],
   follow: [1695, 1800],
 } as const;
 export const TF_TRAILER_FRAMES = B.follow[1];
@@ -631,16 +633,195 @@ const Fork: React.FC = () => {
       <div style={{ position: "absolute", left: 640, top: 860, fontFamily: SANS, fontWeight: 800, fontSize: 52, color: GREEN, opacity: fadeIn(f, 52, 6) }}>
         OpenTofu
       </div>
-      <div style={{ position: "absolute", left: 420, top: 700, fontFamily: HAND, fontWeight: 600, fontSize: 56, color: T.lilac, rotate: "-4deg", opacity: fadeIn(f, 30, 6) }}>
-        2023
-      </div>
       <Kinetic text="Why did Terraform|get *forked?*" at={4} top={1090} size={92} />
     </Stage>
   );
 };
 
+
+const PLUGINS = [
+  { name: "AWS", x: 110, y: 400, from: [-500, -200] },
+  { name: "Azure", x: 760, y: 400, from: [500, -200] },
+  { name: "Google Cloud", x: 40, y: 640, from: [-600, 0] },
+  { name: "GitHub", x: 790, y: 640, from: [600, 0] },
+  { name: "Cloudflare", x: 405, y: 880, from: [700, 0] },
+];
+const PLUG_W: Record<string, number> = { AWS: 170, Azure: 200, "Google Cloud": 280, GitHub: 210, Cloudflare: 270 };
+const Providers: React.FC = () => {
+  const f = useCurrentFrame();
+  const CORE = { x: 540, y: 680 };
+  return (
+    <Stage>
+      <svg width={1080} height={1100} style={{ position: "absolute", inset: 0 }}>
+        {PLUGINS.map((p, i) => {
+          const land = 12 + i * 5;
+          const lit = interpolate(f, [land + 8, land + 16], [0, 1], CL);
+          const px = p.x + PLUG_W[p.name] / 2;
+          const py = p.y + 42;
+          return (
+            <line
+              key={p.name}
+              x1={CORE.x}
+              y1={CORE.y}
+              x2={CORE.x + (px - CORE.x) * lit}
+              y2={CORE.y + (py - CORE.y) * lit}
+              stroke={T.lilac}
+              strokeWidth={5}
+              strokeDasharray="10 10"
+              strokeDashoffset={-f * 2}
+            />
+          );
+        })}
+      </svg>
+      <div
+        style={{
+          position: "absolute",
+          left: CORE.x - 190,
+          top: CORE.y - 75,
+          width: 380,
+          height: 150,
+          borderRadius: 30,
+          backgroundColor: T.cream,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 18,
+          boxShadow: `0 0 ${40 + 20 * Math.sin(f / 5)}px rgba(184,166,254,0.45)`,
+          scale: String(pop(f, 0, 12)),
+        }}
+      >
+        <svg width={74} height={74} viewBox="0 0 24 24" role="img" aria-label="Terraform logo">
+          {TF_BLOCKS.map((d) => (
+            <path key={d} d={d} fill={T.terraform} />
+          ))}
+        </svg>
+        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 42, lineHeight: 1.02, color: T.ink }}>
+          Terraform
+          <br />
+          Core
+        </div>
+      </div>
+      {PLUGINS.map((p, i) => {
+        const land = 12 + i * 5;
+        const t = interpolate(f, [land - 10, land], [0, 1], { ...CL, easing: Easing.out(Easing.cubic) });
+        const click = interpolate(f, [land, land + 3, land + 8], [1, 1.12, 1], CL);
+        return (
+          <div
+            key={p.name}
+            style={{
+              position: "absolute",
+              left: p.x,
+              top: p.y,
+              width: PLUG_W[p.name],
+              height: 84,
+              borderRadius: 20,
+              backgroundColor: T.navyCard,
+              border: `3px solid ${T.lilac}`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontFamily: SANS,
+              fontWeight: 700,
+              fontSize: 36,
+              color: T.cream,
+              translate: `${p.from[0] * (1 - t)}px ${p.from[1] * (1 - t)}px`,
+              scale: String(click),
+              opacity: t,
+            }}
+          >
+            {p.name}
+          </div>
+        );
+      })}
+      <div style={{ position: "absolute", left: 640, top: 540, fontFamily: HAND, fontWeight: 600, fontSize: 48, color: T.lilac, rotate: "-5deg", opacity: fadeIn(f, 44, 6) }}>
+        plug-ins
+      </div>
+      <Kinetic text="Terraform doesn't|know what *AWS* is." at={4} top={1080} size={88} />
+    </Stage>
+  );
+};
+
+const Policy: React.FC = () => {
+  const f = useCurrentFrame();
+  const slide = interpolate(f, [0, 16], [-760, 0], { ...CL, easing: Easing.out(Easing.cubic) });
+  const STAMP = 38;
+  const stamp = interpolate(f, [STAMP, STAMP + 6], [2.2, 1], { ...CL, easing: Easing.in(Easing.cubic) });
+  const shake = f >= STAMP + 6 && f < STAMP + 12 ? Math.sin(f * 10) * 8 : 0;
+  return (
+    <Stage glow={`rgba(255, 92, 108, ${0.25 * fadeIn(f, STAMP + 6, 6)})`}>
+      <div
+        style={{
+          position: "absolute",
+          left: 200,
+          top: 300,
+          padding: "14px 26px",
+          borderRadius: 18,
+          border: `3px solid ${T.lilac}`,
+          backgroundColor: T.navyCard,
+          fontFamily: MONO,
+          fontSize: 30,
+          color: T.cream,
+          scale: String(pop(f, 6, 12)),
+        }}
+      >
+        policy: <span style={{ color: T.lilac }}>no public storage</span>
+      </div>
+      <div style={{ position: "absolute", inset: 0, translate: `${slide + shake}px 0px` }}>
+        <div
+          style={{
+            position: "absolute",
+            left: 160,
+            top: 440,
+            width: 760,
+            height: 420,
+            borderRadius: 26,
+            backgroundColor: T.paper,
+            boxShadow: "0 30px 80px rgba(0,0,0,0.45)",
+            padding: "34px 42px",
+            boxSizing: "border-box",
+            fontFamily: MONO,
+            fontSize: 34,
+            lineHeight: 1.7,
+            color: T.ink,
+          }}
+        >
+          <div style={{ color: "#8A8598", fontSize: 28 }}>terraform plan</div>
+          <div>
+            <span style={{ color: T.green, fontWeight: 700 }}>+</span> storage bucket &quot;uploads&quot;
+          </div>
+          <div style={{ paddingLeft: 40 }}>
+            public = <span style={{ color: T.red, fontWeight: 700 }}>true</span>
+          </div>
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            left: 330,
+            top: 620,
+            padding: "10px 40px 14px",
+            border: `10px solid ${RED}`,
+            borderRadius: 22,
+            fontFamily: SANS,
+            fontWeight: 800,
+            fontSize: 110,
+            letterSpacing: 4,
+            color: RED,
+            backgroundColor: "rgba(255, 92, 108, 0.08)",
+            rotate: "-9deg",
+            scale: String(stamp),
+            opacity: f >= STAMP ? 1 : 0,
+          }}
+        >
+          BLOCKED
+        </div>
+      </div>
+      <Kinetic text="Block bad|infrastructure|before it *exists.*" at={4} top={1040} size={92} />
+    </Stage>
+  );
+};
+
 // ---------- 3 · montage ----------
-const WORDS = ["state", "providers", "the graph", "plan", "modules", "for_each", "drift", "secrets", "policy as code", "CI/CD"];
+const WORDS = ["state", "providers", "the graph", "plan", "modules", "environments", "drift", "secrets", "policy as code", "CI/CD"];
 const WORD_LEN = 18;
 const Montage: React.FC = () => {
   const f = useCurrentFrame();
@@ -754,10 +935,10 @@ const Build: React.FC = () => {
 
 // ---------- 5 · reveal ----------
 const SLAM = [14, 21, 28, 35];
-const TITLE_AT = 76;
+const TITLE_AT = 58;
 const Reveal: React.FC = () => {
   const f = useCurrentFrame();
-  const sweep = interpolate(f, [56, 84], [-12, 36], CL);
+  const sweep = interpolate(f, [44, 70], [-12, 36], CL);
   const ts = interpolate(f, [TITLE_AT, TITLE_AT + 8], [1.45, 1], { ...CL, easing: Easing.in(Easing.cubic) });
   const shake = (at: number) => (f >= at && f < at + 6 ? Math.sin(f * 11) * 8 : 0);
   return (
@@ -816,8 +997,8 @@ const Reveal: React.FC = () => {
             fontWeight: 600,
             fontSize: 76,
             color: T.lilac,
-            opacity: fadeIn(f, 110, 10),
-            translate: `0px ${interpolate(f, [110, 124], [20, 0], { ...CL, easing: EASE_OUT })}px`,
+            opacity: fadeIn(f, 80, 8),
+            translate: `0px ${interpolate(f, [80, 92], [20, 0], { ...CL, easing: EASE_OUT })}px`,
           }}
         >
           how Terraform really works
@@ -827,58 +1008,159 @@ const Reveal: React.FC = () => {
   );
 };
 
+const SPARKS = Array.from({ length: 26 }, (_, i) => ({
+  x: random(`sx${i}`) * 1080,
+  y: random(`sy${i}`) * 1920,
+  size: 18 + random(`ss${i}`) * 46,
+  speed: 1.2 + random(`sp${i}`) * 2.4,
+  spin: (random(`sr${i}`) - 0.5) * 2,
+  alpha: 0.12 + random(`sa${i}`) * 0.25,
+  lilac: random(`sc${i}`) > 0.5,
+}));
+const DropWord: React.FC<{ word: string; at: number; top: number; size: number; color: string }> = ({ word, at, top, size, color }) => {
+  const f = useCurrentFrame();
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top,
+        width: "100%",
+        textAlign: "center",
+        fontFamily: SANS,
+        fontWeight: 800,
+        fontSize: size,
+        letterSpacing: -8,
+        lineHeight: 1,
+        color,
+      }}
+    >
+      {word.split("").map((ch, i) => {
+        const s0 = at + i * 3;
+        const t = interpolate(f, [s0, s0 + 12], [0, 1], { ...CL, easing: Easing.bezier(0.34, 1.56, 0.64, 1) });
+        return (
+          <span
+            key={i}
+            style={{
+              display: "inline-block",
+              opacity: interpolate(f, [s0, s0 + 4], [0, 1], CL),
+              translate: `0px ${(1 - t) * -160}px`,
+              rotate: `${(1 - t) * (random(`rot${word}${i}`) - 0.5) * 50}deg`,
+            }}
+          >
+            {ch}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+const SHINE_AT = 64;
 const End: React.FC = () => {
   const f = useCurrentFrame();
-  const land = (at: number): React.CSSProperties => ({
-    opacity: f >= at ? 1 : 0,
-    scale: String(interpolate(f, [at, at + 7], [1.3, 1], { ...CL, easing: Easing.in(Easing.cubic) })),
-  });
+  const float = f > 70 ? Math.sin((f - 70) / 11) * 6 : 0;
+  const shine = interpolate(f, [SHINE_AT, SHINE_AT + 22], [130, -30], CL);
+  const label = "TERRAFORM DEEP DIVE";
   return (
-    <Stage>
-      <svg width={120} height={120} viewBox="0 0 24 24" style={{ position: "absolute", left: 480, top: 330 }} role="img" aria-label="Terraform logo">
+    <Stage glow={`rgba(132, 79, 186, ${0.35 + 0.12 * Math.sin(f / 9)})`}>
+      {/* drifting shapes */}
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        {SPARKS.map((p, i) => {
+          const y = ((p.y - f * p.speed) % 2000 + 2000) % 2000 - 40;
+          return (
+            <rect
+              key={i}
+              x={p.x}
+              y={y}
+              width={p.size}
+              height={p.size * 0.55}
+              rx={3}
+              fill={p.lilac ? T.lilac : T.terraform}
+              opacity={p.alpha * fadeIn(f, 0, 20)}
+              style={{ rotate: `${30 + f * p.spin}deg`, transformOrigin: `${p.x + p.size / 2}px ${y + p.size * 0.27}px` }}
+            />
+          );
+        })}
+      </svg>
+      <svg
+        width={140}
+        height={140}
+        viewBox="0 0 24 24"
+        role="img"
+        aria-label="Terraform logo"
+        style={{
+          position: "absolute",
+          left: 470,
+          top: 290,
+          scale: String(pop(f, 0, 12)),
+          filter: `drop-shadow(0 0 ${14 + 10 * Math.sin(f / 6)}px rgba(184,166,254,0.7))`,
+        }}
+      >
         {TF_BLOCKS.map((d) => (
           <path key={d} d={d} fill={T.terraform} />
         ))}
       </svg>
-      <div style={{ position: "absolute", top: 500, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 36, letterSpacing: 10, color: DIM }}>
-        TERRAFORM DEEP DIVE
+      <div style={{ position: "absolute", top: 480, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 36, letterSpacing: 10, color: DIM }}>
+        {typed(label, f, 6, 30)}
       </div>
-      <div
-        style={{
-          position: "absolute",
-          top: 610,
-          width: "100%",
-          textAlign: "center",
-          fontFamily: SANS,
-          fontWeight: 800,
-          fontSize: 170,
-          letterSpacing: -7,
-          lineHeight: 1,
-          color: T.cream,
-          ...land(8),
-        }}
-      >
-        16 clips.
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          top: 800,
-          width: "100%",
-          textAlign: "center",
-          fontFamily: SANS,
-          fontWeight: 800,
-          fontSize: 150,
-          letterSpacing: -6,
-          lineHeight: 1,
-          color: T.lilac,
-          ...land(26),
-        }}
-      >
-        Coming soon.
-      </div>
-      <div style={{ position: "absolute", top: 1010, width: "100%", textAlign: "center", fontFamily: HAND, fontWeight: 600, fontSize: 62, color: T.cream, opacity: fadeIn(f, 50, 10) }}>
-        for engineers and non-engineers alike
+      <div style={{ position: "absolute", inset: 0, translate: `0px ${float}px` }}>
+        <DropWord word="Coming" at={16} top={600} size={210} color={T.cream} />
+        <DropWord word="soon." at={36} top={820} size={210} color={T.lilac} />
+        {/* light sweep across the words once they have landed */}
+        {[
+          { word: "Coming", top: 600 },
+          { word: "soon.", top: 820 },
+        ].map((w) => (
+          <div
+            key={w.word}
+            style={{
+              position: "absolute",
+              top: w.top,
+              width: "100%",
+              textAlign: "center",
+              fontFamily: SANS,
+              fontWeight: 800,
+              fontSize: 210,
+              letterSpacing: -8,
+              lineHeight: 1,
+              color: "transparent",
+              backgroundImage: "linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0) 60%)",
+              backgroundSize: "250% 100%",
+              backgroundPosition: `${shine}% 0%`,
+              WebkitBackgroundClip: "text",
+              backgroundClip: "text",
+              opacity: f >= SHINE_AT && f <= SHINE_AT + 24 ? 1 : 0,
+            }}
+          >
+            {w.word}
+          </div>
+        ))}
+        <div
+          style={{
+            position: "absolute",
+            top: 1050,
+            left: 540 - 230,
+            width: 460 * interpolate(f, [56, 72], [0, 1], { ...CL, easing: EASE_OUT }),
+            height: 14,
+            borderRadius: 7,
+            backgroundColor: T.lilac,
+            boxShadow: "0 0 24px rgba(184,166,254,0.7)",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            top: 1100,
+            width: "100%",
+            textAlign: "center",
+            fontFamily: HAND,
+            fontWeight: 600,
+            fontSize: 64,
+            color: T.cream,
+            clipPath: `inset(0 ${interpolate(f, [74, 104], [100, 0], CL)}% 0 0)`,
+          }}
+        >
+          for engineers and non-engineers alike
+        </div>
       </div>
       <div
         style={{
@@ -891,7 +1173,7 @@ const End: React.FC = () => {
           fontSize: 24,
           lineHeight: 1.45,
           color: "#7D7896",
-          opacity: fadeIn(f, 20, 10),
+          opacity: fadeIn(f, 30, 10),
         }}
       >
         Terraform and the Terraform logo are trademarks of HashiCorp. Not affiliated with or endorsed by HashiCorp.
@@ -909,26 +1191,30 @@ const SCENES: [Beat, React.FC][] = [
   ["drift", Drift],
   ["secret", Secret],
   ["graph", Graph],
+  ["providers", Providers],
   ["fork", Fork],
+  ["policy", Policy],
   ["montage", Montage],
   ["build", Build],
   ["reveal", Reveal],
   ["end", End],
 ];
 // Hard cuts that get a flash
-const FLASH_AT = [B.destroy[0], B.lock[0], B.drift[0], B.secret[0], B.graph[0], B.fork[0], B.montage[0], B.build[0], B.end[0]];
+const FLASH_AT = [B.destroy[0], B.lock[0], B.drift[0], B.secret[0], B.graph[0], B.providers[0], B.fork[0], B.policy[0], B.montage[0], B.build[0], B.end[0]];
 const KICKS = [
   B.field[0],
   B.lock[0],
   B.drift[0],
   B.secret[0],
   B.graph[0],
+  B.providers[0],
   B.fork[0],
+  B.policy[0],
   ...WORDS.map((_, i) => B.montage[0] + i * WORD_LEN),
   ...LINE_AT.map((a) => B.build[0] + a + 12),
   ...SLAM.slice(1).map((s) => B.reveal[0] + s),
-  B.end[0] + 8,
-  B.end[0] + 26,
+  B.end[0] + 16,
+  B.end[0] + 36,
 ];
 
 export const TerraformTrailer: React.FC<{ handle?: string }> = ({ handle = BRAND.handle }) => (
@@ -974,7 +1260,13 @@ export const TerraformTrailer: React.FC<{ handle?: string }> = ({ handle = BRAND
       {STEP_AT.map((s) => (
         <Sfx key={`g${s}`} at={B.graph[0] + s} src="tick" volume={0.45} dur={10} />
       ))}
+      {PLUGINS.map((_, i) => (
+        <Sfx key={`p${i}`} at={B.providers[0] + 12 + i * 5} src="click" volume={0.4} dur={10} />
+      ))}
       <Sfx at={B.fork[0] + 26} src="whoosh" volume={0.3} dur={25} />
+      <Sfx at={B.policy[0] + 44} src="stamp" volume={0.55} dur={20} />
+      <Sfx at={B.end[0] + SHINE_AT} src="whoosh" volume={0.25} dur={25} />
+      <Sfx at={B.end[0] + 56} src="ding" volume={0.3} dur={40} />
       <Sfx at={B.build[1] - 90} src="riser" volume={0.6} dur={90} />
       <Sfx at={B.reveal[0] + SLAM[0]} src="boom" volume={0.55} dur={48} />
       <Sfx at={B.reveal[0] + TITLE_AT} src="boom" volume={0.55} dur={48} />
