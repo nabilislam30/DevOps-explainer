@@ -54,8 +54,10 @@ for (const id of episodes) {
     outputLocation,
     browserExecutable,
     concurrency: Math.max(1, os.cpus().length),
-    imageFormat: "jpeg",
-    jpegQuality: 92,
+    // Standard web video: limited-range yuv420p, BT.709 (what LinkedIn, Instagram and TikTok expect)
+    imageFormat: "png",
+    pixelFormat: "yuv420p",
+    colorSpace: "bt709",
     onProgress: ({ progress }) => {
       const pct = Math.floor(progress * 100);
       if (pct % 10 === 0 && pct !== last) {
