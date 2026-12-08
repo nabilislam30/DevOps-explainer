@@ -83,10 +83,10 @@ export const HookScene: React.FC = () => {
         </div>
       </div>
 
-      {/* Yusuf, watching on his phone */}
+      {/* Adam, watching on his phone */}
       <div style={{ opacity: fadeIn(frame, YUSUF_AT, 10) }}>
         <div style={{ position: "absolute", top: 240, width: "100%", textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 36, letterSpacing: 5, color: p.accent }}>
-          ONE OF THEM: YUSUF
+          ONE OF THEM: ADAM
         </div>
         <div style={{ position: "absolute", left: 70, top: 470, ...appear(frame, YUSUF_AT + 4, 30) }}>
           <YusufFrame w={480} h={480} />

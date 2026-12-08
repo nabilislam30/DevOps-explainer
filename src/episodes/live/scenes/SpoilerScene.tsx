@@ -7,7 +7,7 @@ import { usePalette, withAlpha } from "../../../palettes";
 import { DISPLAY, MONO } from "../../../theme";
 import { Phone } from "../VideoFrame";
 
-// The spoiler: his mate at Wembley texts "GOAL!!!" before the goal shows on Yusuf's stream.
+// The spoiler: his mate at Wembley texts "GOAL!!!" before the goal shows on Adam's stream.
 const TEXT_AT = 62;
 const GOAL_AT = 168;
 const STAMP_AT = 196;
@@ -75,7 +75,7 @@ export const SpoilerScene: React.FC = () => {
       </div>
 
       <Caption from={TEXT_AT + 10} to={STAMP_AT - 4} top={1220}>
-        But on Yusuf&apos;s screen, the ball <b style={{ color: p.warn }}>still hasn&apos;t gone in.</b>
+        But on Adam&apos;s screen, the ball <b style={{ color: p.warn }}>still hasn&apos;t gone in.</b>
       </Caption>
 
       <div style={{ position: "absolute", top: 1200, width: "100%", display: "flex", justifyContent: "center", opacity: frame >= STAMP_AT ? 1 : 0 }}>

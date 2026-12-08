@@ -157,21 +157,21 @@ const HookScene: React.FC = () => {
       {f >= CLICK ? (
         <div style={{ position: "absolute", left: 540 - 180 * ring, top: 720 - 180 * ring, width: 360 * ring, height: 360 * ring, borderRadius: "50%", border: `6px solid ${p.accent}`, opacity: 1 - ring }} />
       ) : null}
-      <Cursor x={y.x} y={y.y} color={YUSUF} name="Yusuf" press={press} />
+      <Cursor x={y.x} y={y.y} color={YUSUF} name="Adam" press={press} />
       <Cursor x={s.x} y={s.y} color={YAQUB} name="Yaqub" press={press} />
       <div style={{ position: "absolute", top: 1060, width: "100%", display: "flex", justifyContent: "center", gap: 20, opacity: fadeIn(f, CLICK + 10) }}>
         <Tag color={BLUE_BTN} ink="#FFFFFF" size={28}>
-          YUSUF: BLUE
+          ADAM: BLUE
         </Tag>
         <Tag color={RED_BTN} ink="#FFFFFF" size={28}>
           YAQUB: RED
         </Tag>
       </div>
       <Caption from={8} to={95} top={CAP}>
-        Yusuf and Yaqub are working on the same Figma design.
+        Adam and Yaqub are working on the same Figma design.
       </Caption>
       <Caption from={97} to={215} top={CAP}>
-        They click the same button at the same moment. Yusuf turns it <b style={{ color: YUSUF }}>blue</b>, and Yaqub turns it <b style={{ color: RED_BTN }}>red.</b>
+        They click the same button at the same moment. Adam turns it <b style={{ color: YUSUF }}>blue</b>, and Yaqub turns it <b style={{ color: RED_BTN }}>red.</b>
       </Caption>
       <Caption from={218} to={298} top={CAP} size={76} weight={700}>
         Only one of them can win.
@@ -192,9 +192,9 @@ const ClickScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <SceneHeader label="STEP 1 · THE CLICK" color={p.accent} title="No waiting" />
-      <div style={{ position: "absolute", left: 80, top: 450, fontFamily: MONO, fontSize: 24, letterSpacing: 2, color: YUSUF, opacity: fadeIn(f, 0) }}>YUSUF&apos;S SCREEN</div>
+      <div style={{ position: "absolute", left: 80, top: 450, fontFamily: MONO, fontSize: 24, letterSpacing: 2, color: YUSUF, opacity: fadeIn(f, 0) }}>ADAM&apos;S SCREEN</div>
       <Canvas x={80} y={490} w={440} h={330} btn={f >= CLICK ? BLUE_BTN : "#6B7280"} />
-      <Cursor x={300} y={660} color={YUSUF} name="Yusuf" press={interpolate(f, [CLICK - 3, CLICK, CLICK + 5], [0, 1, 0], CL)} />
+      <Cursor x={300} y={660} color={YUSUF} name="Adam" press={interpolate(f, [CLICK - 3, CLICK, CLICK + 5], [0, 1, 0], CL)} />
       <div style={{ position: "absolute", left: 80, top: 840, width: 440, textAlign: "center", opacity: fadeIn(f, CLICK + 8) }}>
         <Tag color={p.safe} ink="#06080D" size={26}>
           INSTANT · HIS SCREEN
@@ -227,7 +227,7 @@ const ClickScene: React.FC = () => {
       </Mover>
 
       <Caption from={8} to={WS - 6} top={CAP}>
-        When Yusuf clicks, the button turns blue on his screen <b style={{ color: p.safe }}>straight away.</b> He doesn&apos;t have to wait.
+        When Adam clicks, the button turns blue on his screen <b style={{ color: p.safe }}>straight away.</b> He doesn&apos;t have to wait.
       </Caption>
       <Caption from={WS - 4} to={328} top={CAP}>
         His change then goes off to Figma through a <b style={{ color: p.accent }}>WebSocket</b>, which is a connection his browser keeps open the whole time.
@@ -270,7 +270,7 @@ const ProgramScene: React.FC = () => {
       </svg>
       <div style={{ position: "absolute", left: 110, top: 960, display: "flex", gap: 40, opacity: fadeIn(f, 60) }}>
         {[
-          { n: "Yusuf", c: YUSUF },
+          { n: "Adam", c: YUSUF },
           { n: "Yaqub", c: YAQUB },
         ].map((u) => (
           <div key={u.n} style={{ width: 170, padding: "12px 0", textAlign: "center", borderRadius: 16, backgroundColor: withAlpha(u.c, 0.18), border: `3px solid ${u.c}`, fontFamily: DISPLAY, fontWeight: 700, fontSize: 30, color: p.ink }}>
@@ -370,7 +370,7 @@ const RuleScene: React.FC = () => {
             top={460}
             title="THE BUTTON'S PROPERTIES"
             rows={[
-              { k: "COLOUR", v: f >= DEMO + 20 ? "BLUE" : "GREY", c: YUSUF, who: "Yusuf", at: DEMO + 20 },
+              { k: "COLOUR", v: f >= DEMO + 20 ? "BLUE" : "GREY", c: YUSUF, who: "Adam", at: DEMO + 20 },
               { k: "SIZE", v: f >= DEMO + 50 ? "LARGE" : "MEDIUM", c: YAQUB, who: "Yaqub", at: DEMO + 50 },
               { k: "POSITION", v: "x 420 · y 300" },
             ]}
@@ -391,7 +391,7 @@ const RuleScene: React.FC = () => {
         It tracks <b style={{ color: p.accent }}>every property on its own</b>, like colour, size and position.
       </Caption>
       <Caption from={DEMO} to={418} top={CAP}>
-        So if Yusuf changes the colour and Yaqub changes the size, <b style={{ color: p.safe }}>there&apos;s no clash, and both are kept.</b>
+        So if Adam changes the colour and Yaqub changes the size, <b style={{ color: p.safe }}>there&apos;s no clash, and both are kept.</b>
       </Caption>
       <Sfx at={10} src="denied" volume={0.3} dur={12} />
       <Sfx at={45} src="ding" volume={0.35} dur={30} />
@@ -537,8 +537,8 @@ const CheckpointScene: React.FC = () => {
 const JOURNAL = [
   { n: 1041, t: "colour → red", who: "Yaqub" },
   { n: 1042, t: "size → large", who: "Yaqub" },
-  { n: 1043, t: "text → Buy now", who: "Yusuf" },
-  { n: 1044, t: "x → 420", who: "Yusuf" },
+  { n: 1043, t: "text → Buy now", who: "Adam" },
+  { n: 1044, t: "x → 420", who: "Adam" },
 ];
 const JournalScene: React.FC = () => {
   const f = useCurrentFrame();

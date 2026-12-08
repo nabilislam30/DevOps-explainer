@@ -170,7 +170,7 @@ const YusufFig: React.FC<{ x: number; y: number; scale: number; style?: React.CS
   </svg>
 );
 
-// ---------- 1 · meet Yusuf ----------
+// ---------- 1 · meet Adam ----------
 const Intro: React.FC = () => {
   const f = useCurrentFrame();
   const Y = at("intro", "yusuf");
@@ -179,7 +179,7 @@ const Intro: React.FC = () => {
   return (
     <Fade len={S.intro[1] - S.intro[0]} first>
       <Title top={250} at={Y - 4} size={92}>
-        Meet <span style={{ color: ACC }}>Yusuf</span>
+        Meet <span style={{ color: ACC }}>Adam</span>
       </Title>
       <div style={{ position: "absolute", top: 380, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontSize: 44, color: p.muted, ...appear(f, at("intro", "series") - 20, 16) }}>
         you&apos;ll meet him throughout this series
@@ -258,7 +258,7 @@ const Night: React.FC = () => {
           on the line
         </div>
       </div>
-      {/* Yusuf in bed, family asleep */}
+      {/* Adam in bed, family asleep */}
       <div style={{ opacity: fadeIn(f, W - 4, 10) }}>
         <div style={{ position: "absolute", left: 90, top: 900, width: 620, height: 520, borderRadius: 30, backgroundColor: "#0B1122", border: `3px solid ${p.line}`, overflow: "hidden" }}>
           <YusufFig x={170} y={60} scale={2.2} />
@@ -266,7 +266,7 @@ const Night: React.FC = () => {
           <div style={{ position: "absolute", left: 300, top: 250, scale: String(pop(f, at("night", "phone") - 4, 10)) }}>
             <div style={{ width: 70, height: 120, borderRadius: 12, backgroundColor: "#07070D", border: "4px solid #2A2A38", boxShadow: `0 0 60px ${withAlpha(ACC, 0.8)}` }} />
           </div>
-          <Label color={p.muted} style={{ position: "absolute", left: 24, top: 20, fontSize: 24 }}>YUSUF</Label>
+          <Label color={p.muted} style={{ position: "absolute", left: 24, top: 20, fontSize: 24 }}>ADAM</Label>
         </div>
         <div style={{ position: "absolute", left: 740, top: 900, width: 250, height: 520, borderRadius: 26, backgroundColor: "#070B16", border: `3px solid ${p.line}`, opacity: fadeIn(f, at("night", "family") - 4, 10) }}>
           <Label color={p.muted} style={{ position: "absolute", left: 18, top: 14, fontSize: 20 }}>FAMILY</Label>
@@ -468,7 +468,7 @@ const Behind: React.FC = () => {
         </div>
         <div style={{ position: "absolute", left: 640, top: 300, textAlign: "center", ...appear(f, at("behind", "yusufIs") - 2, 16) }}>
           <MatchPhone w={300} eng={0} mex={0} />
-          <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 44, color: p.ink, marginTop: 20 }}>Yusuf</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 44, color: p.ink, marginTop: 20 }}>Adam</div>
           <Label color={ACC} style={{ fontSize: 26, opacity: fadeIn(f, at("behind", "iplayer") - 2, 6) }}>BBC iPLAYER</Label>
         </div>
         {/* the gap */}
@@ -736,7 +736,7 @@ const Buffer: React.FC = () => {
     <Fade len={len}>
       <div style={{ opacity: 1 - partB }}>
         <div style={{ position: "absolute", top: 220, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 56, color: p.ink }}>
-          Yusuf&apos;s phone <span style={{ color: p.warn }}>saves a few first</span>
+          Adam&apos;s phone <span style={{ color: p.warn }}>saves a few first</span>
         </div>
         {/* tray */}
         <div style={{ position: "absolute", left: 340, top: 420, width: 400, height: 110, borderRadius: 20, border: `3px dashed ${p.muted}`, display: "flex", alignItems: "center", gap: 16, padding: "0 20px", boxSizing: "border-box" }}>
@@ -824,7 +824,7 @@ const End: React.FC = () => {
           <Houses w={1080} lit={[1, 1, 1, 1, 1]} burst={[0, 1, 2, 3, 4].map((i) => interpolate(f, [at("end", "seeFirst") - 10 + i * 4, at("end", "seeFirst") + 26 + i * 4], [0, 1], CL))} />
         </div>
       </div>
-      {/* B: Yusuf gets it twenty seconds later, 2am, two up */}
+      {/* B: Adam gets it twenty seconds later, 2am, two up */}
       <div style={{ opacity: partB }}>
         <div style={{ position: "absolute", top: 220, width: "100%", display: "flex", justifyContent: "center", ...appear(f, AT2 - 4, 14) }}>
           <Clock text="02:00" size={72} color={ACC} />
@@ -890,7 +890,7 @@ const End: React.FC = () => {
 const Outro: React.FC = () => (
   <CaseClosed
     accent={ACC}
-    next={<>How Google Maps got <span style={{ color: ACC }}>Yusuf to Heathrow</span></>}
+    next={<>How Google Maps got <span style={{ color: ACC }}>Adam to Heathrow</span></>}
     disclaimer="Not affiliated with or endorsed by FIFA, the BBC or the FA."
   />
 );

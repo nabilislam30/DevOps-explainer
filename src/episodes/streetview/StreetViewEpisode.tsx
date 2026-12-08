@@ -28,7 +28,7 @@ type Box = { x: number; y: number; w: number; h: number; kind: "face" | "plate";
 const BOXES: Box[] = [
   { x: 662, y: 132, w: 76, h: 76, kind: "face", real: false }, // round shop sign
   { x: 384, y: 196, w: 66, h: 76, kind: "face", real: false }, // face on a poster
-  { x: 216, y: 260, w: 68, h: 70, kind: "face", real: true }, // Yusuf
+  { x: 216, y: 260, w: 68, h: 70, kind: "face", real: true }, // Adam
   { x: 526, y: 449, w: 58, h: 27, kind: "plate", real: true }, // number plate
   { x: 722, y: 460, w: 44, h: 44, kind: "plate", real: false }, // tyre
 ];
@@ -62,7 +62,7 @@ const Street: React.FC<{
         </linearGradient>
       </defs>
       <rect width={900} height={520} fill={`url(#sky-${uid})`} />
-      {/* Yusuf's house */}
+      {/* Adam's house */}
       <g filter={blurHouse > 0 ? `url(#bh-${uid})` : undefined}>
         <rect x={30} y={150} width={280} height={260} fill="#C98B6B" />
         <polygon points="20,155 170,70 320,155" fill="#8B4A3A" />
@@ -89,7 +89,7 @@ const Street: React.FC<{
       <rect x={0} y={440} width={900} height={80} fill="#3E434B" />
       <rect x={60} y={476} width={80} height={8} fill="#E9E9E9" />
       <rect x={260} y={476} width={80} height={8} fill="#E9E9E9" />
-      {/* Yusuf (character option C) */}
+      {/* Adam (character option C) */}
       <g transform="translate(190 236)">
         <Yusuf v="C" headFilter={blurFace > 0 ? `url(#bf-${uid})` : undefined} />
       </g>
@@ -186,7 +186,7 @@ const HookScene: React.FC = () => {
         A Google Street View car drives down Wilmslow Road in Manchester.
       </Caption>
       <Caption from={ONLINE} to={222} top={CAP}>
-        A few months later the street goes online, but Yusuf&apos;s <b style={{ color: p.accent }}>face</b> and his <b style={{ color: p.accent }}>number plate</b> have been blurred.
+        A few months later the street goes online, but Adam&apos;s <b style={{ color: p.accent }}>face</b> and his <b style={{ color: p.accent }}>number plate</b> have been blurred.
       </Caption>
       <Caption from={225} to={298} top={CAP} size={84} weight={700}>
         So who did that?

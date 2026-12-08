@@ -25,7 +25,7 @@ export const PlayerScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <SceneHeader label="STEP 4 · PLAY" color={p.accent} title="On Yusuf’s phone" />
+      <SceneHeader label="STEP 4 · PLAY" color={p.accent} title="On Adam’s phone" />
 
       {/* the viewer's player */}
       <div style={{ position: "absolute", left: 80, top: 450, ...appear(frame, 0, 30) }}>
@@ -90,7 +90,7 @@ export const PlayerScene: React.FC = () => {
       </div>
 
       <Caption from={10} to={DROP} top={1220}>
-        Yusuf&apos;s phone just grabs the <b style={{ color: p.accent }}>nearest copy</b>…
+        Adam&apos;s phone just grabs the <b style={{ color: p.accent }}>nearest copy</b>…
       </Caption>
       <Caption from={DROP} to={400} top={1220}>
         …in whatever quality his <b style={{ color: p.series[1] }}>signal</b> can handle.

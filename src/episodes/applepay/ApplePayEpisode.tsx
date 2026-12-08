@@ -164,7 +164,7 @@ const HookScene: React.FC = () => {
 
       {/* the card number the shop never sees */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 960, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, opacity: reveal }}>
-        <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: p.muted }}>YUSUF&apos;S REAL CARD NUMBER</div>
+        <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: p.muted }}>ADAM&apos;S REAL CARD NUMBER</div>
         <div style={{ position: "relative", fontFamily: MONO, fontWeight: 700, fontSize: 64, color: p.ink, letterSpacing: 2 }}>
           4921 7730 1186 2045
           <div style={{ position: "absolute", left: -10, right: -10, top: "50%", height: 8, borderRadius: 4, backgroundColor: p.danger, scale: `${interpolate(f, [185, 205], [0, 1], CL)} 1`, transformOrigin: "left" }} />
@@ -175,7 +175,7 @@ const HookScene: React.FC = () => {
       </div>
 
       <Caption from={8} to={TAP + 50} top={CAP}>
-        Yusuf taps his phone to pay for a coffee.
+        Adam taps his phone to pay for a coffee.
       </Caption>
       <Caption from={TAP + 52} to={268} top={CAP}>
         It&apos;s done in a second, but the shop <b style={{ color: p.accent }}>never sees his card number.</b>
@@ -237,7 +237,7 @@ const StandInScene: React.FC = () => {
       </div>
 
       <Caption from={8} to={150} top={CAP}>
-        When Yusuf added his Barclays card, Barclays created a <b style={{ color: p.accent }}>stand-in number</b> just for his phone.
+        When Adam added his Barclays card, Barclays created a <b style={{ color: p.accent }}>stand-in number</b> just for his phone.
       </Caption>
       <Caption from={152} to={298} top={CAP}>
         It&apos;s kept in a separate chip called the <b style={{ color: p.accent }}>Secure Element.</b>
@@ -307,7 +307,7 @@ const ConfirmScene: React.FC = () => {
       </Mover>
 
       <Caption from={8} to={140} top={CAP}>
-        At the till, Yusuf confirms it&apos;s him with <b style={{ color: p.accent }}>Face ID</b> or his passcode.
+        At the till, Adam confirms it&apos;s him with <b style={{ color: p.accent }}>Face ID</b> or his passcode.
       </Caption>
       <Caption from={142} to={283} top={CAP}>
         Only then does the <b style={{ color: p.series[4] }}>Secure Enclave</b> let the payment chip release anything.
@@ -429,7 +429,7 @@ const CheckScene: React.FC = () => {
         <div style={{ padding: "26px 34px", display: "flex", flexDirection: "column", gap: 26 }}>
           {[
             { at: Q1, t: "Is this code new?" },
-            { at: Q2, t: "Did it come from Yusuf's phone?" },
+            { at: Q2, t: "Did it come from Adam's phone?" },
           ].map((q) => (
             <div key={q.t} style={{ display: "flex", alignItems: "center", gap: 20, fontFamily: DISPLAY, fontWeight: 700, fontSize: 44, color: p.ink, opacity: fadeIn(f, q.at - 10) }}>
               <div style={{ scale: String(pop(f, q.at, 12)) }}>
@@ -489,7 +489,7 @@ const VerdictScene: React.FC = () => {
       {col(580, 80, "THE SHOP NEVER GETS", p.danger, [{ t: "The real card number", ok: false }])}
 
       <Caption from={110} to={282} top={CAP}>
-        So the shop gets paid, but it never gets Yusuf&apos;s <b style={{ color: p.accent }}>real card number.</b>
+        So the shop gets paid, but it never gets Adam&apos;s <b style={{ color: p.accent }}>real card number.</b>
       </Caption>
       <Sfx at={4} src="boom" volume={0.4} dur={40} />
       <Sfx at={40} src="tick" volume={0.4} dur={8} />
