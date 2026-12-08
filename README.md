@@ -23,6 +23,13 @@ Made with Remotion (React and TypeScript).
 |---|---|
 | [Autoscaling at John Lewis](videos/kubernetes-explained/K8sExplained-01-Autoscaling.mp4) | Horizontal Pod Autoscaler, Cluster Autoscaler and topology spread constraints |
 
+## Kubernetes Deep Dive
+
+| Video | Covers |
+|---|---|
+| Part 1 trailer · Ship it ([LinkedIn](videos/kubernetes-deep-dive/KubernetesDeepDive-Part1-ShipIt-Trailer-LinkedIn.mp4), [Instagram and TikTok](videos/kubernetes-deep-dive/KubernetesDeepDive-Part1-ShipIt-Trailer-InstagramTikTok.mp4)) | Episodes 1–12, from one pod to a live app |
+| Part 2 trailer · Keep it alive ([LinkedIn](videos/kubernetes-deep-dive/KubernetesDeepDive-Part2-KeepItAlive-Trailer-LinkedIn.mp4), [Instagram and TikTok](videos/kubernetes-deep-dive/KubernetesDeepDive-Part2-KeepItAlive-Trailer-InstagramTikTok.mp4)) | Episodes 13–24: data, security and production |
+
 ## Terraform Deep Dive
 
 | Video | Covers |
@@ -41,3 +48,5 @@ That opens Remotion Studio, where you can preview every video. To render one to 
 ```bash
 npm run render -- CaseFile001-PlayStation-LinkedIn
 ```
+
+The Kubernetes Deep Dive trailers are built outside Remotion. See [trailers/kubernetes-deep-dive](trailers/kubernetes-deep-dive/README.md).

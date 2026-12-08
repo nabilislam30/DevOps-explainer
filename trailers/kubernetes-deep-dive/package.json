@@ -1,0 +1,12 @@
+{
+  "name": "kubernetes-deep-dive-trailers",
+  "private": true,
+  "description": "Builds the Kubernetes Deep Dive Part 1 and Part 2 trailers",
+  "scripts": {
+    "build": "bash build.sh"
+  },
+  "dependencies": {
+    "gsap": "3.12.5",
+    "playwright": "1.63.0"
+  }
+}
