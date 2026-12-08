@@ -1,6 +1,6 @@
 import React from "react";
 import { Audio } from "@remotion/media";
-import { AbsoluteFill, Easing, interpolate, random, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Background } from "../../components/Background";
 import { CaseClosed } from "../../components/CaseClosed";
 import { CL, EASE_OUT, appear, fadeIn, pop } from "../../components/anim";
@@ -10,7 +10,8 @@ import { Hud } from "../../components/Hud";
 import { BRAND } from "../../brand";
 import { PaletteContext, PALETTES, withAlpha } from "../../palettes";
 import { DISPLAY, MONO } from "../../theme";
-import { Yusuf } from "../streetview/Yusuf";
+import { Adam, blinkAt } from "./adam";
+import { CITIES, labelBox, proj, UK_PATHS } from "./ukmap";
 import { Ball, Clock, FlagEngland, FlagMexico, Goal, Houses, Pitch, Player, Server, Trophy, Tv, Wifi } from "./art";
 import { CUE, VO_FRAMES, VO_START } from "./cues";
 
@@ -164,45 +165,22 @@ const MatchPhone: React.FC<{ w: number; eng: number; mex: number; label?: string
   </div>
 );
 
-const YusufFig: React.FC<{ x: number; y: number; scale: number; style?: React.CSSProperties }> = ({ x, y, scale, style }) => (
-  <svg width={120 * scale} height={180 * scale} viewBox="0 0 120 180" style={{ position: "absolute", left: x, top: y, overflow: "visible", ...style }}>
-    <Yusuf v="C" />
-  </svg>
-);
 
 // ---------- 1 · meet Adam ----------
 const Intro: React.FC = () => {
   const f = useCurrentFrame();
   const Y = at("intro", "yusuf");
   const ENG = at("intro", "englandFan");
-  const wave = Math.sin(f / 5) * 4;
+  const raise = interpolate(f, [ENG - 4, ENG + 6], [0, 1], { ...CL, easing: EASE_OUT });
+  const armR = raise * (135 + 16 * Math.sin(f / 3.2));
+  const bounce = f > Y ? Math.abs(Math.sin((f - Y) / 7)) * 6 : 0;
   return (
     <Fade len={S.intro[1] - S.intro[0]} first>
       <Title top={250} at={Y - 4} size={92}>
         Meet <span style={{ color: ACC }}>Adam</span>
       </Title>
-      <div style={{ position: "absolute", top: 380, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontSize: 44, color: p.muted, ...appear(f, at("intro", "series") - 20, 16) }}>
-        you&apos;ll meet him throughout this series
-      </div>
-      <YusufFig x={540 - 210} y={520} scale={3.5} style={{ scale: String(pop(f, Y - 6, 16)) }} />
-      {/* the England flag he waves */}
-      <div
-        style={{
-          position: "absolute",
-          left: 690,
-          top: 560,
-          rotate: `${-12 + wave}deg`,
-          transformOrigin: "0% 100%",
-          scale: String(pop(f, ENG, 14)),
-        }}
-      >
-        <div style={{ position: "absolute", left: -6, top: 0, width: 10, height: 320, borderRadius: 5, backgroundColor: "#C9D1DF" }} />
-        <FlagEngland w={250} />
-      </div>
-      <div style={{ position: "absolute", top: 1180, width: "100%", textAlign: "center", ...appear(f, ENG - 2, 20) }}>
-        <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 64, color: p.ink }}>
-          Massive <span style={{ color: "#FF6B6B" }}>England</span> fan
-        </span>
+      <div style={{ position: "absolute", left: 540 - 220, top: 500, scale: String(pop(f, Y - 6, 16)) }}>
+        <Adam size={660} armR={armR} armL={raise * 20} bounce={bounce} expr="happy" blink={blinkAt(f, 10)} flag={f >= ENG - 4} wave={f / 2.6} />
       </div>
       <Sfx at={Y - 6} src="whoosh" volume={0.25} dur={20} />
     </Fade>
@@ -254,22 +232,17 @@ const Night: React.FC = () => {
             Quarter-finals
           </div>
         </div>
-        <div style={{ position: "absolute", top: 1010, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontSize: 40, color: p.warn, ...appear(f, at("night", "onTheLine") - 4, 14) }}>
-          on the line
-        </div>
       </div>
       {/* Adam in bed, family asleep */}
       <div style={{ opacity: fadeIn(f, W - 4, 10) }}>
         <div style={{ position: "absolute", left: 90, top: 900, width: 620, height: 520, borderRadius: 30, backgroundColor: "#0B1122", border: `3px solid ${p.line}`, overflow: "hidden" }}>
-          <YusufFig x={170} y={60} scale={2.2} />
-          <div style={{ position: "absolute", left: 60, top: 330, width: 500, height: 190, borderRadius: 24, backgroundColor: "#24365E" }} />
-          <div style={{ position: "absolute", left: 300, top: 250, scale: String(pop(f, at("night", "phone") - 4, 10)) }}>
-            <div style={{ width: 70, height: 120, borderRadius: 12, backgroundColor: "#07070D", border: "4px solid #2A2A38", boxShadow: `0 0 60px ${withAlpha(ACC, 0.8)}` }} />
+          <div style={{ position: "absolute", left: 310 - 90, top: 250, width: 180, height: 180, borderRadius: 90, background: `radial-gradient(circle, ${withAlpha(ACC, 0.55 * fadeIn(f, at("night", "phone") - 4, 8))}, transparent 70%)` }} />
+          <div style={{ position: "absolute", left: 310 - 140, top: 40 }}>
+            <Adam size={420} phone tilt={10 + 2 * Math.sin(f / 20)} expr="neutral" blink={blinkAt(f, 40)} bounce={Math.sin(f / 18) * 1.2} />
           </div>
-          <Label color={p.muted} style={{ position: "absolute", left: 24, top: 20, fontSize: 24 }}>ADAM</Label>
+          <div style={{ position: "absolute", left: 50, top: 370, width: 520, height: 160, borderRadius: 24, backgroundColor: "#24365E" }} />
         </div>
         <div style={{ position: "absolute", left: 740, top: 900, width: 250, height: 520, borderRadius: 26, backgroundColor: "#070B16", border: `3px solid ${p.line}`, opacity: fadeIn(f, at("night", "family") - 4, 10) }}>
-          <Label color={p.muted} style={{ position: "absolute", left: 18, top: 14, fontSize: 20 }}>FAMILY</Label>
           <svg width={90} height={90} viewBox="0 0 40 40" style={{ position: "absolute", left: 80, top: 80 }}>
             <path d="M26 6 A15 15 0 1 0 34 30 A12 12 0 1 1 26 6 Z" fill="#C9D1DF" />
           </svg>
@@ -296,6 +269,8 @@ const Street: React.FC = () => {
   const burst = [0, 1, 2, 3, 4].map((i) => interpolate(f, [ST + 6 + i * 5, ST + 36 + i * 5], [0, 1], CL));
   const LOOK = at("street", "looks");
   const phoneIn = interpolate(f, [LOOK - 4, LOOK + 10], [700, 0], { ...CL, easing: EASE_OUT });
+  const startle = f >= ST - 2 && f < ST + 24 ? Math.abs(Math.sin(((f - ST + 2) / 24) * Math.PI)) * 14 : 0;
+  const expr = f >= ST - 2 && f < LOOK ? "surprised" : "neutral";
   return (
     <Fade len={len}>
       <AbsoluteFill style={{ backgroundColor: "rgba(0,0,10,0.35)" }} />
@@ -303,27 +278,22 @@ const Street: React.FC = () => {
       <div style={{ position: "absolute", left: 0, top: 330, translate: `${Math.sin(f * 1.7) * (f > ST + 4 && f < ST + 50 ? 4 : 0)}px 0px` }}>
         <Houses w={1080} lit={lit} burst={burst} />
       </div>
-      <div style={{ position: "absolute", left: 540 - 170, top: 990, translate: `0px ${phoneIn}px` }}>
+      <div style={{ position: "absolute", left: 30, top: 1010 }}>
+        <Adam
+          size={460}
+          expr={expr}
+          tilt={f >= LOOK ? 12 : -10}
+          bounce={startle}
+          armL={f >= ST - 2 && f < LOOK ? 30 : 8}
+          armR={f >= ST - 2 && f < LOOK ? 30 : 8}
+          blink={expr === "neutral" && blinkAt(f, 20)}
+        />
+      </div>
+      <div style={{ position: "absolute", left: 540 - 140, top: 990, translate: `0px ${phoneIn}px` }}>
         <MatchPhone w={340} eng={0} mex={0} ballX={0.55 + 0.05 * Math.sin(f / 10)} />
       </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 760,
-          top: 1010,
-          fontFamily: DISPLAY,
-          fontWeight: 700,
-          fontSize: 120,
-          color: p.warn,
-          scale: String(pop(f, at("street", "nothing"), 12)),
-        }}
-      >
+      <div style={{ position: "absolute", left: 820, top: 1040, fontFamily: DISPLAY, fontWeight: 700, fontSize: 130, color: p.warn, scale: String(pop(f, at("street", "nothing"), 12)) }}>
         ?
-      </div>
-      <div style={{ position: "absolute", left: 740, top: 1200, width: 300, fontFamily: DISPLAY, fontWeight: 700, fontSize: 50, lineHeight: 1.1, color: p.muted, ...appear(f, at("street", "nothing") + 2, 14) }}>
-        Nothing&apos;s
-        <br />
-        happened
       </div>
       <Sfx at={ST} src="boom" volume={0.2} dur={40} />
     </Fade>
@@ -387,7 +357,6 @@ const Goals: React.FC = () => {
       {timerOn ? (
         <div style={{ position: "absolute", top: 700, width: "100%", textAlign: "center", ...appear(f, at("goals", "until") - 4, 16) }}>
           <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 200, color: p.warn }}>+{String(timer).padStart(2, "0")}s</div>
-          <div style={{ fontFamily: DISPLAY, fontSize: 48, color: p.muted }}>twenty seconds later…</div>
         </div>
       ) : (
         <>{!kane ? <Shot start={f < shot2 - 20 ? shot1 : shot2} kicker="bellingham" /> : <Shot start={shot3} kicker="kane" />}</>
@@ -397,11 +366,6 @@ const Goals: React.FC = () => {
         <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 44, color: p.ink }}>36&apos; → 38&apos;</span>
         <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 44, color: p.warn, marginLeft: 20 }}>2 minutes</span>
       </div>
-      {kane ? (
-        <div style={{ position: "absolute", top: 440, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 44, color: p.ink, ...appear(f, at("goals", "penalty") - 6, 12) }}>
-          From the penalty spot
-        </div>
-      ) : null}
       {/* goal list */}
       <div style={{ position: "absolute", top: 1420, left: 120, right: 120, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14 }}>
         {list.map(([t, side, a]) =>
@@ -440,7 +404,6 @@ const Behind: React.FC = () => {
           </div>
           <div style={{ position: "absolute", left: 266, top: 0, width: 14, height: "100%", backgroundColor: "#3B4A66" }} />
         </div>
-        <Label color={p.muted} style={{ position: "absolute", left: 70, top: 880 }}>HIS WINDOW</Label>
         <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
           {waves.map((i) => {
             const t = ((f - at("behind", "hears") + i * 10) % 40) / 40;
@@ -449,11 +412,11 @@ const Behind: React.FC = () => {
             ) : null;
           })}
         </svg>
-        <div style={{ position: "absolute", left: 640, top: 760, ...appear(f, at("behind", "shouting") - 6, 16) }}>
-          <MatchPhone w={300} eng={0} mex={0} label="still 0 – 0" />
+        <div style={{ position: "absolute", left: 700, top: 330 }}>
+          <Adam size={430} expr="surprised" armL={interpolate(f, [at("behind", "hears") - 6, at("behind", "hears") + 4], [0, 148], CL)} tilt={-8} bounce={Math.sin(f / 6) * 2} />
         </div>
-        <div style={{ position: "absolute", top: 1440, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 56, color: p.ink, ...appear(f, at("behind", "before") - 4, 16) }}>
-          He hears it <span style={{ color: p.warn }}>before</span> he sees it
+        <div style={{ position: "absolute", left: 120, top: 920, ...appear(f, at("behind", "before") - 6, 16) }}>
+          <MatchPhone w={300} eng={0} mex={0} />
         </div>
       </div>
       {/* B: TV v stream */}
@@ -485,6 +448,16 @@ const Behind: React.FC = () => {
         </div>
         <div style={{ position: "absolute", top: 1420, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 84, color: p.danger, ...appear(f, at("behind", "twentyMore"), 16) }}>
           20+ seconds behind
+        </div>
+        <div style={{ position: "absolute", left: 540 - 110, top: 1560, ...appear(f, at("behind", "yusufIs") - 2, 16) }}>
+          <Adam
+            size={330}
+            phone
+            expr={f >= at("behind", "twentyMore") ? "sad" : "neutral"}
+            tilt={f >= at("behind", "twentyMore") ? 8 * Math.sin((f - at("behind", "twentyMore")) / 4) * Math.max(0, 1 - (f - at("behind", "twentyMore")) / 40) + 6 : 10}
+            blink={blinkAt(f, 55)}
+            bounce={Math.sin(f / 18) * 1.2}
+          />
         </div>
       </div>
       <Sfx at={at("behind", "hears")} src="boom" volume={0.2} dur={40} />
@@ -552,15 +525,9 @@ const Pipeline: React.FC = () => {
         <div style={{ position: "absolute", left: 640, top: 1280, ...appear(f, at("pipeline", "yourPhone") - 6, 14) }}>
           <MatchPhone w={200} eng={0} mex={0} />
         </div>
-        <div style={{ position: "absolute", top: 860, left: 560, fontFamily: DISPLAY, fontWeight: 700, fontSize: 56, color: p.ink, ...appear(f, at("pipeline", "lotMore") - 2, 14) }}>
-          a lot to do
-        </div>
       </div>
       {/* A: pictures get squashed so they're small enough to send */}
       <div style={{ opacity: Math.min(1 - intro, partA) }}>
-        <div style={{ position: "absolute", top: 380, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 56, color: p.ink }}>
-          The pictures from the stadium
-        </div>
         <div
           style={{
             position: "absolute",
@@ -578,18 +545,9 @@ const Pipeline: React.FC = () => {
         {[-1, 1].map((d) => (
           <div key={d} style={{ position: "absolute", top: 600, left: 540 + d * (470 - 290 * squash) - 30, width: 60, height: 360, borderRadius: 14, backgroundColor: p.warn, opacity: fadeIn(f, SQ - 6, 6) }} />
         ))}
-        <div style={{ position: "absolute", top: 1100, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 60, color: p.warn, ...appear(f, SQ, 14) }}>
-          squashed down
-        </div>
-        <div style={{ position: "absolute", top: 1200, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontSize: 48, color: p.muted, ...appear(f, at("pipeline", "small"), 14) }}>
-          small enough to send →
-        </div>
       </div>
       {/* B: versions, then chopped into chunks */}
       <div style={{ opacity: 1 - partA }}>
-        <div style={{ position: "absolute", top: 360, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 56, color: p.ink }}>
-          {f >= CH ? "Chopped into chunks" : "A few versions"}
-        </div>
         {VERSIONS.map((v, i) => {
           const W = 600 * v.w;
           const top = 500 + i * 230;
@@ -628,9 +586,6 @@ const Pipeline: React.FC = () => {
             </div>
           );
         })}
-        <div style={{ position: "absolute", top: 1440, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 52, color: p.warn, ...appear(f, at("pipeline", "fewSeconds") - 4, 14) }}>
-          a few seconds each
-        </div>
       </div>
       <Sfx at={SQ} src="whoosh" volume={0.3} dur={25} />
       <Sfx at={CH + 4} src="glitch" volume={0.25} dur={20} />
@@ -639,62 +594,91 @@ const Pipeline: React.FC = () => {
 };
 
 // ---------- 7 · servers everywhere, one server would fall over ----------
-const SPOTS = Array.from({ length: 14 }, (_, i) => ({
-  x: 160 + random(`sx${i}`) * 700,
-  y: 420 + random(`sy${i}`) * 760,
-}));
+const SERVER_CITIES = ["London", "Manchester", "Birmingham", "Leeds", "Glasgow", "Bristol", "Newcastle", "Cardiff", "Belfast", "Norwich", "Southampton", "Edinburgh", "Aberdeen", "Plymouth"];
+const ONE_SERVER = { x: 830, y: 660 };
+const FEED = { x: 960, y: 300 };
 const Servers: React.FC = () => {
   const f = useCurrentFrame();
   const len = S.servers[1] - S.servers[0];
   const BEC = at("servers", "because");
   const BUS = at("servers", "helped");
+  const MIL = at("servers", "millions");
   const partA = interpolate(f, [BEC - 10, BEC], [1, 0], CL);
   const partC = fadeIn(f, BUS - 6, 8);
-  const rush = interpolate(f, [at("servers", "millions"), at("servers", "match")], [0, 1], { ...CL, easing: Easing.in(Easing.quad) });
   const hot = fadeIn(f, at("servers", "sameServer") + 6, 6);
   const fall = interpolate(f, [at("servers", "fall"), at("servers", "overEnd")], [0, 1], { ...CL, easing: Easing.in(Easing.cubic) });
   const count = Math.round(interpolate(f, [BUS + 6, at("servers", "everEnd")], [0, 48], { ...CL, easing: EASE_OUT }));
+  const mapOpacity = 1 - partC;
+  const cityAt = (i: number) => MIL - 6 + i * 2;
+  const outline = interpolate(f, [0, 30], [0, 1], { ...CL, easing: EASE_OUT });
   return (
     <Fade len={len}>
-      {/* A: copies on servers all over the country */}
-      <div style={{ opacity: partA }}>
-        <div style={{ position: "absolute", top: 220, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 56, color: p.ink, ...appear(f, at("servers", "copied") - 6, 14) }}>
-          Copied onto servers
-        </div>
-        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-          {SPOTS.map((s, i) => {
-            const t = interpolate(f, [at("servers", "copied") + i * 3, at("servers", "copied") + 14 + i * 3], [0, 1], CL);
-            return t > 0 && t < 1 ? <rect key={i} x={540 + (s.x - 540) * t - 12} y={1400 + (s.y - 1400) * t - 8} width={24} height={16} rx={4} fill={p.warn} /> : null;
-          })}
-        </svg>
-        {SPOTS.map((s, i) => (
-          <div key={i} style={{ position: "absolute", left: s.x - 30, top: s.y - 36, scale: String(pop(f, at("servers", "servers") - 4 + i * 2, 10)) }}>
-            <Server w={60} color={ACC} />
-          </div>
+      {/* the UK, dot by dot */}
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: mapOpacity }}>
+        {UK_PATHS.map((d, k) => (
+          <path key={k} d={d} fill={withAlpha(ACC, 0.07 * outline)} stroke={withAlpha(ACC, 0.45)} strokeWidth={2.5} strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - outline} />
         ))}
-        <div style={{ position: "absolute", top: 1360, width: "100%", textAlign: "center", ...appear(f, at("servers", "allOver") - 4, 14) }}>
-          <Label color={p.muted} style={{ fontSize: 36 }}>ALL OVER THE COUNTRY</Label>
-        </div>
-      </div>
-      {/* B: everyone asking one server */}
-      <div style={{ opacity: Math.min(1 - partA, 1 - partC) }}>
-        <div style={{ position: "absolute", top: 220, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 56, color: p.ink }}>
-          If everyone asked <span style={{ color: p.danger }}>one</span> server…
-        </div>
-        <div style={{ position: "absolute", left: 540 - 90, top: 760, rotate: `${fall * 88}deg`, transformOrigin: "100% 100%", translate: `0px ${fall * 60}px` }}>
-          <Server w={180} color={ACC} hot={hot} />
-        </div>
-        {Array.from({ length: 22 }, (_, i) => {
-          const ang = (i / 22) * Math.PI * 2;
-          const r = 520 - 300 * rush;
+        {CITIES.map(([n, lat, lon]) => {
+          const c = proj(lat, lon);
+          return <circle key={n} cx={c.x} cy={c.y} r={7} fill={withAlpha(p.ink, 0.35)} />;
+        })}
+        {/* chunks copied out to servers around the country */}
+        {SERVER_CITIES.map((n, i) => {
+          const city = CITIES.find((c) => c[0] === n);
+          if (!city) return null;
+          const c = proj(city[1], city[2]);
+          const t = interpolate(f, [at("servers", "copied") + i * 3, at("servers", "copied") + 14 + i * 3], [0, 1], CL);
+          return t > 0 && t < 1 ? <rect key={n} x={FEED.x + (c.x - FEED.x) * t - 10} y={FEED.y + (c.y - FEED.y) * t - 7} width={20} height={14} rx={3} fill={p.warn} opacity={partA} /> : null;
+        })}
+        {/* every town and city asking one server */}
+        {CITIES.map(([n, lat, lon], i) => {
+          const c = proj(lat, lon);
+          const d = interpolate(f, [cityAt(i), cityAt(i) + 14], [0, 1], CL);
+          return d > 0 ? (
+            <line key={n} x1={c.x} y1={c.y} x2={c.x + (ONE_SERVER.x - c.x) * d} y2={c.y + (ONE_SERVER.y - c.y) * d} stroke={withAlpha(hot > 0.5 ? p.danger : ACC, 0.55)} strokeWidth={3} opacity={1 - partA} />
+          ) : null;
+        })}
+      </svg>
+      {/* A: servers round the country */}
+      <div style={{ opacity: partA * mapOpacity }}>
+        {SERVER_CITIES.map((n, i) => {
+          const city = CITIES.find((c) => c[0] === n);
+          if (!city) return null;
+          const c = proj(city[1], city[2]);
           return (
-            <div key={i} style={{ position: "absolute", left: 540 + Math.cos(ang) * r - 18, top: 870 + Math.sin(ang) * r * 0.9 - 32, opacity: fadeIn(f, at("servers", "millions") - 6 + (i % 6), 8) }}>
-              <div style={{ width: 36, height: 64, borderRadius: 8, border: `3px solid ${p.ink}`, backgroundColor: withAlpha(ACC, 0.4) }} />
+            <div key={n} style={{ position: "absolute", left: c.x - 20, top: c.y - 48, scale: String(pop(f, at("servers", "servers") - 6 + i * 2, 10)) }}>
+              <Server w={40} color={ACC} />
             </div>
           );
         })}
-        <div style={{ position: "absolute", top: 1380, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 72, color: p.danger, ...appear(f, at("servers", "fall") - 2, 12) }}>
-          it would fall over
+      </div>
+      {/* B: phones in every town and city, one server */}
+      <div style={{ opacity: (1 - partA) * mapOpacity }}>
+        {CITIES.map(([n, lat, lon, side], i) => {
+          const c = proj(lat, lon);
+          const on = fadeIn(f, cityAt(i), 4);
+          const box = labelBox(side, c.x, c.y);
+          return (
+            <React.Fragment key={n}>
+              <div style={{ position: "absolute", left: c.x - 9, top: c.y - 16, width: 18, height: 32, borderRadius: 5, border: `2px solid ${p.ink}`, backgroundColor: withAlpha(ACC, 0.7), opacity: on, scale: String(pop(f, cityAt(i), 8)) }} />
+              <div
+                style={{
+                  position: "absolute",
+                  ...box,
+                  fontFamily: MONO,
+                  fontSize: 22,
+                  color: p.ink,
+                  opacity: on,
+                  textShadow: "0 0 6px #000",
+                }}
+              >
+                {n}
+              </div>
+            </React.Fragment>
+          );
+        })}
+        <div style={{ position: "absolute", left: ONE_SERVER.x - 60, top: ONE_SERVER.y - 80, rotate: `${fall * 88}deg`, transformOrigin: "100% 100%", translate: `0px ${fall * 50}px`, scale: String(pop(f, MIL - 10, 12)) }}>
+          <Server w={120} color={ACC} hot={hot} />
         </div>
       </div>
       {/* C: iPlayer's busiest day */}
@@ -708,6 +692,7 @@ const Servers: React.FC = () => {
           <div style={{ fontFamily: DISPLAY, fontSize: 40, color: p.muted, marginTop: 10 }}>requests that day</div>
         </div>
       </div>
+      {CITIES.map((_, i) => (i % 4 === 0 ? <Sfx key={`c${i}`} at={cityAt(i)} src="tick" volume={0.25} dur={8} /> : null))}
       <Sfx at={at("servers", "fall")} src="boom" volume={0.2} dur={40} />
       <Sfx at={at("servers", "busiest")} src="ding" volume={0.3} dur={40} />
     </Fade>
@@ -735,9 +720,6 @@ const Buffer: React.FC = () => {
   return (
     <Fade len={len}>
       <div style={{ opacity: 1 - partB }}>
-        <div style={{ position: "absolute", top: 220, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 56, color: p.ink }}>
-          Adam&apos;s phone <span style={{ color: p.warn }}>saves a few first</span>
-        </div>
         {/* tray */}
         <div style={{ position: "absolute", left: 340, top: 420, width: 400, height: 110, borderRadius: 20, border: `3px dashed ${p.muted}`, display: "flex", alignItems: "center", gap: 16, padding: "0 20px", boxSizing: "border-box" }}>
           {[0, 1, 2].map((i) => (
@@ -756,15 +738,19 @@ const Buffer: React.FC = () => {
           <Wifi size={140} strength={strength} color={strength < 0.5 ? p.danger : p.safe} />
           <Label color={p.muted} style={{ fontSize: 24, textAlign: "center" }}>WI-FI</Label>
         </div>
-        <div style={{ position: "absolute", top: 1380, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 56, color: p.safe, ...appear(f, at("buffer", "freeze") - 4, 14) }}>
-          No freeze
+        <div style={{ position: "absolute", left: 540 - 133, top: 1360, ...appear(f, ARR[0] - 6, 16) }}>
+          <Adam
+            size={400}
+            phone
+            expr="happy"
+            tilt={f >= WOB && f < at("buffer", "wobbleEnd") + 10 ? -6 : 10 + 2 * Math.sin(f / 20)}
+            blink={blinkAt(f, 25)}
+            bounce={Math.sin(f / 18) * 1.5}
+          />
         </div>
       </div>
       {/* B: add it all up */}
       <div style={{ opacity: partB }}>
-        <div style={{ position: "absolute", top: 420, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 60, color: p.ink }}>
-          Put it all together
-        </div>
         <div style={{ position: "absolute", left: 80, right: 80, top: 640, display: "flex", height: 120, borderRadius: 18, overflow: "hidden" }}>
           {SEGS.map((s, i) => (
             <div
@@ -817,11 +803,11 @@ const End: React.FC = () => {
     <Fade len={len}>
       {/* A: the street */}
       <div style={{ opacity: partA }}>
-        <div style={{ position: "absolute", top: 240, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 60, color: p.ink, ...appear(f, at("end", "streetsFirst") - 4, 14) }}>
-          The street saw it <span style={{ color: p.warn }}>first</span>
-        </div>
         <div style={{ position: "absolute", left: 0, top: 560 }}>
           <Houses w={1080} lit={[1, 1, 1, 1, 1]} burst={[0, 1, 2, 3, 4].map((i) => interpolate(f, [at("end", "seeFirst") - 10 + i * 4, at("end", "seeFirst") + 26 + i * 4], [0, 1], CL))} />
+        </div>
+        <div style={{ position: "absolute", left: 540 - 133, top: 1280 }}>
+          <Adam size={400} phone expr="neutral" tilt={12 + 2 * Math.sin(f / 16)} blink={blinkAt(f, 5)} bounce={Math.sin(f / 18) * 1.2} />
         </div>
       </div>
       {/* B: Adam gets it twenty seconds later, 2am, two up */}
@@ -832,15 +818,29 @@ const End: React.FC = () => {
         <div style={{ position: "absolute", top: 400, width: "100%", display: "flex", justifyContent: "center", ...appear(f, at("end", "twoGoals") - 4, 14) }}>
           <Score eng={2} mex={0} minute="38'" scale={0.85} />
         </div>
-        <YusufFig x={110} y={620} scale={3} style={{ scale: String(1 + 0.03 * Math.sin(f / 4)) }} />
+        <div style={{ position: "absolute", left: 90, top: 640 }}>
+          {(() => {
+            const seen = at("end", "twentyLater");
+            const cheer = interpolate(f, [seen - 4, seen + 6], [0, 1], { ...CL, easing: EASE_OUT });
+            const pump = f >= at("end", "complaining") - 10 ? 20 * Math.abs(Math.sin(f / 3)) : 0;
+            const jump = f >= seen ? Math.abs(Math.sin((f - seen) / 5)) * 16 : 0;
+            return (
+              <Adam
+                size={560}
+                expr={f >= seen - 4 ? "happy" : "surprised"}
+                armL={cheer * 160}
+                armR={cheer * 160 - pump}
+                bounce={jump}
+                blink={blinkAt(f, 30)}
+              />
+            );
+          })()}
+        </div>
         <div style={{ position: "absolute", left: 640, top: 700, rotate: "8deg" }}>
           <MatchPhone w={300} eng={2} mex={0} goal={fadeIn(f, at("end", "twentyLater") - 4, 6)} />
         </div>
         <div style={{ position: "absolute", left: 700, top: 600, fontFamily: MONO, fontWeight: 700, fontSize: 56, color: p.danger, ...appear(f, at("end", "twentyLater"), 12) }}>
           +20s
-        </div>
-        <div style={{ position: "absolute", top: 1360, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 56, color: p.safe, ...appear(f, at("end", "complaining") - 4, 14) }}>
-          Not complaining
         </div>
       </div>
       {/* C: full time */}
@@ -871,14 +871,26 @@ const End: React.FC = () => {
             </div>
           ))}
         </div>
-        <div style={{ position: "absolute", top: 920, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 64, color: p.ink, ...appear(f, at("end", "tenMen") - 2, 12) }}>
-          with only ten men
+        <div style={{ position: "absolute", top: 920, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 56, color: p.ink, ...appear(f, at("end", "tenMen") - 2, 12) }}>
+          10 men
         </div>
         <div style={{ position: "absolute", top: 1080, width: "100%", display: "flex", justifyContent: "center", alignItems: "center", gap: 24, ...appear(f, at("end", "homeTurf") - 4, 14) }}>
           <FlagMexico w={110} />
           <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 48, color: p.ink }}>
             Estadio Azteca, <span style={{ color: p.muted }}>Mexico City</span>
           </div>
+        </div>
+        <div style={{ position: "absolute", left: 540 - 150, top: 1290, ...appear(f, HELD - 4, 16) }}>
+          <Adam
+            size={450}
+            expr="happy"
+            flag
+            wave={f / 2.6}
+            armR={140 + 14 * Math.sin(f / 3.2)}
+            armL={20 + 10 * Math.sin(f / 5)}
+            bounce={Math.abs(Math.sin(f / 7)) * 8}
+            blink={blinkAt(f, 60)}
+          />
         </div>
       </div>
       <Sfx at={at("end", "threeTwo")} src="ding" volume={0.35} dur={40} />
