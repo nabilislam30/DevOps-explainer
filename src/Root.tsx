@@ -1,6 +1,7 @@
 import { Composition, Folder, Still } from "remotion";
 import { FollowCard } from "./components/FollowCard";
 import { BRAND } from "./brand";
+import { WC_FRAMES, WorldCupEpisode } from "./episodes/worldcup/WorldCupEpisode";
 import { TerraformTrailer, TF_TRAILER_FRAMES } from "./episodes/terraform-trailer/TerraformTrailer";
 import { PS_FRAMES, sceneLength } from "./episodes/playstation/timing";
 import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
@@ -10,7 +11,6 @@ import { NATS_FRAMES, NatsEpisode } from "./episodes/nats/NatsEpisode";
 import { FIGMA_FRAMES, FigmaEpisode } from "./episodes/figma/FigmaEpisode";
 import { AutoscalingStory, STORY_FRAMES } from "./episodes/k8s/ep01-autoscaling/AutoscalingStory";
 import { PaletteCard } from "./components/PaletteCard";
-import { LiveEpisode } from "./episodes/live/LiveEpisode";
 import { CdnScene as LCdn } from "./episodes/live/scenes/CdnScene";
 import { HookScene as LHook } from "./episodes/live/scenes/HookScene";
 import { IngestScene as LIngest } from "./episodes/live/scenes/IngestScene";
@@ -104,14 +104,24 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="PS-Outro" component={PSOutro} width={1080} height={1920} fps={30} durationInFrames={sceneLength("outro")} />
       </Folder>
 
+      {/* Case File #002 is voiced: one cut per end-card handle */}
       <Composition
-        id="CaseFile002-LiveStreaming"
-        component={LiveEpisode}
+        id="CaseFile002-LiveStreaming-LinkedIn"
+        component={WorldCupEpisode}
         width={1080}
         height={1920}
         fps={30}
-        durationInFrames={1890}
-        defaultProps={{ palette: "floodlightBlue" as const }}
+        durationInFrames={WC_FRAMES}
+        defaultProps={{ handle: BRAND.handle }}
+      />
+      <Composition
+        id="CaseFile002-LiveStreaming-InstagramTikTok"
+        component={WorldCupEpisode}
+        width={1080}
+        height={1920}
+        fps={30}
+        durationInFrames={WC_FRAMES}
+        defaultProps={{ handle: BRAND.socialHandle }}
       />
       <Folder name="CaseFile002-Scenes">
         <Composition id="LS-Hook" component={LHook} width={1080} height={1920} fps={30} durationInFrames={315} />
