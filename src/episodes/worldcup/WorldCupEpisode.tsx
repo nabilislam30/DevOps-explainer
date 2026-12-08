@@ -1207,3 +1207,39 @@ export const WorldCupEpisode: React.FC<{ handle?: string }> = ({ handle = BRAND.
     </AbsoluteFill>
   </PaletteContext.Provider>
 );
+
+// Cover image for the posts (key content kept inside the middle 3:4 so grid crops don't cut it)
+export const WorldCupThumbnail: React.FC = () => (
+  <PaletteContext.Provider value={p}>
+    <AbsoluteFill>
+      <Background />
+      <Floodlights />
+      <Dust />
+      <Firework at={-12} x={300} y={380} color="#FFFFFF" seed="t1" rise={0} />
+      <Firework at={-7} x={880} y={220} color="#CE1124" seed="t2" rise={0} />
+      <Firework at={-16} x={540} y={170} color="#8EC5FF" seed="t3" rise={0} />
+      <div style={{ position: "absolute", left: 0, top: 150 }}>
+        <Houses w={1080} lit={[1, 1, 1, 1, 1]} burst={[0.32, 0.42, 0.36, 0.46, 0.4]} />
+      </div>
+      <div style={{ position: "absolute", left: 50, top: 745 }}>
+        <Adam size={500} expr="surprised" armL={30} armR={30} tilt={-8} />
+      </div>
+      <div style={{ position: "absolute", left: 610, top: 770, rotate: "8deg" }}>
+        <MatchPhone w={280} eng={0} mex={0} />
+      </div>
+      <div style={{ position: "absolute", left: 930, top: 760, fontFamily: DISPLAY, fontWeight: 700, fontSize: 150, color: p.warn, rotate: "12deg" }}>?</div>
+      <div style={{ position: "absolute", top: 1300, left: 40, right: 40, textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, lineHeight: 1 }}>
+        <div style={{ fontSize: 76, color: p.ink }}>Why is your stream</div>
+        <div style={{ fontSize: 142, color: p.danger, marginTop: 18, textShadow: `0 0 50px ${withAlpha(p.danger, 0.55)}` }}>
+          20 seconds
+          <br />
+          behind?
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 80, top: 100, display: "flex", alignItems: "center", gap: 18, fontFamily: MONO, fontSize: 34, letterSpacing: 6, color: p.muted, padding: "10px 22px 10px 18px", borderRadius: 14, backgroundColor: withAlpha("#05070D", 0.85) }}>
+        <div style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: "#FF4D5E" }} />
+        CASE FILE <span style={{ color: p.ink, fontWeight: 700 }}>#002</span>
+      </div>
+    </AbsoluteFill>
+  </PaletteContext.Provider>
+);

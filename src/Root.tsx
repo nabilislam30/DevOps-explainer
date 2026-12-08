@@ -1,7 +1,7 @@
 import { Composition, Folder, Still } from "remotion";
 import { FollowCard } from "./components/FollowCard";
 import { BRAND } from "./brand";
-import { WC_FRAMES, WorldCupEpisode } from "./episodes/worldcup/WorldCupEpisode";
+import { WC_FRAMES, WorldCupEpisode, WorldCupThumbnail } from "./episodes/worldcup/WorldCupEpisode";
 import { TerraformTrailer, TF_TRAILER_FRAMES } from "./episodes/terraform-trailer/TerraformTrailer";
 import { PS_FRAMES, sceneLength } from "./episodes/playstation/timing";
 import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
@@ -123,6 +123,7 @@ export const RemotionRoot: React.FC = () => {
         durationInFrames={WC_FRAMES}
         defaultProps={{ handle: BRAND.socialHandle }}
       />
+      <Still id="CaseFile002-LiveStreaming-Thumbnail" component={WorldCupThumbnail} width={1080} height={1920} />
       <Folder name="CaseFile002-Scenes">
         <Composition id="LS-Hook" component={LHook} width={1080} height={1920} fps={30} durationInFrames={315} />
         <Composition id="LS-Spoiler" component={LSpoiler} width={1080} height={1920} fps={30} durationInFrames={240} />
