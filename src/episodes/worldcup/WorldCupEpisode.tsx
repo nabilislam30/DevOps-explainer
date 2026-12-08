@@ -325,7 +325,7 @@ const Street: React.FC = () => {
         <br />
         happened
       </div>
-      <Sfx at={ST} src="boom" volume={0.35} dur={40} />
+      <Sfx at={ST} src="boom" volume={0.2} dur={40} />
     </Fade>
   );
 };
@@ -413,7 +413,7 @@ const Goals: React.FC = () => {
         )}
       </div>
       {[SC1, SC2, SC3].map((s) => (
-        <Sfx key={s} at={s} src="boom" volume={0.4} dur={40} />
+        <Sfx key={s} at={s} src="boom" volume={0.2} dur={40} />
       ))}
       {[shot1 + 4, shot2 + 4, shot3 + 4].map((s) => (
         <Sfx key={`k${s}`} at={s} src="click" volume={0.4} dur={10} />
@@ -487,8 +487,8 @@ const Behind: React.FC = () => {
           20+ seconds behind
         </div>
       </div>
-      <Sfx at={at("behind", "hears")} src="boom" volume={0.3} dur={40} />
-      <Sfx at={at("behind", "behind")} src="denied" volume={0.35} dur={20} />
+      <Sfx at={at("behind", "hears")} src="boom" volume={0.2} dur={40} />
+      <Sfx at={at("behind", "behind")} src="denied" volume={0.2} dur={20} />
     </Fade>
   );
 };
@@ -708,7 +708,7 @@ const Servers: React.FC = () => {
           <div style={{ fontFamily: DISPLAY, fontSize: 40, color: p.muted, marginTop: 10 }}>requests that day</div>
         </div>
       </div>
-      <Sfx at={at("servers", "fall")} src="boom" volume={0.4} dur={40} />
+      <Sfx at={at("servers", "fall")} src="boom" volume={0.2} dur={40} />
       <Sfx at={at("servers", "busiest")} src="ding" volume={0.3} dur={40} />
     </Fade>
   );
@@ -797,7 +797,7 @@ const Buffer: React.FC = () => {
       {ARR.map((a) => (
         <Sfx key={a} at={a + 12} src="tick" volume={0.4} dur={10} />
       ))}
-      <Sfx at={at("buffer", "yourTwenty")} src="boom" volume={0.35} dur={40} />
+      <Sfx at={at("buffer", "yourTwenty")} src="boom" volume={0.2} dur={40} />
     </Fade>
   );
 };
@@ -882,7 +882,7 @@ const End: React.FC = () => {
         </div>
       </div>
       <Sfx at={at("end", "threeTwo")} src="ding" volume={0.35} dur={40} />
-      <Sfx at={at("end", "tenMen")} src="denied" volume={0.3} dur={20} />
+      <Sfx at={at("end", "tenMen")} src="denied" volume={0.2} dur={20} />
     </Fade>
   );
 };
