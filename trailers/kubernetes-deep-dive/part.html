@@ -474,7 +474,9 @@ function logoScene(){const L=T.logo,S0=T.soon,F=T.follow,C=T.click;
 if(P===1){
   scene('#sScale',T.scale,T.massive,.01);
   tl.fromTo('#grid .node',{opacity:0,scale:.6},{opacity:1,scale:1,duration:.35,ease:'back.out(2)',stagger:{each:.035,from:'center',grid:[5,6]},immediateRender:false},T.scale+.1);gsap.set('#grid .node',{opacity:0});
-  tl.to('#grid .node b',{backgroundColor:'#326CE5',boxShadow:'0 0 14px rgba(50,108,229,.9)',duration:.12,stagger:{each:.018,from:'random'}},T.scale+.7);
+  // Seeded shuffle, not GSAP's from:'random' (Math.random), so every render lights the dots in the same order.
+  const dots=$$('#grid .node b'),R=rng(11),ord=dots.map((_,i)=>i);for(let i=ord.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]];}
+  tl.to(dots,{backgroundColor:'#326CE5',boxShadow:'0 0 14px rgba(50,108,229,.9)',duration:.12,stagger:i=>ord[i]*.018},T.scale+.7);
   rev('#tScale',T.scale+.5,.07);
   scene('#sMassive',T.massive,T.split,.15);rev('#tMassive',T.massive+.25,.12,.5);rev('#tExplain',T.massive+1.3,.08);
   scene('#sSplit',T.split,T.p1,.15,.15);tl.set('#lineL',{transformOrigin:'100% 50%'},0);tl.set('#lineR',{transformOrigin:'0% 50%'},0);
