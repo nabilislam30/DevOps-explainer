@@ -12,6 +12,7 @@ import { PaletteContext, PALETTES } from "../../palettes";
 import { DISPLAY, MONO } from "../../theme";
 import { slam } from "../worldcup/fx";
 import { CarFleet, CarState, Crowd, Person } from "../city3d/kit";
+import { MapsIcon, PhoneShot } from "./Iphone";
 
 // CASE FILE #003 · How Google Maps got Adam to Heathrow by 10.
 // Night-time low-poly motorway look: every car carries a phone, the road colours itself by speed,
@@ -607,7 +608,10 @@ const Callout: React.FC<{ s: Pt; dx: number; dy: number; text: React.ReactNode; 
 const Eta: React.FC<{ mins: number; colour?: string; note?: string; o?: number; label?: string }> = ({ mins, colour = "#FFFFFF", note, o = 1, label = "ARRIVING AT HEATHROW" }) => (
   <div style={{ position: "absolute", top: 240, right: 56, opacity: o, textAlign: "right" }}>
     <div style={{ display: "inline-block", padding: "12px 22px", borderRadius: 16, background: "rgba(10,14,24,0.92)", border: `2px solid ${colour === "#FFFFFF" ? "#263049" : colour}` }}>
-      <div style={{ fontFamily: MONO, fontSize: 18, letterSpacing: 3, color: "#9FB0D0" }}>{label}</div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, fontFamily: MONO, fontSize: 18, letterSpacing: 3, color: "#9FB0D0" }}>
+        <MapsIcon size={30} />
+        {label}
+      </div>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "flex-end", gap: 12 }}>
         <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 64, color: colour }}>08:{String(Math.round(mins)).padStart(2, "0")}</span>
         {note ? <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, color: colour }}>{note}</span> : null}
@@ -646,10 +650,20 @@ const Hook: React.FC = () => {
         <Chip at={45} color={BLUE}>✈ TURKEY</Chip>
         <Chip at={100} color={RED}>HEATHROW BY 10:00</Chip>
       </div>
-      {f >= 150 ? <Eta mins={10} o={interpolate(f, [150, 165], [0, 1], CL)} /> : null}
-      <Callout s={toScreen(cam, sim.adamPos.clone().add(new V(0, 1.6, 0)))} dx={90} dy={-320} text="Adam" color={TEAL} o={interpolate(f, [200, 215], [0, 1], CL)} />
+      {f >= 132 && f < 338 ? (
+        <>
+          <AbsoluteFill style={{ backgroundColor: "#04070F", opacity: 0.78 * interpolate(f, [132, 146, 322, 338], [0, 1, 1, 0], CL) }} />
+          <AbsoluteFill style={{ opacity: interpolate(f, [322, 338], [1, 0], CL) }}>
+            <PhoneShot t={f - 140} width={W} height={H} />
+          </AbsoluteFill>
+        </>
+      ) : null}
+      {f >= 330 ? <Eta mins={10} o={interpolate(f, [330, 345], [0, 1], CL)} /> : null}
+      <Callout s={toScreen(cam, sim.adamPos.clone().add(new V(0, 1.6, 0)))} dx={90} dy={-320} text="Adam" color={TEAL} o={interpolate(f, [345, 360], [0, 1], CL)} />
       {probe ? <Callout s={toScreen(cam, lanePos(probe.u, probe.dir, probe.k).add(new V(0, 1.45, 0)))} dx={150} dy={-170} text="a dot = someone's phone" color={BLUE} o={interpolate(f, [40, 55, 120, 135], [0, 1, 1, 0], CL)} /> : null}
-      <Speed mph={62} note="live" />
+      <AbsoluteFill style={{ opacity: interpolate(f, [132, 140, 330, 340], [1, 0, 0, 1], CL) }}>
+        <Speed mph={62} note="live" />
+      </AbsoluteFill>
     </Fade>
   );
 };

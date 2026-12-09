@@ -57,6 +57,8 @@ for (const id of episodes) {
     browserExecutable,
     chromiumOptions,
     concurrency: Math.max(1, os.cpus().length),
+    // 3D scenes build big textures on their first frame; give them time
+    timeoutInMilliseconds: 300000,
     // Standard web video: limited-range yuv420p, BT.709 (what LinkedIn, Instagram and TikTok expect)
     imageFormat: "png",
     pixelFormat: "yuv420p",
