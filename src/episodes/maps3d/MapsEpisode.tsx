@@ -859,6 +859,12 @@ const STREET_GEO = ribbon(STREET, 0, 1, 5, 0.02, 40);
 const STREET_STRIP_L = ribbon(STREET, 0, 1, 0.45, 0.05, 200, 2.9);
 const STREET_STRIP_R = ribbon(STREET, 0, 1, 0.45, 0.05, 200, -2.9);
 const PHONES99 = Array.from({ length: 99 }, (_, i) => new THREE.Matrix4().makeTranslation(((i % 11) - 5) * 0.085, 0.45 + Math.floor(i / 33) * 0.03, ((Math.floor(i / 11) % 3) - 1) * 0.17));
+// cars parked along both kerbs of the Berlin street
+const PARKED: CarState[] = [-1, 1].flatMap((side) =>
+  Array.from({ length: 40 }, (_, i) => ({ x: -58 + i * 2.45, i }))
+    .filter(({ i }) => random(`pk${side},${i}`) > 0.25)
+    .map(({ x, i }) => ({ p: new V(x, 0, 60 + side * 1.85), yaw: side > 0 ? -Math.PI / 2 : Math.PI / 2, color: CAR_COLS[(i + (side > 0 ? 3 : 0)) % CAR_COLS.length] })),
+);
 const Berlin: React.FC = () => {
   const f = useCurrentFrame();
   const x = -40 + f * 0.04;
@@ -896,6 +902,7 @@ const Berlin: React.FC = () => {
           <meshBasicMaterial vertexColors />
         </mesh>
         <Crowd people={[walker]} />
+        <CarFleet cars={PARKED} len={1.75} />
         <group position={[x, 0, 60]} scale={0.55}>
           <mesh position={[0, 0.32, 0]}>
             <boxGeometry args={[1.05, 0.22, 0.62]} />
