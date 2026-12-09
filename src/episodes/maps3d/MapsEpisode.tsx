@@ -209,7 +209,7 @@ const LANES: [1 | -1, number, number][] = [
 ];
 const GAP = 2.4 / MAIN_LEN;
 const ADAM_U0 = 0.1;
-const simulate = (frame: number, crashF: number, exitAfter = 0) => {
+const simulate = (frame: number, crashF: number, exitAfter = 1e9) => {
   const cars: Car[] = [];
   let id = 0;
   LANES.forEach(([dir, k, base], li) => {
@@ -277,8 +277,24 @@ const MEDIAN = ribbon(MAIN, 0, 1, 0.22, 0.04);
 const SLIP = ribbon(ALT, 0, 1, 3.4, 0.015, 200);
 const SIDE_GEO = ribbon(SIDE, 0, 1, 3.2, 0.018, 20);
 
+// ---------- roadside detail: car parks, an overpass and sign gantries ----------
+type Lot = { u: number; side: 1 | -1; rows: number; cols: number };
+const LOTS: Lot[] = [
+  { u: 0.3, side: 1, rows: 3, cols: 8 },
+  { u: 0.62, side: -1, rows: 3, cols: 9 },
+];
+const lotFrame = (l: Lot) => {
+  const t = tanAt(l.u);
+  const left = leftOf(t);
+  return { c: at(l.u).add(left.clone().multiplyScalar(l.side * (ROAD_W / 2 + 10))), t, left };
+};
+const OVER_U = 0.56;
+const GANTRY_U = [0.36, Math.min(0.97, simulate(535, 99999).adamU)]; // the second one is where Adam passes under it in the "how does it know?" shot
+
 const nearRoad = (() => {
   const pts: [THREE.Vector3, number][] = [];
+  LOTS.forEach((l) => pts.push([lotFrame(l).c, 15]));
+  for (let x = -26; x <= 26; x += 3) pts.push([at(OVER_U).add(leftOf(tanAt(OVER_U)).multiplyScalar(x)), 4]);
   for (let i = 0; i <= 400; i++) pts.push([MAIN.getPointAt(i / 400), 8]);
   for (let i = 0; i <= 200; i++) pts.push([ALT.getPointAt(i / 200), 4.5]);
   for (let i = 0; i <= 20; i++) pts.push([SIDE.getPointAt(i / 20), 4]);
@@ -373,6 +389,84 @@ const Tube: React.FC<{ curve: THREE.Curve<THREE.Vector3>; progress: number; colo
 const yaw = (t: THREE.Vector3) => Math.atan2(t.x, t.z);
 const CAR_COLS = ["#E9EDF3", "#C9D0DC", "#AEB6C4", "#F5F7FA", "#8D97A8", "#DDE2EA"];
 
+const LOT_CARS: CarState[] = LOTS.flatMap((l, li) => {
+  const { c, t, left } = lotFrame(l);
+  const out: CarState[] = [];
+  for (let r = 0; r < l.rows; r++)
+    for (let k = 0; k < l.cols; k++) {
+      if (random(`lot${li},${r},${k}`) < 0.2) continue;
+      const p = c.clone().add(t.clone().multiplyScalar((k - (l.cols - 1) / 2) * 2.5)).add(left.clone().multiplyScalar((r - (l.rows - 1) / 2) * 4.4));
+      out.push({ p, yaw: yaw(t) + (r % 2 ? Math.PI / 2 : -Math.PI / 2), color: CAR_COLS[(li * 7 + r * 3 + k) % CAR_COLS.length] });
+    }
+  return out;
+});
+const OVER_CARS: CarState[] = [-14, -5, 9].map((x, i) => {
+  const l = leftOf(tanAt(OVER_U));
+  return { p: at(OVER_U).add(l.clone().multiplyScalar(x)).add(tanAt(OVER_U).multiplyScalar(i % 2 ? 0.9 : -0.9)).setY(6.1), yaw: yaw(l) + (i % 2 ? Math.PI : 0), color: CAR_COLS[i + 2] };
+});
+const box = (size: [number, number, number], pos: [number, number, number], color: string, basic = false) => (
+  <mesh position={pos}>
+    <boxGeometry args={size} />
+    {basic ? <meshBasicMaterial color={color} /> : <meshStandardMaterial color={color} roughness={0.8} metalness={0.15} />}
+  </mesh>
+);
+// local frame on the road: x across (to the left of traffic), z along the road
+const OnRoad: React.FC<{ u: number; offset?: number; children: React.ReactNode }> = ({ u, offset = 0, children }) => {
+  const t = tanAt(u);
+  const c = at(u).add(leftOf(t).multiplyScalar(offset));
+  return (
+    <group position={[c.x, 0, c.z]} rotation={[0, yaw(t), 0]}>
+      {children}
+    </group>
+  );
+};
+const Roadside: React.FC = () => (
+  <>
+    {LOTS.map((l, i) => {
+      const len = l.cols * 2.5 + 3;
+      const wid = l.rows * 4.4 + 2;
+      return (
+        <OnRoad key={i} u={l.u} offset={l.side * (ROAD_W / 2 + 10)}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}>
+            <planeGeometry args={[wid, len]} />
+            <meshStandardMaterial color="#161C2A" roughness={1} />
+          </mesh>
+          {Array.from({ length: l.cols + 1 }, (_, k) =>
+            Array.from({ length: l.rows }, (_, r) => <React.Fragment key={`${k},${r}`}>{box([1.9, 0.02, 0.06], [(r - (l.rows - 1) / 2) * 4.4, 0.03, (k - l.cols / 2) * 2.5], "#3A4560", true)}</React.Fragment>),
+          )}
+        </OnRoad>
+      );
+    })}
+    <CarFleet cars={LOT_CARS} len={1.75} />
+    {/* overpass */}
+    <OnRoad u={OVER_U}>
+      {box([52, 0.6, 4], [0, 5.7, 0], "#2A3347")}
+      {box([52, 0.5, 0.12], [0, 6.25, 1.95], "#3A4560")}
+      {box([52, 0.5, 0.12], [0, 6.25, -1.95], "#3A4560")}
+      {[-22, -(ROAD_W / 2 + 1.4), 0, ROAD_W / 2 + 1.4, 22].map((x) => (
+        <React.Fragment key={x}>{box([0.9, 5.4, 0.9], [x, 2.7, 0], "#222A3B")}</React.Fragment>
+      ))}
+    </OnRoad>
+    <CarFleet cars={OVER_CARS} len={1.75} />
+    {/* sign gantries */}
+    {GANTRY_U.map((u) => (
+      <OnRoad key={u} u={u}>
+        {[-1, 1].map((d) => (
+          <React.Fragment key={d}>{box([0.3, 6.4, 0.3], [d * (ROAD_W / 2 + 0.9), 3.2, 0], "#3A4458")}</React.Fragment>
+        ))}
+        {box([ROAD_W + 2.2, 0.45, 0.5], [0, 6.2, 0], "#3A4458")}
+        {box([3.2, 1.3, 0.12], [2.0, 6.9, 0.1], "#1C3355")}
+        {box([3.2, 1.3, 0.12], [-2.0, 6.9, 0.1], "#1C3355")}
+        {box([2.4, 0.08, 0.02], [2.0, 7.1, 0.18], "#C7D2E4", true)}
+        {box([1.6, 0.08, 0.02], [2.0, 6.8, 0.18], "#C7D2E4", true)}
+        {box([2.4, 0.08, 0.02], [-2.0, 7.1, 0.18], "#C7D2E4", true)}
+        {box([0.35, 0.28, 0.55], [1.0, 5.8, -0.1], "#11151E")}
+        {box([0.5, 0.18, 0.35], [-1.6, 5.85, -0.1], "#11151E")}
+      </OnRoad>
+    ))}
+  </>
+);
+
 const Stage: React.FC<{ s: Shot; children?: React.ReactNode; fog?: [number, number] }> = ({ s, children, fog = [80, 300] }) => (
   <ThreeCanvas width={W} height={H} flat>
     <color attach="background" args={[BG]} />
@@ -400,15 +494,16 @@ const Stage: React.FC<{ s: Shot; children?: React.ReactNode; fog?: [number, numb
       <meshStandardMaterial color="#1E2433" roughness={0.9} />
     </mesh>
     <Instanced mats={DASHES} geo={<boxGeometry args={[1, 1, 1]} />} mat={<meshBasicMaterial color="#5B6680" />} />
+    <Roadside />
     {children}
   </ThreeCanvas>
 );
 
 // the traffic layer: cars, their phones and the speed strips
-const Traffic: React.FC<{ f: number; crashF: number; exitAfter?: number; phones?: number; strips?: number; route?: number; routeFn?: (u: number) => number; newRoute?: number; hideAdam?: boolean; skip?: (c: Car) => boolean }> = ({
+const Traffic: React.FC<{ f: number; crashF: number; exitAfter?: number; phones?: number; strips?: number; route?: number; routeFn?: (u: number) => number; newRoute?: number; hideAdam?: boolean; skip?: (c: Car) => boolean; pins?: number; adamDot?: boolean }> = ({
   f,
   crashF,
-  exitAfter = 0,
+  exitAfter = 1e9,
   phones = 1,
   strips = 1,
   route = 0,
@@ -416,6 +511,8 @@ const Traffic: React.FC<{ f: number; crashF: number; exitAfter?: number; phones?
   newRoute = 0,
   hideAdam,
   skip,
+  pins = 0,
+  adamDot = true,
 }) => {
   const sim = useMemo(() => simulate(f, crashF, exitAfter), [f, crashF, exitAfter]);
   const list = sim.cars.filter((c) => c.u > 0.004 && c.u < 0.996 && !skip?.(c));
@@ -430,18 +527,27 @@ const Traffic: React.FC<{ f: number; crashF: number; exitAfter?: number; phones?
       <CarFleet cars={cars} len={1.75} max={140} />
       {phones > 0
         ? list.map((c) => {
-            const q = lanePos(c.u, c.dir, c.k).add(new V(0, 1.45, 0));
+            const q = lanePos(c.u, c.dir, c.k).add(new V(0, 1.45 + pins * 1.3, 0));
+            const col = c.ratio < 0.5 ? RED : BLUE;
             return (
-              <mesh key={c.id} position={q} scale={phones}>
-                <sphereGeometry args={[0.2, 10, 8]} />
-                <meshBasicMaterial color={c.ratio < 0.5 ? RED : BLUE} />
-              </mesh>
+              <React.Fragment key={c.id}>
+                <mesh position={q} scale={phones * (1 + pins * 0.9)}>
+                  <sphereGeometry args={[0.2, 12, 10]} />
+                  <meshBasicMaterial color={col} />
+                </mesh>
+                {pins > 0 ? (
+                  <mesh position={q.clone().add(new V(0, -0.95 - pins * 0.2, 0))}>
+                    <cylinderGeometry args={[0.025, 0.025, 1.9, 6]} />
+                    <meshBasicMaterial color={col} transparent opacity={0.8} />
+                  </mesh>
+                ) : null}
+              </React.Fragment>
             );
           })
         : null}
       {!hideAdam ? (
         <>
-          <mesh position={sim.adamPos.clone().add(new V(0, 1.5, 0))}>
+          <mesh position={sim.adamPos.clone().add(new V(0, 1.5, 0))} visible={adamDot}>
             <sphereGeometry args={[0.3, 14, 10]} />
             <meshBasicMaterial color="#FFFFFF" />
           </mesh>
@@ -475,6 +581,18 @@ const Speed: React.FC<{ mph: number; note: string; usual?: number }> = ({ mph, n
       <span style={{ fontFamily: MONO, fontSize: 20, color: "#6B7A99", marginLeft: 14 }}>{usual !== undefined ? `usual ${usual}` : note}</span>
     </div>
   );
+};
+const BigSpeed: React.FC<{ mph: number; usual: number; at: number; until?: number }> = ({ mph, usual: u, at: a, until = 1e9 }) => {
+  const f = useCurrentFrame();
+  return f >= a && f < until ? (
+    <div style={{ position: "absolute", left: 56, top: 300, padding: "14px 26px 16px", borderRadius: 14, background: "rgba(40,10,14,0.9)", border: `3px solid ${RED}`, boxShadow: "0 10px 40px rgba(255,77,77,0.35)", ...slam(f, a, 1.5) }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+        <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 120, lineHeight: 1, color: "#FFFFFF" }}>{mph}</span>
+        <span style={{ fontFamily: MONO, fontSize: 34, color: "#FFC9C9" }}>mph</span>
+      </div>
+      <div style={{ fontFamily: MONO, fontSize: 24, letterSpacing: 2, color: "#FF9B9B", marginTop: 4 }}>normally {u} here</div>
+    </div>
+  ) : null;
 };
 const Callout: React.FC<{ s: Pt; dx: number; dy: number; text: React.ReactNode; color?: string; o?: number }> = ({ s, dx, dy, text, color = "#C7D2E4", o = 1 }) =>
   s.ok && o > 0.01 ? (
@@ -515,8 +633,9 @@ const Hook: React.FC = () => {
   const chase = shot(0, 0, 0, 0, 0, 0, 46);
   chase.pos = sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-15)).add(side.clone().multiplyScalar(-6)).add(new V(0, 13, 0));
   chase.target = sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(14));
-  const s = mixShot(shot(-85, 78, 78, -5, 0, 0, 44), chase, ease(interpolate(f, [90, 200], [0, 1], CL)));
+  const s = mixShot(path(f, [[0, shot(-110, 26, 70, -40, 0, 20, 44)], [90, shot(-85, 78, 78, -5, 0, 0, 44)]]), chase, ease(interpolate(f, [90, 200], [0, 1], CL)));
   const cam = makeCamera(s);
+  const probe = sim.cars.filter((c) => c.dir === -1 && c.u > 0.1 && c.u < 0.4).sort((a, b) => Math.abs(a.u - 0.24) - Math.abs(b.u - 0.24))[0];
   return (
     <Fade len={S.hook[1] - S.hook[0]} first>
       <Stage s={s}>
@@ -529,6 +648,7 @@ const Hook: React.FC = () => {
       </div>
       {f >= 150 ? <Eta mins={10} o={interpolate(f, [150, 165], [0, 1], CL)} /> : null}
       <Callout s={toScreen(cam, sim.adamPos.clone().add(new V(0, 1.6, 0)))} dx={90} dy={-320} text="Adam" color={TEAL} o={interpolate(f, [200, 215], [0, 1], CL)} />
+      {probe ? <Callout s={toScreen(cam, lanePos(probe.u, probe.dir, probe.k).add(new V(0, 1.45, 0)))} dx={150} dy={-170} text="a dot = someone's phone" color={BLUE} o={interpolate(f, [40, 55, 120, 135], [0, 1, 1, 0], CL)} /> : null}
       <Speed mph={62} note="live" />
     </Fade>
   );
@@ -538,16 +658,20 @@ const Ask: React.FC = () => {
   const f = useCurrentFrame();
   const fr = 458 + f;
   const sim = useMemo(() => simulate(fr, 99999), [fr]);
-  const s = mixShot(
-    { pos: sim.adamPos.clone().add(new V(-14, 13, 6)), target: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(14)), fov: 46 },
-    shot(-60, 95, 70, 10, 0, -10, 44),
-    ease(interpolate(f, [0, 128], [0, 1], CL)),
-  );
+  const side = leftOf(sim.adamTan);
+  const s: Shot = { pos: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-8)).add(side.clone().multiplyScalar(-1.2)).add(new V(0, 2.6, 0)), target: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(22)).add(new V(0, 4.2, 0)), fov: 50 };
+  const cam = makeCamera(s);
+  const g = GANTRY_U[1];
+  const gl = leftOf(tanAt(g));
+  const camBox = at(g).add(gl.clone().multiplyScalar(1.0)).add(new V(0, 5.8, 0));
+  const sensor = at(g).add(gl.clone().multiplyScalar(-1.6)).add(new V(0, 5.85, 0));
   return (
     <Fade len={S.ask[1] - S.ask[0]}>
       <Stage s={s}>
-        <Traffic f={fr} crashF={99999} />
+        <Traffic f={fr} crashF={99999} phones={0} adamDot={false} />
       </Stage>
+      <Callout s={toScreen(cam, camBox)} dx={110} dy={-150} text="a camera?" color="#C7D2E4" o={interpolate(f, [8, 20, 60, 70], [0, 1, 1, 0], CL)} />
+      <Callout s={toScreen(cam, sensor)} dx={-110} dy={-230} text="a road sensor?" color="#C7D2E4" o={interpolate(f, [22, 34, 60, 70], [0, 1, 1, 0], CL)} />
       <Speed mph={62} note="live" />
     </Fade>
   );
@@ -568,32 +692,54 @@ const Satellite: React.FC<{ at: THREE.Vector3 }> = ({ at: a }) => (
     ))}
   </group>
 );
-const Phone: React.FC = () => {
-  const f = useCurrentFrame();
-  const fr = 586 + f;
-  const sim = useMemo(() => simulate(fr, 99999), [fr]);
-  const side = leftOf(sim.adamTan);
-  const s: Shot = { pos: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-11)).add(side.clone().multiplyScalar(-5)).add(new V(0, 9 + f * 0.01, 0)), target: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(10)).add(new V(0, 3, 0)), fov: 48 };
-  const cam = makeCamera(s);
-  const sats = [sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(22)).add(new V(-7, 17, 0)), sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(26)).add(new V(8, 19, 0))];
-  const dot = sim.adamPos.clone().add(new V(0, 1.5, 0));
-  const beams = new Float32Array(12);
-  sats.forEach((q, i) => beams.set([q.x, q.y, q.z, dot.x, dot.y, dot.z], i * 6));
+const Dashed: React.FC<{ from: THREE.Vector3; to: THREE.Vector3; color: string; o?: number }> = ({ from, to, color, o = 1 }) => {
+  const ref = useRef<THREE.LineSegments>(null);
   const geo = useMemo(() => new THREE.BufferGeometry(), []);
   useLayoutEffect(() => {
-    geo.setAttribute("position", new THREE.BufferAttribute(beams, 3));
+    geo.setFromPoints([from, to]);
+    ref.current?.computeLineDistances();
   });
+  return o > 0.01 ? (
+    <lineSegments ref={ref} geometry={geo}>
+      <lineDashedMaterial color={color} dashSize={0.9} gapSize={0.6} transparent opacity={o} />
+    </lineSegments>
+  ) : null;
+};
+const Phone: React.FC = () => {
+  const f = useCurrentFrame();
+  const fr = 100 + f;
+  const sim = useMemo(() => simulate(fr, 99999), [fr]);
+  const side = leftOf(sim.adamTan);
+  const low: Shot = { pos: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-9)).add(side.clone().multiplyScalar(-2.2)).add(new V(0, 2.4, 0)), target: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(22)).add(new V(0, 6.5, 0)), fov: 54 };
+  const high: Shot = { pos: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-11)).add(side.clone().multiplyScalar(-5)).add(new V(0, 11, 0)), target: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(10)).add(new V(0, 1, 0)), fov: 48 };
+  const s = mixShot(low, high, ease(interpolate(f, [140, 200], [0, 1], CL)));
+  const cam = makeCamera(s);
+  const sats = [
+    sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(38)).add(side.clone().multiplyScalar(-11)).add(new V(0, 21, 0)),
+    sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(44)).add(side.clone().multiplyScalar(2)).add(new V(0, 26, 0)),
+    sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(36)).add(side.clone().multiplyScalar(12)).add(new V(0, 20, 0)),
+  ];
+  const dot = sim.adamPos.clone().add(new V(0, 1.5, 0));
+  const beamsOn = interpolate(f, [20, 40, 190, 210], [0, 1, 1, 0], CL);
   const crumbs = [12, 24, 36, 48, 60, 72].map((d) => lanePos(ADAM_U0 + 0.0015 * Math.max(0, fr - d), 1, 3));
   return (
     <Fade len={S.phone[1] - S.phone[0]}>
       <Stage s={s}>
         <Traffic f={fr} crashF={99999} phones={0.6} />
         {sats.map((q, i) => (
-          <Satellite key={i} at={q} />
+          <React.Fragment key={i}>
+            <Satellite at={q} />
+            <Dashed from={q} to={dot} color="#9FB6E0" o={beamsOn * 0.9} />
+            {beamsOn > 0.5 ? <mesh position={q.clone().lerp(dot, ((f + i * 11) % 34) / 34)}>
+              <sphereGeometry args={[0.28, 10, 8]} />
+              <meshBasicMaterial color="#FFFFFF" />
+            </mesh> : null}
+          </React.Fragment>
         ))}
-        <lineSegments geometry={geo}>
-          <lineBasicMaterial color="#9FB6E0" transparent opacity={0.7} />
-        </lineSegments>
+        <mesh position={sim.adamPos.clone().add(new V(0, 4, 0))}>
+          <cylinderGeometry args={[0.32, 0.32, 8, 16, 1, true]} />
+          <meshBasicMaterial color={TEAL} transparent opacity={0.28 * beamsOn} side={THREE.DoubleSide} depthWrite={false} />
+        </mesh>
         {f >= 150
           ? crumbs.map((q, i) => (
               <mesh key={i} position={q.clone().add(new V(0, 0.2, 0))}>
@@ -604,9 +750,11 @@ const Phone: React.FC = () => {
           : null}
       </Stage>
       <Chapter n="01" title="YOUR PHONE" />
-      <Callout s={toScreen(cam, dot)} dx={110} dy={-300} text="you are here" color={TEAL} o={interpolate(f, [40, 55], [0, 1], CL)} />
-      {f >= 150 ? <Callout s={toScreen(cam, crumbs[3].clone().add(new V(0, 0.3, 0)))} dx={-100} dy={110} text="position, every second" o={interpolate(f, [150, 165], [0, 1], CL)} /> : null}
-      <Speed mph={62} note={f >= 180 ? "from your position" : "live"} />
+      <Callout s={toScreen(cam, sats[1])} dx={-130} dy={-70} text="GPS satellites" color="#9FB6E0" o={beamsOn} />
+      <Callout s={toScreen(cam, dot)} dx={110} dy={-260} text="your phone · your location" color={TEAL} o={interpolate(f, [50, 65, 190, 205], [0, 1, 1, 0], CL)} />
+      {f >= 200 ? <Callout s={toScreen(cam, crumbs[2].clone().add(new V(0, 0.3, 0)))} dx={-100} dy={110} text="new position as you move" o={interpolate(f, [200, 215], [0, 1], CL)} /> : null}
+      {f >= 260 ? <Callout s={toScreen(cam, crumbs[4].clone().add(new V(0, 0.3, 0)))} dx={120} dy={160} text="gap between them = how fast" color={TEAL} o={interpolate(f, [260, 275], [0, 1], CL)} /> : null}
+      <Speed mph={62} note={f >= 260 ? "from your position" : "live"} />
     </Fade>
   );
 };
@@ -645,10 +793,15 @@ const Crowdsource: React.FC = () => {
         [0, shot(-26, 30, 52, -50, 0, 16, 46)],
         [B, shot(-30, 26, 48, -50, 0, 16, 46)],
       ])
-    : path(f - B, [
-        [0, shot(-6, 52, 30, 28, 0, -16, 46)],
-        [368, shot(4, 44, 22, 30, 0, -18, 46)],
-      ]);
+    : f < B + 170
+      ? path(f - B, [
+          [0, { pos: at(0.585).add(leftOf(tanAt(0.585)).multiplyScalar(-6)).add(new V(0, 5.5, 0)), target: at(0.665).add(new V(0, 1.5, 0)), fov: 48 }],
+          [170, { pos: at(0.6).add(leftOf(tanAt(0.6)).multiplyScalar(-6)).add(new V(0, 5, 0)), target: at(0.675).add(new V(0, 1.5, 0)), fov: 48 }],
+        ])
+      : path(f - B - 170, [
+          [0, shot(-6, 52, 30, 28, 0, -16, 46)],
+          [198, shot(4, 44, 22, 30, 0, -18, 46)],
+        ]);
   const cam = makeCamera(s);
   const blink = Math.sin(f * 0.6) > 0;
   const sideTan = SIDE.getTangentAt(0.5);
@@ -661,7 +814,7 @@ const Crowdsource: React.FC = () => {
             <Traffic f={fr} crashF={99999} skip={(c) => c.dir === 1 && c.k === 3 && Math.abs(c.u - 0.3) < 0.04} />
             <CarFleet cars={[{ p: PULLED, yaw: yaw(tanAt(0.3)), color: "#C9D0DC", brake: blink }, { p: LIGHT_CAR, yaw: yaw(sideTan), color: "#AEB6C4", brake: true }]} len={1.75} />
             <TrafficLight at={SIDE.getPointAt(0.95).add(leftOf(sideTan).multiplyScalar(-2))} />
-            {[PULLED, LIGHT_CAR].map((q, i) => (
+            {[PULLED, LIGHT_CAR, LOT_CARS[9].p].map((q, i) => (
               <mesh key={i} position={q.clone().add(new V(0, 1.45, 0))}>
                 <sphereGeometry args={[0.24, 12, 10]} />
                 <meshBasicMaterial color={BLUE} />
@@ -669,7 +822,7 @@ const Crowdsource: React.FC = () => {
             ))}
           </>
         ) : (
-          <Traffic f={fr - 600} crashF={0} />
+          <Traffic f={fr - 600} crashF={0} pins={f < B + 170 ? 1 : 0} />
         )}
       </Stage>
       <Chapter n="02" title="MANY PHONES" />
@@ -677,11 +830,17 @@ const Crowdsource: React.FC = () => {
         <>
           <Callout s={toScreen(cam, PULLED.clone().add(new V(0, 1.5, 0)))} dx={110} dy={-120} text="0 mph · pulled over?" color={AMBER} o={interpolate(f, [60, 75], [0, 1], CL)} />
           <Callout s={toScreen(cam, LIGHT_CAR.clone().add(new V(0, 1.5, 0)))} dx={-110} dy={-160} text="0 mph · red light?" color={AMBER} o={interpolate(f, [120, 135], [0, 1], CL)} />
+          <Callout s={toScreen(cam, LOT_CARS[9].p.clone().add(new V(0, 1.5, 0)))} dx={-120} dy={140} text="0 mph · just parked" color={AMBER} o={interpolate(f, [180, 195], [0, 1], CL)} />
           <Speed mph={0} note="one phone" />
         </>
       ) : (
         <>
-          <Callout s={toScreen(cam, lanePos(0.6, 1, 2).add(new V(0, 1.5, 0)))} dx={120} dy={-200} text={`${jamCars} phones · this stretch`} color={RED} o={interpolate(f - B, [40, 55], [0, 1], CL)} />
+          {f < B + 170 ? (
+            <Callout s={toScreen(cam, lanePos(0.64, 1, 2).add(new V(0, 2.8, 0)))} dx={110} dy={-240} text="all of them: barely moving" color={RED} o={interpolate(f - B, [50, 65], [0, 1], CL)} />
+          ) : (
+            <Callout s={toScreen(cam, lanePos(0.6, 1, 2).add(new V(0, 1.5, 0)))} dx={120} dy={-200} text={`${jamCars} phones · this stretch`} color={RED} o={interpolate(f - B, [180, 195], [0, 1], CL)} />
+          )}
+          <BigSpeed mph={14} usual={62} at={B + 100} until={B + 240} />
           <Speed mph={14} note="" usual={62} />
           {f >= B + 250 ? (
             <div style={{ position: "absolute", top: 420, width: "100%", textAlign: "center", ...slam(f, B + 250, 1.6) }}>
@@ -863,41 +1022,140 @@ const Graph: React.FC = () => {
 };
 
 // ---------- 06 the crash ----------
-const CF = 60;
+const CF = 95; // the moment of impact, in scene frames
+const CRASH_AT = CRASH_U + 0.012;
+// two cars: one drifts out of its lane into the other, both spin and stop
+const crashCars = (f: number) => {
+  const t = tanAt(CRASH_AT);
+  const l = leftOf(t);
+  const k = f - CF;
+  const pre = Math.min(0, k);
+  const hit = interpolate(k, [0, 14], [0, 1], { ...CL, easing: Easing.out(Easing.cubic) });
+  const drift = interpolate(k, [-25, 0], [0, 1], CL);
+  const A = lanePos(CRASH_AT + 0.0016 * pre, 1, 2).add(l.clone().multiplyScalar(-0.9 * drift - 0.5 * hit)).add(t.clone().multiplyScalar(1.4 * hit));
+  const B = lanePos(CRASH_AT + 0.006 + 0.0012 * pre, 1, 1).add(t.clone().multiplyScalar(2.6 * hit)).add(l.clone().multiplyScalar(-0.4 * hit));
+  return {
+    impact: lanePos(CRASH_AT + 0.004, 1, 1).add(l.clone().multiplyScalar(0.3)),
+    cars: [
+      { p: A, yaw: yaw(t) + 0.12 * drift + 0.8 * hit, color: "#DDE2EA", brake: true },
+      { p: B, yaw: yaw(t) - 0.55 * hit, color: "#8D97A8", brake: true },
+    ] as CarState[],
+  };
+};
+const DEBRIS = Array.from({ length: 16 }, (_, i) => ({ v: new V((random(`dx${i}`) - 0.5) * 7, 2 + random(`dy${i}`) * 3, (random(`dz${i}`) - 0.5) * 7), s: 0.08 + random(`ds${i}`) * 0.1 }));
+const CrashFx: React.FC<{ f: number }> = ({ f }) => {
+  const { impact, cars } = crashCars(f);
+  const k = f - CF;
+  const blink = Math.floor(f / 8) % 2 === 0;
+  const t = tanAt(CRASH_AT);
+  const l = leftOf(t);
+  const amb = interpolate(k, [40, 140], [0, 1], { ...CL, easing: ease });
+  const ambP = at(CRASH_U - 0.12 + 0.13 * amb).add(l.clone().multiplyScalar(ROAD_W / 2 + 0.8));
+  const siren = Math.floor(f / 5) % 2 === 0;
+  return (
+    <>
+      <CarFleet cars={[...cars, ...(k > 40 ? [{ p: ambP, yaw: yaw(t), color: "#F5F7FA", brake: true }] : [])]} len={1.75} />
+      {k > 40 ? (
+        <>
+          <mesh position={ambP.clone().add(new V(0, 0.95, 0)).add(l.clone().multiplyScalar(0.2))}>
+            <boxGeometry args={[0.22, 0.12, 0.22]} />
+            <meshBasicMaterial color={siren ? "#3B82F6" : "#1E293B"} />
+          </mesh>
+          <mesh position={ambP.clone().add(new V(0, 0.95, 0)).add(l.clone().multiplyScalar(-0.2))}>
+            <boxGeometry args={[0.22, 0.12, 0.22]} />
+            <meshBasicMaterial color={siren ? "#1E293B" : RED} />
+          </mesh>
+        </>
+      ) : null}
+      {k >= 0 ? (
+        <>
+          {/* hazard lights */}
+          {cars.flatMap((c, i) =>
+            [-1, 1].map((d) => (
+              <mesh key={`${i}${d}`} position={c.p.clone().add(new V(Math.sin(c.yaw + d * 0.5) * 0.9, 0.5, Math.cos(c.yaw + d * 0.5) * 0.9))}>
+                <sphereGeometry args={[0.09, 8, 6]} />
+                <meshBasicMaterial color={blink ? AMBER : "#3A2A10"} />
+              </mesh>
+            )),
+          )}
+          {/* debris */}
+          {DEBRIS.map((d, i) => {
+            const tau = Math.min(k, 20) / 30;
+            const p = impact.clone().add(new V(d.v.x * tau, Math.max(0.04, 0.5 + d.v.y * tau - 4.9 * tau * tau), d.v.z * tau));
+            return (
+              <mesh key={i} position={p} rotation={[i, i * 2, 0]}>
+                <boxGeometry args={[d.s, d.s * 0.4, d.s * 1.4]} />
+                <meshStandardMaterial color={i % 3 ? "#4B5563" : "#9CA3AF"} />
+              </mesh>
+            );
+          })}
+          {/* smoke */}
+          {Array.from({ length: 12 }, (_, i) => {
+            const age = (k - i * 5 + 600) % 60;
+            if (k - i * 5 < 0) return null;
+            return (
+              <mesh key={`s${i}`} position={impact.clone().add(new V((random(`sx${i}`) - 0.5) * 1.2 + age * 0.01, 0.6 + age * 0.05, (random(`sz${i}`) - 0.5) * 1.2))}>
+                <sphereGeometry args={[0.3 + age * 0.012, 12, 10]} />
+                <meshBasicMaterial color="#7A8396" transparent opacity={0.36 * (1 - age / 60)} depthWrite={false} />
+              </mesh>
+            );
+          })}
+          {/* warning triangle behind */}
+          {k > 30 ? (
+            <mesh position={lanePos(CRASH_AT - 0.025, 1, 2).add(new V(0, 0.35, 0))} rotation={[0, yaw(t) + Math.PI / 2, 0]}>
+              <cylinderGeometry args={[0.4, 0.4, 0.05, 3]} />
+              <meshBasicMaterial color={RED} />
+            </mesh>
+          ) : null}
+        </>
+      ) : null}
+    </>
+  );
+};
 const Crash: React.FC = () => {
   const f = useCurrentFrame();
-  const fr = 500 + f;
-  const crashF = 500 + CF;
-  const sim = useMemo(() => simulate(fr, crashF, crashF + 70), [fr, crashF]);
+  const P1 = 0;
+  const P2 = 230;
+  const late = f >= P2;
+  const fr = late ? f - 113 : 500 + f;
+  const crashF = late ? 0 : 500 + CF;
+  const exitAfter = late ? 200 : 1e9;
+  const sim = useMemo(() => simulate(fr, crashF, exitAfter), [fr, crashF, exitAfter]);
   const side = leftOf(sim.adamTan);
-  const s = mixShot(
-    { pos: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-15)).add(side.clone().multiplyScalar(-6)).add(new V(0, 13, 0)), target: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(14)), fov: 46 },
-    { pos: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-22)).add(side.clone().multiplyScalar(-14)).add(new V(0, 46, 0)), target: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(14)).add(side.clone().multiplyScalar(6)), fov: 46 },
-    ease(interpolate(f, [CF + 20, CF + 90], [0, 1], CL)),
-  );
+  const t = tanAt(CRASH_AT);
+  const l = leftOf(t);
+  const chase: Shot = { pos: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-15)).add(side.clone().multiplyScalar(-6)).add(new V(0, 13, 0)), target: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(14)), fov: 46 };
+  const crashCam: Shot = {
+    pos: at(CRASH_AT).add(t.clone().multiplyScalar(-12 + interpolate(f, [P1, P2], [0, 3.5], CL))).add(l.clone().multiplyScalar(-6.5)).add(new V(0, 4.6 - interpolate(f, [P1, P2], [0, 1], CL), 0)),
+    target: at(CRASH_AT + 0.006).add(l.clone().multiplyScalar(1.2)).add(new V(0, 0.6, 0)),
+    fov: 42,
+  };
+  const wide: Shot = { pos: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-30)).add(side.clone().multiplyScalar(-26)).add(new V(0, 70, 0)), target: sim.adamPos.clone().lerp(at(0.6), 0.55), fov: 46 };
+  const s = f < P1 ? chase : f < P2 ? crashCam : mixShot(chase, wide, ease(interpolate(f, [P2, P2 + 40], [0.4, 1], CL)));
+  const k = f - CF;
+  const sh = k >= 0 && k < 14 ? (14 - k) * 1.2 : 0;
   const cam = makeCamera(s);
-  const eta = 10 + interpolate(f, [CF + 10, CF + 60], [0, 22], CL) - interpolate(f, [CF + 90, CF + 130], [0, 13], { ...CL, easing: ease });
-  const colour = f >= CF + 90 ? TEAL : f >= CF + 10 ? RED : "#FFFFFF";
+  const eta = 10 + interpolate(f, [CF + 20, CF + 70], [0, 22], CL) - interpolate(f, [380, 430], [0, 13], { ...CL, easing: ease });
+  const colour = f >= 380 ? TEAL : f >= CF + 20 ? RED : "#FFFFFF";
+  const hide = (c: Car) => f >= P1 && c.dir === 1 && c.k <= 2 && c.u > CRASH_U + 0.004 && c.u < CRASH_AT + 0.03;
+  const queued = lanePos(CRASH_U - 0.03, 1, 2).add(new V(0, 1.5, 0));
   return (
     <Fade len={S.crash[1] - S.crash[0]}>
-      <Stage s={s}>
-        <Traffic f={fr} crashF={crashF} exitAfter={crashF + 70} route={interpolate(f, [0, 20], [0, 0.9], CL) * interpolate(f, [CF + 100, CF + 130], [1, 0], CL)} newRoute={interpolate(f, [CF + 70, CF + 110], [0, 1], { ...CL, easing: ease })} />
-        {f >= CF
-          ? [
-              [2, 0.4],
-              [1, -0.5],
-            ].map(([k, r], i) => {
-              const q = lanePos(CRASH_U + 0.004 * i, 1, k);
-              return <CarFleet key={i} cars={[{ p: q, yaw: yaw(tanAt(CRASH_U)) + r, color: "#7A8396", brake: true }]} len={1.75} />;
-            })
-          : null}
-      </Stage>
+      <AbsoluteFill style={{ transform: `translate(${Math.sin(f * 2.1) * sh}px, ${Math.cos(f * 1.7) * sh}px)` }}>
+        <Stage s={s}>
+          <Traffic f={fr} crashF={crashF} exitAfter={exitAfter} skip={hide} hideAdam={!late} route={f >= P2 ? interpolate(f, [P2, P2 + 20], [0, 0.9], CL) * interpolate(f, [360, 390], [1, 0], CL) : 0} newRoute={interpolate(f, [260, 320], [0, 1], { ...CL, easing: ease })} />
+          {f >= P1 ? <CrashFx f={f} /> : null}
+        </Stage>
+      </AbsoluteFill>
+      {k >= 0 && k < 6 ? <AbsoluteFill style={{ backgroundColor: "#FFFFFF", opacity: 0.45 * (1 - k / 6) }} /> : null}
       <Chapter n="06" title="THE CRASH" />
       <Eta mins={eta} colour={colour} note={eta > 10.5 ? `+${Math.round(eta - 10)} min` : undefined} />
-      <Callout s={toScreen(cam, sim.adamPos.clone().add(new V(0, 1.6, 0)))} dx={90} dy={-300} text="Adam" color={TEAL} />
-      {f >= CF ? <Callout s={toScreen(cam, lanePos(CRASH_U, 1, 2).add(new V(0, 1, 0)))} dx={-100} dy={-130} text="crash · North Circular" color={RED} o={interpolate(f, [CF + 120, CF + 140], [1, 0], CL)} /> : null}
-      {f >= CF + 100 ? <Callout s={toScreen(cam, ALT.getPointAt(0.35).add(new V(0, 1, 0)))} dx={100} dy={110} text="new route · M25" color={TEAL} o={interpolate(f, [CF + 100, CF + 115], [0, 1], CL)} /> : null}
-      <Speed mph={f >= CF + 20 && f < CF + 100 ? 9 : 58} note="" usual={62} />
+      {f < P1 || f >= P2 ? <Callout s={toScreen(cam, sim.adamPos.clone().add(new V(0, 1.6, 0)))} dx={90} dy={-300} text="Adam" color={TEAL} /> : null}
+      {f >= CF + 6 && f < P2 ? <Callout s={toScreen(cam, crashCars(f).impact.clone().add(new V(0, 1.2, 0)))} dx={-80} dy={-260} text="crash · North Circular" color={RED} o={interpolate(f, [CF + 6, CF + 16], [0, 1], CL)} /> : null}
+      {f >= CF + 60 && f < P2 ? <Callout s={toScreen(cam, queued)} dx={110} dy={150} text="phones behind it: stopped" color={RED} o={interpolate(f, [CF + 60, CF + 72], [0, 1], CL)} /> : null}
+      {f >= 300 ? <Callout s={toScreen(cam, ALT.getPointAt(0.35).add(new V(0, 1, 0)))} dx={100} dy={110} text="new route · M25" color={TEAL} o={interpolate(f, [300, 315], [0, 1], CL)} /> : null}
+      <BigSpeed mph={2} usual={62} at={CF + 40} until={P2} />
+      <Speed mph={f >= CF + 20 && f < 380 ? 4 : 58} note="" usual={62} />
     </Fade>
   );
 };
