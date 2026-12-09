@@ -3,7 +3,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { Audio } from "@remotion/media";
-import { AbsoluteFill, Easing, interpolate, random, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, getStaticFiles, interpolate, OffthreadVideo, random, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { CaseClosed } from "../../components/CaseClosed";
 import { FollowCard } from "../../components/FollowCard";
 import { Hud } from "../../components/Hud";
@@ -261,8 +261,11 @@ const FIELD = (() => {
 })();
 const DOMES = FIELD.map((v) => new V(v.x, 0, v.z));
 
+// Real gameplay for the opening: drop the user's own capture at public/footage/gta6-intro.mp4
+const FOOTAGE = "footage/gta6-intro.mp4";
 const Hook: React.FC = () => {
   const f = useCurrentFrame();
+  const hasFootage = useMemo(() => getStaticFiles().some((x) => x.name === FOOTAGE), []);
   const s = path(f, [
     [0, shot(0, 64, 62, 0, 0, -8, 44)],
     [430, shot(6, 30, 32, 0, 0, -4, 44)],
@@ -275,6 +278,12 @@ const Hook: React.FC = () => {
         <Dots pts={FIELD} r={0.24} color={CYAN} />
         {domes > 0 ? <Dots pts={DOMES} r={0.95 * domes} color="#7DD3FC" opacity={0.2} scaleY={0.8} /> : null}
       </Stage>
+      {hasFootage && f < 178 ? (
+        <AbsoluteFill style={{ opacity: interpolate(f, [140, 178], [1, 0], CL), scale: String(interpolate(f, [0, 178], [1.08, 1], CL)) }}>
+          <OffthreadVideo src={staticFile(FOOTAGE)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(7,11,22,0.75) 0%, rgba(7,11,22,0.15) 40%, rgba(7,11,22,0) 70%)" }} />
+        </AbsoluteFill>
+      ) : null}
       <div style={{ position: "absolute", top: 240, left: 0, right: 0, textAlign: "center", ...slam(f, 4, 1.6) }}>
         <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 150, color: "#FFFFFF", lineHeight: 1, textShadow: `0 0 60px ${ACC}` }}>{count.toFixed(1)} million</div>
         <div style={{ fontFamily: MONO, fontSize: 34, letterSpacing: 4, color: "#9FB0D0", marginTop: 16 }}>COPIES SOLD BEFORE LAUNCH</div>
