@@ -336,19 +336,19 @@ const Meter: React.FC<{ label: string; value: string; unit: string; frac: number
   const n = 32;
   const lit = Math.round(Math.min(1, frac) * n);
   return o > 0.01 ? (
-    <div style={{ position: "absolute", left: 56, top: 190, width: 470, opacity: o, padding: "16px 20px 18px", borderRadius: 10, background: "rgba(10,12,26,0.78)", border: `1.5px solid ${warn ? RED : "rgba(170,180,255,0.3)"}`, boxShadow: warn ? `0 0 30px rgba(255,77,77,${0.3 + 0.2 * Math.sin(f / 3)})` : "0 10px 30px rgba(0,0,0,0.4)" }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 14, fontFamily: MONO }}>
-        <span style={{ fontSize: 22, letterSpacing: 4, color: "#9AA6C8" }}>{label}</span>
-        <span style={{ fontSize: 44, fontWeight: 700, color: warn ? RED : "#FFFFFF" }}>{value}</span>
-        <span style={{ marginLeft: "auto", fontSize: 20, letterSpacing: 2, color: "#6F7BA0" }}>{unit}</span>
+    <div style={{ position: "absolute", left: 56, top: 190, width: 500, opacity: o, padding: "14px 20px 16px", borderRadius: 10, background: "rgba(10,12,26,0.8)", border: `1.5px solid ${warn ? RED : "rgba(170,180,255,0.3)"}`, boxShadow: warn ? `0 0 30px rgba(255,77,77,${0.3 + 0.2 * Math.sin(f / 3)})` : "0 10px 30px rgba(0,0,0,0.4)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 21, letterSpacing: 4, color: "#9AA6C8", whiteSpace: "nowrap" }}>
+        <span>{label}</span>
+        <span style={{ color: "#6F7BA0" }}>{unit}</span>
       </div>
+      <div style={{ fontFamily: MONO, fontSize: 50, fontWeight: 700, lineHeight: 1.1, marginTop: 4, color: warn ? RED : "#FFFFFF" }}>{value}</div>
       <div style={{ display: "flex", gap: 3, marginTop: 10 }}>
         {Array.from({ length: n }, (_, i) => (
           <div key={i} style={{ flex: 1, height: 16, borderRadius: 2, background: i < lit ? (warn || i > n * 0.8 ? RED : i > n * 0.6 ? ORANGE : color) : "rgba(120,130,180,0.18)" }} />
         ))}
       </div>
       {legend ? (
-        <div style={{ display: "flex", gap: 18, marginTop: 12, fontFamily: MONO, fontSize: 17, letterSpacing: 2, color: "#9AA6C8" }}>
+        <div style={{ display: "flex", gap: 18, marginTop: 12, fontFamily: MONO, fontSize: 19, whiteSpace: "nowrap", letterSpacing: 2, color: "#9AA6C8" }}>
           {legend.map(([c, t]) => (
             <span key={t} style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
               <span style={{ width: 9, height: 9, borderRadius: 2, background: c }} />
@@ -577,7 +577,7 @@ const Many: React.FC = () => {
         )}
       </CityStage>
       <Shade />
-      <Meter label="MESSAGES" value={fmt(small ? msgs : bigMsgs)} unit={small ? "30 PLAYERS · 1 UPDATE" : "1,000 PLAYERS · 1 UPDATE"} frac={small ? (msgs / 870) * 0.45 : 0.45 + (bigMsgs / 999000) * 0.75} warn={!small && f > CUT + 150} legend={[[CYAN, "PLAYER"], ["#BFE6FF", "MESSAGE"]]} />
+      <Meter label="MESSAGES" value={fmt(small ? msgs : bigMsgs)} unit={small ? "30 PLAYERS" : "1,000 PLAYERS"} frac={small ? (msgs / 870) * 0.45 : 0.45 + (bigMsgs / 999000) * 0.75} warn={!small && f > CUT + 150} legend={[[CYAN, "PLAYER"], ["#BFE6FF", "MESSAGE"]]} />
       {small ? (
         <Title at={20} until={150} top={470} size={96} sub="EVERY PLAYER TELLS EVERY OTHER PLAYER">
           30 players
@@ -669,11 +669,11 @@ const Lobby: React.FC = () => {
         {f >= 210 && f < 240 ? <Glow at={edge} r={90 + (f - 210) * 14} color={RED} opacity={0.85 - (f - 210) * 0.028} /> : null}
       </CityStage>
       <Shade />
-      <Meter label="YOUR LOBBY" value={jump > 0.5 ? "30/30" : "30/30"} unit={jump > 0.5 ? "YOUR MATE'S SESSION" : "PLAYERS"} frac={30 / 32} legend={[[CYAN, "YOURS"], [ORANGE, "YOUR MATE'S"], [VIOLET, "OTHERS"]]} o={interpolate(f, [60, 75], [0, 1], CL)} />
-      <Tag s={toScreen(cam, ca.clone().add(new V(-900, 300, -1150)))} color={CYAN} o={interpolate(f, [80, 95], [0, 1], CL)}>
+      <Meter label="YOUR LOBBY" value="30/30" unit={jump > 0.5 ? "MATE'S SESSION" : "PLAYERS"} frac={30 / 32} legend={[[CYAN, "YOURS"], [ORANGE, "YOUR MATE'S"], [VIOLET, "OTHERS"]]} o={interpolate(f, [60, 75], [0, 1], CL)} />
+      <Tag s={toScreen(cam, ca.clone().add(new V(0, 300, -400)))} color={CYAN} o={interpolate(f, [80, 95], [0, 1], CL)}>
         LOBBY A · 30 PLAYERS
       </Tag>
-      <Tag s={toScreen(cam, cb.clone().add(new V(-900, 300, -1150)))} color={ORANGE} o={interpolate(f, [95, 110], [0, 1], CL)}>
+      <Tag s={toScreen(cam, cb.clone().add(new V(0, 300, 900)))} color={ORANGE} o={interpolate(f, [95, 110], [0, 1], CL)}>
         LOBBY B · 30 PLAYERS
       </Tag>
       {f >= 205 && f < 260 ? (
@@ -930,7 +930,7 @@ const Nat: React.FC = () => {
           <Chip color={ACC}>ONE ADDRESS · WHOLE HOUSE</Chip>
         </div>
       ) : null}
-      {f >= 455 && f < 560 ? (
+      {f >= 500 && f < 560 ? (
         <Tag s={toScreen(cam, ROUTER.clone().add(new V(0, 0.75, 0)))} color={ORANGE} size={28} solid>
           WHICH DEVICE?
         </Tag>
