@@ -4,6 +4,7 @@ import { BRAND } from "./brand";
 import { WC_FRAMES, WorldCupEpisode, WorldCupThumbnail } from "./episodes/worldcup/WorldCupEpisode";
 import { MAPS3D_FRAMES, MapsTraffic3D } from "./episodes/maps3d/MapsTraffic3D";
 import { GTA6_FRAMES, Gta6OnlineEpisode } from "./episodes/gta6/Gta6OnlineEpisode";
+import { FORTNITE_FRAMES, FortniteEpisode } from "./episodes/fortnite/FortniteEpisode";
 import { KitTest } from "./episodes/city3d/KitTest";
 import { MAPS_FRAMES, MapsEpisode3D } from "./episodes/maps3d/MapsEpisode";
 import { TerraformTrailer, TF_TRAILER_FRAMES } from "./episodes/terraform-trailer/TerraformTrailer";
@@ -132,6 +133,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="CaseFile003-GoogleMaps-InstagramTikTok" component={MapsEpisode3D} width={1080} height={1920} fps={30} durationInFrames={MAPS_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
       <Composition id="CaseFile006-GTA6Online-LinkedIn" component={Gta6OnlineEpisode} width={1080} height={1920} fps={30} durationInFrames={GTA6_FRAMES} defaultProps={{ handle: BRAND.handle }} />
       <Composition id="CaseFile006-GTA6Online-InstagramTikTok" component={Gta6OnlineEpisode} width={1080} height={1920} fps={30} durationInFrames={GTA6_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
+      <Composition id="CaseFile009-Fortnite-LinkedIn" component={FortniteEpisode} width={1080} height={1920} fps={30} durationInFrames={FORTNITE_FRAMES} defaultProps={{ handle: BRAND.handle }} />
+      <Composition id="CaseFile009-Fortnite-InstagramTikTok" component={FortniteEpisode} width={1080} height={1920} fps={30} durationInFrames={FORTNITE_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
       <Folder name="StyleTests">
         <Composition id="StyleTest-CityKit" component={KitTest} width={1080} height={1920} fps={30} durationInFrames={2} />
         <Composition id="StyleTest-Maps3D" component={MapsTraffic3D} width={1080} height={1920} fps={30} durationInFrames={MAPS3D_FRAMES} />
