@@ -17,6 +17,8 @@ import { renderMedia, selectComposition, getCompositions } from "@remotion/rende
 
 const root = process.cwd();
 const browserExecutable = process.env.REMOTION_BROWSER || null;
+// 3D (WebGL) compositions need a GL backend in headless Chrome: GL=swangle renders on the CPU
+const chromiumOptions = process.env.GL ? { gl: process.env.GL } : {};
 const args = process.argv.slice(2);
 const K8S = (id) => id.startsWith("K8sExplained-") && !id.endsWith("IconStyles");
 const outFor = (id) => (id.startsWith("K8sExplained-") ? path.join("out", "kubernetes-explained") : "out");
@@ -28,7 +30,7 @@ const serveUrl = await bundle({
 });
 
 // Episodes are the top-level compositions whose id starts with "CaseFile"
-const all = await getCompositions(serveUrl, { browserExecutable });
+const all = await getCompositions(serveUrl, { browserExecutable, chromiumOptions });
 const episodes = all
   .map((c) => c.id)
   .filter((id) => (args.length === 0 ? id.startsWith("CaseFile") : args.includes("k8s") ? K8S(id) : args.includes(id)));
@@ -39,7 +41,7 @@ if (episodes.length === 0) {
 }
 
 for (const id of episodes) {
-  const composition = await selectComposition({ serveUrl, id, browserExecutable });
+  const composition = await selectComposition({ serveUrl, id, browserExecutable, chromiumOptions });
   const outputLocation = path.join(root, outFor(id), `${id}.mp4`);
   const started = Date.now();
   let last = -1;
@@ -53,6 +55,7 @@ for (const id of episodes) {
     audioCodec: "aac",
     outputLocation,
     browserExecutable,
+    chromiumOptions,
     concurrency: Math.max(1, os.cpus().length),
     // Standard web video: limited-range yuv420p, BT.709 (what LinkedIn, Instagram and TikTok expect)
     imageFormat: "png",
