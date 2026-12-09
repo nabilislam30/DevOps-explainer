@@ -11,26 +11,28 @@ import { BRAND } from "../../brand";
 import { PaletteContext, PALETTES } from "../../palettes";
 import { DISPLAY, MONO } from "../../theme";
 import { slam } from "../worldcup/fx";
-import { Bldg, Buildings, CarFleet, CarState, Crowd, MapGround, Person, Sky, SkyLook, StreetLights, Sun } from "../city3d/kit";
-import { LONDON_K, LONDON_MAP_COLOURS, londonCity, mapTexture } from "../city3d/city";
+import { CarFleet, CarState, Crowd, Person } from "../city3d/kit";
 
-// CASE FILE #003 · How Google Maps got Adam to Heathrow by 10. Realistic London morning, 3D.
+// CASE FILE #003 · How Google Maps got Adam to Heathrow by 10.
+// Night-time low-poly motorway look: every car carries a phone, the road colours itself by speed,
+// numbered chapters, a live speed readout, pointer labels and word-by-word captions.
 // Timed to a natural read of the script; re-timed to the voiceover once it's recorded.
 
 const p = PALETTES.floodlightBlue;
-const ACC = "#3B82F6";
 const W = 1080;
 const H = 1920;
+const BG = "#070B14";
+const TEAL = "#2DD4BF";
+const BLUE = "#4F8EF7";
+const GREEN = "#2FD27A";
+const AMBER = "#F59E0B";
 const RED = "#FF4D4D";
-const AMBER = "#FF8A3D";
-const GREEN = "#34D399";
 const CL = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = Easing.bezier(0.45, 0, 0.2, 1);
 const V = THREE.Vector3;
-const K = LONDON_K;
 
 const S = {
-  home: [0, 458],
+  hook: [0, 458],
   ask: [450, 578],
   phone: [570, 968],
   crowd: [960, 1658],
@@ -38,19 +40,80 @@ const S = {
   predict: [2130, 2858],
   graph: [2850, 3578],
   crash: [3570, 4088],
-  heathrow: [4080, 4508],
+  end: [4080, 4508],
   outro: [4500, 4628],
   follow: [4618, 4723],
 } as const;
 export const MAPS_FRAMES = S.follow[1];
 
-const MORNING: SkyLook = { top: "#5F8FD0", mid: "#F2CFA8", bottom: "#4A4C55", sun: [-0.6, 0.16, 0.7], sunColor: "#FFD9AE" };
-const LOOK = { wall: "#8E847C", glass: "#2B3646", lit: ["#F2D6AE", "#DCE7F5"], litShare: 0.08 };
-const CAR_COLS = ["#D4D7DD", "#1F2937", "#6B7280", "#9CA3AF", "#7F1D1D", "#1E3A8A", "#F3F4F6", "#374151"];
+// ---------- script (for captions, until the voiceover is recorded and aligned) ----------
+const SCRIPT: [keyof typeof S, string][] = [
+  ["hook", "It's 7am. Adam's flying to Turkey, and he needs to be at Heathrow by 10. He puts it into Google Maps, and it says he'll be there at ten past eight. Plenty of time."],
+  ["ask", "But how does Google know how long the drive will take?"],
+  ["phone", "Start with your phone. If your location's on, it knows where you are. And as you drive, your position keeps changing, so it can tell how fast you're going."],
+  ["crowd", "One phone going slowly doesn't mean much. Maybe someone's pulled over. Maybe they're at a red light. But when loads of phones on the same road all slow down at once, that's traffic. Google Maps takes location data from phones like yours, adds it all together, and works out how fast every road is moving. That's called crowdsourcing."],
+  ["berlin", "It's so simple you can fool it. In 2020, a man in Berlin pulled a little red wagon down the road with 99 phones inside, and Google Maps turned the road red. To Google, 99 phones moving at walking pace looked like 99 slow cars."],
+  ["predict", "But knowing the traffic right now isn't enough for Adam. He won't reach most of those roads for another half an hour. So Google also looks at what each road is usually like at that time of day, mixes it with what's happening now, and predicts what it'll be like when he gets there. Google says its arrival times are accurate on more than 97% of trips."],
+  ["graph", "Then picking the route is maths. Picture every junction as a dot, and every road between two junctions as a line. Each line gets a time: how long that stretch will take. That's called a graph. Google adds up the times along the different ways Adam could go, and picks the quickest. So a longer road that's moving can beat a shorter one that's jammed."],
+  ["crash", "Twenty minutes in, there's a crash on the North Circular. The phones stuck behind it slow right down, those lines suddenly take much longer, and the maths picks a new way round. Adam's arrival time jumps, then drops again as Maps sends him onto the M25."],
+  ["end", "Adam makes it to Heathrow with time to spare. And to Google, that traffic jam was just a lot of phones moving slowly. Which is why one man with a wagon could make one out of nothing."],
+  ["outro", "Next time, I'll show you how Street View blurs your face."],
+];
+const KEY = new Set(
+  "7am turkey heathrow 10 maps plenty know phone location's knows fast position slowly pulled red traffic together crowdsourcing fool berlin 99 wagon walking usually predicts 97% maths junction dot line time graph quickest moving jammed crash slow longer m25 spare phones nothing street".split(" "),
+);
+type Chunk = { from: number; to: number; words: string[] };
+const CHUNKS: Chunk[] = (() => {
+  const out: Chunk[] = [];
+  SCRIPT.forEach(([scene, text]) => {
+    const [a, b] = S[scene];
+    const words = text.split(" ");
+    const groups: string[][] = [];
+    let cur: string[] = [];
+    words.forEach((w) => {
+      cur.push(w);
+      if (cur.length >= 3 || /[.,?:!]$/.test(w)) {
+        groups.push(cur);
+        cur = [];
+      }
+    });
+    if (cur.length) groups.push(cur);
+    const total = groups.reduce((s, g) => s + g.join(" ").length + 4, 0);
+    let t = a + 8;
+    const span = b - a - 14;
+    groups.forEach((g) => {
+      const d = ((g.join(" ").length + 4) / total) * span;
+      out.push({ from: Math.round(t), to: Math.round(t + d), words: g });
+      t += d;
+    });
+  });
+  return out;
+})();
+const Captions: React.FC = () => {
+  const f = useCurrentFrame();
+  const c = CHUNKS.find((k) => f >= k.from && f < k.to);
+  if (!c) return null;
+  const pop = interpolate(f - c.from, [0, 4], [0.9, 1], CL);
+  return (
+    <div style={{ position: "absolute", top: 1290, left: 60, right: 60, textAlign: "center", scale: String(pop) }}>
+      <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 62, lineHeight: 1.15, color: "#FFFFFF", textShadow: "0 4px 18px rgba(0,0,0,0.95), 0 0 3px #000" }}>
+        {c.words.map((w, i) => {
+          const key = KEY.has(w.toLowerCase().replace(/[.,?:!]/g, ""));
+          return (
+            <span key={i} style={{ color: key ? TEAL : "#FFFFFF" }}>
+              {w}
+              {i < c.words.length - 1 ? " " : ""}
+            </span>
+          );
+        })}
+      </span>
+    </div>
+  );
+};
 
 // ---------- camera ----------
 type Shot = { pos: THREE.Vector3; target: THREE.Vector3; fov: number };
-const shot = (px: number, py: number, pz: number, tx: number, ty: number, tz: number, fov = 50): Shot => ({ pos: new V(px, py, pz), target: new V(tx, ty, tz), fov });
+const shot = (px: number, py: number, pz: number, tx: number, ty: number, tz: number, fov = 46): Shot => ({ pos: new V(px, py, pz), target: new V(tx, ty, tz), fov });
 const mixShot = (a: Shot, b: Shot, t: number): Shot => ({ pos: a.pos.clone().lerp(b.pos, t), target: a.target.clone().lerp(b.target, t), fov: a.fov + (b.fov - a.fov) * t });
 const path = (f: number, keys: [number, Shot][]): Shot => {
   if (f <= keys[0][0]) return keys[0][1];
@@ -62,7 +125,7 @@ const path = (f: number, keys: [number, Shot][]): Shot => {
   return keys[keys.length - 1][1];
 };
 const makeCamera = (s: Shot) => {
-  const c = new THREE.PerspectiveCamera(s.fov, W / H, 0.3, 40000);
+  const c = new THREE.PerspectiveCamera(s.fov, W / H, 0.3, 2000);
   c.position.copy(s.pos);
   c.lookAt(s.target);
   c.updateMatrixWorld();
@@ -72,25 +135,23 @@ const makeCamera = (s: Shot) => {
 type Pt = { x: number; y: number; ok: boolean };
 const toScreen = (cam: THREE.PerspectiveCamera, v: THREE.Vector3): Pt => {
   const q = v.clone().project(cam);
-  return { x: ((q.x + 1) / 2) * W, y: ((1 - q.y) / 2) * H, ok: q.z < 1 && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.1 };
+  return { x: ((q.x + 1) / 2) * W, y: ((1 - q.y) / 2) * H, ok: q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05 };
 };
-const Rig: React.FC<{ s: Shot; exposure?: number }> = ({ s, exposure = 1.2 }) => {
+const Rig: React.FC<{ s: Shot }> = ({ s }) => {
   const camera = useThree((st) => st.camera) as THREE.PerspectiveCamera;
-  const gl = useThree((st) => st.gl);
   useLayoutEffect(() => {
-    gl.toneMappingExposure = exposure;
     camera.fov = s.fov;
     camera.near = 0.3;
-    camera.far = 40000;
+    camera.far = 2000;
     camera.position.copy(s.pos);
     camera.lookAt(s.target);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
-  }, [camera, gl, s, exposure]);
+  }, [camera, s]);
   return null;
 };
 
-// ---------- the motorway (from the test, built in 3 m units and scaled up) ----------
+// ---------- the motorway, slip road and side street ----------
 const MAIN = new THREE.CatmullRomCurve3(
   [
     [-95, 42],
@@ -121,6 +182,15 @@ const ALT = (() => {
   return new THREE.CatmullRomCurve3([s, s.clone().add(t.clone().multiplyScalar(7)).add(l.clone().multiplyScalar(2.2)), par(0.56, 15), par(0.66, 20), par(0.76, 17), par(0.84, 8), lanePos(0.875, 1, 3)], false, "centripetal");
 })();
 const ALT_LEN = ALT.getLength();
+const SIDE_U = 0.22;
+const SIDE = (() => {
+  const t = tanAt(SIDE_U);
+  const l = leftOf(t);
+  const a = at(SIDE_U).add(l.clone().multiplyScalar(ROAD_W / 2));
+  return new THREE.LineCurve3(a.clone().add(l.clone().multiplyScalar(36)), a);
+})();
+
+// traffic, with a crash that can happen at any frame
 const CRASH_U = 0.68;
 const jamAt = (u: number, f: number, crashF: number) => {
   if (f < crashF) return 0;
@@ -139,12 +209,12 @@ const LANES: [1 | -1, number, number][] = [
 ];
 const GAP = 2.4 / MAIN_LEN;
 const ADAM_U0 = 0.1;
-const simulate = (frame: number, crashF: number) => {
+const simulate = (frame: number, crashF: number, exitAfter = 0) => {
   const cars: Car[] = [];
   let id = 0;
   LANES.forEach(([dir, k, base], li) => {
-    for (let j = 0; j < 15; j++) {
-      const u = (j + 0.15 + random(`u${li}-${j}`) * 0.6) / 15;
+    for (let j = 0; j < 16; j++) {
+      const u = (j + 0.15 + random(`u${li}-${j}`) * 0.6) / 16;
       if (dir === 1 && k === 3 && Math.abs(u - ADAM_U0) < 0.06) continue;
       cars.push({ id: id++, dir, k, u, base: base * (k === 3 ? 1 : 0.92 + random(`b${li}-${j}`) * 0.16), ratio: 1 });
     }
@@ -168,22 +238,28 @@ const simulate = (frame: number, crashF: number) => {
       }
     }
     const adam = cars.find((c) => c.adam)!;
-    if (exitF < 0 && adam.u >= U_EXIT && f > crashF + 70) exitF = f;
+    if (exitF < 0 && adam.u >= U_EXIT && f > exitAfter) exitF = f;
   }
   const adam = cars.find((c) => c.adam)!;
   const onAlt = exitF >= 0;
   const sAlt = onAlt ? Math.min(1, ((frame - exitF) * adam.base * MAIN_LEN) / ALT_LEN) : 0;
-  const adamPos = onAlt ? ALT.getPointAt(sAlt) : lanePos(adam.u, 1, 3);
-  const adamTan = onAlt ? ALT.getTangentAt(sAlt) : tanAt(adam.u);
-  return { cars: cars.filter((c) => !c.adam), adamPos, adamTan, adamU: adam.u, onAlt };
+  return {
+    cars: cars.filter((c) => !c.adam),
+    adamPos: onAlt ? ALT.getPointAt(sAlt) : lanePos(adam.u, 1, 3),
+    adamTan: onAlt ? ALT.getTangentAt(sAlt) : tanAt(adam.u),
+    adamU: adam.u,
+    onAlt,
+  };
 };
+
+// ---------- geometry ----------
 const ribbon = (curve: THREE.Curve<THREE.Vector3>, from: number, to: number, width: number, y: number, n = 300, offset = 0) => {
   const pos: number[] = [];
   const idx: number[] = [];
   for (let i = 0; i <= n; i++) {
     const u = from + ((to - from) * i) / n;
-    const c = curve.getPointAt(u).add(leftOf(curve.getTangentAt(u)).multiplyScalar(offset));
     const l = leftOf(curve.getTangentAt(u));
+    const c = curve.getPointAt(u).add(l.clone().multiplyScalar(offset));
     const a = c.clone().add(l.clone().multiplyScalar(width / 2));
     const b = c.clone().add(l.clone().multiplyScalar(-width / 2));
     pos.push(a.x, y, a.z, b.x, y, b.z);
@@ -196,18 +272,84 @@ const ribbon = (curve: THREE.Curve<THREE.Vector3>, from: number, to: number, wid
   g.computeVertexNormals();
   return g;
 };
-const ROAD = ribbon(MAIN, 0, 1, ROAD_W, 0.05);
-const SLIP = ribbon(ALT, 0, 1, 3.4, 0.045, 200);
-const C_BLUE = new THREE.Color(ACC);
+const ROAD = ribbon(MAIN, 0, 1, ROAD_W, 0.02);
+const MEDIAN = ribbon(MAIN, 0, 1, 0.22, 0.04);
+const SLIP = ribbon(ALT, 0, 1, 3.4, 0.015, 200);
+const SIDE_GEO = ribbon(SIDE, 0, 1, 3.2, 0.018, 20);
+
+const nearRoad = (() => {
+  const pts: [THREE.Vector3, number][] = [];
+  for (let i = 0; i <= 400; i++) pts.push([MAIN.getPointAt(i / 400), 8]);
+  for (let i = 0; i <= 200; i++) pts.push([ALT.getPointAt(i / 200), 4.5]);
+  for (let i = 0; i <= 20; i++) pts.push([SIDE.getPointAt(i / 20), 4]);
+  for (let i = 0; i <= 50; i++) pts.push([new V(-70 + i * 2.4, 0, 60), 13]);
+  return (x: number, z: number, r: number) => pts.some(([q, d]) => Math.hypot(q.x - x, q.z - z) < d + r);
+})();
+const BUILDINGS = (() => {
+  const out: { x: number; z: number; w: number; d: number; h: number; c: string }[] = [];
+  const shades = ["#151C2C", "#181F31", "#1B2336", "#1E273B", "#161D2E"];
+  for (let gx = -130; gx <= 140; gx += 7.5) {
+    for (let gz = -120; gz <= 100; gz += 7.5) {
+      const x = gx + (random(`bx${gx},${gz}`) - 0.5) * 2;
+      const z = gz + (random(`bz${gx},${gz}`) - 0.5) * 2;
+      const w = 3 + random(`bw${gx},${gz}`) * 3;
+      const d = 3 + random(`bd${gx},${gz}`) * 3;
+      if (random(`skip${gx},${gz}`) < 0.18 || nearRoad(x, z, Math.max(w, d) / 2)) continue;
+      const centre = Math.max(0, 1 - Math.hypot(x - 20, z + 10) / 120);
+      out.push({ x, z, w, d, h: 1.5 + random(`bh${gx},${gz}`) * (4 + 16 * centre * centre), c: shades[Math.floor(random(`bc${gx},${gz}`) * shades.length)] });
+    }
+  }
+  return out;
+})();
+const Instanced: React.FC<{ mats: THREE.Matrix4[]; geo: React.ReactNode; mat: React.ReactNode; colors?: string[] }> = ({ mats, geo, mat, colors }) => {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    mats.forEach((m, i) => ref.current!.setMatrixAt(i, m));
+    ref.current!.instanceMatrix.needsUpdate = true;
+    if (colors) {
+      const c = new THREE.Color();
+      colors.forEach((x, i) => ref.current!.setColorAt(i, c.set(x)));
+      if (ref.current!.instanceColor) ref.current!.instanceColor.needsUpdate = true;
+    }
+  }, [mats, colors]);
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, mats.length]}>
+      {geo}
+      {mat}
+    </instancedMesh>
+  );
+};
+const B_MATS = BUILDINGS.map((b) => new THREE.Matrix4().compose(new V(b.x, b.h / 2, b.z), new THREE.Quaternion(), new V(b.w, b.h, b.d)));
+const B_COLS = BUILDINGS.map((b) => b.c);
+const DASHES = (() => {
+  const out: THREE.Matrix4[] = [];
+  const steps = Math.floor(MAIN_LEN / 3.2);
+  for (let i = 0; i < steps; i++) {
+    const u = i / steps;
+    const t = tanAt(u);
+    const rot = new THREE.Quaternion().setFromAxisAngle(new V(0, 1, 0), Math.atan2(t.x, t.z));
+    for (const dir of [1, -1] as const) {
+      for (const k of [1.5, 2.5]) {
+        const q = at(u).add(leftOf(t).multiplyScalar(dir * (0.8 + (k - 1) * 1.2)));
+        out.push(new THREE.Matrix4().compose(new V(q.x, 0.03, q.z), rot, new V(0.1, 0.02, 1.2)));
+      }
+    }
+  }
+  return out;
+})();
+
+const C_GREEN = new THREE.Color(GREEN);
 const C_AMBER = new THREE.Color(AMBER);
 const C_RED = new THREE.Color(RED);
-const speedColour = (c: number) => (c < 0.5 ? C_BLUE.clone().lerp(C_AMBER, c * 2) : C_AMBER.clone().lerp(C_RED, (c - 0.5) * 2));
-const Strip: React.FC<{ fn: (u: number) => number; dir: 1 | -1; width?: number; offset?: number; opacity?: number; from?: number; to?: number }> = ({ fn, dir, width = 0.8, offset, opacity = 1, from = 0, to = 1 }) => {
-  const geo = useMemo(() => ribbon(MAIN, from, to, width, 0.09, 300, offset ?? dir * (ROAD_W / 2 + 0.7)), [dir, width, offset, from, to]);
+const speedColour = (c: number) => (c < 0.5 ? C_GREEN.clone().lerp(C_AMBER, c * 2) : C_AMBER.clone().lerp(C_RED, (c - 0.5) * 2));
+const Strip: React.FC<{ fn: (u: number) => number; dir: 1 | -1; grow?: number; width?: number; offset?: number; from?: number; to?: number; opacity?: number; plain?: string }> = ({ fn, dir, grow = 1, width = 0.7, offset, from = 0, to = 1, opacity = 1, plain }) => {
+  const geo = useMemo(() => ribbon(MAIN, from, to, width, 0.05, 300, offset ?? dir * (ROAD_W / 2 + 0.5)), [dir, width, offset, from, to]);
   useLayoutEffect(() => {
     const col = geo.getAttribute("color") as THREE.BufferAttribute;
     for (let i = 0; i <= 300; i++) {
-      const c = speedColour(fn(from + ((to - from) * i) / 300));
+      const u = from + ((to - from) * i) / 300;
+      const shown = dir === 1 ? (u - from) / (to - from) <= grow : 1 - (u - from) / (to - from) <= grow;
+      const c = shown ? (plain ? new THREE.Color(plain) : speedColour(fn(u))) : new THREE.Color(BG);
       col.setXYZ(i * 2, c.r, c.g, c.b);
       col.setXYZ(i * 2 + 1, c.r, c.g, c.b);
     }
@@ -215,265 +357,280 @@ const Strip: React.FC<{ fn: (u: number) => number; dir: 1 | -1; width?: number; 
   });
   return opacity > 0.01 ? (
     <mesh geometry={geo}>
-      <meshBasicMaterial vertexColors transparent opacity={opacity} toneMapped={false} depthWrite={false} />
+      <meshBasicMaterial vertexColors transparent={opacity < 1} opacity={opacity} />
     </mesh>
   ) : null;
 };
-const NewRoute: React.FC<{ progress: number }> = ({ progress }) => {
-  const geo = useMemo(() => new THREE.TubeGeometry(ALT, 200, 0.32, 8, false), []);
+const Tube: React.FC<{ curve: THREE.Curve<THREE.Vector3>; progress: number; color: string; r?: number }> = ({ curve, progress, color, r = 0.32 }) => {
+  const geo = useMemo(() => new THREE.TubeGeometry(curve, 200, r, 8, false), [curve, r]);
   useLayoutEffect(() => geo.setDrawRange(0, Math.floor((9600 * progress) / 48) * 48), [geo, progress]);
   return progress > 0 ? (
-    <mesh geometry={geo} position={[0, 0.25, 0]}>
-      <meshBasicMaterial color="#7DB3FF" toneMapped={false} />
+    <mesh geometry={geo} position={[0, 0.2, 0]}>
+      <meshBasicMaterial color={color} />
     </mesh>
   ) : null;
 };
 const yaw = (t: THREE.Vector3) => Math.atan2(t.x, t.z);
+const CAR_COLS = ["#E9EDF3", "#C9D0DC", "#AEB6C4", "#F5F7FA", "#8D97A8", "#DDE2EA"];
 
-// London: blocks kept clear of the motorway and the slip road
-const CORRIDOR = (() => {
-  const pts: [THREE.Vector3, number][] = [];
-  for (let i = 0; i <= 300; i++) pts.push([MAIN.getPointAt(i / 300).multiplyScalar(K), 26]);
-  for (let i = 0; i <= 120; i++) pts.push([ALT.getPointAt(i / 120).multiplyScalar(K), 16]);
-  return (x: number, z: number) => pts.some(([q, d]) => Math.hypot(q.x - x, q.z - z) < d + 12);
-})();
-const LONDON = londonCity(CORRIDOR);
+const Stage: React.FC<{ s: Shot; children?: React.ReactNode; fog?: [number, number] }> = ({ s, children, fog = [80, 300] }) => (
+  <ThreeCanvas width={W} height={H} flat>
+    <color attach="background" args={[BG]} />
+    <fog attach="fog" args={[BG, fog[0], fog[1]]} />
+    <Rig s={s} />
+    <ambientLight intensity={0.8} />
+    <hemisphereLight args={["#AFC6F0", "#0A0F1E", 1.0]} />
+    <directionalLight position={[40, 90, 30]} intensity={1.5} />
+    <directionalLight position={[-60, 40, -50]} intensity={0.45} color="#6E8BFF" />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
+      <planeGeometry args={[900, 900]} />
+      <meshStandardMaterial color="#0B111E" roughness={1} />
+    </mesh>
+    <Instanced mats={B_MATS} colors={B_COLS} geo={<boxGeometry args={[1, 1, 1]} />} mat={<meshStandardMaterial roughness={0.85} metalness={0.1} />} />
+    <mesh geometry={ROAD}>
+      <meshStandardMaterial color="#1E2433" roughness={0.9} />
+    </mesh>
+    <mesh geometry={MEDIAN}>
+      <meshBasicMaterial color="#3A4560" />
+    </mesh>
+    <mesh geometry={SLIP}>
+      <meshStandardMaterial color="#1E2433" roughness={0.9} />
+    </mesh>
+    <mesh geometry={SIDE_GEO}>
+      <meshStandardMaterial color="#1E2433" roughness={0.9} />
+    </mesh>
+    <Instanced mats={DASHES} geo={<boxGeometry args={[1, 1, 1]} />} mat={<meshBasicMaterial color="#5B6680" />} />
+    {children}
+  </ThreeCanvas>
+);
 
-const World: React.FC<{ s: Shot; children?: React.ReactNode; sunArea?: number; city?: boolean; extra?: Bldg[] }> = ({ s, children, sunArea = 900, city = true, extra }) => {
-  const tex = mapTexture(LONDON, LONDON_MAP_COLOURS);
+// the traffic layer: cars, their phones and the speed strips
+const Traffic: React.FC<{ f: number; crashF: number; exitAfter?: number; phones?: number; strips?: number; route?: number; routeFn?: (u: number) => number; newRoute?: number; hideAdam?: boolean; skip?: (c: Car) => boolean }> = ({
+  f,
+  crashF,
+  exitAfter = 0,
+  phones = 1,
+  strips = 1,
+  route = 0,
+  routeFn,
+  newRoute = 0,
+  hideAdam,
+  skip,
+}) => {
+  const sim = useMemo(() => simulate(f, crashF, exitAfter), [f, crashF, exitAfter]);
+  const list = sim.cars.filter((c) => c.u > 0.004 && c.u < 0.996 && !skip?.(c));
+  const cars: CarState[] = list.map((c) => ({ p: lanePos(c.u, c.dir, c.k), yaw: yaw(tanAt(c.u).multiplyScalar(c.dir)), color: CAR_COLS[c.id % CAR_COLS.length], brake: c.ratio < 0.6 }));
+  if (!hideAdam) cars.push({ p: sim.adamPos, yaw: yaw(sim.adamTan), color: TEAL });
   return (
-    <ThreeCanvas width={W} height={H} shadows>
-      <Rig s={s} />
-      <Sky look={MORNING} />
-      <fog attach="fog" args={["#C6CCD6", 600, 3400]} />
-      <ambientLight intensity={0.5} />
-      <hemisphereLight args={["#DCE8FF", "#4A4640", 0.9]} />
-      <Sun dir={[-0.6, 0.45, 0.6]} color="#FFE1BE" intensity={2.4} area={sunArea} center={[s.target.x, 0, s.target.z]} />
-      {city ? (
-        <>
-          <MapGround texture={tex} size={2200} />
-          <Buildings items={LONDON.buildings} tile={24} look={LOOK} seed="ldn" roof="#4A4D55" glow={0.5} />
-          <StreetLights items={LONDON.lamps} h={8} />
-        </>
-      ) : null}
-      {extra ? <Buildings items={extra} tile={18} look={LOOK} seed="ldn2" roof="#5A3E36" glow={0.4} /> : null}
-      {children}
-    </ThreeCanvas>
-  );
-};
-
-const Motorway: React.FC<{ f: number; crashF: number; route?: number; newRoute?: number; strip?: number; phones?: boolean; hideAdam?: boolean; predict?: (u: number) => number }> = ({ f, crashF, route = 0, newRoute = 0, strip = 1, phones = true, hideAdam, predict }) => {
-  const sim = useMemo(() => simulate(f, crashF), [f, crashF]);
-  const cars: CarState[] = sim.cars
-    .filter((c) => c.u > 0.004 && c.u < 0.996)
-    .map((c) => ({ p: lanePos(c.u, c.dir, c.k), yaw: yaw(tanAt(c.u).multiplyScalar(c.dir)), color: CAR_COLS[c.id % CAR_COLS.length], brake: c.ratio < 0.6 }));
-  if (!hideAdam) cars.push({ p: sim.adamPos, yaw: yaw(sim.adamTan), color: ACC });
-  return (
-    <group scale={K}>
-      <mesh geometry={ROAD} receiveShadow>
-        <meshStandardMaterial color="#2C313D" roughness={0.85} />
-      </mesh>
-      <mesh geometry={SLIP} receiveShadow>
-        <meshStandardMaterial color="#2C313D" roughness={0.85} />
-      </mesh>
-      <Strip dir={1} fn={(u) => jamAt(u, f, crashF)} opacity={strip} />
-      <Strip dir={-1} fn={() => 0} opacity={strip} />
-      {route > 0 ? <Strip dir={1} offset={laneOff(3)} width={0.5} from={ADAM_U0} to={0.97} fn={predict ?? ((u) => jamAt(u, f, crashF))} opacity={route} /> : null}
-      <NewRoute progress={newRoute} />
-      <CarFleet cars={cars} len={1.6} max={120} />
-      {phones
-        ? sim.cars
-            .filter((c) => c.u > 0.004 && c.u < 0.996)
-            .map((c) => {
-              const q = lanePos(c.u, c.dir, c.k).add(new V(0, 1.4, 0));
-              const slow = 1 - THREE.MathUtils.clamp(c.ratio, 0, 1);
-              return (
-                <mesh key={c.id} position={q}>
-                  <sphereGeometry args={[0.18, 10, 8]} />
-                  <meshBasicMaterial color={speedColour(slow)} toneMapped={false} />
-                </mesh>
-              );
-            })
+    <>
+      <Strip dir={1} grow={strips} fn={(u) => jamAt(u, f, crashF)} />
+      <Strip dir={-1} grow={strips} fn={() => 0} />
+      {route > 0 ? <Strip dir={1} offset={laneOff(3)} width={0.5} from={ADAM_U0} to={0.97} fn={routeFn ?? ((u) => jamAt(u, f, crashF))} opacity={route} /> : null}
+      <Tube curve={ALT} progress={newRoute} color="#7DD3FC" />
+      <CarFleet cars={cars} len={1.75} max={140} />
+      {phones > 0
+        ? list.map((c) => {
+            const q = lanePos(c.u, c.dir, c.k).add(new V(0, 1.45, 0));
+            return (
+              <mesh key={c.id} position={q} scale={phones}>
+                <sphereGeometry args={[0.2, 10, 8]} />
+                <meshBasicMaterial color={c.ratio < 0.5 ? RED : BLUE} />
+              </mesh>
+            );
+          })
         : null}
       {!hideAdam ? (
-        <mesh position={sim.adamPos.clone().add(new V(0, 1.5, 0))}>
-          <sphereGeometry args={[0.32, 14, 10]} />
-          <meshBasicMaterial color="#FFFFFF" toneMapped={false} />
-        </mesh>
+        <>
+          <mesh position={sim.adamPos.clone().add(new V(0, 1.5, 0))}>
+            <sphereGeometry args={[0.3, 14, 10]} />
+            <meshBasicMaterial color="#FFFFFF" />
+          </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={sim.adamPos.clone().add(new V(0, 0.05, 0))} scale={1 + 0.1 * Math.sin(f / 5)}>
+            <ringGeometry args={[1.4, 1.7, 40]} />
+            <meshBasicMaterial color={TEAL} transparent opacity={0.85} side={THREE.DoubleSide} depthWrite={false} />
+          </mesh>
+        </>
       ) : null}
-    </group>
+    </>
   );
 };
 
-// ---------- 2D overlays ----------
-const Tag: React.FC<{ s: Pt; children: React.ReactNode; color?: string; o?: number; size?: number; solid?: boolean }> = ({ s, children, color = ACC, o = 1, size = 28, solid }) =>
-  s.ok && o > 0.01 ? (
-    <div style={{ position: "absolute", left: s.x, top: s.y, translate: "-50% -100%", opacity: o, fontFamily: MONO, fontWeight: 700, fontSize: size, letterSpacing: 2, color: "#FFFFFF", padding: "6px 14px", borderRadius: 10, background: solid ? color : "rgba(10,14,26,0.85)", border: `3px solid ${color}`, whiteSpace: "nowrap", boxShadow: "0 6px 24px rgba(0,0,0,0.45)" }}>
-      {children}
-    </div>
-  ) : null;
-const Title: React.FC<{ at: number; children: React.ReactNode; top?: number; size?: number; color?: string; sub?: React.ReactNode }> = ({ at, children, top = 300, size = 110, color = "#FFFFFF", sub }) => {
+// ---------- 2D overlays in the reference style ----------
+const Chapter: React.FC<{ n: string; title: string; at?: number }> = ({ n, title, at: a = 4 }) => {
   const f = useCurrentFrame();
-  return f >= at ? (
-    <div style={{ position: "absolute", top, left: 40, right: 40, textAlign: "center", ...slam(f, at) }}>
-      <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: size, lineHeight: 1, color, textShadow: "0 6px 40px rgba(0,0,0,0.65)" }}>{children}</div>
-      {sub ? <div style={{ fontFamily: MONO, fontSize: 30, letterSpacing: 3, color: "#F2F5FB", marginTop: 18, textShadow: "0 2px 12px rgba(0,0,0,0.8)" }}>{sub}</div> : null}
+  return f >= a ? (
+    <div style={{ position: "absolute", left: 56, top: 150, display: "flex", alignItems: "center", gap: 16, ...slam(f, a, 1.3) }}>
+      <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, color: TEAL, padding: "2px 10px", borderRadius: 8, border: `2px solid ${TEAL}`, background: "rgba(45,212,191,0.12)" }}>{n}</span>
+      <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 52, color: "#FFFFFF", letterSpacing: 1 }}>{title}</span>
     </div>
   ) : null;
 };
-const Shade: React.FC = () => <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(8,12,22,0.6) 0%, rgba(8,12,22,0) 30%, rgba(8,12,22,0) 72%, rgba(8,12,22,0.45) 100%)" }} />;
+const Speed: React.FC<{ mph: number; note: string; usual?: number }> = ({ mph, note, usual }) => {
+  const bad = usual !== undefined && mph < usual * 0.5;
+  return (
+    <div style={{ position: "absolute", left: 50, top: 1150, display: "flex", alignItems: "center", gap: 12, padding: "10px 18px 10px 10px", borderRadius: 12, background: "rgba(10,14,24,0.92)", border: "2px solid #263049" }}>
+      <div style={{ width: 6, height: 50, borderRadius: 3, background: bad ? RED : GREEN }} />
+      <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 52, color: "#FFFFFF" }}>{Math.round(mph)}</span>
+      <span style={{ fontFamily: MONO, fontSize: 22, color: "#9FB0D0" }}>mph</span>
+      <span style={{ fontFamily: MONO, fontSize: 20, color: "#6B7A99", marginLeft: 14 }}>{usual !== undefined ? `usual ${usual}` : note}</span>
+    </div>
+  );
+};
+const Callout: React.FC<{ s: Pt; dx: number; dy: number; text: React.ReactNode; color?: string; o?: number }> = ({ s, dx, dy, text, color = "#C7D2E4", o = 1 }) =>
+  s.ok && o > 0.01 ? (
+    <>
+      <svg width={W} height={H} style={{ position: "absolute", inset: 0, opacity: o, pointerEvents: "none" }}>
+        <polyline points={`${s.x},${s.y} ${s.x},${s.y + dy} ${s.x + dx},${s.y + dy}`} fill="none" stroke={color} strokeWidth={2} />
+        <circle cx={s.x} cy={s.y} r={5} fill={color} />
+      </svg>
+      <div style={{ position: "absolute", left: s.x + dx, top: s.y + dy, translate: `${dx < 0 ? "-100%" : "0"} -50%`, opacity: o, fontFamily: MONO, fontSize: 24, color: "#FFFFFF", padding: "5px 12px", borderRadius: 999, background: "rgba(10,14,24,0.92)", border: `2px solid ${color}`, whiteSpace: "nowrap" }}>{text}</div>
+    </>
+  ) : null;
+const Eta: React.FC<{ mins: number; colour?: string; note?: string; o?: number; label?: string }> = ({ mins, colour = "#FFFFFF", note, o = 1, label = "ARRIVING AT HEATHROW" }) => (
+  <div style={{ position: "absolute", top: 240, right: 56, opacity: o, textAlign: "right" }}>
+    <div style={{ display: "inline-block", padding: "12px 22px", borderRadius: 16, background: "rgba(10,14,24,0.92)", border: `2px solid ${colour === "#FFFFFF" ? "#263049" : colour}` }}>
+      <div style={{ fontFamily: MONO, fontSize: 18, letterSpacing: 3, color: "#9FB0D0" }}>{label}</div>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "flex-end", gap: 12 }}>
+        <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 64, color: colour }}>08:{String(Math.round(mins)).padStart(2, "0")}</span>
+        {note ? <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, color: colour }}>{note}</span> : null}
+      </div>
+    </div>
+  </div>
+);
 const Fade: React.FC<{ len: number; children: React.ReactNode; first?: boolean }> = ({ len, children, first }) => {
   const f = useCurrentFrame();
   const o = Math.min(first ? 1 : interpolate(f, [0, 8], [0, 1], CL), interpolate(f, [len - 8, len], [1, 0], CL));
   return <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill>;
 };
-
-// the arrival card that follows Adam all the way to Heathrow
-const Eta: React.FC<{ mins: number; colour?: string; note?: string; o?: number; label?: string }> = ({ mins, colour = "#FFFFFF", note, o = 1, label = "ARRIVING AT HEATHROW" }) => (
-  <div style={{ position: "absolute", top: 200, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: o }}>
-    <div style={{ padding: "16px 32px", borderRadius: 24, background: "rgba(10,14,26,0.88)", border: `3px solid ${colour === "#FFFFFF" ? "#2A3552" : colour}`, textAlign: "center", boxShadow: "0 10px 40px rgba(0,0,0,0.4)" }}>
-      <div style={{ fontFamily: MONO, fontSize: 24, letterSpacing: 4, color: "#9FB0D0" }}>{label}</div>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 18, marginTop: 4 }}>
-        <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 88, color: colour }}>08:{String(Math.round(mins)).padStart(2, "0")}</span>
-        {note ? <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, color: colour }}>{note}</span> : null}
-      </div>
-    </div>
-  </div>
-);
-
-// ---------- 1 · 7am: Adam, a flight to Turkey, Heathrow by 10 ----------
-const HOUSES: Bldg[] = Array.from({ length: 14 }, (_, i) => ({ x: -42 + i * 6.2, z: -9, w: 6, d: 9, h: 9 + (i % 3) * 0.6, tint: 0.9 + (i % 4) * 0.06 })).concat(
-  Array.from({ length: 14 }, (_, i) => ({ x: -42 + i * 6.2, z: 23, w: 6, d: 9, h: 9 + (i % 2) * 0.8, tint: 0.92 + (i % 3) * 0.05 })),
-);
-const parked: CarState[] = [
-  { p: new V(-14, 0, 2.6), yaw: Math.PI / 2, color: "#1F2937" },
-  { p: new V(9, 0, 2.6), yaw: Math.PI / 2, color: "#9CA3AF" },
-  { p: new V(20, 0, 10.6), yaw: -Math.PI / 2, color: "#7F1D1D" },
-];
-const Home: React.FC = () => {
+const Chip: React.FC<{ at: number; children: React.ReactNode; color: string }> = ({ at: a, children, color }) => {
   const f = useCurrentFrame();
-  const s = path(f, [
-    [0, shot(-6, 3.2, 17, 0, 1.4, 1, 50)],
-    [458, shot(-2, 3.6, 19, 1, 1.2, 1, 50)],
-  ]);
-  const walk = interpolate(f, [30, 200], [0, 1], CL);
-  const adam: Person = { p: new V(-4 + walk * 4.5, 0, -3.2 + walk * 4.2), yaw: Math.atan2(4.5, 4.2), phase: f * 0.3, walk: walk > 0 && walk < 1 ? 1 : 0, shirt: "#2563EB", legs: "#1F2A44", skin: "#C68E63" };
-  const card = interpolate(f, [235, 260], [0, 1], { ...CL, easing: ease });
+  return f >= a ? <div style={{ ...slam(f, a, 1.6), fontFamily: MONO, fontWeight: 700, fontSize: 30, color: "#FFFFFF", padding: "8px 18px", borderRadius: 12, background: "rgba(10,14,24,0.9)", border: `2px solid ${color}` }}>{children}</div> : null;
+};
+
+// ---------- hook: 7am, a flight to Turkey, Heathrow by 10 ----------
+const Hook: React.FC = () => {
+  const f = useCurrentFrame();
+  const sim = useMemo(() => simulate(f, 99999), [f]);
+  const side = leftOf(sim.adamTan);
+  const chase = shot(0, 0, 0, 0, 0, 0, 46);
+  chase.pos = sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-15)).add(side.clone().multiplyScalar(-6)).add(new V(0, 13, 0));
+  chase.target = sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(14));
+  const s = mixShot(shot(-85, 78, 78, -5, 0, 0, 44), chase, ease(interpolate(f, [90, 200], [0, 1], CL)));
+  const cam = makeCamera(s);
   return (
-    <Fade len={S.home[1] - S.home[0]} first>
-      <World s={s} city={false} sunArea={40} extra={HOUSES}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[400, 400]} />
-          <meshStandardMaterial color="#6E7076" roughness={0.95} />
-        </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 7]} receiveShadow>
-          <planeGeometry args={[400, 8.5]} />
-          <meshStandardMaterial color="#34373F" roughness={0.9} />
-        </mesh>
-        <CarFleet cars={[...parked, { p: new V(1.5, 0, 2.6), yaw: Math.PI / 2, color: ACC }]} len={4.4} />
-        <Crowd people={[adam]} />
-        <mesh position={[adam.p.x + 0.45, 0.35, adam.p.z]} castShadow>
-          <boxGeometry args={[0.25, 0.6, 0.42]} />
-          <meshStandardMaterial color="#B91C1C" roughness={0.5} />
-        </mesh>
-      </World>
-      <Shade />
-      <div style={{ position: "absolute", top: 210, left: 0, right: 0, textAlign: "center", ...slam(f, 4, 1.6) }}>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 130, color: "#FFFFFF", textShadow: "0 8px 40px rgba(0,0,0,0.6)" }}>07:00</div>
+    <Fade len={S.hook[1] - S.hook[0]} first>
+      <Stage s={s}>
+        <Traffic f={f} crashF={99999} phones={interpolate(f, [20, 45], [0, 1], CL)} strips={interpolate(f, [30, 90], [0, 1], CL)} />
+      </Stage>
+      <div style={{ position: "absolute", top: 150, left: 56, display: "flex", gap: 14 }}>
+        <Chip at={8} color={TEAL}>07:00</Chip>
+        <Chip at={45} color={BLUE}>✈ TURKEY</Chip>
+        <Chip at={100} color={RED}>HEATHROW BY 10:00</Chip>
       </div>
-      <div style={{ position: "absolute", top: 390, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 18 }}>
-        {f >= 55 ? <div style={{ ...slam(f, 55, 1.7), fontFamily: MONO, fontWeight: 700, fontSize: 32, color: "#FFFFFF", padding: "10px 20px", borderRadius: 12, background: "rgba(10,14,26,0.85)", border: `3px solid ${ACC}` }}>✈ TURKEY</div> : null}
-        {f >= 110 ? <div style={{ ...slam(f, 110, 1.7), fontFamily: MONO, fontWeight: 700, fontSize: 32, color: "#FFFFFF", padding: "10px 20px", borderRadius: 12, background: "rgba(10,14,26,0.85)", border: `3px solid ${RED}` }}>HEATHROW BY 10:00</div> : null}
-      </div>
-      {card > 0 ? (
-        <div style={{ position: "absolute", left: 120, right: 120, bottom: 300, translate: `0px ${(1 - card) * 300}px`, opacity: card, borderRadius: 28, background: "#FFFFFF", padding: "26px 30px", boxShadow: "0 20px 60px rgba(0,0,0,0.45)", fontFamily: DISPLAY }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ width: 22, height: 22, borderRadius: 11, background: RED }} />
-            <div style={{ fontSize: 40, fontWeight: 700, color: "#111827" }}>Heathrow Airport</div>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 14, fontSize: 34, color: "#374151" }}>
-            <span>
-              <b style={{ color: "#15803D" }}>1 hr 10 min</b> · fastest route
-            </span>
-            <span>arrive <b>08:10</b></span>
-          </div>
-        </div>
-      ) : null}
+      {f >= 150 ? <Eta mins={10} o={interpolate(f, [150, 165], [0, 1], CL)} /> : null}
+      <Callout s={toScreen(cam, sim.adamPos.clone().add(new V(0, 1.6, 0)))} dx={90} dy={-320} text="Adam" color={TEAL} o={interpolate(f, [200, 215], [0, 1], CL)} />
+      <Speed mph={62} note="live" />
     </Fade>
   );
 };
 
-// ---------- 2 · so how does it know? ----------
 const Ask: React.FC = () => {
   const f = useCurrentFrame();
-  const s = path(f, [
-    [0, shot(30, 40, 160, 0, 0, 0, 50)],
-    [128, shot(500, 1200, 1100, 0, 0, 0, 50)],
-  ]);
+  const fr = 458 + f;
+  const sim = useMemo(() => simulate(fr, 99999), [fr]);
+  const s = mixShot(
+    { pos: sim.adamPos.clone().add(new V(-14, 13, 6)), target: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(14)), fov: 46 },
+    shot(-60, 95, 70, 10, 0, -10, 44),
+    ease(interpolate(f, [0, 128], [0, 1], CL)),
+  );
   return (
     <Fade len={S.ask[1] - S.ask[0]}>
-      <World s={s}>
-        <Motorway f={200} crashF={9999} phones={false} strip={0} />
-      </World>
-      <Shade />
-      {f >= 10 ? <div style={{ position: "absolute", top: 620, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 320, color: "#FFFFFF", textShadow: "0 10px 60px rgba(0,0,0,0.6)", ...slam(f, 10, 2.4) }}>?</div> : null}
+      <Stage s={s}>
+        <Traffic f={fr} crashF={99999} />
+      </Stage>
+      <Speed mph={62} note="live" />
     </Fade>
   );
 };
 
-// ---------- 3 · your phone knows where you are, and how fast you're moving ----------
+// ---------- 01 your phone ----------
+const Satellite: React.FC<{ at: THREE.Vector3 }> = ({ at: a }) => (
+  <group position={a} rotation={[0.3, 0.6, 0.2]}>
+    <mesh>
+      <boxGeometry args={[1.2, 1.2, 1.6]} />
+      <meshStandardMaterial color="#C9D1DF" metalness={0.6} roughness={0.3} />
+    </mesh>
+    {[-1, 1].map((d) => (
+      <mesh key={d} position={[d * 2.4, 0, 0]}>
+        <boxGeometry args={[3, 0.08, 1.4]} />
+        <meshStandardMaterial color="#2B4C8C" metalness={0.5} roughness={0.4} />
+      </mesh>
+    ))}
+  </group>
+);
 const Phone: React.FC = () => {
   const f = useCurrentFrame();
-  const z = (t: number) => 300 - t * 0.6;
-  const car = new V(5, 0, z(f));
-  const s = shot(car.x + 4 - f * 0.02, 22 - f * 0.01, car.z + 34, car.x, 1, car.z - 12, 50);
+  const fr = 586 + f;
+  const sim = useMemo(() => simulate(fr, 99999), [fr]);
+  const side = leftOf(sim.adamTan);
+  const s: Shot = { pos: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-11)).add(side.clone().multiplyScalar(-5)).add(new V(0, 9 + f * 0.01, 0)), target: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(10)).add(new V(0, 3, 0)), fov: 48 };
   const cam = makeCamera(s);
-  const crumbs = Array.from({ length: 10 }, (_, i) => f - (i + 1) * 12).filter((t) => t > 0);
-  const mph = Math.round(0.6 * 30 * 2.237);
+  const sats = [sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(22)).add(new V(-7, 17, 0)), sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(26)).add(new V(8, 19, 0))];
+  const dot = sim.adamPos.clone().add(new V(0, 1.5, 0));
+  const beams = new Float32Array(12);
+  sats.forEach((q, i) => beams.set([q.x, q.y, q.z, dot.x, dot.y, dot.z], i * 6));
+  const geo = useMemo(() => new THREE.BufferGeometry(), []);
+  useLayoutEffect(() => {
+    geo.setAttribute("position", new THREE.BufferAttribute(beams, 3));
+  });
+  const crumbs = [12, 24, 36, 48, 60, 72].map((d) => lanePos(ADAM_U0 + 0.0015 * Math.max(0, fr - d), 1, 3));
   return (
     <Fade len={S.phone[1] - S.phone[0]}>
-      <World s={s} sunArea={120}>
-        <CarFleet cars={[{ p: car, yaw: Math.PI, color: ACC }, { p: new V(-3.2, 0, 200 + f * 0.7), yaw: 0, color: "#9CA3AF" }]} len={4.4} />
-        <mesh position={car.clone().add(new V(0, 4, 0))}>
-          <sphereGeometry args={[0.9, 16, 12]} />
-          <meshBasicMaterial color="#FFFFFF" toneMapped={false} />
-        </mesh>
-        {crumbs.map((t, i) => (
-          <mesh key={t} position={[5, 0.6, z(t)]}>
-            <sphereGeometry args={[0.7, 12, 10]} />
-            <meshBasicMaterial color={ACC} transparent opacity={0.8 - i * 0.07} toneMapped={false} />
-          </mesh>
+      <Stage s={s}>
+        <Traffic f={fr} crashF={99999} phones={0.6} />
+        {sats.map((q, i) => (
+          <Satellite key={i} at={q} />
         ))}
-      </World>
-      <Shade />
-      <Tag s={toScreen(cam, car.clone().add(new V(0, 7, 0)))} color={ACC} o={interpolate(f, [10, 25], [0, 1], CL)} size={30} solid>
-        YOUR PHONE · YOU ARE HERE
-      </Tag>
-      {f >= 200 ? (
-        <div style={{ position: "absolute", bottom: 300, width: "100%", textAlign: "center", ...slam(f, 200, 1.6) }}>
-          <div style={{ fontFamily: MONO, fontSize: 30, letterSpacing: 3, color: "#F2F5FB" }}>POSITION CHANGES → SPEED</div>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 120, color: "#FFFFFF", textShadow: "0 6px 30px rgba(0,0,0,0.6)" }}>{mph} mph</div>
-        </div>
-      ) : null}
+        <lineSegments geometry={geo}>
+          <lineBasicMaterial color="#9FB6E0" transparent opacity={0.7} />
+        </lineSegments>
+        {f >= 150
+          ? crumbs.map((q, i) => (
+              <mesh key={i} position={q.clone().add(new V(0, 0.2, 0))}>
+                <sphereGeometry args={[0.42, 12, 10]} />
+                <meshBasicMaterial color={TEAL} transparent opacity={0.85 - i * 0.12} />
+              </mesh>
+            ))
+          : null}
+      </Stage>
+      <Chapter n="01" title="YOUR PHONE" />
+      <Callout s={toScreen(cam, dot)} dx={110} dy={-300} text="you are here" color={TEAL} o={interpolate(f, [40, 55], [0, 1], CL)} />
+      {f >= 150 ? <Callout s={toScreen(cam, crumbs[3].clone().add(new V(0, 0.3, 0)))} dx={-100} dy={110} text="position, every second" o={interpolate(f, [150, 165], [0, 1], CL)} /> : null}
+      <Speed mph={62} note={f >= 180 ? "from your position" : "live"} />
     </Fade>
   );
 };
 
-// ---------- 4 · one slow phone means nothing, lots of slow phones mean traffic ----------
-const TrafficLight: React.FC<{ at: THREE.Vector3; red: boolean }> = ({ at: a, red }) => (
+// ---------- 02 many phones ----------
+const PULLED = (() => {
+  const t = tanAt(0.3);
+  return at(0.3).add(leftOf(t).multiplyScalar(ROAD_W / 2 - 0.2));
+})();
+const LIGHT_CAR = SIDE.getPointAt(0.82).add(new V(0.6, 0, 0));
+const TrafficLight: React.FC<{ at: THREE.Vector3 }> = ({ at: a }) => (
   <group position={a}>
-    <mesh position={[0, 2.2, 0]} castShadow>
-      <cylinderGeometry args={[0.07, 0.09, 4.4, 8]} />
-      <meshStandardMaterial color="#2A2E36" metalness={0.5} roughness={0.5} />
+    <mesh position={[0, 1.6, 0]}>
+      <cylinderGeometry args={[0.06, 0.08, 3.2, 8]} />
+      <meshStandardMaterial color="#2A2E36" />
     </mesh>
-    <mesh position={[0, 4.6, 0]} castShadow>
-      <boxGeometry args={[0.4, 1.1, 0.35]} />
-      <meshStandardMaterial color="#1A1D23" />
+    <mesh position={[0, 3.3, 0]}>
+      <boxGeometry args={[0.35, 0.9, 0.3]} />
+      <meshStandardMaterial color="#14171D" />
     </mesh>
-    {[0.32, 0, -0.32].map((y, i) => (
-      <mesh key={y} position={[0, 4.6 + y, 0.18]}>
-        <sphereGeometry args={[0.12, 12, 10]} />
-        <meshBasicMaterial color={i === 0 ? (red ? "#FF3030" : "#3A1010") : i === 2 ? (red ? "#0F2A12" : "#2CFF6A") : "#2A2210"} toneMapped={false} />
+    {[0.25, 0, -0.25].map((y, i) => (
+      <mesh key={y} position={[0, 3.3 + y, 0.16]}>
+        <sphereGeometry args={[0.1, 10, 8]} />
+        <meshBasicMaterial color={i === 0 ? "#FF3030" : "#2A1414"} />
       </mesh>
     ))}
   </group>
@@ -482,457 +639,306 @@ const Crowdsource: React.FC = () => {
   const f = useCurrentFrame();
   const B = 330;
   const partA = f < B;
+  const fr = 980 + f;
   const s = partA
     ? path(f, [
-        [0, shot(5, 30, 128, 3, 0, 60, 50)],
-        [B, shot(4, 26, 118, 3, 0, 60, 50)],
+        [0, shot(-26, 30, 52, -50, 0, 16, 46)],
+        [B, shot(-30, 26, 48, -50, 0, 16, 46)],
       ])
     : path(f - B, [
-        [0, shot(260, 260, 240, 60, 0, -40, 50)],
-        [368, shot(180, 200, 150, 70, 0, -60, 50)],
+        [0, shot(-6, 52, 30, 28, 0, -16, 46)],
+        [368, shot(4, 44, 22, 30, 0, -18, 46)],
       ]);
   const cam = makeCamera(s);
-  const pulled = new V(8.5, 0, 75);
-  const lightCar = new V(3.2, 0, 52);
   const blink = Math.sin(f * 0.6) > 0;
+  const sideTan = SIDE.getTangentAt(0.5);
+  const jamCars = partA ? 0 : simulate(fr - 600, 0).cars.filter((c) => c.dir === 1 && jamAt(c.u, fr - 600, 0) > 0.3).length;
   return (
     <Fade len={S.crowd[1] - S.crowd[0]}>
-      <World s={s} sunArea={partA ? 80 : 700}>
+      <Stage s={s}>
         {partA ? (
           <>
-            <CarFleet cars={[{ p: pulled, yaw: Math.PI, color: "#9CA3AF", brake: blink }, { p: lightCar, yaw: Math.PI, color: "#1F2937", brake: true }, { p: new V(-3.2, 0, 90 - f * 1.3), yaw: 0, color: "#D4D7DD" }]} len={4.4} />
-            <TrafficLight at={new V(10.5, 0, 46)} red />
-            {[pulled, lightCar].map((q, i) => (
-              <mesh key={i} position={q.clone().add(new V(0, 3.6, 0))}>
-                <sphereGeometry args={[0.7, 14, 10]} />
-                <meshBasicMaterial color={RED} toneMapped={false} />
+            <Traffic f={fr} crashF={99999} skip={(c) => c.dir === 1 && c.k === 3 && Math.abs(c.u - 0.3) < 0.04} />
+            <CarFleet cars={[{ p: PULLED, yaw: yaw(tanAt(0.3)), color: "#C9D0DC", brake: blink }, { p: LIGHT_CAR, yaw: yaw(sideTan), color: "#AEB6C4", brake: true }]} len={1.75} />
+            <TrafficLight at={SIDE.getPointAt(0.95).add(leftOf(sideTan).multiplyScalar(-2))} />
+            {[PULLED, LIGHT_CAR].map((q, i) => (
+              <mesh key={i} position={q.clone().add(new V(0, 1.45, 0))}>
+                <sphereGeometry args={[0.24, 12, 10]} />
+                <meshBasicMaterial color={BLUE} />
               </mesh>
             ))}
           </>
         ) : (
-          <Motorway f={f - B + 300} crashF={0} />
+          <Traffic f={fr - 600} crashF={0} />
         )}
-      </World>
-      <Shade />
+      </Stage>
+      <Chapter n="02" title="MANY PHONES" />
       {partA ? (
         <>
-          <Tag s={toScreen(cam, pulled.clone().add(new V(0, 5.5, 0)))} color={AMBER} o={interpolate(f, [60, 75], [0, 1], CL)}>
-            0 mph · PULLED OVER?
-          </Tag>
-          <Tag s={toScreen(cam, lightCar.clone().add(new V(0, 5.5, 0)))} color={AMBER} o={interpolate(f, [110, 125], [0, 1], CL)}>
-            0 mph · RED LIGHT?
-          </Tag>
+          <Callout s={toScreen(cam, PULLED.clone().add(new V(0, 1.5, 0)))} dx={110} dy={-120} text="0 mph · pulled over?" color={AMBER} o={interpolate(f, [60, 75], [0, 1], CL)} />
+          <Callout s={toScreen(cam, LIGHT_CAR.clone().add(new V(0, 1.5, 0)))} dx={-110} dy={-160} text="0 mph · red light?" color={AMBER} o={interpolate(f, [120, 135], [0, 1], CL)} />
+          <Speed mph={0} note="one phone" />
         </>
       ) : (
         <>
-          <Tag s={toScreen(cam, lanePos(0.6, 1, 2).multiplyScalar(K).add(new V(0, 14, 0)))} color={RED} o={interpolate(f - B, [30, 45], [0, 1], CL)} solid>
-            LOTS OF PHONES · ALL SLOW
-          </Tag>
-          <Title at={B + 260} top={300} size={110} sub="EVERY PHONE ADDS TO THE PICTURE">
-            CROWDSOURCING
-          </Title>
+          <Callout s={toScreen(cam, lanePos(0.6, 1, 2).add(new V(0, 1.5, 0)))} dx={120} dy={-200} text={`${jamCars} phones · this stretch`} color={RED} o={interpolate(f - B, [40, 55], [0, 1], CL)} />
+          <Speed mph={14} note="" usual={62} />
+          {f >= B + 250 ? (
+            <div style={{ position: "absolute", top: 420, width: "100%", textAlign: "center", ...slam(f, B + 250, 1.6) }}>
+              <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 96, color: "#FFFFFF", textShadow: "0 6px 30px rgba(0,0,0,0.8)" }}>CROWDSOURCING</span>
+            </div>
+          ) : null}
         </>
       )}
     </Fade>
   );
 };
 
-// ---------- 5 · Berlin, 2020: 99 phones in a little red wagon ----------
-const PHONES99 = Array.from({ length: 99 }, (_, i) => new V(((i % 11) - 5) * 0.085, 0.42 + Math.floor(i / 33) * 0.02, (Math.floor(i / 11) % 3 - 1) * 0.16 + ((Math.floor(i / 11) % 3) * 0.04)));
-const Wagon: React.FC<{ at: THREE.Vector3 }> = ({ at: a }) => {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  useLayoutEffect(() => {
-    const m = new THREE.Matrix4();
-    PHONES99.forEach((q, i) => ref.current!.setMatrixAt(i, m.makeTranslation(q.x, q.y, q.z * 1.4)));
-    ref.current!.instanceMatrix.needsUpdate = true;
-  }, []);
-  return (
-    <group position={a}>
-      <mesh position={[0, 0.32, 0]} castShadow>
-        <boxGeometry args={[1.05, 0.22, 0.62]} />
-        <meshStandardMaterial color="#C1121F" roughness={0.45} metalness={0.2} />
-      </mesh>
-      {[-0.4, 0.4].flatMap((x) => [-0.32, 0.32].map((z) => (
-        <mesh key={`${x}${z}`} position={[x, 0.12, z]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.12, 0.12, 0.05, 14]} />
-          <meshStandardMaterial color="#111" />
-        </mesh>
-      )))}
-      <mesh position={[-0.85, 0.42, 0]} rotation={[0, 0, -0.6]}>
-        <cylinderGeometry args={[0.015, 0.015, 0.75, 6]} />
-        <meshStandardMaterial color="#222" />
-      </mesh>
-      <instancedMesh ref={ref} args={[undefined, undefined, 99]}>
-        <boxGeometry args={[0.07, 0.015, 0.14]} />
-        <meshBasicMaterial color="#9CC8FF" toneMapped={false} />
-      </instancedMesh>
-    </group>
-  );
-};
-const BerlinSet: React.FC<{ f: number; s: Shot }> = ({ f, s }) => {
-  const x = -40 + f * 0.045;
-  const walker: Person = { p: new V(x - 1.3, 0, 0), yaw: Math.PI / 2, phase: f * 0.18, walk: 1, shirt: "#374151", legs: "#1F2937", skin: "#E0AC88" };
-  const red = interpolate(f, [60, 200], [0, 1], CL);
-  return (
-    <World s={s} sunArea={70}>
-      <Crowd people={[walker]} />
-      <Wagon at={new V(x, 0, 0)} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[x - 30 * red + 15 * red, 0.06, 0]}>
-        <planeGeometry args={[Math.max(0.1, 60 * red), 7]} />
-        <meshBasicMaterial color={RED} transparent opacity={0.45 * red} toneMapped={false} depthWrite={false} />
-      </mesh>
-    </World>
-  );
-};
+// ---------- 03 fooling it: Berlin, 2020 ----------
+const STREET = new THREE.LineCurve3(new V(-60, 0, 60), new V(40, 0, 60));
+const STREET_GEO = ribbon(STREET, 0, 1, 5, 0.02, 40);
+const STREET_STRIP_L = ribbon(STREET, 0, 1, 0.45, 0.05, 200, 2.9);
+const STREET_STRIP_R = ribbon(STREET, 0, 1, 0.45, 0.05, 200, -2.9);
+const PHONES99 = Array.from({ length: 99 }, (_, i) => new THREE.Matrix4().makeTranslation(((i % 11) - 5) * 0.085, 0.45 + Math.floor(i / 33) * 0.03, ((Math.floor(i / 11) % 3) - 1) * 0.17));
 const Berlin: React.FC = () => {
   const f = useCurrentFrame();
+  const x = -40 + f * 0.04;
   const s = path(f, [
-    [0, shot(-30, 2.2, 9, -38, 0.8, 0, 50)],
-    [488, shot(-10, 16, 30, -20, 0, 0, 50)],
-  ]);
-  return (
-    <Fade len={S.berlin[1] - S.berlin[0]}>
-      <BerlinSet f={f} s={s} />
-      <Shade />
-      <div style={{ position: "absolute", top: 220, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 18 }}>
-        {f >= 10 ? <div style={{ ...slam(f, 10, 1.7), fontFamily: MONO, fontWeight: 700, fontSize: 34, color: "#FFFFFF", padding: "10px 20px", borderRadius: 12, background: "rgba(10,14,26,0.85)", border: `3px solid ${ACC}` }}>BERLIN · 2020</div> : null}
-        {f >= 70 ? <div style={{ ...slam(f, 70, 1.7), fontFamily: MONO, fontWeight: 700, fontSize: 34, color: "#FFFFFF", padding: "10px 20px", borderRadius: 12, background: "rgba(10,14,26,0.85)", border: `3px solid ${RED}` }}>99 PHONES</div> : null}
-      </div>
-      {f >= 140 ? (
-        <div style={{ position: "absolute", bottom: 320, left: 120, right: 120, borderRadius: 24, background: "#FFFFFF", padding: "22px 28px", boxShadow: "0 20px 60px rgba(0,0,0,0.45)", ...slam(f, 140, 1.4) }}>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 38, color: "#B91C1C" }}>Heavy traffic</div>
-          <div style={{ fontFamily: DISPLAY, fontSize: 30, color: "#374151", marginTop: 6 }}>Usual delays · on this road</div>
-        </div>
-      ) : null}
-      {f >= 330 ? (
-        <div style={{ position: "absolute", top: 330, width: "100%", textAlign: "center", fontFamily: MONO, fontSize: 32, letterSpacing: 3, color: "#FFFFFF", textShadow: "0 2px 12px rgba(0,0,0,0.9)", ...slam(f, 330, 1.4) }}>
-          99 PHONES AT WALKING PACE = 99 SLOW CARS
-        </div>
-      ) : null}
-    </Fade>
-  );
-};
-
-// ---------- 6 · live traffic plus what's normal at this time = a prediction ----------
-const usual = (u: number, clock: number) => {
-  // a stretch that usually gets busy around 07:40
-  const busy = interpolate(clock, [25, 40, 55], [0, 1, 0.2], CL);
-  return u > 0.58 && u < 0.76 ? busy * 0.75 : 0;
-};
-const Predict: React.FC = () => {
-  const f = useCurrentFrame();
-  const clock = interpolate(f, [140, 520], [10, 50], CL);
-  const s = path(f, [
-    [0, shot(-260, 160, 300, -120, 0, 60, 50)],
-    [300, shot(60, 260, 320, 80, 0, -40, 50)],
-    [728, shot(120, 300, 300, 100, 0, -60, 50)],
-  ]);
-  return (
-    <Fade len={S.predict[1] - S.predict[0]}>
-      <World s={s} sunArea={700}>
-        <Motorway f={80 + f * 0.25} crashF={99999} route={interpolate(f, [60, 90], [0, 1], CL)} predict={(u) => usual(u, clock)} />
-      </World>
-      <Shade />
-      <div style={{ position: "absolute", top: 210, left: 90, right: 90, display: "flex", gap: 20, ...slam(f, 150, 1.4), opacity: f >= 150 ? 1 : 0 }}>
-        {[
-          ["LIVE", "what's happening now", ACC],
-          ["USUAL", "this road at this time", AMBER],
-        ].map(([a, b, c]) => (
-          <div key={a} style={{ flex: 1, padding: "16px 18px", borderRadius: 18, background: "rgba(10,14,26,0.88)", border: `3px solid ${c}` }}>
-            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, color: "#FFFFFF" }}>{a}</div>
-            <div style={{ fontFamily: DISPLAY, fontSize: 26, color: "#C7D0E0", marginTop: 4 }}>{b}</div>
-          </div>
-        ))}
-      </div>
-      {f >= 150 ? (
-        <div style={{ position: "absolute", top: 400, width: "100%", textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 40, color: "#FFFFFF", textShadow: "0 2px 12px rgba(0,0,0,0.9)" }}>
-          WHEN ADAM GETS THERE: 07:{String(Math.round(clock)).padStart(2, "0")}
-        </div>
-      ) : null}
-      {f >= 560 ? (
-        <div style={{ position: "absolute", bottom: 300, width: "100%", textAlign: "center", ...slam(f, 560, 1.6) }}>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 150, color: "#FFFFFF", lineHeight: 1, textShadow: "0 8px 40px rgba(0,0,0,0.6)" }}>97%</div>
-          <div style={{ fontFamily: MONO, fontSize: 30, letterSpacing: 3, color: "#F2F5FB", marginTop: 10 }}>OF TRIPS ACCURATE · SOURCE: GOOGLE</div>
-        </div>
-      ) : null}
-    </Fade>
-  );
-};
-
-// ---------- 7 · the route is a graph: junctions are dots, roads are lines with times ----------
-const NODES: [number, number][] = [
-  [620, 380], // A: Adam
-  [430, 380],
-  [240, 380],
-  [50, 380],
-  [-140, 380],
-  [-330, 380],
-  [-560, 300], // H: Heathrow
-  [620, 95],
-  [335, 0],
-  [50, -95],
-  [-235, -95],
-  [-475, 95],
-];
-const EDGES: [number, number, number][] = [
-  [0, 1, 4],
-  [1, 2, 9],
-  [2, 3, 12],
-  [3, 4, 11],
-  [4, 5, 5],
-  [5, 6, 5],
-  [0, 7, 4],
-  [7, 8, 5],
-  [8, 9, 6],
-  [9, 10, 5],
-  [10, 11, 6],
-  [11, 6, 5],
-  [2, 8, 6],
-  [4, 10, 7],
-];
-const SHORT = [0, 1, 2, 3, 4, 5]; // straight across, but jammed: 4+9+12+11+5+5 = 46
-const FAST = [6, 7, 8, 9, 10, 11]; // longer way round, moving: 4+5+6+5+6+5 = 31
-const Graph: React.FC = () => {
-  const f = useCurrentFrame();
-  const lift = interpolate(f, [40, 120], [0, 40], { ...CL, easing: ease });
-  const s = path(f, [
-    [0, shot(0, 1500, 1300, 0, 0, 100, 50)],
-    [120, shot(40, 1750, 900, 0, 0, 130, 50)],
-    [728, shot(60, 1700, 880, 0, 0, 130, 50)],
+    [0, shot(x - 10, 3.5, 70, x - 2, 0.8, 60, 46)],
+    [488, shot(x - 6, 9, 74, x, 0, 60, 46)],
   ]);
   const cam = makeCamera(s);
-  const node = (i: number) => new V(NODES[i][0], lift, NODES[i][1]);
-  const search = interpolate(f, [330, 520], [0, 1], CL);
-  const short = interpolate(f, [520, 560], [0, 1], CL);
-  const done = f >= 600;
-  const segs = (list: number[]) => {
-    const a = new Float32Array(list.length * 6);
-    list.forEach((e, k) => {
-      const [i, j] = EDGES[e];
-      const pi = node(i);
-      const pj = node(j);
-      a.set([pi.x, pi.y, pi.z, pj.x, pj.y, pj.z], k * 6);
-    });
-    return a;
+  const red = interpolate(f, [70, 220], [0, 1], CL);
+  const stripColour = (col: THREE.BufferAttribute) => {
+    for (let i = 0; i <= 200; i++) {
+      const sx = -60 + (i / 200) * 100;
+      const near = Math.max(0, 1 - Math.abs(sx - x) / (8 + 40 * red));
+      const c = speedColour(near * red);
+      col.setXYZ(i * 2, c.r, c.g, c.b);
+      col.setXYZ(i * 2 + 1, c.r, c.g, c.b);
+    }
+    col.needsUpdate = true;
   };
-  const allE = EDGES.map((_, i) => i);
-  const geo = (list: number[]) => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(segs(list), 3));
-    return g;
-  };
+  useLayoutEffect(() => {
+    stripColour(STREET_STRIP_L.getAttribute("color") as THREE.BufferAttribute);
+    stripColour(STREET_STRIP_R.getAttribute("color") as THREE.BufferAttribute);
+  });
+  const walker: Person = { p: new V(x - 1.4, 0, 60), yaw: Math.PI / 2, phase: f * 0.16, walk: 1, shirt: "#4B5563", legs: "#1F2937", skin: "#E0AC88", scale: 0.55 };
+  return (
+    <Fade len={S.berlin[1] - S.berlin[0]}>
+      <Stage s={s}>
+        <mesh geometry={STREET_GEO}>
+          <meshStandardMaterial color="#1E2433" roughness={0.9} />
+        </mesh>
+        <mesh geometry={STREET_STRIP_L}>
+          <meshBasicMaterial vertexColors />
+        </mesh>
+        <mesh geometry={STREET_STRIP_R}>
+          <meshBasicMaterial vertexColors />
+        </mesh>
+        <Crowd people={[walker]} />
+        <group position={[x, 0, 60]} scale={0.55}>
+          <mesh position={[0, 0.32, 0]}>
+            <boxGeometry args={[1.05, 0.22, 0.62]} />
+            <meshStandardMaterial color="#C1121F" roughness={0.45} />
+          </mesh>
+          {[-0.4, 0.4].flatMap((wx) =>
+            [-0.32, 0.32].map((wz) => (
+              <mesh key={`${wx}${wz}`} position={[wx, 0.12, wz]} rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.12, 0.12, 0.05, 14]} />
+                <meshStandardMaterial color="#111" />
+              </mesh>
+            )),
+          )}
+          <mesh position={[-0.85, 0.42, 0]} rotation={[0, 0, -0.6]}>
+            <cylinderGeometry args={[0.015, 0.015, 0.75, 6]} />
+            <meshStandardMaterial color="#222" />
+          </mesh>
+          <Instanced mats={PHONES99} geo={<boxGeometry args={[0.07, 0.02, 0.14]} />} mat={<meshBasicMaterial color={BLUE} />} />
+        </group>
+      </Stage>
+      <Chapter n="03" title="FOOLING IT" />
+      <div style={{ position: "absolute", top: 240, left: 56, display: "flex", gap: 14 }}>
+        <Chip at={30} color={BLUE}>BERLIN · 2020</Chip>
+      </div>
+      <Callout s={toScreen(cam, new V(x, 0.35, 60))} dx={120} dy={-180} text="99 phones" color={BLUE} o={interpolate(f, [90, 105], [0, 1], CL)} />
+      <Speed mph={3} note="" usual={30} />
+    </Fade>
+  );
+};
+
+// ---------- 04 what's normal ----------
+const usual = (u: number, clock: number) => (u > 0.58 && u < 0.76 ? interpolate(clock, [20, 40, 55], [0, 0.75, 0.2], CL) : 0);
+const Predict: React.FC = () => {
+  const f = useCurrentFrame();
+  const clock = interpolate(f, [150, 480], [10, 40], CL);
+  const fr = 300 + Math.floor(f * 0.3);
+  const s = path(f, [
+    [0, shot(-80, 60, 70, -20, 0, 10, 46)],
+    [330, shot(20, 70, 40, 50, 0, -26, 46)],
+    [728, shot(30, 64, 30, 55, 0, -30, 46)],
+  ]);
+  const cam = makeCamera(s);
+  return (
+    <Fade len={S.predict[1] - S.predict[0]}>
+      <Stage s={s}>
+        <Traffic f={fr} crashF={99999} route={interpolate(f, [60, 90], [0, 1], CL)} routeFn={(u) => usual(u, clock)} />
+      </Stage>
+      <Chapter n="04" title="WHAT'S NORMAL" />
+      <div style={{ position: "absolute", top: 240, left: 56, display: "flex", gap: 14 }}>
+        <Chip at={150} color={TEAL}>now 07:10</Chip>
+        {f >= 150 ? <Chip at={150} color={AMBER}>{`Adam gets there 07:${String(Math.round(clock)).padStart(2, "0")}`}</Chip> : null}
+      </div>
+      <Callout s={toScreen(cam, lanePos(0.66, 1, 3).add(new V(0, 1, 0)))} dx={60} dy={-220} text={`usual at 07:40: ${clock > 30 ? 31 : 58} mph`} color={AMBER} o={interpolate(f, [260, 275], [0, 1], CL)} />
+      {f >= 560 ? (
+        <div style={{ position: "absolute", top: 400, width: "100%", textAlign: "center", ...slam(f, 560, 1.6) }}>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 150, color: "#FFFFFF", lineHeight: 1 }}>97%</div>
+          <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: "#C7D2E4" }}>OF TRIPS ACCURATE · SOURCE: GOOGLE</div>
+        </div>
+      ) : null}
+      <Speed mph={62} note="" usual={62} />
+    </Fade>
+  );
+};
+
+// ---------- 05 the route: a graph ----------
+const NODE_U = [0.12, 0.3, 0.47, 0.6, 0.72, 0.87];
+const ALT_S = [0, 0.22, 0.45, 0.68, 0.86, 1];
+const MAIN_MIN = [5, 4, 9, 12, 7];
+const ALT_MIN = [3, 4, 4, 3, 2];
+const Graph: React.FC = () => {
+  const f = useCurrentFrame();
+  const s = path(f, [
+    [0, shot(-20, 90, 40, 10, 0, -6, 46)],
+    [100, shot(12, 150, 6, 12, 0, -5, 46)],
+    [728, shot(14, 148, 6, 14, 0, -5, 46)],
+  ]);
+  const cam = makeCamera(s);
+  const nodesMain = NODE_U.map((u) => lanePos(u, 1, 3).add(new V(0, 0.4, 0)));
+  const nodesAlt = ALT_S.map((t) => ALT.getPointAt(t).add(new V(0, 0.4, 0)));
+  const jam = interpolate(f, [420, 460], [0, 1], CL);
+  const pick = interpolate(f, [560, 620], [0, 1], CL);
   return (
     <Fade len={S.graph[1] - S.graph[0]}>
-      <World s={s} sunArea={1100}>
-        {lift > 0 ? (
-          <>
-            <lineSegments geometry={geo(allE)}>
-              <lineBasicMaterial color="#FFFFFF" transparent opacity={0.85} toneMapped={false} />
-            </lineSegments>
-            {NODES.map((_, i) => (
-              <mesh key={i} position={node(i)}>
-                <sphereGeometry args={[i === 0 || i === 6 ? 26 : 16, 16, 12]} />
-                <meshBasicMaterial color={i === 0 ? ACC : i === 6 ? GREEN : "#FFFFFF"} toneMapped={false} />
-              </mesh>
-            ))}
-            {search > 0 ? (
-              <lineSegments geometry={geo(FAST.slice(0, Math.ceil(search * FAST.length)).concat(SHORT.slice(0, Math.ceil(search * SHORT.length))))}>
-                <lineBasicMaterial color="#9CC8FF" toneMapped={false} />
-              </lineSegments>
-            ) : null}
-            {short > 0 ? (
-              <lineSegments geometry={geo(SHORT)}>
-                <lineBasicMaterial color={RED} toneMapped={false} />
-              </lineSegments>
-            ) : null}
-            {done ? (
-              <lineSegments geometry={geo(FAST)}>
-                <lineBasicMaterial color={GREEN} toneMapped={false} linewidth={3} />
-              </lineSegments>
-            ) : null}
-          </>
-        ) : null}
-      </World>
-      <Shade />
-      {EDGES.map(([i, j, m], e) => {
-        const mid = node(i).lerp(node(j), 0.5);
-        const jam = SHORT.includes(e) && short > 0;
-        const win = FAST.includes(e) && done;
-        return (
-          <Tag key={e} s={toScreen(cam, mid.add(new V(0, 20, 0)))} color={jam ? RED : win ? GREEN : "#64748B"} o={interpolate(f, [150 + e * 6, 165 + e * 6], [0, 1], CL)} size={22} solid={jam || win}>
-            {m} min
-          </Tag>
-        );
-      })}
-      <Tag s={toScreen(cam, node(0).add(new V(0, 50, 0)))} color={ACC} o={interpolate(f, [60, 80], [0, 1], CL)} solid>
-        ADAM
-      </Tag>
-      <Tag s={toScreen(cam, node(6).add(new V(0, 50, 0)))} color={GREEN} o={interpolate(f, [60, 80], [0, 1], CL)} solid>
-        HEATHROW
-      </Tag>
-      <div style={{ position: "absolute", top: 200, left: 60, right: 60, display: "flex", justifyContent: "center", gap: 16 }}>
-        {f >= 70 ? <div style={{ ...slam(f, 70, 1.6), fontFamily: MONO, fontWeight: 700, fontSize: 28, color: "#FFFFFF", padding: "8px 16px", borderRadius: 12, background: "rgba(10,14,26,0.85)", border: "3px solid #FFFFFF" }}>● JUNCTION</div> : null}
-        {f >= 110 ? <div style={{ ...slam(f, 110, 1.6), fontFamily: MONO, fontWeight: 700, fontSize: 28, color: "#FFFFFF", padding: "8px 16px", borderRadius: 12, background: "rgba(10,14,26,0.85)", border: "3px solid #FFFFFF" }}>— ROAD = MINUTES</div> : null}
-      </div>
-      <Title at={260} top={300} size={120}>
-        A GRAPH
-      </Title>
-      {f >= 560 ? (
-        <div style={{ position: "absolute", bottom: 300, left: 90, right: 90, display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ ...slam(f, 560, 1.4), display: "flex", justifyContent: "space-between", padding: "16px 24px", borderRadius: 18, background: "rgba(10,14,26,0.9)", border: `3px solid ${RED}`, fontFamily: MONO, fontWeight: 700, fontSize: 34, color: "#FFFFFF" }}>
-            <span>SHORTER, JAMMED</span>
-            <span style={{ color: RED }}>46 min</span>
-          </div>
-          {done ? (
-            <div style={{ ...slam(f, 600, 1.4), display: "flex", justifyContent: "space-between", padding: "16px 24px", borderRadius: 18, background: "rgba(10,14,26,0.9)", border: `3px solid ${GREEN}`, fontFamily: MONO, fontWeight: 700, fontSize: 34, color: "#FFFFFF" }}>
-              <span>LONGER, MOVING ✓</span>
-              <span style={{ color: GREEN }}>31 min</span>
-            </div>
+      <Stage s={s} fog={[200, 400]}>
+        <Strip dir={1} fn={(u) => (u > 0.55 && u < 0.75 ? jam : 0)} />
+        <Strip dir={-1} fn={() => 0} />
+        <Tube curve={ALT} progress={interpolate(f, [120, 200], [0, 1], CL)} color={pick > 0 ? TEAL : "#64748B"} r={0.5} />
+        {[...nodesMain, ...nodesAlt].map((q, i) => (
+          <mesh key={i} position={q} scale={interpolate(f, [60 + i * 3, 72 + i * 3], [0, 1], CL)}>
+            <sphereGeometry args={[1.1, 16, 12]} />
+            <meshBasicMaterial color={i === 0 || i === 6 ? BLUE : i === 5 || i === 11 ? GREEN : "#FFFFFF"} />
+          </mesh>
+        ))}
+      </Stage>
+      <Chapter n="05" title="THE ROUTE" />
+      <div style={{ position: "absolute", top: 160, right: 56, fontFamily: MONO, fontSize: 20, color: "#6B7A99" }}>illustrative</div>
+      {nodesMain.slice(0, -1).map((q, i) => (
+        <Callout key={`m${i}`} s={toScreen(cam, q.clone().lerp(nodesMain[i + 1], 0.5))} dx={30} dy={-40} text={`${jam > 0.5 && i >= 2 ? MAIN_MIN[i] + 8 : MAIN_MIN[i]} min`} color={jam > 0.5 && i >= 2 ? RED : "#94A3B8"} o={interpolate(f, [200 + i * 8, 215 + i * 8], [0, 1], CL)} />
+      ))}
+      {nodesAlt.slice(0, -1).map((q, i) => (
+        <Callout key={`a${i}`} s={toScreen(cam, q.clone().lerp(nodesAlt[i + 1], 0.5))} dx={-30} dy={40} text={`${ALT_MIN[i]} min`} color={pick > 0 ? TEAL : "#94A3B8"} o={interpolate(f, [260 + i * 8, 275 + i * 8], [0, 1], CL)} />
+      ))}
+      <Callout s={toScreen(cam, nodesMain[0])} dx={-80} dy={-90} text="junction = dot" color="#FFFFFF" o={interpolate(f, [80, 95], [0, 1], CL) * interpolate(f, [330, 345], [1, 0], CL)} />
+      <Callout s={toScreen(cam, nodesMain[0].clone().lerp(nodesMain[1], 0.5))} dx={80} dy={90} text="road = line" color="#FFFFFF" o={interpolate(f, [120, 135], [0, 1], CL) * interpolate(f, [330, 345], [1, 0], CL)} />
+      {f >= 470 ? (
+        <div style={{ position: "absolute", top: 260, left: 56, padding: "14px 20px", borderRadius: 14, background: "rgba(10,14,24,0.92)", border: "2px solid #263049", fontFamily: MONO, ...slam(f, 470, 1.3) }}>
+          <div style={{ fontSize: 20, color: "#94A3B8" }}>shortest</div>
+          <div style={{ fontSize: 34, color: RED, fontWeight: 700 }}>9.8 mi · 46 min</div>
+          {pick > 0 ? (
+            <>
+              <div style={{ fontSize: 20, color: "#94A3B8", marginTop: 8 }}>fastest</div>
+              <div style={{ fontSize: 34, color: TEAL, fontWeight: 700 }}>12.1 mi · 31 min</div>
+            </>
           ) : null}
         </div>
       ) : null}
+      <div style={{ position: "absolute", left: 50, top: 1150, display: "flex", alignItems: "center", gap: 12, padding: "10px 18px 10px 10px", borderRadius: 12, background: "rgba(10,14,24,0.92)", border: "2px solid #263049" }}>
+        <div style={{ width: 6, height: 50, borderRadius: 3, background: pick > 0 ? TEAL : "#94A3B8" }} />
+        <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 52, color: "#FFFFFF" }}>{pick > 0 ? 31 : jam > 0.5 ? 46 : 31}</span>
+        <span style={{ fontFamily: MONO, fontSize: 22, color: "#9FB0D0" }}>min travel time</span>
+      </div>
     </Fade>
   );
 };
 
-// ---------- 8 · crash on the North Circular, a new route round it ----------
+// ---------- 06 the crash ----------
 const CF = 60;
 const Crash: React.FC = () => {
   const f = useCurrentFrame();
-  const sim = useMemo(() => simulate(f + 100, CF + 100), [f]);
-  const ap = sim.adamPos.clone().multiplyScalar(K);
-  const at3 = sim.adamTan;
-  const side = leftOf(at3);
+  const fr = 500 + f;
+  const crashF = 500 + CF;
+  const sim = useMemo(() => simulate(fr, crashF, crashF + 70), [fr, crashF]);
+  const side = leftOf(sim.adamTan);
   const s = mixShot(
-    { pos: ap.clone().add(at3.clone().multiplyScalar(-45)).add(side.clone().multiplyScalar(-18)).add(new V(0, 40, 0)), target: ap.clone().add(at3.clone().multiplyScalar(40)), fov: 50 },
-    { pos: ap.clone().add(at3.clone().multiplyScalar(-70)).add(side.clone().multiplyScalar(-45)).add(new V(0, 130, 0)), target: ap.clone().add(at3.clone().multiplyScalar(40)).add(side.clone().multiplyScalar(18)), fov: 50 },
-    ease(interpolate(f, [60, 140], [0, 1], CL)),
+    { pos: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-15)).add(side.clone().multiplyScalar(-6)).add(new V(0, 13, 0)), target: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(14)), fov: 46 },
+    { pos: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-22)).add(side.clone().multiplyScalar(-14)).add(new V(0, 46, 0)), target: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(14)).add(side.clone().multiplyScalar(6)), fov: 46 },
+    ease(interpolate(f, [CF + 20, CF + 90], [0, 1], CL)),
   );
   const cam = makeCamera(s);
   const eta = 10 + interpolate(f, [CF + 10, CF + 60], [0, 22], CL) - interpolate(f, [CF + 90, CF + 130], [0, 13], { ...CL, easing: ease });
-  const etaColour = f >= CF + 90 ? ACC : f >= CF + 10 ? RED : "#FFFFFF";
-  const crashPos = lanePos(CRASH_U, 1, 2).multiplyScalar(K).add(new V(0, 10, 0));
+  const colour = f >= CF + 90 ? TEAL : f >= CF + 10 ? RED : "#FFFFFF";
   return (
     <Fade len={S.crash[1] - S.crash[0]}>
-      <World s={s} sunArea={500}>
-        <Motorway f={f + 100} crashF={CF + 100} route={interpolate(f, [0, 20], [0, 0.9], CL) * interpolate(f, [CF + 100, CF + 130], [1, 0], CL)} newRoute={interpolate(f, [CF + 70, CF + 110], [0, 1], { ...CL, easing: ease })} />
-      </World>
-      <Shade />
-      <Eta mins={eta} colour={etaColour} note={eta > 10.5 ? `+${Math.round(eta - 10)} min` : undefined} />
-      <Tag s={toScreen(cam, ap.clone().add(new V(0, 10, 0)))} color={ACC} solid>
-        Adam
-      </Tag>
-      {f >= CF ? (
-        <Tag s={toScreen(cam, crashPos)} color={RED} solid o={interpolate(f, [CF + 120, CF + 140], [1, 0], CL)}>
-          CRASH · NORTH CIRCULAR
-        </Tag>
-      ) : null}
-      {f >= CF + 100 ? (
-        <Tag s={toScreen(cam, ALT.getPointAt(0.35).multiplyScalar(K).add(new V(0, 12, 0)))} color={ACC} o={interpolate(f, [CF + 100, CF + 115], [0, 1], CL)} size={30}>
-          NEW ROUTE · M25
-        </Tag>
-      ) : null}
+      <Stage s={s}>
+        <Traffic f={fr} crashF={crashF} exitAfter={crashF + 70} route={interpolate(f, [0, 20], [0, 0.9], CL) * interpolate(f, [CF + 100, CF + 130], [1, 0], CL)} newRoute={interpolate(f, [CF + 70, CF + 110], [0, 1], { ...CL, easing: ease })} />
+        {f >= CF
+          ? [
+              [2, 0.4],
+              [1, -0.5],
+            ].map(([k, r], i) => {
+              const q = lanePos(CRASH_U + 0.004 * i, 1, k);
+              return <CarFleet key={i} cars={[{ p: q, yaw: yaw(tanAt(CRASH_U)) + r, color: "#7A8396", brake: true }]} len={1.75} />;
+            })
+          : null}
+      </Stage>
+      <Chapter n="06" title="THE CRASH" />
+      <Eta mins={eta} colour={colour} note={eta > 10.5 ? `+${Math.round(eta - 10)} min` : undefined} />
+      <Callout s={toScreen(cam, sim.adamPos.clone().add(new V(0, 1.6, 0)))} dx={90} dy={-300} text="Adam" color={TEAL} />
+      {f >= CF ? <Callout s={toScreen(cam, lanePos(CRASH_U, 1, 2).add(new V(0, 1, 0)))} dx={-100} dy={-130} text="crash · North Circular" color={RED} o={interpolate(f, [CF + 120, CF + 140], [1, 0], CL)} /> : null}
+      {f >= CF + 100 ? <Callout s={toScreen(cam, ALT.getPointAt(0.35).add(new V(0, 1, 0)))} dx={100} dy={110} text="new route · M25" color={TEAL} o={interpolate(f, [CF + 100, CF + 115], [0, 1], CL)} /> : null}
+      <Speed mph={f >= CF + 20 && f < CF + 100 ? 9 : 58} note="" usual={62} />
     </Fade>
   );
 };
 
-// ---------- 9 · Heathrow with time to spare, and the man with the wagon ----------
-const Plane: React.FC<{ at: THREE.Vector3; pitch: number }> = ({ at: a, pitch }) => (
-  <group position={a} rotation={[0, Math.PI / 2, pitch]}>
-    <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
-      <cylinderGeometry args={[2, 2, 36, 20]} />
-      <meshStandardMaterial color="#F5F7FA" metalness={0.4} roughness={0.35} />
-    </mesh>
-    <mesh position={[18, 0, 0]} scale={[2, 1, 1]}>
-      <sphereGeometry args={[2, 18, 14]} />
-      <meshStandardMaterial color="#F5F7FA" metalness={0.4} roughness={0.35} />
-    </mesh>
-    <mesh position={[0, -0.6, 0]} castShadow>
-      <boxGeometry args={[6, 0.4, 34]} />
-      <meshStandardMaterial color="#E5E8EE" metalness={0.4} roughness={0.4} />
-    </mesh>
-    <mesh position={[-16, 3.5, 0]}>
-      <boxGeometry args={[4, 6, 0.4]} />
-      <meshStandardMaterial color="#1E3A8A" />
-    </mesh>
-    <mesh position={[-16, 0.5, 0]}>
-      <boxGeometry args={[3, 0.3, 11]} />
-      <meshStandardMaterial color="#E5E8EE" />
-    </mesh>
-    {[-7, 7].map((z) => (
-      <mesh key={z} position={[1.5, -2, z]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[1, 1, 4.5, 16]} />
-        <meshStandardMaterial color="#9AA3B2" metalness={0.6} roughness={0.3} />
-      </mesh>
-    ))}
-  </group>
-);
-const TERMINAL: Bldg[] = [{ x: -170, z: -110, w: 60, d: 240, h: 24, tint: 1.1 }];
-const Heathrow: React.FC = () => {
+// ---------- end: time to spare, and the wagon ----------
+const End: React.FC = () => {
   const f = useCurrentFrame();
-  const CUTB = 230;
-  if (f >= CUTB) {
-    const s = path(f - CUTB, [
-      [0, shot(-20, 3, 8, -30, 0.8, 0, 50)],
-      [198, shot(-14, 10, 20, -26, 0, 0, 50)],
-    ]);
-    return (
-      <Fade len={S.heathrow[1] - S.heathrow[0]}>
-        <BerlinSet f={f - CUTB + 260} s={s} />
-        <Shade />
-        <div style={{ position: "absolute", top: 260, left: 60, right: 60, textAlign: "center", ...slam(f, CUTB + 10, 1.5) }}>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 84, color: "#FFFFFF", lineHeight: 1.1, textShadow: "0 6px 30px rgba(0,0,0,0.7)" }}>
-            a traffic jam
-            <br />= <span style={{ color: RED }}>lots of slow phones</span>
-          </div>
-        </div>
-      </Fade>
-    );
-  }
-  const take = interpolate(f, [60, 220], [0, 1], { ...CL, easing: Easing.in(Easing.quad) });
-  const plane = new V(-300 + take * 700, 4 + Math.max(0, take - 0.45) * 220, -220);
+  const fr = 1100 + f;
   const s = path(f, [
-    [0, shot(50, 14, 40, -10, 8, -200, 50)],
-    [230, shot(40, 18, 46, 20, 26, -220, 50)],
+    [0, shot(at(0.46).x, 30, at(0.46).z, at(0.62).x, 0, at(0.62).z, 46)],
+    [240, shot(at(0.5).x, 15, at(0.5).z, at(0.64).x, 0, at(0.64).z, 46)],
+    [428, shot(at(0.51).x, 13, at(0.51).z, at(0.645).x, 0, at(0.645).z, 46)],
   ]);
   return (
-    <Fade len={S.heathrow[1] - S.heathrow[0]}>
-      <World s={s} city={false} sunArea={300} extra={TERMINAL}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[3000, 3000]} />
-          <meshStandardMaterial color="#5E6E55" roughness={1} />
-        </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, -220]} receiveShadow>
-          <planeGeometry args={[2400, 60]} />
-          <meshStandardMaterial color="#2E3138" roughness={0.9} />
-        </mesh>
-        {Array.from({ length: 40 }, (_, i) => (
-          <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-1000 + i * 50, 0.05, -220]}>
-            <planeGeometry args={[24, 1.2]} />
-            <meshBasicMaterial color="#F2F2F2" />
-          </mesh>
-        ))}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -30]} receiveShadow>
-          <planeGeometry args={[400, 30]} />
-          <meshStandardMaterial color="#3A3D45" roughness={0.9} />
-        </mesh>
-        <CarFleet cars={[{ p: new V(20 - interpolate(f, [0, 90], [60, 0], CL), 0, -30), yaw: -Math.PI / 2, color: ACC, brake: f > 80 }, { p: new V(-10, 0, -34), yaw: -Math.PI / 2, color: "#D4D7DD" }]} len={4.4} />
-        <Plane at={plane} pitch={Math.max(0, take - 0.45) * 0.35} />
-      </World>
-      <Shade />
-      <Eta mins={19} colour={GREEN} note="✓ ARRIVED" label="HEATHROW · FLIGHT AT 10:00" />
+    <Fade len={S.end[1] - S.end[0]}>
+      <Stage s={s}>
+        <Traffic f={fr} crashF={600} hideAdam />
+      </Stage>
+      <Eta mins={19} colour={GREEN} note="✓ ARRIVED" label="HEATHROW · FLIGHT AT 10:00" o={interpolate(f, [0, 12, 200, 220], [0, 1, 1, 0], CL)} />
+      {f >= 230 ? (
+        <div style={{ position: "absolute", top: 330, left: 56, right: 56, ...slam(f, 230, 1.4) }}>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 72, color: "#FFFFFF", lineHeight: 1.08, textShadow: "0 6px 30px rgba(0,0,0,0.8)" }}>
+            TO GOOGLE, A JAM IS
+            <br />
+            JUST <span style={{ color: RED }}>SLOW PHONES.</span>
+          </div>
+        </div>
+      ) : null}
+      <Speed mph={6} note="" usual={62} />
     </Fade>
   );
 };
 
 const Outro: React.FC = () => (
   <Fade len={S.outro[1] - S.outro[0]}>
-    <CaseClosed accent={ACC} next={<>How Street View <span style={{ color: ACC }}>blurs your face</span></>} disclaimer="Not affiliated with or endorsed by Google." />
+    <CaseClosed accent={TEAL} next={<>How Street View <span style={{ color: TEAL }}>blurs your face</span></>} disclaimer="Not affiliated with or endorsed by Google." />
   </Fade>
 );
 
 const SCENES: [keyof typeof S, React.FC][] = [
-  ["home", Home],
+  ["hook", Hook],
   ["ask", Ask],
   ["phone", Phone],
   ["crowd", Crowdsource],
@@ -940,13 +946,13 @@ const SCENES: [keyof typeof S, React.FC][] = [
   ["predict", Predict],
   ["graph", Graph],
   ["crash", Crash],
-  ["heathrow", Heathrow],
+  ["end", End],
   ["outro", Outro],
 ];
 
 export const MapsEpisode3D: React.FC<{ handle?: string }> = ({ handle = BRAND.handle }) => (
   <PaletteContext.Provider value={p}>
-    <AbsoluteFill style={{ backgroundColor: "#0B1020" }}>
+    <AbsoluteFill style={{ backgroundColor: BG }}>
       {SCENES.map(([name, Scene]) => (
         <Sequence key={name} name={name} from={S[name][0]} durationInFrames={S[name][1] - S[name][0]} premountFor={20}>
           <Scene />
@@ -955,7 +961,8 @@ export const MapsEpisode3D: React.FC<{ handle?: string }> = ({ handle = BRAND.ha
       <Sequence name="follow" from={S.follow[0]} durationInFrames={S.follow[1] - S.follow[0]}>
         <FollowCard handle={handle} />
       </Sequence>
-      <Hud caseNo="003" topic="GOOGLE MAPS" accent={ACC} />
+      <Captions />
+      <Hud caseNo="003" topic="GOOGLE MAPS" accent={TEAL} />
       <Audio name="Music bed" src={staticFile("audio/music.wav")} volume={(fr) => interpolate(fr, [0, 6, MAPS_FRAMES - 45, MAPS_FRAMES], [0, 0.28, 0.28, 0], CL)} />
     </AbsoluteFill>
   </PaletteContext.Provider>
