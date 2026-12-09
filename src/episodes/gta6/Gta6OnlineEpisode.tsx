@@ -12,7 +12,7 @@ import { PaletteContext, PALETTES } from "../../palettes";
 import { DISPLAY, MONO } from "../../theme";
 import { shake, slam } from "../worldcup/fx";
 import { Buildings, canvasTexture, CarFleet, CarState, Crowd, MapGround, Palms, Person, Sky, SkyLook, StreetLights, Sun } from "../city3d/kit";
-import { GTA_CITY, GTA_MAP_COLOURS, mapTexture } from "../city3d/city";
+import { coastX, GTA_CITY, GTA_MAP_COLOURS, MapColours, mapTexture } from "../city3d/city";
 
 // CASE FILE #006 · Why can't GTA 6 players play together yet? Sharding and NAT, set in a realistic
 // sunset coastal city. Timed to a natural read of the script; re-timed to the voiceover once recorded.
@@ -25,6 +25,7 @@ const CYAN = "#5EE6FF";
 const ORANGE = "#FF8A3D";
 const RED = "#FF4D4D";
 const GREEN = "#34D399";
+const VIOLET = "#7B6BFF";
 const CL = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = Easing.bezier(0.45, 0, 0.2, 1);
 const V = THREE.Vector3;
@@ -44,9 +45,72 @@ const S = {
 } as const;
 export const GTA6_FRAMES = S.follow[1];
 
+// ---------- script (for captions, until the voiceover is recorded and aligned) ----------
+const SCRIPT: [keyof typeof S, string][] = [
+  ["hook", "GTA 6 sold 32.5 million copies before it even came out. And right now, none of those players can play together. Rockstar calls it a single-player experience, and there's still no date for online."],
+  ["why", "So why is online so hard to build?"],
+  ["one", "Start with one player. Every time you move, the game has to tell the other players where you are, so they see you in the right place. With two players, that's easy."],
+  ["many", "But now imagine 30 players, all telling each other where they are. That's 870 messages, just to update everyone once. And it happens again and again, because everyone's always moving. With a thousand players, it's nearly a million messages for one update. That's far too much to keep up with."],
+  ["shard", "So games don't put everyone in one world. They split players into small groups, and each group only talks to itself. That's called sharding."],
+  ["lobby", "GTA Online already works like this. Each lobby holds 30 players. Nothing that happens in another lobby reaches yours. That's why, if you want to play with your mate, you have to join their session."],
+  ["nat", "There's another problem. In GTA Online, your console connects to other players' consoles. But your console sits behind your router, and your router shares one internet address between everything in your house. So when another console tries to reach yours, your router has to work out which device it's meant for. That's called NAT."],
+  ["strict", "If your router's strict about who it lets in, a lot of consoles can't get through. That's why Rockstar's own help pages say if your NAT is Strict, you can only play with people whose NAT is Open."],
+  ["end", "So the hard part of GTA 6 Online isn't the map. Rockstar's already built that. It's getting millions of consoles to agree on what's happening, at the same time, without falling over."],
+  ["outro", "Next time, I'll show you what actually happens when you tap your card."],
+];
+const KEY = new Set(
+  "32.5 million together single-player online hard one player move two easy 30 870 once moving thousand million sharding groups itself lobby mate session problem console router address device nat strict open map millions agree card".split(" "),
+);
+type Chunk = { from: number; to: number; words: string[] };
+const CHUNKS: Chunk[] = (() => {
+  const out: Chunk[] = [];
+  SCRIPT.forEach(([scene, text]) => {
+    const [a, b] = S[scene];
+    const groups: string[][] = [];
+    let cur: string[] = [];
+    text.split(" ").forEach((w) => {
+      cur.push(w);
+      if (cur.length >= 3 || /[.,?:!]$/.test(w)) {
+        groups.push(cur);
+        cur = [];
+      }
+    });
+    if (cur.length) groups.push(cur);
+    const total = groups.reduce((n, g) => n + g.join(" ").length + 4, 0);
+    let t = a + 8;
+    const span = b - a - 14;
+    groups.forEach((g) => {
+      const d = ((g.join(" ").length + 4) / total) * span;
+      out.push({ from: Math.round(t), to: Math.round(t + d), words: g });
+      t += d;
+    });
+  });
+  return out;
+})();
+const Captions: React.FC = () => {
+  const f = useCurrentFrame();
+  const c = CHUNKS.find((k) => f >= k.from && f < k.to);
+  if (!c) return null;
+  const pop = interpolate(f - c.from, [0, 4], [0.9, 1], CL);
+  return (
+    <div style={{ position: "absolute", top: 1300, left: 60, right: 60, textAlign: "center", scale: String(pop) }}>
+      <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 64, lineHeight: 1.15, color: "#FFFFFF", textShadow: "0 4px 18px rgba(0,0,0,0.95), 0 0 3px #000" }}>
+        {c.words.map((w, i) => (
+          <span key={i} style={{ color: KEY.has(w.toLowerCase().replace(/[.,?:!']/g, "").replace(/s$/, "")) || KEY.has(w.toLowerCase().replace(/[.,?:!]/g, "")) ? CYAN : "#FFFFFF" }}>
+            {w}
+            {i < c.words.length - 1 ? " " : ""}
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+};
+
 // ---------- look ----------
 const SKY: SkyLook = { top: "#22356E", mid: "#F09A68", bottom: "#2A2533", sun: [1, 0.07, -0.25], sunColor: "#FFB585" };
 const NIGHT: SkyLook = { top: "#0B1330", mid: "#4A3A6A", bottom: "#141522", sun: [1, 0.02, -0.25], sunColor: "#FF8A5A" };
+// the reference look for aerial shots: a dusk city on dark violet ground, streets glowing
+const DUSK_MAP: MapColours = { land: "#17162A", block: "#25233A", road: "#17162A", line: "rgba(150,140,255,0.25)", water: "#0D2A44", waterDeep: "#0A233B", sand: "#6E6258", park: "#1B3F2E" };
 const LOOK = { wall: "#5A5F6E", glass: "#222B3B", lit: ["#F7C98A", "#FBD9A8", "#A9CCF5"], litShare: 0.22 };
 const SHIRTS = ["#3B82F6", "#E5E7EB", "#EF4444", "#10B981", "#1F2937", "#F59E0B", "#8B5CF6", "#0EA5E9"];
 const LEGS = ["#1F2A44", "#3B3B3B", "#6B5B45", "#2D3748"];
@@ -96,7 +160,58 @@ const Rig: React.FC<{ s: Shot; exposure?: number }> = ({ s, exposure = 1.25 }) =
 };
 
 // the city, ready to drop into any scene (optionally copied elsewhere, for the "many copies" shots)
-const CityStage: React.FC<{ s: Shot; children?: React.ReactNode; sky?: SkyLook; fog?: [number, number]; sunArea?: number; copies?: THREE.Vector3[]; exposure?: number }> = ({
+// glowing street lines, the signature of the reference: one thin ribbon per land street
+const STREET_GLOW: { x: number; z: number; len: number; alongX: boolean }[] = (() => {
+  const out: { x: number; z: number; len: number; alongX: boolean }[] = [];
+  for (let i = -10; i <= 10; i++) {
+    const c = i * 110;
+    // north-south streets: keep the part on land
+    let z0: number | null = null;
+    for (let z = -1100; z <= 1100; z += 10) {
+      const land = c < coastX(z) - 50;
+      if (land && z0 === null) z0 = z;
+      if ((!land || z === 1100) && z0 !== null) {
+        if (z - z0 > 60) out.push({ x: c, z: (z0 + z) / 2, len: z - z0, alongX: false });
+        z0 = null;
+      }
+    }
+    // east-west streets run from the west edge to the beach road
+    const end = coastX(c) - 50;
+    out.push({ x: (-1100 + end) / 2, z: c, len: end + 1100, alongX: true });
+  }
+  return out;
+})();
+const StreetGlow: React.FC<{ o: number; color?: string; width?: number }> = ({ o, color = VIOLET, width = 3 }) => {
+  const ref = React.useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const m = new THREE.Matrix4();
+    STREET_GLOW.forEach((g, i) => ref.current!.setMatrixAt(i, m.compose(new V(g.x, 0.35, g.z), new THREE.Quaternion(), new V(g.alongX ? g.len : width, 0.2, g.alongX ? width : g.len))));
+    ref.current!.instanceMatrix.needsUpdate = true;
+  });
+  return o > 0.01 ? (
+    <instancedMesh ref={ref} args={[undefined, undefined, STREET_GLOW.length]} frustumCulled={false}>
+      <boxGeometry args={[1, 1, 1]} />
+      <meshBasicMaterial color={color} transparent opacity={o} toneMapped={false} depthWrite={false} />
+    </instancedMesh>
+  ) : null;
+};
+const Border: React.FC<{ at: THREE.Vector3; size: number; color: string; o?: number; w?: number }> = ({ at, size, color, o = 1, w = 14 }) => (
+  <group position={[at.x, 1, at.z]}>
+    {[
+      [0, -size / 2, size + w, w],
+      [0, size / 2, size + w, w],
+      [-size / 2, 0, w, size],
+      [size / 2, 0, w, size],
+    ].map(([x, z, a, b], i) => (
+      <mesh key={i} position={[x, 0, z]}>
+        <boxGeometry args={[a, 1, b]} />
+        <meshBasicMaterial color={color} transparent opacity={o} toneMapped={false} depthWrite={false} />
+      </mesh>
+    ))}
+  </group>
+);
+
+const CityStage: React.FC<{ s: Shot; children?: React.ReactNode; sky?: SkyLook; fog?: [number, number]; sunArea?: number; copies?: THREE.Vector3[]; exposure?: number; dusk?: boolean; glow?: number; borders?: number }> = ({
   s,
   children,
   sky = SKY,
@@ -104,13 +219,16 @@ const CityStage: React.FC<{ s: Shot; children?: React.ReactNode; sky?: SkyLook; 
   sunArea = 1100,
   copies = [new V(0, 0, 0)],
   exposure,
+  dusk = false,
+  glow = 0,
+  borders = 0,
 }) => {
-  const tex = mapTexture(GTA_CITY, GTA_MAP_COLOURS);
+  const tex = mapTexture(GTA_CITY, dusk ? DUSK_MAP : GTA_MAP_COLOURS);
   return (
     <ThreeCanvas width={W} height={H} shadows>
       <Rig s={s} exposure={exposure} />
       <Sky look={sky} />
-      <fog attach="fog" args={["#B98272", fog[0], fog[1]]} />
+      <fog attach="fog" args={[dusk ? "#2A2448" : "#B98272", fog[0], fog[1]]} />
       <ambientLight intensity={0.35} />
       <hemisphereLight args={["#F6C3A0", "#2A2C38", 0.9]} />
       <Sun dir={[1, 0.28, -0.3]} color="#FFC69A" intensity={2.6} area={sunArea} center={[s.target.x, 0, s.target.z]} />
@@ -120,8 +238,10 @@ const CityStage: React.FC<{ s: Shot; children?: React.ReactNode; sky?: SkyLook; 
           <Buildings items={GTA_CITY.buildings} tile={26} look={LOOK} seed="vc" glow={0.85} />
           {i === 0 ? <Palms items={GTA_CITY.palms} /> : null}
           {i === 0 ? <StreetLights items={GTA_CITY.lamps} h={9} /> : null}
+          {glow > 0 ? <StreetGlow o={glow} width={copies.length > 1 ? 14 : 3} /> : null}
         </group>
       ))}
+      {borders > 0 ? copies.map((o, i) => <Border key={`b${i}`} at={o} size={2300} color={VIOLET} o={borders} w={copies.length > 1 ? 40 : 14} />) : null}
       {children}
     </ThreeCanvas>
   );
@@ -184,26 +304,78 @@ const Beam: React.FC<{ at: THREE.Vector3; h: number; r: number; color: string; o
   </mesh>
 );
 
-// ---------- 2D overlays ----------
-const Tag: React.FC<{ s: Pt; children: React.ReactNode; color?: string; o?: number; size?: number; solid?: boolean }> = ({ s, children, color = ACC, o = 1, size = 30, solid }) =>
+// ---------- 2D overlays, in the reference style: small mono chips, a live stat panel, bold titles ----------
+const Tag: React.FC<{ s: Pt; children: React.ReactNode; color?: string; o?: number; size?: number; solid?: boolean }> = ({ s, children, color = CYAN, o = 1, size = 26, solid }) =>
   s.ok && o > 0.01 ? (
-    <div style={{ position: "absolute", left: s.x, top: s.y, translate: "-50% -100%", opacity: o, fontFamily: MONO, fontWeight: 700, fontSize: size, letterSpacing: 2, color: "#FFFFFF", padding: "6px 14px", borderRadius: 10, background: solid ? color : "rgba(8,12,24,0.85)", border: `3px solid ${color}`, whiteSpace: "nowrap", boxShadow: "0 6px 24px rgba(0,0,0,0.5)" }}>
+    <div style={{ position: "absolute", left: s.x, top: s.y, translate: "-50% -100%", opacity: o, display: "flex", alignItems: "center", gap: 10, fontFamily: MONO, fontWeight: 700, fontSize: size, letterSpacing: 3, color: solid ? "#0A0E1C" : "#FFFFFF", padding: "7px 14px", borderRadius: 6, background: solid ? color : "rgba(10,12,26,0.82)", border: `1.5px solid ${solid ? color : "rgba(170,180,255,0.35)"}`, whiteSpace: "nowrap", boxShadow: "0 6px 24px rgba(0,0,0,0.5)" }}>
+      <span style={{ width: size * 0.32, height: size * 0.32, borderRadius: 99, background: solid ? "#0A0E1C" : color, boxShadow: solid ? "none" : `0 0 10px ${color}` }} />
       {children}
     </div>
   ) : null;
-const Title: React.FC<{ at: number; children: React.ReactNode; top?: number; size?: number; color?: string; sub?: React.ReactNode }> = ({ at, children, top = 300, size = 120, color = "#FFFFFF", sub }) => {
+const Chip: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color = CYAN }) => (
+  <span style={{ display: "inline-flex", alignItems: "center", gap: 12, fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: "#FFFFFF", padding: "8px 18px", borderRadius: 6, background: "rgba(10,12,26,0.82)", border: "1.5px solid rgba(170,180,255,0.35)" }}>
+    <span style={{ width: 10, height: 10, borderRadius: 99, background: color, boxShadow: `0 0 10px ${color}` }} />
+    {children}
+  </span>
+);
+const Title: React.FC<{ at: number; until?: number; children: React.ReactNode; top?: number; size?: number; color?: string; sub?: React.ReactNode; line?: string }> = ({ at, until = 1e9, children, top = 300, size = 120, color = "#FFFFFF", sub, line = CYAN }) => {
   const f = useCurrentFrame();
-  return f >= at ? (
-    <div style={{ position: "absolute", top, left: 40, right: 40, textAlign: "center", ...slam(f, at) }}>
-      <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: size, lineHeight: 1, color, textShadow: "0 6px 40px rgba(0,0,0,0.7)" }}>{children}</div>
-      {sub ? <div style={{ fontFamily: MONO, fontSize: 32, letterSpacing: 3, color: "#E6ECF8", marginTop: 18, textShadow: "0 2px 12px rgba(0,0,0,0.8)" }}>{sub}</div> : null}
+  const grow = interpolate(f, [at + 4, at + 16], [0, 1], { ...CL, easing: ease });
+  const out = interpolate(f, [until, until + 10], [1, 0], CL);
+  return f >= at && out > 0 ? (
+    <div style={{ position: "absolute", top, left: 40, right: 40, textAlign: "center", ...slam(f, at), opacity: out }}>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: size, lineHeight: 0.98, letterSpacing: -1, textTransform: "uppercase", color, textShadow: "0 6px 40px rgba(0,0,0,0.75)" }}>{children}</div>
+      <div style={{ margin: "22px auto 0", height: 4, width: 300 * grow, background: line, boxShadow: `0 0 16px ${line}` }} />
+      {sub ? <div style={{ marginTop: 22, opacity: interpolate(f, [at + 10, at + 18], [0, 1], CL) }}><Chip color={line}>{sub}</Chip></div> : null}
     </div>
   ) : null;
 };
-const Pill: React.FC<{ at: number; children: React.ReactNode; color: string; size?: number }> = ({ at, children, color, size = 34 }) => {
+// a live stat panel pinned top-left, like the reference's RAM meter
+const Meter: React.FC<{ label: string; value: string; unit: string; frac: number; color?: string; legend?: [string, string][]; o?: number; warn?: boolean }> = ({ label, value, unit, frac, color = CYAN, legend, o = 1, warn }) => {
+  const f = useCurrentFrame();
+  const n = 32;
+  const lit = Math.round(Math.min(1, frac) * n);
+  return o > 0.01 ? (
+    <div style={{ position: "absolute", left: 56, top: 190, width: 470, opacity: o, padding: "16px 20px 18px", borderRadius: 10, background: "rgba(10,12,26,0.78)", border: `1.5px solid ${warn ? RED : "rgba(170,180,255,0.3)"}`, boxShadow: warn ? `0 0 30px rgba(255,77,77,${0.3 + 0.2 * Math.sin(f / 3)})` : "0 10px 30px rgba(0,0,0,0.4)" }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 14, fontFamily: MONO }}>
+        <span style={{ fontSize: 22, letterSpacing: 4, color: "#9AA6C8" }}>{label}</span>
+        <span style={{ fontSize: 44, fontWeight: 700, color: warn ? RED : "#FFFFFF" }}>{value}</span>
+        <span style={{ marginLeft: "auto", fontSize: 20, letterSpacing: 2, color: "#6F7BA0" }}>{unit}</span>
+      </div>
+      <div style={{ display: "flex", gap: 3, marginTop: 10 }}>
+        {Array.from({ length: n }, (_, i) => (
+          <div key={i} style={{ flex: 1, height: 16, borderRadius: 2, background: i < lit ? (warn || i > n * 0.8 ? RED : i > n * 0.6 ? ORANGE : color) : "rgba(120,130,180,0.18)" }} />
+        ))}
+      </div>
+      {legend ? (
+        <div style={{ display: "flex", gap: 18, marginTop: 12, fontFamily: MONO, fontSize: 17, letterSpacing: 2, color: "#9AA6C8" }}>
+          {legend.map(([c, t]) => (
+            <span key={t} style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+              <span style={{ width: 9, height: 9, borderRadius: 2, background: c }} />
+              {t}
+            </span>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  ) : null;
+};
+// real gameplay, when the clip is in public/footage (one clip, different moments of it in different slots)
+const FOOTAGE = "footage/gta6-intro.mp4";
+const Footage: React.FC<{ from: number; o?: number }> = ({ from, o = 1 }) => {
+  const has = useMemo(() => getStaticFiles().some((x) => x.name === FOOTAGE), []);
+  return has && o > 0.01 ? (
+    <AbsoluteFill style={{ opacity: o }}>
+      <OffthreadVideo src={staticFile(FOOTAGE)} startFrom={from} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+    </AbsoluteFill>
+  ) : null;
+};
+const Pill: React.FC<{ at: number; children: React.ReactNode; color: string; size?: number }> = ({ at, children, color }) => {
   const f = useCurrentFrame();
   return f >= at ? (
-    <div style={{ ...slam(f, at, 1.8), fontFamily: MONO, fontWeight: 700, fontSize: size, letterSpacing: 3, color: "#FFFFFF", padding: "10px 20px", borderRadius: 12, border: `3px solid ${color}`, background: "rgba(8,12,24,0.85)" }}>{children}</div>
+    <div style={{ ...slam(f, at, 1.8) }}>
+      <Chip color={color}>{children}</Chip>
+    </div>
   ) : null;
 };
 const Shade: React.FC = () => <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(6,9,18,0.72) 0%, rgba(6,9,18,0.0) 34%, rgba(6,9,18,0) 70%, rgba(6,9,18,0.55) 100%)" }} />;
@@ -237,11 +409,9 @@ const traffic = (f: number, n = 10): CarState[] =>
 const DOWNTOWN = new V(120, 60, -260);
 const COPY_GAP = 2600;
 const COPIES9 = [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => new V(a * COPY_GAP, 0, b * COPY_GAP)));
-const FOOTAGE = "footage/gta6-intro.mp4";
 
 const Hook: React.FC = () => {
   const f = useCurrentFrame();
-  const hasFootage = useMemo(() => getStaticFiles().some((x) => x.name === FOOTAGE), []);
   const s = path(f, [
     [0, shot(1350, 35, 120, 120, 70, -260, 52)],
     [150, shot(820, 110, -40, 120, 60, -260, 52)],
@@ -250,9 +420,10 @@ const Hook: React.FC = () => {
   ]);
   const count = interpolate(f, [8, 60], [0, 32.5], { ...CL, easing: Easing.out(Easing.cubic) });
   const copiesIn = interpolate(f, [170, 260], [0, 1], CL);
+  const zero = f >= 140;
   return (
     <Fade len={S.hook[1] - S.hook[0]} first>
-      <CityStage s={s} copies={copiesIn > 0 ? COPIES9 : [new V(0, 0, 0)]} fog={f > 150 ? [8000, 40000] : [500, 3200]} sunArea={f > 200 ? 4200 : 1300}>
+      <CityStage s={s} copies={copiesIn > 0 ? COPIES9 : [new V(0, 0, 0)]} fog={f > 150 ? [8000, 40000] : [500, 3200]} sunArea={f > 200 ? 4200 : 1300} dusk={f > 170} glow={copiesIn * 0.7} borders={copiesIn}>
         {f > 170
           ? COPIES9.map((o, i) => (
               <React.Fragment key={i}>
@@ -262,25 +433,28 @@ const Hook: React.FC = () => {
             ))
           : null}
       </CityStage>
-      {hasFootage && f < 178 ? (
-        <AbsoluteFill style={{ opacity: interpolate(f, [140, 178], [1, 0], CL) }}>
-          <OffthreadVideo src={staticFile(FOOTAGE)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-        </AbsoluteFill>
-      ) : null}
+      <Footage from={0} o={interpolate(f, [150, 178], [1, 0], CL)} />
       <Shade />
-      <div style={{ position: "absolute", top: 230, left: 0, right: 0, textAlign: "center", ...slam(f, 4, 1.6) }}>
-        <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 150, color: "#FFFFFF", lineHeight: 1, textShadow: "0 8px 50px rgba(0,0,0,0.8)" }}>{count.toFixed(1)} million</div>
-        <div style={{ fontFamily: MONO, fontSize: 34, letterSpacing: 4, color: "#F2F5FB", marginTop: 16, textShadow: "0 2px 12px rgba(0,0,0,0.9)" }}>COPIES SOLD BEFORE LAUNCH</div>
+      <div style={{ position: "absolute", top: 250, left: 0, right: 0, textAlign: "center", ...slam(f, 4, 1.6) }}>
+        <Chip>GTA 6 · ONLINE</Chip>
       </div>
-      <div style={{ position: "absolute", top: 560, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 20 }}>
+      {!zero ? (
+        <div style={{ position: "absolute", top: 360, left: 0, right: 0, textAlign: "center", ...slam(f, 6, 1.6) }}>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 150, color: "#FFFFFF", lineHeight: 1, textShadow: "0 8px 50px rgba(0,0,0,0.8)" }}>{count.toFixed(1)}M</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 64, color: "#FFFFFF", marginTop: 10, textTransform: "uppercase", textShadow: "0 4px 30px rgba(0,0,0,0.9)" }}>copies sold</div>
+          <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: "#E6ECF8", marginTop: 8, textShadow: "0 2px 12px rgba(0,0,0,0.9)" }}>BEFORE LAUNCH</div>
+        </div>
+      ) : (
+        <div style={{ position: "absolute", top: 350, left: 0, right: 0, textAlign: "center", textTransform: "uppercase", textShadow: "0 6px 40px rgba(0,0,0,0.85)" }}>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 64, color: "#FFFFFF", ...slam(f, 140, 1.4) }}>32.5 million copies.</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 230, lineHeight: 1, color: CYAN, ...slam(f, 146, 2.2) }}>zero</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 64, color: "#FFFFFF", ...slam(f, 152, 1.4) }}>playing together.</div>
+        </div>
+      )}
+      <div style={{ position: "absolute", top: 860, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 20 }}>
         <Pill at={255} color={CYAN}>SINGLE-PLAYER</Pill>
         <Pill at={335} color={RED}>ONLINE: NO DATE YET</Pill>
       </div>
-      {f >= 200 ? (
-        <div style={{ position: "absolute", bottom: 320, width: "100%", textAlign: "center", fontFamily: MONO, fontSize: 32, letterSpacing: 3, color: "#FFFFFF", textShadow: "0 2px 12px rgba(0,0,0,0.9)", opacity: interpolate(f, [200, 230], [0, 1], CL) }}>
-          EVERY PLAYER · THEIR OWN COPY OF THE CITY
-        </div>
-      ) : null}
     </Fade>
   );
 };
@@ -295,8 +469,13 @@ const Why: React.FC = () => {
   return (
     <Fade len={S.why[1] - S.why[0]}>
       <CityStage s={s} sunArea={f > 50 ? 200 : 1100} />
+      <Footage from={180} o={interpolate(f, [70, 92], [1, 0], CL)} />
       <Shade />
-      {f >= 12 ? <div style={{ position: "absolute", top: 620, width: "100%", textAlign: "center", fontFamily: DISPLAY, fontWeight: 700, fontSize: 320, color: "#FFFFFF", textShadow: "0 10px 60px rgba(0,0,0,0.8)", ...slam(f, 12, 2.4) }}>?</div> : null}
+      <Title at={10} top={330} size={110} sub="THE HARD PART">
+        why is online
+        <br />
+        <span style={{ color: CYAN }}>so hard?</span>
+      </Title>
     </Fade>
   );
 };
@@ -327,15 +506,16 @@ const One: React.FC = () => {
         {f >= 330 ? <Packet from={mate.p} to={you.p} t={ba} color={ORANGE} /> : null}
       </CityStage>
       <Shade />
-      <Tag s={toScreen(cam, you.p.clone().add(new V(0, 2.3, 0)))} color={CYAN} o={interpolate(f, [8, 20], [0, 1], CL)} size={28}>
-        YOU · {Math.round(you.p.x * 10)}, {Math.round(you.p.z * 10)}
+      <Meter label="PLAYERS" value={bIn > 0.5 ? "2" : "1"} unit="1 LOBBY" frac={bIn > 0.5 ? 2 / 32 : 1 / 32} legend={[[CYAN, "YOU"], [ORANGE, "PLAYER 2"]]} o={interpolate(f, [4, 16], [0, 1], CL)} />
+      <Tag s={toScreen(cam, you.p.clone().add(new V(0, 2.3, 0)))} color={CYAN} o={interpolate(f, [8, 20], [0, 1], CL)}>
+        YOU · X {Math.round(you.p.x * 10)} · Y {Math.round(you.p.z * 10)}
       </Tag>
-      <Tag s={toScreen(cam, mate.p.clone().add(new V(0, 2.3, 0)))} color={ORANGE} o={bIn} size={28}>
+      <Tag s={toScreen(cam, mate.p.clone().add(new V(0, 2.3, 0)))} color={ORANGE} o={bIn}>
         PLAYER 2
       </Tag>
       {f >= 330 ? (
         <div style={{ position: "absolute", bottom: 330, width: "100%", textAlign: "center", ...slam(f, 330, 1.6) }}>
-          <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 46, color: "#FFFFFF", padding: "12px 26px", borderRadius: 16, background: "rgba(8,12,24,0.88)", border: `3px solid ${GREEN}` }}>2 players · 2 messages</span>
+          <Chip color={GREEN}>2 PLAYERS · 2 MESSAGES</Chip>
         </div>
       ) : null}
     </Fade>
@@ -377,7 +557,7 @@ const Many: React.FC = () => {
   const redFlash = f > 540 ? 0.16 + 0.1 * Math.sin(f * 0.9) : 0;
   return (
     <Fade len={S.many[1] - S.many[0]} shakes={[CUT, 540, 575, 610]}>
-      <CityStage s={s} sunArea={small ? 70 : 1400} sky={small ? SKY : NIGHT}>
+      <CityStage s={s} sunArea={small ? 70 : 1400} sky={small ? SKY : NIGHT} dusk={!small} glow={small ? 0 : 0.55}>
         {small ? (
           <>
             <Crowd people={people} />
@@ -397,11 +577,16 @@ const Many: React.FC = () => {
         )}
       </CityStage>
       <Shade />
-      <div style={{ position: "absolute", top: 260, width: "100%", textAlign: "center", ...slam(f, small ? 40 : CUT + 6, 1.6) }}>
-        <div style={{ fontFamily: MONO, fontSize: 34, letterSpacing: 4, color: "#F2F5FB" }}>{small ? "30 PLAYERS" : "1,000 PLAYERS"}</div>
-        <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 140, color: small ? "#FFFFFF" : RED, lineHeight: 1.05, textShadow: "0 8px 40px rgba(0,0,0,0.8)" }}>{fmt(small ? msgs : bigMsgs)}</div>
-        <div style={{ fontFamily: MONO, fontSize: 34, letterSpacing: 4, color: "#F2F5FB" }}>MESSAGES · ONE UPDATE</div>
-      </div>
+      <Meter label="MESSAGES" value={fmt(small ? msgs : bigMsgs)} unit={small ? "30 PLAYERS · 1 UPDATE" : "1,000 PLAYERS · 1 UPDATE"} frac={small ? (msgs / 870) * 0.45 : 0.45 + (bigMsgs / 999000) * 0.75} warn={!small && f > CUT + 150} legend={[[CYAN, "PLAYER"], ["#BFE6FF", "MESSAGE"]]} />
+      {small ? (
+        <Title at={20} until={150} top={470} size={96} sub="EVERY PLAYER TELLS EVERY OTHER PLAYER">
+          30 players
+        </Title>
+      ) : (
+        <Title at={CUT + 6} top={470} size={96} color={RED} line={RED} sub={`${fmt(bigMsgs)} MESSAGES`}>
+          1,000 players
+        </Title>
+      )}
       {redFlash > 0 ? <AbsoluteFill style={{ background: `radial-gradient(circle, transparent 35%, ${RED})`, opacity: redFlash }} /> : null}
       {f === CUT || f === CUT + 1 ? <AbsoluteFill style={{ backgroundColor: "#FFFFFF", opacity: 0.35 }} /> : null}
     </Fade>
@@ -428,7 +613,7 @@ const Shard: React.FC = () => {
   const start = BIG.map((v) => v.clone().add(new V(0, 40, 0)));
   return (
     <Fade len={S.shard[1] - S.shard[0]}>
-      <CityStage s={s} sky={NIGHT} copies={copiesIn > 0 ? COPIES9 : [new V(0, 0, 0)]} fog={[8000, 40000]} sunArea={4200}>
+      <CityStage s={s} sky={NIGHT} copies={copiesIn > 0 ? COPIES9 : [new V(0, 0, 0)]} fog={[8000, 40000]} sunArea={4200} dusk glow={0.6} borders={copiesIn}>
         <Blips pts={start.slice(270)} r={7} color={CYAN} opacity={1 - t} />
         {LOBBIES.map((pts, c) => (
           <React.Fragment key={c}>
@@ -439,8 +624,9 @@ const Shard: React.FC = () => {
         <Lines segs={BIG_SEGS} color={RED} opacity={interpolate(f, [0, 40], [0.5, 0], CL)} />
       </CityStage>
       <Shade />
-      <Title at={222} top={280} size={130} color={CYAN} sub="EVERY LOBBY GETS ITS OWN COPY · 30 PLAYERS EACH">
-        SHARDING
+      <Meter label="LOBBIES" value={t > 0.5 ? "9" : "1"} unit={t > 0.5 ? "30 PLAYERS EACH" : "1,000 PLAYERS"} frac={t > 0.5 ? 30 / 32 : 1} warn={t < 0.5} legend={[[CYAN, "PLAYER"], [VIOLET, "LOBBY EDGE"]]} />
+      <Title at={222} top={470} size={130} sub="SMALL GROUPS · EACH TALKS ONLY TO ITSELF">
+        sharding
       </Title>
     </Fade>
   );
@@ -468,7 +654,9 @@ const Lobby: React.FC = () => {
   const edge = ca.clone().lerp(cb, 0.5).add(new V(0, 60, 0));
   return (
     <Fade len={S.lobby[1] - S.lobby[0]}>
-      <CityStage s={s} sky={NIGHT} copies={COPIES9} fog={[8000, 40000]} sunArea={4200}>
+      <CityStage s={s} sky={NIGHT} copies={COPIES9} fog={[8000, 40000]} sunArea={4200} dusk glow={0.6} borders={1}>
+        <Border at={ca} size={2300} color={CYAN} o={interpolate(f, [80, 100], [0, 1], CL) * (1 - jump)} w={60} />
+        <Border at={cb} size={2300} color={ORANGE} o={interpolate(f, [245, 260], [0, 1], CL)} w={60} />
         {LOBBIES.map((pts, c) => (
           <React.Fragment key={c}>
             <Blips pts={pts} r={45} color={CYAN} />
@@ -481,9 +669,18 @@ const Lobby: React.FC = () => {
         {f >= 210 && f < 240 ? <Glow at={edge} r={90 + (f - 210) * 14} color={RED} opacity={0.85 - (f - 210) * 0.028} /> : null}
       </CityStage>
       <Shade />
-      <Tag s={toScreen(cam, ca.clone().add(new V(0, 300, 0)))} color={CYAN} o={interpolate(f, [80, 95], [0, 1], CL)} size={34}>
-        LOBBY · 30 PLAYERS
+      <Meter label="YOUR LOBBY" value={jump > 0.5 ? "30/30" : "30/30"} unit={jump > 0.5 ? "YOUR MATE'S SESSION" : "PLAYERS"} frac={30 / 32} legend={[[CYAN, "YOURS"], [ORANGE, "YOUR MATE'S"], [VIOLET, "OTHERS"]]} o={interpolate(f, [60, 75], [0, 1], CL)} />
+      <Tag s={toScreen(cam, ca.clone().add(new V(-900, 300, -1150)))} color={CYAN} o={interpolate(f, [80, 95], [0, 1], CL)}>
+        LOBBY A · 30 PLAYERS
       </Tag>
+      <Tag s={toScreen(cam, cb.clone().add(new V(-900, 300, -1150)))} color={ORANGE} o={interpolate(f, [95, 110], [0, 1], CL)}>
+        LOBBY B · 30 PLAYERS
+      </Tag>
+      {f >= 205 && f < 260 ? (
+        <Tag s={toScreen(cam, edge.clone().add(new V(0, 300, 0)))} color={RED} solid>
+          BLOCKED · DIFFERENT LOBBY
+        </Tag>
+      ) : null}
       <Tag s={toScreen(cam, youNow.clone().add(new V(0, 260, 0)))} color={CYAN} o={interpolate(f, [235, 250], [0, 1], CL)} solid>
         YOU
       </Tag>
@@ -492,7 +689,7 @@ const Lobby: React.FC = () => {
       </Tag>
       {f >= 290 ? (
         <div style={{ position: "absolute", bottom: 320, width: "100%", textAlign: "center", ...slam(f, 290, 1.6) }}>
-          <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 44, letterSpacing: 3, color: "#FFFFFF", padding: "12px 26px", borderRadius: 16, background: "rgba(8,12,24,0.88)", border: `3px solid ${CYAN}` }}>JOIN SESSION</span>
+          <Chip>JOIN SESSION</Chip>
         </div>
       ) : null}
     </Fade>
@@ -651,6 +848,43 @@ const arcSegs = (a: THREE.Vector3, b: THREE.Vector3, h = 3, n = 40) => {
   return out;
 };
 
+// the router's lookup table, drawn like the reference's memory panel (addresses and ports are examples)
+const NAT_ROWS = [
+  { port: 50101, dev: 1 },
+  { port: 50102, dev: 3 },
+  { port: 50103, dev: 2 },
+  { port: 50104, dev: 0 },
+];
+const NatTable: React.FC<{ o: number; inPort: number; hit: number; found: number; miss?: boolean }> = ({ o, inPort, hit, found, miss }) =>
+  o > 0.01 ? (
+    <div style={{ position: "absolute", left: 70, right: 70, top: 230, opacity: o, padding: "18px 22px", borderRadius: 10, background: "rgba(10,12,26,0.86)", border: `1.5px solid ${miss ? RED : "rgba(170,180,255,0.35)"}`, fontFamily: MONO, color: "#FFFFFF" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, letterSpacing: 4, color: "#9AA6C8" }}>
+        <span>● NAT TABLE · ROUTER</span>
+        <span>PUBLIC {PUBLIC_IP}</span>
+      </div>
+      <div style={{ marginTop: 12, padding: "10px 14px", borderRadius: 6, background: "rgba(255,138,61,0.14)", border: `1.5px solid ${ORANGE}`, fontSize: 28, fontWeight: 700 }}>
+        IN → {PUBLIC_IP} : {inPort}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 12 }}>
+        {NAT_ROWS.map((r, i) => {
+          const d = DEVICES[r.dev];
+          const isHit = hit === i;
+          const ok = found === i;
+          return (
+            <div key={r.port} style={{ display: "flex", justifyContent: "space-between", padding: "8px 14px", borderRadius: 6, fontSize: 26, background: ok ? "rgba(52,211,153,0.2)" : isHit ? "rgba(255,255,255,0.1)" : "transparent", border: `1.5px solid ${ok ? GREEN : isHit ? "rgba(255,255,255,0.5)" : "rgba(120,130,180,0.2)"}` }}>
+              <span style={{ color: "#C7D0E8" }}>PORT {r.port}</span>
+              <span>
+                {d.name} · {d.ip} {ok ? <span style={{ color: GREEN }}>✓</span> : null}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {miss ? <div style={{ marginTop: 12, fontSize: 28, fontWeight: 700, color: RED }}>NO MATCH → DROPPED</div> : null}
+      <div style={{ marginTop: 10, fontSize: 16, letterSpacing: 3, color: "#6F7BA0" }}>EXAMPLE ADDRESSES</div>
+    </div>
+  ) : null;
+
 const Nat: React.FC = () => {
   const f = useCurrentFrame();
   const s = path(f, [
@@ -693,15 +927,16 @@ const Nat: React.FC = () => {
       </Tag>
       {share ? (
         <div style={{ position: "absolute", bottom: 330, width: "100%", textAlign: "center", ...slam(f, 225, 1.6) }}>
-          <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 38, letterSpacing: 2, color: "#FFFFFF", padding: "12px 24px", borderRadius: 16, background: "rgba(8,12,24,0.9)", border: `3px solid ${ACC}` }}>ONE ADDRESS · WHOLE HOUSE</span>
+          <Chip color={ACC}>ONE ADDRESS · WHOLE HOUSE</Chip>
         </div>
       ) : null}
       {f >= 455 && f < 560 ? (
-        <Tag s={toScreen(cam, ROUTER.clone().add(new V(0, 0.75, 0)))} color={ORANGE} size={30} solid>
+        <Tag s={toScreen(cam, ROUTER.clone().add(new V(0, 0.75, 0)))} color={ORANGE} size={28} solid>
           WHICH DEVICE?
         </Tag>
       ) : null}
-      <Title at={578} top={280} size={170} color="#FFFFFF" sub="NETWORK ADDRESS TRANSLATION">
+      <NatTable o={interpolate(f, [380, 395, 568, 578], [0, 1, 1, 0], CL)} inPort={50104} hit={scanStep} found={f >= 535 ? 3 : -1} />
+      <Title at={578} top={300} size={170} sub="NETWORK ADDRESS TRANSLATION">
         NAT
       </Title>
     </Fade>
@@ -734,11 +969,11 @@ const Strict: React.FC = () => {
         })}
       </RoomStage>
       <Shade />
-      <Title at={6} top={280} size={120} color={RED}>
-        STRICT
+      <Title at={6} until={150} top={300} size={140} color={RED} line={RED} sub="UNKNOWN CONNECTIONS DROPPED">
+        strict nat
       </Title>
       {f >= 165 ? (
-        <div style={{ position: "absolute", top: 1120, left: 90, right: 90, display: "flex", flexDirection: "column", gap: 26 }}>
+        <div style={{ position: "absolute", top: 300, left: 90, right: 90, display: "flex", flexDirection: "column", gap: 26 }}>
           {[
             { a: "STRICT", b: "OPEN", ok: true, at: 165 },
             { a: "STRICT", b: "STRICT", ok: false, at: 215 },
@@ -771,19 +1006,24 @@ const End: React.FC = () => {
   ]);
   return (
     <Fade len={S.end[1] - S.end[0]}>
-      <CityStage s={s} sky={NIGHT} sunArea={1400}>
+      <CityStage s={s} sky={NIGHT} sunArea={1400} dusk glow={0.5}>
         <Blips pts={CROWD} r={5} color={CYAN} />
         <Lines segs={CROWD_SEGS} color="#BFE6FF" opacity={0.18 + 0.08 * Math.sin(f / 6)} count={Math.floor(interpolate(f, [0, 200], [200, CROWD_PAIRS.length], CL))} />
       </CityStage>
+      <Footage from={360} o={interpolate(f, [200, 226], [0, 1], CL)} />
       <Shade />
+      {f >= 20 && f < 220 ? (
+        <div style={{ position: "absolute", top: 300, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+          <Pill at={20} color={GREEN}>THE MAP · ALREADY BUILT</Pill>
+          <Pill at={90} color={RED}>MILLIONS OF CONSOLES · AGREEING</Pill>
+        </div>
+      ) : null}
       {f >= 230 ? (
-        <div style={{ position: "absolute", top: 280, left: 60, right: 60, textAlign: "center", ...slam(f, 230, 1.6) }}>
-          <div style={{ fontFamily: MONO, fontSize: 34, letterSpacing: 4, color: "#F2F5FB" }}>GTA 6 ONLINE</div>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 92, color: "#FFFFFF", lineHeight: 1.05, marginTop: 10, textShadow: "0 8px 40px rgba(0,0,0,0.8)" }}>
-            one world,
-            <br />
-            <span style={{ color: CYAN }}>millions of consoles</span>
-          </div>
+        <div style={{ position: "absolute", top: 400, left: 40, right: 40, textAlign: "center", textTransform: "uppercase", textShadow: "0 6px 40px rgba(0,0,0,0.85)" }}>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 70, color: "#FFFFFF", ...slam(f, 230, 1.4) }}>engineering</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 150, lineHeight: 1, color: CYAN, ...slam(f, 236, 2) }}>one world</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 70, color: "#FFFFFF", ...slam(f, 242, 1.4) }}>for millions.</div>
+          <div style={{ margin: "26px auto 0", height: 4, width: interpolate(f, [246, 262], [0, 300], CL), background: CYAN, boxShadow: `0 0 16px ${CYAN}` }} />
         </div>
       ) : null}
     </Fade>
@@ -820,6 +1060,7 @@ export const Gta6OnlineEpisode: React.FC<{ handle?: string }> = ({ handle = BRAN
       <Sequence name="follow" from={S.follow[0]} durationInFrames={S.follow[1] - S.follow[0]}>
         <FollowCard handle={handle} />
       </Sequence>
+      <Captions />
       <Hud caseNo="006" topic="GTA 6 ONLINE" accent={ACC} />
       <Audio name="Music bed" src={staticFile("audio/music.wav")} volume={(fr) => interpolate(fr, [0, 6, GTA6_FRAMES - 45, GTA6_FRAMES], [0, 0.28, 0.28, 0], CL)} />
     </AbsoluteFill>
