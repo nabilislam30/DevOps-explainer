@@ -11,7 +11,9 @@ import { BRAND } from "../../brand";
 import { PaletteContext, PALETTES } from "../../palettes";
 import { DISPLAY, MONO } from "../../theme";
 import { slam } from "../worldcup/fx";
-import { Crowd, Person } from "../city3d/kit";
+import { Env } from "../shared/kit3d";
+import { Crowd, Person, canvasTexture } from "../city3d/kit";
+import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
 // CASE FILE #009 · Where does a Fortnite match actually live? A bright cartoon battle-royale island
 // (our own, not Epic's map), a flying drop bus, 100 players gliding in, then the dedicated server,
@@ -514,23 +516,6 @@ const Lines: React.FC<{ segs: Float32Array; color: string; opacity: number }> = 
   ) : null;
 };
 
-const HallStage: React.FC<{ s: Shot; children?: React.ReactNode }> = ({ s, children }) => (
-  <ThreeCanvas width={W} height={H} flat>
-    <Rig s={s} />
-    <color attach="background" args={["#070B16"]} />
-    <fog attach="fog" args={["#070B16", 500, 1800]} />
-    <ambientLight intensity={0.6} />
-    <hemisphereLight args={["#9DB7FF", "#0A0F1C", 0.6]} />
-    <directionalLight position={[200, 400, 300]} intensity={1.3} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -7.2, 600]}>
-      <planeGeometry args={[3000, 3000]} />
-      <meshStandardMaterial color="#0D1322" roughness={0.7} />
-    </mesh>
-    <gridHelper args={[3000, 150, "#1B2A4A", "#141E36"]} position={[0, -7.1, 600]} />
-    {children}
-  </ThreeCanvas>
-);
-
 // ---------- 2D overlays ----------
 const SAFE = 36;
 const textOf = (n: React.ReactNode): string =>
@@ -758,52 +743,193 @@ const Server: React.FC = () => {
   );
 };
 
-// ---------- 3 · thousands of matches on AWS ----------
-const GRID = 7;
-const MINI = 0.06;
-const MINIS = Array.from({ length: GRID * GRID }, (_, i) => new V(((i % GRID) - (GRID - 1) / 2) * 110, 60, (Math.floor(i / GRID) - (GRID - 1) / 2) * 110));
-const HALL = Array.from({ length: 12 * 8 }, (_, i) => new V(((i % 12) - 5.5) * 14, 0, (Math.floor(i / 12) - 3.5) * 22 + 600));
-const DataHall: React.FC<{ f: number; on: number; color?: string }> = ({ f, on, color = CYAN }) => (
-  <>
-    {HALL.map((q, i) => (
-      <Rack key={i} at={q} f={f} on={random(`on${i}`) < on ? 1 : 0} color={color} seed={i} />
-    ))}
-  </>
+// ---------- a premium data centre: glass-fronted racks, status lights, a glossy floor ----------
+const AISLES = [-11, -5.5, 0, 5.5, 11];
+const NR = 18; // racks per row
+const RACK_Z = (i: number) => 2 - i * 0.66;
+type RackPos = { x: number; z: number; face: 1 | -1; id: number };
+const RACKS: RackPos[] = AISLES.flatMap((ax, ai) =>
+  [-1, 1].flatMap((side) => Array.from({ length: NR }, (_, i) => ({ x: ax + side * 2.15, z: RACK_Z(i), face: (side > 0 ? -1 : 1) as 1 | -1, id: ai * 100 + (side > 0 ? 50 : 0) + i }))),
 );
-const MiniIslands: React.FC<{ f: number; n: number }> = ({ f, n }) => (
-  <>
-    {MINIS.slice(0, n).map((q, i) => (
-      <group key={i} position={q} scale={MINI}>
-        <Island lo detail={false} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, 0]}>
-          <circleGeometry args={[940, 48]} />
-          <meshStandardMaterial color="#1FA4DA" />
+const UNITS = 14;
+const Q0 = new THREE.Quaternion();
+const RACK_BODY = RACKS.map((r) => new THREE.Matrix4().compose(new V(r.x, 1.05, r.z), Q0, new V(1.1, 2.1, 0.62)));
+const UNIT_PANEL = RACKS.flatMap((r) => Array.from({ length: UNITS }, (_, u) => new THREE.Matrix4().compose(new V(r.x + r.face * 0.53, 0.28 + u * 0.115, r.z), Q0, new V(0.03, 0.095, 0.56))));
+const LED_POS = RACKS.flatMap((r) => Array.from({ length: UNITS * 3 }, (_, k) => new THREE.Matrix4().compose(new V(r.x + r.face * 0.548, 0.28 + Math.floor(k / 3) * 0.115, r.z - 0.2 + (k % 3) * 0.06), Q0, new V(0.01, 0.018, 0.03))));
+const EDGE_POS = RACKS.flatMap((r) => [-1, 1].map((d) => new THREE.Matrix4().compose(new V(r.x + r.face * 0.556, 1.05, r.z + d * 0.3), Q0, new V(0.012, 1.95, 0.018))));
+const floorTex = () =>
+  canvasTexture("dc-floor", 512, 512, (c) => {
+    c.fillStyle = "#0E1422";
+    c.fillRect(0, 0, 512, 512);
+    c.strokeStyle = "#22304A";
+    c.lineWidth = 4;
+    c.strokeRect(2, 2, 508, 508);
+    c.fillStyle = "#18223A";
+    for (let y = 40; y < 480; y += 28) for (let x = 40; x < 480; x += 28) c.fillRect(x, y, 6, 6);
+  });
+const isOn = (r: RackPos, on: number) => random(`rk${r.id}`) < on;
+const DCFloor: React.FC = () => {
+  const mirror = useMemo(() => {
+    const m = new Reflector(new THREE.PlaneGeometry(60, 60), { textureWidth: 540, textureHeight: 960, color: new THREE.Color("#7F8AA8"), clipBias: 0.003 });
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(0, -0.002, -4);
+    return m;
+  }, []);
+  const tex = floorTex();
+  tex.repeat.set(100, 100);
+  return (
+    <>
+      <primitive object={mirror} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -4]}>
+        <planeGeometry args={[60, 60]} />
+        <meshStandardMaterial map={tex} transparent opacity={0.82} roughness={0.35} metalness={0.3} />
+      </mesh>
+    </>
+  );
+};
+const DCStage: React.FC<{ s: Shot; children?: React.ReactNode; fog?: [number, number] }> = ({ s, children, fog = [4, 26] }) => (
+  <ThreeCanvas width={W} height={H}>
+    <Rig s={s} />
+    <color attach="background" args={["#05080F"]} />
+    <fog attach="fog" args={["#05080F", fog[0], fog[1]]} />
+    <Env />
+    <ambientLight intensity={0.5} />
+    <hemisphereLight args={["#9DB7FF", "#05080F", 0.7]} />
+    <DCFloor />
+    {/* ceiling light strips over every aisle */}
+    {AISLES.map((ax) =>
+      Array.from({ length: 6 }, (_, i) => (
+        <mesh key={`${ax},${i}`} position={[ax, 3.7, 1 - i * 2.2]}>
+          <boxGeometry args={[0.12, 0.02, 1.3]} />
+          <meshBasicMaterial color="#AFC4F2" toneMapped={false} />
         </mesh>
-        <mesh position={[40, 120, 30]}>
-          <cylinderGeometry args={[440 - (f % 300), 440 - (f % 300), 240, 48, 1, true]} />
-          <meshBasicMaterial color={VIOLET} transparent opacity={0.3} side={THREE.DoubleSide} depthWrite={false} />
+      )),
+    )}
+    {[0, -5, -10].map((z) => (
+      <pointLight key={z} position={[0, 3, z]} intensity={6} distance={12} color="#BFD3FF" />
+    ))}
+    {children}
+  </ThreeCanvas>
+);
+const RackRows: React.FC<{ f: number; on: number; color?: string }> = ({ f, on, color = CYAN }) => {
+  const ledCols = useMemo(() => {
+    const out: string[] = [];
+    RACKS.forEach((r) => {
+      const lit = isOn(r, on);
+      for (let k = 0; k < UNITS * 3; k++) out.push(lit ? ((Math.floor(f / 3) + k * 7 + r.id) % 11 === 0 ? "#0E1A2A" : k % 3 === 2 ? GREEN : color) : "#141C2C");
+    });
+    return out;
+  }, [f, on, color]);
+  const edgeCols = useMemo(() => RACKS.flatMap((r) => [0, 1].map(() => (isOn(r, on) ? color : "#18202F"))), [on, color]);
+  return (
+    <>
+      <Inst mats={RACK_BODY} shadows={false}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color="#232B3D" roughness={0.3} metalness={0.45} envMapIntensity={0.8} />
+      </Inst>
+      <Inst mats={UNIT_PANEL} shadows={false}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color="#2E384E" roughness={0.4} metalness={0.4} envMapIntensity={0.7} />
+      </Inst>
+      <Inst mats={LED_POS} colors={ledCols} shadows={false}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshBasicMaterial toneMapped={false} />
+      </Inst>
+      <Inst mats={EDGE_POS} colors={edgeCols} shadows={false}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshBasicMaterial toneMapped={false} />
+      </Inst>
+      {/* glass doors */}
+      {AISLES.map((ax) =>
+        [-1, 1].map((side) => (
+          <mesh key={`${ax}${side}`} position={[ax + side * 1.582, 1.05, RACK_Z((NR - 1) / 2)]} rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
+            <planeGeometry args={[NR * 0.66, 2.05]} />
+            <meshPhysicalMaterial color="#9FB6E0" transparent opacity={0.1} roughness={0.05} metalness={0.2} depthWrite={false} />
+          </mesh>
+        )),
+      )}
+      {/* cable trays */}
+      {AISLES.map((ax) =>
+        [-1, 1].map((side) => (
+          <mesh key={`t${ax}${side}`} position={[ax + side * 2.15, 2.55, RACK_Z((NR - 1) / 2)]}>
+            <boxGeometry args={[0.5, 0.08, NR * 0.66]} />
+            <meshStandardMaterial color="#2A3346" roughness={0.6} metalness={0.6} />
+          </mesh>
+        )),
+      )}
+    </>
+  );
+};
+// each running match: a little hologram of the island glowing above its rack
+const landOnly = (g: THREE.BufferGeometry) => {
+  const src = g.index ? g.toNonIndexed() : g;
+  const pos = src.getAttribute("position");
+  const col = src.getAttribute("color");
+  const P: number[] = [];
+  const Cc: number[] = [];
+  for (let t = 0; t < pos.count; t += 3) {
+    if (pos.getY(t) < 0.5 && pos.getY(t + 1) < 0.5 && pos.getY(t + 2) < 0.5) continue;
+    for (let k = 0; k < 3; k++) {
+      P.push(pos.getX(t + k), Math.max(0, pos.getY(t + k)), pos.getZ(t + k));
+      Cc.push(col.getX(t + k), col.getY(t + k), col.getZ(t + k));
+    }
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
+  out.setAttribute("color", new THREE.Float32BufferAttribute(Cc, 3));
+  out.computeVertexNormals();
+  return out;
+};
+const ISLAND_HOLO = landOnly(islandGeo(34));
+const ISLAND_HOLO_BIG = landOnly(islandGeo(90));
+const Holos: React.FC<{ f: number; on: number; aisles?: number[] }> = ({ f, on, aisles = [0] }) => (
+  <>
+    {RACKS.filter((r) => isOn(r, on) && aisles.some((a) => Math.abs(r.x - a) < 3) && r.id % 2 === 0).map((r) => (
+      <group key={r.id} position={[r.x, 2.38 + 0.03 * Math.sin(f / 15 + r.id), r.z]}>
+        <group scale={0.00042} rotation={[0, f / 90 + r.id, 0]}>
+          <mesh geometry={ISLAND_HOLO}>
+            <meshBasicMaterial vertexColors transparent opacity={0.9} toneMapped={false} />
+          </mesh>
+        </group>
+        <mesh position={[0, -0.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.24, 0.27, 40]} />
+          <meshBasicMaterial color={CYAN} transparent opacity={0.9} toneMapped={false} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh position={[0, -0.2, 0]}>
+          <cylinderGeometry args={[0.25, 0.08, 0.18, 24, 1, true]} />
+          <meshBasicMaterial color={CYAN} transparent opacity={0.18} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
         </mesh>
       </group>
     ))}
   </>
 );
+// tilt-shift softness top and bottom
+const TiltShift: React.FC<{ px?: number }> = ({ px = 7 }) => (
+  <AbsoluteFill style={{ pointerEvents: "none" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: "30%", backdropFilter: `blur(${px}px)`, WebkitMaskImage: "linear-gradient(180deg, #000 20%, transparent 100%)", maskImage: "linear-gradient(180deg, #000 20%, transparent 100%)" }} />
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "26%", backdropFilter: `blur(${px}px)`, WebkitMaskImage: "linear-gradient(0deg, #000 20%, transparent 100%)", maskImage: "linear-gradient(0deg, #000 20%, transparent 100%)" }} />
+  </AbsoluteFill>
+);
+
+// ---------- 3 · thousands of matches on AWS ----------
 const Fleet: React.FC = () => {
   const f = useCurrentFrame();
   const s = path(f, [
-    [0, shot(0, 420, 620, 0, 40, 0, 48)],
-    [320, shot(60, 330, 860, 0, 0, 260, 48)],
+    [0, shot(0.9, 1.35, 3.2, -1.5, 1.2, -4, 50)],
+    [140, shot(0.8, 1.6, 1.2, -1.4, 1.4, -6, 50)],
+    [320, shot(2.5, 5.2, 5.5, 0, 0.8, -6, 50)],
   ]);
-  const n = Math.round(interpolate(f, [0, 120], [1, GRID * GRID], CL));
-  const beams = new Float32Array(MINIS.slice(0, n).flatMap((q, i) => [q.x, q.y, q.z, HALL[i % HALL.length].x, 7, HALL[i % HALL.length].z]));
+  const on = interpolate(f, [0, 130], [0.15, 0.85], CL);
+  const matches = Math.round(interpolate(f, [0, 130], [1, 9999], { ...CL, easing: Easing.in(Easing.cubic) }));
   return (
     <Fade len={S.fleet[1] - S.fleet[0]}>
-      <HallStage s={s}>
-        <MiniIslands f={f} n={n} />
-        <DataHall f={f} on={0.75} />
-        <Lines segs={beams} color={CYAN} opacity={interpolate(f, [60, 120], [0, 0.45], CL)} />
-      </HallStage>
+      <DCStage s={s}>
+        <RackRows f={f} on={on} />
+        <Holos f={f} on={on} aisles={f > 200 ? AISLES : [0]} />
+      </DCStage>
+      <TiltShift />
       <Shade />
-      <Meter label="MATCHES RUNNING" value={n >= GRID * GRID ? "THOUSANDS" : fmt(n)} unit="100 EACH" frac={n / (GRID * GRID)} legend={[[VIOLET, "MATCH"], [CYAN, "SERVER"]]} />
+      <Meter label="MATCHES RUNNING" value={matches >= 9999 ? "THOUSANDS" : fmt(matches)} unit="100 EACH" frac={on} legend={[[CYAN, "SERVER ON"], [GREEN, "MATCH LIVE"]]} />
       <Title at={150} top={470} size={110} sub="MATCH SERVERS · DATABASES · WEBSITE">
         runs on <span style={{ color: CYAN }}>aws</span>
       </Title>
@@ -821,32 +947,32 @@ const load = (h: number) => 0.05 + 0.95 * Math.max(0, Math.sin(((h - 13) / 24) *
 const Scale: React.FC = () => {
   const f = useCurrentFrame();
   const hour = interpolate(f, [60, 600], [3, 20], CL);
-  const L = f < 60 ? load(3) : load(hour);
   const peak = load(19);
-  const on = L / peak;
+  const on = (f < 60 ? load(3) : load(hour)) / peak;
   const s = path(f, [
-    [0, shot(140, 120, 380, 0, 0, 600, 46)],
-    [750, shot(-120, 110, 360, 0, 0, 600, 46)],
+    [0, shot(-0.9, 1.4, 3.6, 1.5, 1.2, -4, 50)],
+    [750, shot(-0.8, 1.5, -0.5, 1.5, 1.2, -9, 50)],
   ]);
-  const quiet = load(3) / peak;
   return (
     <Fade len={S.scale[1] - S.scale[0]}>
-      <HallStage s={s}>
-        <DataHall f={f} on={on} color={on > 0.75 ? GREEN : CYAN} />
-      </HallStage>
+      <DCStage s={s}>
+        <RackRows f={f} on={on} color={on > 0.75 ? GREEN : CYAN} />
+        <Holos f={f} on={on} />
+      </DCStage>
+      <TiltShift />
       <Shade />
       <Meter label="SERVERS ON" value={`${Math.round(on * 100)}%`} unit={`${f > 330 ? "FRI " : ""}${String(Math.floor(hour)).padStart(2, "0")}:00`} frac={on} color={GREEN} legend={[[GREEN, "ON"], ["#26324A", "OFF"]]} />
-      {/* the day's player curve */}
       <svg width={W} height={260} style={{ position: "absolute", left: 0, top: 960 }}>
-        <rect x={56} y={10} width={W - 112} height={220} rx={12} fill="rgba(10,12,26,0.8)" stroke="rgba(170,180,255,0.3)" />
+        <rect x={56} y={10} width={W - 112} height={220} rx={14} fill="rgba(8,11,22,0.88)" stroke="rgba(170,180,255,0.3)" />
         <polyline
           fill="none"
           stroke={GREEN}
           strokeWidth={5}
+          strokeLinejoin="round"
           points={Array.from({ length: 49 }, (_, i) => {
             const h = 3 + (i / 48) * 17;
             if (h > hour) return null;
-            return `${80 + (i / 48) * (W - 160)},${210 - (load(h) / peak) * 170}`;
+            return `${80 + (i / 48) * (W - 160)},${210 - (load(h) / peak) * 165}`;
           })
             .filter(Boolean)
             .join(" ")}
@@ -869,112 +995,138 @@ const Scale: React.FC = () => {
       <Title at={600} top={470} size={110} sub="MORE PLAYERS → MORE SERVERS">
         autoscaling
       </Title>
-      {f < 60 ? (
-        <div style={{ position: "absolute", top: 470, left: 0, right: 0, textAlign: "center", fontFamily: MONO, fontSize: 26, color: "#9AA6C8" }}>{`quiet: ${Math.round(quiet * 100)}% of servers on`}</div>
-      ) : null}
     </Fade>
   );
 };
 
 // ---------- 5 · Feb 2018: 3.4 million online, the database chokes ----------
 const SHARDS = 9;
+const HOT = 4;
+const shardAt = (i: number) => {
+  const a = ((i - (SHARDS - 1) / 2) / (SHARDS - 1)) * 1.9;
+  return new V(Math.sin(a) * 7, 0, -Math.cos(a) * 7 + 2);
+};
+const SOURCE = new V(0, 0.7, 15);
+const Shard: React.FC<{ at: THREE.Vector3; heat: number; f: number; pulse: boolean }> = ({ at, heat, f, pulse }) => {
+  const rim = new THREE.Color(CYAN).lerp(new THREE.Color(ORANGE), Math.min(1, heat * 2)).lerp(new THREE.Color(RED), Math.max(0, heat * 2 - 1));
+  return (
+    <group position={at}>
+      {[0, 1, 2].map((k) => (
+        <group key={k} position={[0, 0.3 + k * 0.48, 0]}>
+          <mesh>
+            <cylinderGeometry args={[0.62, 0.62, 0.36, 48]} />
+            <meshPhysicalMaterial color="#0E1626" metalness={0.6} roughness={0.18} clearcoat={1} />
+          </mesh>
+          {[-1, 1].map((d) => (
+            <mesh key={d} position={[0, d * 0.18, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.62, 0.022, 8, 64]} />
+              <meshBasicMaterial color={pulse && heat > 0.9 && Math.floor(f / 5) % 2 ? "#FFFFFF" : rim} toneMapped={false} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      <mesh position={[0, 1.52, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.6, 48]} />
+        <meshBasicMaterial color={rim} transparent opacity={0.35 + 0.3 * heat} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+};
 const Outage: React.FC = () => {
   const f = useCurrentFrame();
   const s = path(f, [
-    [0, shot(0, 70, 150, 0, 10, 0, 46)],
-    [460, shot(18, 56, 120, 0, 10, 0, 46)],
+    [0, shot(-2.5, 2.6, 8.5, 0, 0.9, -2, 48)],
+    [460, shot(1.8, 2.0, 6.8, 0, 0.9, -2.5, 48)],
   ]);
   const cam = makeCamera(s);
   const ccu = interpolate(f, [10, 90], [0, 3.4], { ...CL, easing: Easing.out(Easing.cubic) });
-  const choke = interpolate(f, [150, 320], [0, 1], CL);
+  const heat = interpolate(f, [130, 320], [0, 1], CL);
   const ms = Math.round(interpolate(f, [150, 330], [12, 41000], { ...CL, easing: Easing.in(Easing.cubic) }));
-  const hot = 4;
-  const queue = Math.floor(interpolate(f, [120, 360], [0, 34], CL));
-  const down = f >= 330 && Math.floor(f / 6) % 2 === 0;
+  const hot = shardAt(HOT);
+  const queue = Math.floor(interpolate(f, [120, 360], [0, 40], CL));
+  // requests flying in from the players, as short light streaks
+  const streaks = Array.from({ length: 40 }, (_, k) => {
+    const target = k % 3 === 0 ? HOT : Math.floor(random(`st${k}`) * SHARDS);
+    const t = 0.64 + 0.36 * ((f * (0.01 + random(`sv${k}`) * 0.008) + random(`so${k}`)) % 1);
+    const to = shardAt(target).add(new V(0, 0.9, 0));
+    const from = SOURCE.clone().add(new V((random(`sx${k}`) - 0.5) * 6, random(`sy${k}`) * 1.5, 0));
+    const blocked = target === HOT && heat > 0.3 && t > 0.75;
+    return { p: from.clone().lerp(to, blocked ? 0.75 : t), dir: to.clone().sub(from).normalize(), hot: target === HOT && heat > 0.3 };
+  });
+  const ringArc = Math.min(1, ms / 41000) * Math.PI * 2;
   return (
     <Fade len={S.outage[1] - S.outage[0]}>
-      <ThreeCanvas width={W} height={H} flat>
-        <Rig s={s} />
-        <color attach="background" args={["#0A0F1C"]} />
-        <ambientLight intensity={0.6} />
-        <directionalLight position={[40, 90, 60]} intensity={1.4} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.1, 0]}>
-          <planeGeometry args={[400, 400]} />
-          <meshStandardMaterial color="#10162A" />
-        </mesh>
-        {Array.from({ length: SHARDS }, (_, i) => {
-          const x = (i - (SHARDS - 1) / 2) * 13;
-          const isHot = i === hot;
-          const c = isHot ? new THREE.Color(GREEN).lerp(new THREE.Color(RED), choke) : new THREE.Color("#3B82F6");
-          return (
-            <group key={i} position={[x, 0, 0]}>
-              {[0, 1, 2].map((k) => (
-                <mesh key={k} position={[0, 2.5 + k * 5.2, 0]}>
-                  <cylinderGeometry args={[4.4, 4.4, 4.4, 36]} />
-                  <meshStandardMaterial color={c} roughness={0.4} metalness={0.2} emissive={isHot ? RED : "#000000"} emissiveIntensity={isHot ? choke * (down ? 0.8 : 0.4) : 0} />
-                </mesh>
-              ))}
-            </group>
-          );
-        })}
-        {/* writes piling up in front of the busy shard */}
-        {Array.from({ length: queue }, (_, k) => (
-          <mesh key={k} position={[(hot - (SHARDS - 1) / 2) * 13 + ((k % 3) - 1) * 2.6, 1 + Math.floor(k / 12) * 2.4, 8 + (Math.floor(k / 3) % 4) * 2.6]}>
-            <boxGeometry args={[2, 2, 2]} />
-            <meshStandardMaterial color={k > 20 ? RED : ORANGE} />
+      <DCStage s={s} fog={[6, 22]}>
+        <Env />
+        {Array.from({ length: SHARDS }, (_, i) => (
+          <Shard key={i} at={shardAt(i)} heat={i === HOT ? heat : 0} f={f} pulse={f >= 330} />
+        ))}
+        {streaks.map((st, k) => (
+          <mesh key={k} position={st.p} quaternion={new THREE.Quaternion().setFromUnitVectors(new V(0, 0, 1), st.dir)}>
+            <boxGeometry args={[0.02, 0.02, 0.32]} />
+            <meshBasicMaterial color={st.hot ? ORANGE : CYAN} toneMapped={false} />
           </mesh>
         ))}
-      </ThreeCanvas>
+        {/* writes queuing in front of the busy shard */}
+        {Array.from({ length: queue }, (_, k) => (
+          <mesh key={`q${k}`} position={hot.clone().add(new V(((k % 4) - 1.5) * 0.24, 0.12 + Math.floor(k / 16) * 0.24, 0.9 + (Math.floor(k / 4) % 4) * 0.24))}>
+            <boxGeometry args={[0.18, 0.18, 0.18]} />
+            <meshBasicMaterial color={k > 24 ? RED : ORANGE} toneMapped={false} />
+          </mesh>
+        ))}
+        {/* the timer ring above it */}
+        {f >= 150 ? (
+          <mesh position={hot.clone().add(new V(0, 2.05, 0))} rotation={[-Math.PI / 2.4, 0, 0]}>
+            <ringGeometry args={[0.7, 0.8, 96, 1, Math.PI / 2, -ringArc]} />
+            <meshBasicMaterial color={heat > 0.6 ? RED : ORANGE} side={THREE.DoubleSide} toneMapped={false} />
+          </mesh>
+        ) : null}
+      </DCStage>
+      <TiltShift px={5} />
       <Shade />
       <Meter label="PLAYERS ONLINE" value={`${ccu.toFixed(1)}M`} unit="FEB 2018" frac={ccu / 3.4} warn={f > 330} />
-      <Tag s={toScreen(cam, new V((hot - (SHARDS - 1) / 2) * 13, 18, 0))} color={choke > 0.5 ? RED : GREEN} o={interpolate(f, [130, 145], [0, 1], CL)} solid={choke > 0.5}>
-        MATCHMAKING DATA · ONE UPDATE: {fmt(ms)} ms
+      <Tag s={toScreen(cam, hot.clone().add(new V(0, 2.6, 0)))} color={heat > 0.5 ? RED : CYAN} o={interpolate(f, [130, 145, 322, 330], [0, 1, 1, 0], CL)} solid={heat > 0.5}>
+        MATCHMAKING DATA · {fmt(ms)} ms
       </Tag>
-      <Tag s={toScreen(cam, new V(-(SHARDS - 1) / 2 * 13, 18, 0))} color="#3B82F6" o={interpolate(f, [60, 75], [0, 1], CL)}>
+      <Tag s={toScreen(cam, shardAt(0).add(new V(0, 2.2, 0)))} color={CYAN} o={interpolate(f, [60, 75, 125, 135], [0, 1, 1, 0], CL)}>
         DATABASE · 9 SHARDS
       </Tag>
       {f >= 330 ? (
         <div style={{ position: "absolute", top: 470, left: 0, right: 0, textAlign: "center", ...slam(f, 330, 2) }}>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 120, color: RED, textTransform: "uppercase", lineHeight: 1 }}>40+ seconds</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 120, color: RED, textTransform: "uppercase", lineHeight: 1, textShadow: "0 0 30px rgba(255,77,77,0.5)" }}>40+ seconds</div>
           <div style={{ marginTop: 18 }}>
             <Chip color={RED}>FOR ONE UPDATE · SOURCE: EPIC GAMES</Chip>
           </div>
         </div>
       ) : null}
-      {down ? <AbsoluteFill style={{ background: `radial-gradient(circle, transparent 40%, ${RED})`, opacity: 0.18 }} /> : null}
+      {f >= 330 && Math.floor(f / 6) % 2 === 0 ? <AbsoluteFill style={{ background: `radial-gradient(circle, transparent 45%, ${RED})`, opacity: 0.16 }} /> : null}
     </Fade>
   );
 };
 
 // ---------- 6 · the same island, a fleet behind it ----------
-const ISLE_AT = new V(0, 110, 600);
 const End: React.FC = () => {
   const f = useCurrentFrame();
   const s = path(f, [
-    [0, shot(0, 240, 980, 0, 60, 600, 48)],
-    [340, shot(-160, 300, 1040, 0, 50, 600, 48)],
+    [0, shot(0, 3.2, 5, 0, 2.4, -2, 50)],
+    [340, shot(-6, 11, 9, 0, 1, -6, 50)],
   ]);
-  const grow = Math.round(interpolate(f, [60, 300], [20, 96], CL));
-  const lit = HALL.slice(0, grow);
-  const beams = new Float32Array(lit.filter((_, i) => i % 3 === 0).flatMap((q) => [ISLE_AT.x, ISLE_AT.y - 8, ISLE_AT.z, q.x, 7, q.z]));
+  const on = interpolate(f, [40, 300], [0.25, 0.95], CL);
+  const grow = Math.round(on * RACKS.length);
   return (
     <Fade len={S.end[1] - S.end[0]}>
-      <HallStage s={s}>
-        <group position={ISLE_AT} scale={0.16}>
-          <Island lo detail={false} />
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, 0]}>
-            <circleGeometry args={[940, 64]} />
-            <meshStandardMaterial color="#1FA4DA" />
+      <DCStage s={s} fog={[6, 34]}>
+        <RackRows f={f} on={on} color={GREEN} />
+        <Holos f={f} on={on} aisles={AISLES} />
+        <group position={[0, 3.0 + 0.05 * Math.sin(f / 20), -2]} scale={0.0016} rotation={[0, f / 140, 0]}>
+          <mesh geometry={ISLAND_HOLO_BIG}>
+            <meshBasicMaterial vertexColors toneMapped={false} />
           </mesh>
-          <Storm r={interpolate(f, [0, 340], [470, 400], CL)} />
         </group>
-        {HALL.map((q, i) => (
-          <Rack key={i} at={q} f={f} on={i < grow ? 1 : 0} color={GREEN} seed={i} />
-        ))}
-        <Lines segs={beams} color={GREEN} opacity={0.4} />
-      </HallStage>
+      </DCStage>
+      <TiltShift />
       <Shade />
-      <Meter label="SERVERS ON" value={`${grow}`} unit="LIVE" frac={grow / 96} color={GREEN} />
+      <Meter label="SERVERS ON" value={`${grow}`} unit="LIVE" frac={on} color={GREEN} />
       {f >= 200 ? (
         <div style={{ position: "absolute", top: 470, left: 40, right: 40, textAlign: "center", textTransform: "uppercase", textShadow: "0 6px 30px rgba(0,0,0,0.6)" }}>
           <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 70, color: "#FFFFFF", ...slam(f, 200, 1.4) }}>one island.</div>
