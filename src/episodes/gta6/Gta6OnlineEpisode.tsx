@@ -471,9 +471,16 @@ const Beam: React.FC<{ at: THREE.Vector3; h: number; r: number; color: string; o
 );
 
 // ---------- 2D overlays, in the reference style: small mono chips, a live stat panel, bold titles ----------
+// labels never leave the frame: estimate the width from the text and keep a safe margin
+const SAFE = 36;
+const textOf = (n: React.ReactNode): string =>
+  React.Children.toArray(n)
+    .map((c) => (typeof c === "string" || typeof c === "number" ? String(c) : React.isValidElement(c) ? textOf((c.props as { children?: React.ReactNode }).children) : ""))
+    .join("");
+const keepIn = (x: number, half: number) => Math.min(W - SAFE - half, Math.max(SAFE + half, x));
 const Tag: React.FC<{ s: Pt; children: React.ReactNode; color?: string; o?: number; size?: number; solid?: boolean }> = ({ s, children, color = CYAN, o = 1, size = 26, solid }) =>
   s.ok && o > 0.01 ? (
-    <div style={{ position: "absolute", left: s.x, top: s.y, translate: "-50% -100%", opacity: o, display: "flex", alignItems: "center", gap: 10, fontFamily: MONO, fontWeight: 700, fontSize: size, letterSpacing: 3, color: solid ? "#0A0E1C" : "#FFFFFF", padding: "7px 14px", borderRadius: 6, background: solid ? color : "rgba(10,12,26,0.82)", border: `1.5px solid ${solid ? color : "rgba(170,180,255,0.35)"}`, whiteSpace: "nowrap", boxShadow: "0 6px 24px rgba(0,0,0,0.5)" }}>
+    <div style={{ position: "absolute", left: keepIn(s.x, (textOf(children).length * (size * 0.6 + 3) + size * 0.32 + 40) / 2), top: Math.max(SAFE + 60, s.y), translate: "-50% -100%", opacity: o, display: "flex", alignItems: "center", gap: 10, fontFamily: MONO, fontWeight: 700, fontSize: size, letterSpacing: 3, color: solid ? "#0A0E1C" : "#FFFFFF", padding: "7px 14px", borderRadius: 6, background: solid ? color : "rgba(10,12,26,0.82)", border: `1.5px solid ${solid ? color : "rgba(170,180,255,0.35)"}`, whiteSpace: "nowrap", boxShadow: "0 6px 24px rgba(0,0,0,0.5)" }}>
       <span style={{ width: size * 0.32, height: size * 0.32, borderRadius: 99, background: solid ? "#0A0E1C" : color, boxShadow: solid ? "none" : `0 0 10px ${color}` }} />
       {children}
     </div>
@@ -839,8 +846,8 @@ const Lobby: React.FC = () => {
   const mid = ca.clone().lerp(cb, 0.5);
   const s = path(f, [
     [0, shot(600, 1060, 1800, 0, 0, -100, 45)],
-    [80, shot(mid.x + 330, 560, mid.z + 1150, mid.x, 0, mid.z, 45)],
-    [398, shot(mid.x + 400, 540, mid.z + 1100, mid.x, 0, mid.z, 45)],
+    [80, shot(mid.x + 120, 620, mid.z + 1250, mid.x - 70, 0, mid.z, 45)],
+    [398, shot(mid.x + 160, 600, mid.z + 1200, mid.x - 70, 0, mid.z, 45)],
   ]);
   const cam = makeCamera(s);
   const you = LOBBIES[A][3];
@@ -1055,7 +1062,7 @@ const NAT_ROWS = [
 ];
 const NatTable: React.FC<{ o: number; inPort: number; hit: number; found: number; miss?: boolean }> = ({ o, inPort, hit, found, miss }) =>
   o > 0.01 ? (
-    <div style={{ position: "absolute", left: 70, right: 70, top: 230, opacity: o, padding: "18px 22px", borderRadius: 10, background: "rgba(10,12,26,0.86)", border: `1.5px solid ${miss ? RED : "rgba(170,180,255,0.35)"}`, fontFamily: MONO, color: "#FFFFFF" }}>
+    <div style={{ position: "absolute", left: 70, right: 70, top: 230, opacity: o, padding: "18px 22px", borderRadius: 10, background: "rgba(10,12,26,0.95)", border: `1.5px solid ${miss ? RED : "rgba(170,180,255,0.35)"}`, fontFamily: MONO, color: "#FFFFFF" }}>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, letterSpacing: 4, color: "#9AA6C8" }}>
         <span>● NAT TABLE · ROUTER</span>
         <span>PUBLIC {PUBLIC_IP}</span>
@@ -1086,11 +1093,11 @@ const NatTable: React.FC<{ o: number; inPort: number; hit: number; found: number
 const Nat: React.FC = () => {
   const f = useCurrentFrame();
   const s = path(f, [
-    [0, shot(3.6, 2.9, 5.6, -1.4, 0.9, -0.6, 60)],
-    [300, shot(3.2, 2.7, 5.2, -1.4, 0.9, -0.6, 60)],
+    [0, shot(4.6, 3.3, 6.9, -1.4, 0.9, -0.6, 62)],
+    [300, shot(4.2, 3.1, 6.5, -1.4, 0.9, -0.6, 62)],
     [345, shot(2.6, 1.9, 3.2, -8, 2.5, -40, 58)],
     [470, shot(2.6, 1.9, 3.2, -8, 2.5, -40, 58)],
-    [540, shot(3.4, 2.8, 5.4, -1.4, 0.9, -0.6, 60)],
+    [540, shot(4.4, 3.2, 6.7, -1.4, 0.9, -0.6, 62)],
   ]);
   const cam = makeCamera(s);
   const share = f >= 225 && f < 360;
@@ -1146,7 +1153,7 @@ const Strict: React.FC = () => {
   const f = useCurrentFrame();
   const s = path(f, [
     [0, shot(2.6, 1.9, 3.2, -8, 2.5, -40, 58)],
-    [160, shot(3.4, 2.8, 5.4, -1.4, 0.9, -0.6, 60)],
+    [160, shot(4.4, 3.2, 6.7, -1.4, 0.9, -0.6, 62)],
   ]);
   const bounces = [10, 55, 100];
   return (

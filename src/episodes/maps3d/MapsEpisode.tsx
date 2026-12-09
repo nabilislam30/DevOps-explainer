@@ -595,8 +595,16 @@ const BigSpeed: React.FC<{ mph: number; usual: number; at: number; until?: numbe
     </div>
   ) : null;
 };
-const Callout: React.FC<{ s: Pt; dx: number; dy: number; text: React.ReactNode; color?: string; o?: number }> = ({ s, dx, dy, text, color = "#C7D2E4", o = 1 }) =>
-  s.ok && o > 0.01 ? (
+// the label flips side or slides in if it would leave the frame
+const SAFE = 36;
+const Callout: React.FC<{ s: Pt; dx: number; dy: number; text: React.ReactNode; color?: string; o?: number }> = ({ s, dx: dx0, dy, text, color = "#C7D2E4", o = 1 }) => {
+  const w = String(typeof text === "string" || typeof text === "number" ? text : "").length * 14.4 + 30;
+  let dx = dx0;
+  if (dx > 0 && s.x + dx + w > W - SAFE) dx = -Math.abs(dx);
+  else if (dx < 0 && s.x + dx - w < SAFE) dx = Math.abs(dx);
+  const lx = dx > 0 ? Math.min(s.x + dx, W - SAFE - w) : Math.max(s.x + dx, SAFE + w);
+  dx = lx - s.x;
+  return s.ok && o > 0.01 ? (
     <>
       <svg width={W} height={H} style={{ position: "absolute", inset: 0, opacity: o, pointerEvents: "none" }}>
         <polyline points={`${s.x},${s.y} ${s.x},${s.y + dy} ${s.x + dx},${s.y + dy}`} fill="none" stroke={color} strokeWidth={2} />
@@ -605,6 +613,7 @@ const Callout: React.FC<{ s: Pt; dx: number; dy: number; text: React.ReactNode; 
       <div style={{ position: "absolute", left: s.x + dx, top: s.y + dy, translate: `${dx < 0 ? "-100%" : "0"} -50%`, opacity: o, fontFamily: MONO, fontSize: 24, color: "#FFFFFF", padding: "5px 12px", borderRadius: 999, background: "rgba(10,14,24,0.92)", border: `2px solid ${color}`, whiteSpace: "nowrap" }}>{text}</div>
     </>
   ) : null;
+};
 const Eta: React.FC<{ mins: number; colour?: string; note?: string; o?: number; label?: string }> = ({ mins, colour = "#FFFFFF", note, o = 1, label = "ARRIVING AT HEATHROW" }) => (
   <div style={{ position: "absolute", top: 240, right: 56, opacity: o, textAlign: "right" }}>
     <div style={{ display: "inline-block", padding: "12px 22px", borderRadius: 16, background: "rgba(10,14,24,0.92)", border: `2px solid ${colour === "#FFFFFF" ? "#263049" : colour}` }}>
