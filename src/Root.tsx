@@ -3,6 +3,7 @@ import { FollowCard } from "./components/FollowCard";
 import { BRAND } from "./brand";
 import { WC_FRAMES, WorldCupEpisode, WorldCupThumbnail } from "./episodes/worldcup/WorldCupEpisode";
 import { MAPS3D_FRAMES, MapsTraffic3D } from "./episodes/maps3d/MapsTraffic3D";
+import { GTA6_FRAMES, Gta6OnlineEpisode } from "./episodes/gta6/Gta6OnlineEpisode";
 import { TerraformTrailer, TF_TRAILER_FRAMES } from "./episodes/terraform-trailer/TerraformTrailer";
 import { PS_FRAMES, sceneLength } from "./episodes/playstation/timing";
 import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
@@ -125,6 +126,8 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={{ handle: BRAND.socialHandle }}
       />
       <Still id="CaseFile002-LiveStreaming-Thumbnail" component={WorldCupThumbnail} width={1080} height={1920} />
+      <Composition id="CaseFile006-GTA6Online-LinkedIn" component={Gta6OnlineEpisode} width={1080} height={1920} fps={30} durationInFrames={GTA6_FRAMES} defaultProps={{ handle: BRAND.handle }} />
+      <Composition id="CaseFile006-GTA6Online-InstagramTikTok" component={Gta6OnlineEpisode} width={1080} height={1920} fps={30} durationInFrames={GTA6_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
       <Folder name="StyleTests">
         <Composition id="StyleTest-Maps3D" component={MapsTraffic3D} width={1080} height={1920} fps={30} durationInFrames={MAPS3D_FRAMES} />
       </Folder>
