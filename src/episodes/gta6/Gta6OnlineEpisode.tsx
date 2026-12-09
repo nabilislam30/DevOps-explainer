@@ -163,7 +163,7 @@ const Rig: React.FC<{ s: Shot; exposure?: number }> = ({ s, exposure = 1.25 }) =
 // glowing street lines, the signature of the reference: one thin ribbon per land street
 const STREET_GLOW: { x: number; z: number; len: number; alongX: boolean }[] = (() => {
   const out: { x: number; z: number; len: number; alongX: boolean }[] = [];
-  for (let i = -10; i <= 10; i++) {
+  for (let i = -10; i <= 10; i += 2) {
     const c = i * 110;
     // north-south streets: keep the part on land
     let z0: number | null = null;
@@ -211,7 +211,165 @@ const Border: React.FC<{ at: THREE.Vector3; size: number; color: string; o?: num
   </group>
 );
 
-const CityStage: React.FC<{ s: Shot; children?: React.ReactNode; sky?: SkyLook; fog?: [number, number]; sunArea?: number; copies?: THREE.Vector3[]; exposure?: number; dusk?: boolean; glow?: number; borders?: number }> = ({
+// 80s neon on the taller towers: a glowing trim round the roof and a strip down one corner
+const NEON_COLS = [CYAN, VIOLET, ORANGE];
+const NEON: { m: THREE.Matrix4; c: THREE.Color }[] = (() => {
+  const out: { m: THREE.Matrix4; c: THREE.Color }[] = [];
+  const q = new THREE.Quaternion();
+  GTA_CITY.buildings.forEach((b, i) => {
+    if (b.h < 50 || random(`ne${i}`) > 0.55) return;
+    const c = new THREE.Color(NEON_COLS[Math.floor(random(`nc${i}`) * 3)]);
+    const y = b.h + 0.8;
+    const t = 1.6;
+    [
+      [b.x, y, b.z - b.d / 2, b.w + t, t, t],
+      [b.x, y, b.z + b.d / 2, b.w + t, t, t],
+      [b.x - b.w / 2, y, b.z, t, t, b.d],
+      [b.x + b.w / 2, y, b.z, t, t, b.d],
+    ].forEach(([x, yy, z, sx, sy, sz]) => out.push({ m: new THREE.Matrix4().compose(new V(x, yy, z), q, new V(sx, sy, sz)), c }));
+    if (random(`nv${i}`) < 0.5) out.push({ m: new THREE.Matrix4().compose(new V(b.x + b.w / 2 + 0.4, b.h * 0.55, b.z + b.d / 2 + 0.4), q, new V(t, b.h * 0.8, t)), c });
+  });
+  return out;
+})();
+const NeonTrim: React.FC = () => {
+  const ref = React.useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    NEON.forEach((n, i) => {
+      ref.current!.setMatrixAt(i, n.m);
+      ref.current!.setColorAt(i, n.c);
+    });
+    ref.current!.instanceMatrix.needsUpdate = true;
+    if (ref.current!.instanceColor) ref.current!.instanceColor.needsUpdate = true;
+  });
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, NEON.length]} frustumCulled={false}>
+      <boxGeometry args={[1, 1, 1]} />
+      <meshBasicMaterial toneMapped={false} />
+    </instancedMesh>
+  );
+};
+// the striped retro sun, sitting on the horizon in front of the camera
+const retroSunTex = () =>
+  canvasTexture(
+    "retro-sun",
+    512,
+    512,
+    (c) => {
+      const g = c.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, "#FFB36B");
+      g.addColorStop(0.55, "#FF6A3D");
+      g.addColorStop(1, "#D93A2B");
+      c.clearRect(0, 0, 512, 512);
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(256, 256, 250, 0, Math.PI * 2);
+      c.fill();
+      c.globalCompositeOperation = "destination-out";
+      for (let k = 0; k < 7; k++) {
+        const y = 290 + k * 30;
+        c.fillRect(0, y, 512, 4 + k * 2.2);
+      }
+      c.globalCompositeOperation = "source-over";
+    },
+    true,
+    false,
+  );
+const RetroSun: React.FC<{ s: Shot; yaw?: number; size?: number; alt?: number }> = ({ s, yaw = 0.12, size = 1500, alt = 0.035 }) => {
+  const d = s.target.clone().sub(s.pos).setY(0).normalize().applyAxisAngle(new V(0, 1, 0), yaw);
+  const at = s.pos.clone().add(d.multiplyScalar(9000)).setY(9000 * alt + size * 0.32);
+  const look = s.pos.clone().setY(at.y);
+  return (
+    <mesh position={at} onUpdate={(m) => m.lookAt(look)} renderOrder={0}>
+      <planeGeometry args={[size, size]} />
+      <meshBasicMaterial map={retroSunTex()} transparent fog={false} toneMapped={false} depthWrite={false} />
+    </mesh>
+  );
+};
+// a sharp street surface for the close-ups, laid over the painted map round the crossroads at the origin
+const PX = 32; // pixels per metre
+const roadStripTex = () =>
+  canvasTexture("road-strip", 512, 1280, (c) => {
+    c.fillStyle = "#77777E";
+    c.fillRect(0, 0, 512, 1280);
+    c.fillStyle = "rgba(0,0,0,0.18)";
+    for (let y = 0; y < 320; y += 48) {
+      c.fillRect(0, y, 512, 2);
+      c.fillRect(0, 1280 - y, 512, 2);
+    }
+    for (let x = 0; x < 512; x += 48) {
+      c.fillRect(x, 0, 2, 320);
+      c.fillRect(x, 960, 2, 320);
+    }
+    c.fillStyle = "#A3A3AA";
+    c.fillRect(0, 312, 512, 8);
+    c.fillRect(0, 960, 512, 8);
+    c.fillStyle = "#2C2D33";
+    c.fillRect(0, 320, 512, 640);
+    for (let k = 0; k < 2600; k++) {
+      c.fillStyle = random(`as${k}`) < 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.12)";
+      c.fillRect(random(`ax${k}`) * 512, 320 + random(`ay${k}`) * 640, 2, 2);
+    }
+    c.fillStyle = "#E8E8EC";
+    c.fillRect(0, 336, 512, 5);
+    c.fillRect(0, 939, 512, 5);
+    c.fillRect(40, 637, 180, 6);
+    c.fillRect(296, 637, 180, 6);
+  });
+const crossTex = () =>
+  canvasTexture(
+    "road-cross",
+    1280,
+    1280,
+    (c) => {
+      c.fillStyle = "#77777E";
+      c.fillRect(0, 0, 1280, 1280);
+      c.fillStyle = "#2C2D33";
+      c.fillRect(320, 0, 640, 1280);
+      c.fillRect(0, 320, 1280, 640);
+      for (let k = 0; k < 6000; k++) {
+        c.fillStyle = random(`cs${k}`) < 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.12)";
+        c.fillRect(random(`cx${k}`) * 1280, random(`cy${k}`) * 1280, 2, 2);
+      }
+      c.fillStyle = "#E8E8EC";
+      for (let x = 340; x < 940; x += 34) {
+        c.fillRect(x, 70, 17, 190);
+        c.fillRect(x, 1020, 17, 190);
+      }
+      for (let y = 340; y < 940; y += 34) {
+        c.fillRect(70, y, 190, 17);
+        c.fillRect(1020, y, 190, 17);
+      }
+      c.fillStyle = "#A3A3AA";
+      [[312, 0, 8, 320], [960, 0, 8, 320], [312, 960, 8, 320], [960, 960, 8, 320], [0, 312, 320, 8], [0, 960, 320, 8], [960, 312, 320, 8], [960, 960, 320, 8]].forEach(([x, y, w, h]) => c.fillRect(x, y, w, h));
+    },
+    true,
+    false,
+  );
+const StreetPatch: React.FC = () => {
+  const strip = roadStripTex();
+  strip.repeat.set(600 / (512 / PX), 1);
+  const mat = (map: THREE.Texture) => <meshStandardMaterial map={map} roughness={0.88} metalness={0.02} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />;
+  return (
+    <group position={[0, 0.03, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[600, 40]} />
+        {mat(strip)}
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, Math.PI / 2]} receiveShadow>
+        <planeGeometry args={[600, 40]} />
+        {mat(strip)}
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} receiveShadow>
+        <planeGeometry args={[40, 40]} />
+        <meshStandardMaterial map={crossTex()} roughness={0.88} metalness={0.02} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-4} />
+      </mesh>
+    </group>
+  );
+};
+// copies of the city shrink to a diorama so the camera can sit close and keep depth
+const MINI = 0.25;
+
+const CityStage: React.FC<{ s: Shot; children?: React.ReactNode; sky?: SkyLook; fog?: [number, number]; sunArea?: number; copies?: THREE.Vector3[]; exposure?: number; dusk?: boolean; glow?: number; borders?: number; spawn?: number[]; neon?: boolean; sun?: boolean; patch?: boolean }> = ({
   s,
   children,
   sky = SKY,
@@ -222,26 +380,34 @@ const CityStage: React.FC<{ s: Shot; children?: React.ReactNode; sky?: SkyLook; 
   dusk = false,
   glow = 0,
   borders = 0,
+  spawn,
+  neon = false,
+  sun = false,
+  patch = false,
 }) => {
-  const tex = mapTexture(GTA_CITY, dusk ? DUSK_MAP : GTA_MAP_COLOURS);
+  const tex = mapTexture(GTA_CITY, dusk ? DUSK_MAP : GTA_MAP_COLOURS, undefined, 4096);
+  const many = copies.length > 1;
   return (
     <ThreeCanvas width={W} height={H} shadows>
       <Rig s={s} exposure={exposure} />
       <Sky look={sky} />
       <fog attach="fog" args={[dusk ? "#2A2448" : "#B98272", fog[0], fog[1]]} />
       <ambientLight intensity={0.35} />
-      <hemisphereLight args={["#F6C3A0", "#2A2C38", 0.9]} />
+      <hemisphereLight args={dusk ? ["#A99BFF", "#1A1830", 0.75] : ["#F6C3A0", "#2A2C38", 0.9]} />
       <Sun dir={[1, 0.28, -0.3]} color="#FFC69A" intensity={2.6} area={sunArea} center={[s.target.x, 0, s.target.z]} />
+      {sun ? <RetroSun s={s} /> : null}
       {copies.map((o, i) => (
-        <group key={i} position={o}>
+        <group key={i} position={o} scale={many ? MINI * (spawn?.[i] ?? 1) : 1} visible={!many || (spawn?.[i] ?? 1) > 0.01}>
           <MapGround texture={tex} size={2200} />
           <Buildings items={GTA_CITY.buildings} tile={26} look={LOOK} seed="vc" glow={0.85} />
-          {i === 0 ? <Palms items={GTA_CITY.palms} /> : null}
-          {i === 0 ? <StreetLights items={GTA_CITY.lamps} h={9} /> : null}
-          {glow > 0 ? <StreetGlow o={glow} width={copies.length > 1 ? 14 : 3} /> : null}
+          {i === 0 || many ? <Palms items={GTA_CITY.palms} /> : null}
+          {i === 0 && !many ? <StreetLights items={GTA_CITY.lamps} h={9} /> : null}
+          {glow > 0 ? <StreetGlow o={glow} width={many ? 10 : 4} /> : null}
+          {neon ? <NeonTrim /> : null}
+          {patch && i === 0 ? <StreetPatch /> : null}
         </group>
       ))}
-      {borders > 0 ? copies.map((o, i) => <Border key={`b${i}`} at={o} size={2300} color={VIOLET} o={borders} w={copies.length > 1 ? 40 : 14} />) : null}
+      {borders > 0 ? copies.map((o, i) => ((spawn?.[i] ?? 1) > 0.5 ? <Border key={`b${i}`} at={o} size={many ? 2300 * MINI : 2300} color={VIOLET} o={borders} w={many ? 8 : 14} /> : null)) : null}
       {children}
     </ThreeCanvas>
   );
@@ -324,7 +490,7 @@ const Title: React.FC<{ at: number; until?: number; children: React.ReactNode; t
   const out = interpolate(f, [until, until + 10], [1, 0], CL);
   return f >= at && out > 0 ? (
     <div style={{ position: "absolute", top, left: 40, right: 40, textAlign: "center", ...slam(f, at), opacity: out }}>
-      <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: size, lineHeight: 0.98, letterSpacing: -1, textTransform: "uppercase", color, textShadow: "0 6px 40px rgba(0,0,0,0.75)" }}>{children}</div>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: size, lineHeight: 0.98, letterSpacing: -1, textTransform: "uppercase", color, textShadow: color === "#FFFFFF" ? `0 0 26px ${line}55, 0 6px 40px rgba(0,0,0,0.75)` : NEON_GLOW(color) }}>{children}</div>
       <div style={{ margin: "22px auto 0", height: 4, width: 300 * grow, background: line, boxShadow: `0 0 16px ${line}` }} />
       {sub ? <div style={{ marginTop: 22, opacity: interpolate(f, [at + 10, at + 18], [0, 1], CL) }}><Chip color={line}>{sub}</Chip></div> : null}
     </div>
@@ -378,6 +544,22 @@ const Pill: React.FC<{ at: number; children: React.ReactNode; color: string; siz
     </div>
   ) : null;
 };
+// tilt-shift: soft focus top and bottom, like a lens on a model city
+const TiltShift: React.FC<{ o?: number; px?: number }> = ({ o = 1, px = 8 }) =>
+  o > 0.01 ? (
+    <AbsoluteFill style={{ pointerEvents: "none", opacity: o }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: "36%", backdropFilter: `blur(${px}px)`, WebkitMaskImage: "linear-gradient(180deg, #000 25%, transparent 100%)", maskImage: "linear-gradient(180deg, #000 25%, transparent 100%)" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "34%", backdropFilter: `blur(${px}px)`, WebkitMaskImage: "linear-gradient(0deg, #000 25%, transparent 100%)", maskImage: "linear-gradient(0deg, #000 25%, transparent 100%)" }} />
+    </AbsoluteFill>
+  ) : null;
+// a light retro grain: fine scanlines and a soft vignette
+const Retro: React.FC = () => (
+  <AbsoluteFill style={{ pointerEvents: "none" }}>
+    <AbsoluteFill style={{ backgroundImage: "repeating-linear-gradient(0deg, rgba(0,0,0,0.09) 0px, rgba(0,0,0,0.09) 2px, transparent 2px, transparent 5px)" }} />
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(5,4,18,0.45) 100%)" }} />
+  </AbsoluteFill>
+);
+const NEON_GLOW = (c: string) => `0 0 18px ${c}, 0 0 46px ${c}99, 0 6px 30px rgba(0,0,0,0.8)`;
 const Shade: React.FC = () => <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(6,9,18,0.72) 0%, rgba(6,9,18,0.0) 34%, rgba(6,9,18,0) 70%, rgba(6,9,18,0.55) 100%)" }} />;
 const Fade: React.FC<{ len: number; children: React.ReactNode; first?: boolean; shakes?: number[] }> = ({ len, children, first, shakes = [] }) => {
   const f = useCurrentFrame();
@@ -407,33 +589,47 @@ const traffic = (f: number, n = 10): CarState[] =>
 
 // ---------- 1 · 32.5 million copies, everyone alone ----------
 const DOWNTOWN = new V(120, 60, -260);
-const COPY_GAP = 2600;
+const COPY_GAP = 650;
 const COPIES9 = [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => new V(a * COPY_GAP, 0, b * COPY_GAP)));
+// copies pop in one by one, the middle one first
+const SPAWN_ORDER = [4, 1, 3, 5, 7, 0, 2, 6, 8];
+const spawnAt = (f: number, start: number, step = 7) => COPIES9.map((_, i) => Easing.out(Easing.back(1.6))(interpolate(f, [start + SPAWN_ORDER.indexOf(i) * step, start + SPAWN_ORDER.indexOf(i) * step + 14], [0, 1], CL)));
+const mini = (v: THREE.Vector3, copy: number) => v.clone().multiplyScalar(MINI).add(COPIES9[copy]);
 
 const Hook: React.FC = () => {
   const f = useCurrentFrame();
-  const s = path(f, [
-    [0, shot(1350, 35, 120, 120, 70, -260, 52)],
-    [150, shot(820, 110, -40, 120, 60, -260, 52)],
-    [330, shot(300, 9800, 5200, 0, 0, 0, 50)],
-    [430, shot(300, 10400, 5600, 0, 0, 0, 50)],
-  ]);
+  const DIO = 172;
+  const dio = f >= DIO;
+  const s = dio
+    ? path(f, [
+        [DIO, shot(230, 290, 600, 0, 10, 0, 45)],
+        [430, shot(600, 1000, 1700, 0, 0, -120, 45)],
+      ])
+    : path(f, [
+        [0, shot(1350, 35, 120, 120, 70, -260, 52)],
+        [DIO, shot(820, 110, -40, 120, 60, -260, 52)],
+      ]);
   const count = interpolate(f, [8, 60], [0, 32.5], { ...CL, easing: Easing.out(Easing.cubic) });
-  const copiesIn = interpolate(f, [170, 260], [0, 1], CL);
+  const spawn = spawnAt(f, DIO + 4, 9);
   const zero = f >= 140;
   return (
     <Fade len={S.hook[1] - S.hook[0]} first>
-      <CityStage s={s} copies={copiesIn > 0 ? COPIES9 : [new V(0, 0, 0)]} fog={f > 150 ? [8000, 40000] : [500, 3200]} sunArea={f > 200 ? 4200 : 1300} dusk={f > 170} glow={copiesIn * 0.7} borders={copiesIn}>
-        {f > 170
-          ? COPIES9.map((o, i) => (
-              <React.Fragment key={i}>
-                <Glow at={o.clone().add(new V(-200 + random(`hx${i}`) * 400, 60, -200 + random(`hz${i}`) * 400))} r={70 * copiesIn} color={CYAN} />
-                <Beam at={o.clone().add(new V(-200 + random(`hx${i}`) * 400, 0, -200 + random(`hz${i}`) * 400))} h={900 * copiesIn} r={60} color={CYAN} opacity={0.35} />
-              </React.Fragment>
-            ))
+      <CityStage s={s} copies={dio ? COPIES9 : [new V(0, 0, 0)]} spawn={dio ? spawn : undefined} fog={dio ? [900, 4200] : [500, 3200]} sunArea={dio ? 1200 : 1300} dusk={dio} glow={dio ? 0.75 : 0} borders={dio ? 1 : 0} neon sun={!dio}>
+        {dio
+          ? COPIES9.map((o, i) => {
+              const at = mini(new V(-200 + random(`hx${i}`) * 400, 0, -200 + random(`hz${i}`) * 400), i);
+              return spawn[i] > 0.3 ? (
+                <React.Fragment key={i}>
+                  <Glow at={at.clone().add(new V(0, 16, 0))} r={9 * spawn[i]} color={CYAN} />
+                  <Beam at={at} h={260 * spawn[i]} r={12} color={CYAN} opacity={0.35} />
+                </React.Fragment>
+              ) : null;
+            })
           : null}
       </CityStage>
+      {dio ? <TiltShift /> : null}
       <Footage from={0} o={interpolate(f, [150, 178], [1, 0], CL)} />
+      {f >= DIO && f < DIO + 6 ? <AbsoluteFill style={{ backgroundColor: "#FFFFFF", opacity: 0.4 * (1 - (f - DIO) / 6) }} /> : null}
       <Shade />
       <div style={{ position: "absolute", top: 250, left: 0, right: 0, textAlign: "center", ...slam(f, 4, 1.6) }}>
         <Chip>GTA 6 · ONLINE</Chip>
@@ -447,7 +643,7 @@ const Hook: React.FC = () => {
       ) : (
         <div style={{ position: "absolute", top: 350, left: 0, right: 0, textAlign: "center", textTransform: "uppercase", textShadow: "0 6px 40px rgba(0,0,0,0.85)" }}>
           <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 64, color: "#FFFFFF", ...slam(f, 140, 1.4) }}>32.5 million copies.</div>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 230, lineHeight: 1, color: CYAN, ...slam(f, 146, 2.2) }}>zero</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 230, lineHeight: 1, color: CYAN, textShadow: NEON_GLOW(CYAN), ...slam(f, 146, 2.2) }}>zero</div>
           <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 64, color: "#FFFFFF", ...slam(f, 152, 1.4) }}>playing together.</div>
         </div>
       )}
@@ -464,11 +660,11 @@ const Why: React.FC = () => {
   const f = useCurrentFrame();
   const s = path(f, [
     [0, shot(600, 900, 700, 0, 0, 0, 50)],
-    [95, shot(30, 9, 46, 0, 3, 0, 52)],
+    [95, shot(0, 9, 62, 0, 3, 0, 52)],
   ]);
   return (
     <Fade len={S.why[1] - S.why[0]}>
-      <CityStage s={s} sunArea={f > 50 ? 200 : 1100} />
+      <CityStage s={s} sunArea={f > 50 ? 200 : 1100} neon sun={f > 55} patch />
       <Footage from={180} o={interpolate(f, [70, 92], [1, 0], CL)} />
       <Shade />
       <Title at={10} top={330} size={110} sub="THE HARD PART">
@@ -499,7 +695,7 @@ const One: React.FC = () => {
   const ba = f >= 330 ? ((f - 317) % 26) / 26 : 0;
   return (
     <Fade len={S.one[1] - S.one[0]}>
-      <CityStage s={s} sunArea={90}>
+      <CityStage s={s} sunArea={90} neon patch>
         <Crowd people={people} />
         <CarFleet cars={traffic(f, 8)} len={4.5} />
         {f >= 170 ? <Packet from={you.p} to={mate.p} t={ab} color={CYAN} /> : null}
@@ -546,8 +742,8 @@ const Many: React.FC = () => {
         [CUT, shot(26, 12, 24, 0, 1.5, 0, 52)],
       ])
     : path(lag, [
-        [CUT, shot(0, 700, 520, -100, 0, -40, 52)],
-        [CUT + 150, shot(0, 1250, 900, -100, 0, -40, 52)],
+        [CUT, shot(240, 360, 560, -40, 0, -100, 45)],
+        [CUT + 150, shot(380, 640, 940, -60, 0, -160, 45)],
       ]);
   const people = Array.from({ length: 30 }, (_, i) => walker(i, f, 0, 0, 13));
   const chest = people.map((pp) => pp.p.clone().add(new V(0, 1.4, 0)));
@@ -557,7 +753,7 @@ const Many: React.FC = () => {
   const redFlash = f > 540 ? 0.16 + 0.1 * Math.sin(f * 0.9) : 0;
   return (
     <Fade len={S.many[1] - S.many[0]} shakes={[CUT, 540, 575, 610]}>
-      <CityStage s={s} sunArea={small ? 70 : 1400} sky={small ? SKY : NIGHT} dusk={!small} glow={small ? 0 : 0.55}>
+      <CityStage s={s} sunArea={small ? 70 : 700} sky={small ? SKY : NIGHT} dusk={!small} glow={small ? 0 : 0.7} neon patch={small}>
         {small ? (
           <>
             <Crowd people={people} />
@@ -576,6 +772,7 @@ const Many: React.FC = () => {
           </>
         )}
       </CityStage>
+      {!small ? <TiltShift /> : null}
       <Shade />
       <Meter label="MESSAGES" value={fmt(small ? msgs : bigMsgs)} unit={small ? "30 PLAYERS" : "1,000 PLAYERS"} frac={small ? (msgs / 870) * 0.45 : 0.45 + (bigMsgs / 999000) * 0.75} warn={!small && f > CUT + 150} legend={[[CYAN, "PLAYER"], ["#BFE6FF", "MESSAGE"]]} />
       {small ? (
@@ -594,35 +791,35 @@ const Many: React.FC = () => {
 };
 
 // ---------- 5 · sharding: every lobby gets its own copy of the city ----------
-const LOBBY = (copy: number) =>
-  Array.from({ length: 30 }, (_, i) => onStreet(i, `l${copy}`))
-    .map((v) => new V(Math.min(v.x, 360), 40, v.z))
-    .map((v) => v.add(COPIES9[copy]));
+const LOBBY = (copy: number) => Array.from({ length: 30 }, (_, i) => onStreet(i, `l${copy}`)).map((v) => mini(new V(Math.min(v.x, 360), 40, v.z), copy));
+const BIG_MINI = BIG.map((v) => mini(v.clone().setY(40), 4));
+const BIG_SEGS_MINI = segsFor(BIG_PAIRS, BIG_MINI);
 const LOBBIES = COPIES9.map((_, c) => LOBBY(c));
 const LOBBY_SEGS = LOBBIES.map((pts) => segsFor(allPairs(30), pts));
 
 const Shard: React.FC = () => {
   const f = useCurrentFrame();
   const s = path(f, [
-    [0, shot(0, 1250, 900, -100, 0, -40, 52)],
-    [150, shot(300, 9800, 5200, 0, 0, 0, 50)],
-    [300, shot(300, 9200, 4900, 0, 0, 0, 50)],
+    [0, shot(200, 330, 560, 0, 0, 0, 45)],
+    [150, shot(560, 1000, 1700, 0, 0, -100, 45)],
+    [300, shot(600, 1060, 1800, 0, 0, -100, 45)],
   ]);
   const t = interpolate(f, [60, 150], [0, 1], { ...CL, easing: ease });
-  const copiesIn = interpolate(f, [20, 90], [0, 1], CL);
-  const start = BIG.map((v) => v.clone().add(new V(0, 40, 0)));
+  const spawn = spawnAt(f, 20, 7);
+  const start = BIG_MINI;
   return (
     <Fade len={S.shard[1] - S.shard[0]}>
-      <CityStage s={s} sky={NIGHT} copies={copiesIn > 0 ? COPIES9 : [new V(0, 0, 0)]} fog={[8000, 40000]} sunArea={4200} dusk glow={0.6} borders={copiesIn}>
-        <Blips pts={start.slice(270)} r={7} color={CYAN} opacity={1 - t} />
+      <CityStage s={s} sky={NIGHT} copies={COPIES9} spawn={spawn} fog={[900, 4200]} sunArea={1200} dusk glow={0.75} borders={1} neon>
+        <Blips pts={start.slice(270)} r={2.4} color={CYAN} opacity={1 - t} />
         {LOBBIES.map((pts, c) => (
           <React.Fragment key={c}>
-            <Blips pts={pts.map((v, i) => start[c * 30 + i].clone().lerp(v, t))} r={7 + 38 * t} color={CYAN} />
+            <Blips pts={pts.map((v, i) => start[c * 30 + i].clone().lerp(v, t))} r={2.4 + 2.6 * t} color={CYAN} />
             <Lines segs={LOBBY_SEGS[c]} color={CYAN} opacity={interpolate(f, [150, 200], [0, 0.55], CL)} />
           </React.Fragment>
         ))}
-        <Lines segs={BIG_SEGS} color={RED} opacity={interpolate(f, [0, 40], [0.5, 0], CL)} />
+        <Lines segs={BIG_SEGS_MINI} color={RED} opacity={interpolate(f, [0, 40], [0.5, 0], CL)} />
       </CityStage>
+      <TiltShift />
       <Shade />
       <Meter label="LOBBIES" value={t > 0.5 ? "9" : "1"} unit={t > 0.5 ? "30 PLAYERS EACH" : "1,000 PLAYERS"} frac={t > 0.5 ? 30 / 32 : 1} warn={t < 0.5} legend={[[CYAN, "PLAYER"], [VIOLET, "LOBBY EDGE"]]} />
       <Title at={222} top={470} size={130} sub="SMALL GROUPS · EACH TALKS ONLY TO ITSELF">
@@ -641,50 +838,51 @@ const Lobby: React.FC = () => {
   const cb = COPIES9[B];
   const mid = ca.clone().lerp(cb, 0.5);
   const s = path(f, [
-    [0, shot(300, 9200, 4900, 0, 0, 0, 50)],
-    [80, shot(mid.x + 500, 5600, mid.z + 3200, mid.x, 0, mid.z, 50)],
-    [398, shot(mid.x + 650, 5200, mid.z + 3000, mid.x, 0, mid.z, 50)],
+    [0, shot(600, 1060, 1800, 0, 0, -100, 45)],
+    [80, shot(mid.x + 330, 560, mid.z + 1150, mid.x, 0, mid.z, 45)],
+    [398, shot(mid.x + 400, 540, mid.z + 1100, mid.x, 0, mid.z, 45)],
   ]);
   const cam = makeCamera(s);
   const you = LOBBIES[A][3];
   const mate = LOBBIES[B][7];
   const jump = interpolate(f, [285, 345], [0, 1], { ...CL, easing: ease });
-  const youNow = you.clone().lerp(mate.clone().add(new V(120, 0, 60)), jump).add(new V(0, Math.sin(jump * Math.PI) * 900, 0));
+  const youNow = you.clone().lerp(mate.clone().add(new V(30, 0, 15)), jump).add(new V(0, Math.sin(jump * Math.PI) * 220, 0));
   const stray = interpolate(f, [150, 210], [0, 1], CL);
-  const edge = ca.clone().lerp(cb, 0.5).add(new V(0, 60, 0));
+  const edge = ca.clone().lerp(cb, 0.5).add(new V(0, 15, 0));
   return (
     <Fade len={S.lobby[1] - S.lobby[0]}>
-      <CityStage s={s} sky={NIGHT} copies={COPIES9} fog={[8000, 40000]} sunArea={4200} dusk glow={0.6} borders={1}>
-        <Border at={ca} size={2300} color={CYAN} o={interpolate(f, [80, 100], [0, 1], CL) * (1 - jump)} w={60} />
-        <Border at={cb} size={2300} color={ORANGE} o={interpolate(f, [245, 260], [0, 1], CL)} w={60} />
+      <CityStage s={s} sky={NIGHT} copies={COPIES9} fog={[900, 4200]} sunArea={900} dusk glow={0.75} borders={1} neon>
+        <Border at={ca} size={2300 * MINI} color={CYAN} o={interpolate(f, [80, 100], [0, 1], CL) * (1 - jump)} w={14} />
+        <Border at={cb} size={2300 * MINI} color={ORANGE} o={interpolate(f, [245, 260], [0, 1], CL)} w={14} />
         {LOBBIES.map((pts, c) => (
           <React.Fragment key={c}>
-            <Blips pts={pts} r={45} color={CYAN} />
+            <Blips pts={pts} r={4.5} color={CYAN} />
             <Lines segs={LOBBY_SEGS[c]} color={CYAN} opacity={0.55} />
           </React.Fragment>
         ))}
-        <Glow at={youNow.clone().add(new V(0, 60, 0))} r={110} color="#FFFFFF" />
-        <Glow at={mate.clone().add(new V(0, 60, 0))} r={110} color={ORANGE} />
-        {f >= 150 && f < 210 ? <Glow at={mate.clone().add(new V(0, 80, 0)).lerp(edge, stray)} r={70} color="#FFFFFF" /> : null}
-        {f >= 210 && f < 240 ? <Glow at={edge} r={90 + (f - 210) * 14} color={RED} opacity={0.85 - (f - 210) * 0.028} /> : null}
+        <Glow at={youNow.clone().add(new V(0, 15, 0))} r={20} color="#FFFFFF" />
+        <Glow at={mate.clone().add(new V(0, 15, 0))} r={20} color={ORANGE} />
+        {f >= 150 && f < 210 ? <Glow at={mate.clone().add(new V(0, 20, 0)).lerp(edge, stray)} r={14} color="#FFFFFF" /> : null}
+        {f >= 210 && f < 240 ? <Glow at={edge} r={20 + (f - 210) * 3.5} color={RED} opacity={0.85 - (f - 210) * 0.028} /> : null}
       </CityStage>
+      <TiltShift />
       <Shade />
       <Meter label="YOUR LOBBY" value="30/30" unit={jump > 0.5 ? "MATE'S SESSION" : "PLAYERS"} frac={30 / 32} legend={[[CYAN, "YOURS"], [ORANGE, "YOUR MATE'S"], [VIOLET, "OTHERS"]]} o={interpolate(f, [60, 75], [0, 1], CL)} />
-      <Tag s={toScreen(cam, ca.clone().add(new V(0, 300, -400)))} color={CYAN} o={interpolate(f, [80, 95], [0, 1], CL)}>
+      <Tag s={toScreen(cam, ca.clone().add(new V(0, 80, -110)))} color={CYAN} o={interpolate(f, [80, 95], [0, 1], CL)}>
         LOBBY A · 30 PLAYERS
       </Tag>
-      <Tag s={toScreen(cam, cb.clone().add(new V(0, 300, 900)))} color={ORANGE} o={interpolate(f, [95, 110], [0, 1], CL)}>
+      <Tag s={toScreen(cam, cb.clone().add(new V(0, 80, 230)))} color={ORANGE} o={interpolate(f, [95, 110], [0, 1], CL)}>
         LOBBY B · 30 PLAYERS
       </Tag>
       {f >= 205 && f < 260 ? (
-        <Tag s={toScreen(cam, edge.clone().add(new V(0, 300, 0)))} color={RED} solid>
+        <Tag s={toScreen(cam, edge.clone().add(new V(0, 70, 0)))} color={RED} solid>
           BLOCKED · DIFFERENT LOBBY
         </Tag>
       ) : null}
-      <Tag s={toScreen(cam, youNow.clone().add(new V(0, 260, 0)))} color={CYAN} o={interpolate(f, [235, 250], [0, 1], CL)} solid>
+      <Tag s={toScreen(cam, youNow.clone().add(new V(0, 60, 0)))} color={CYAN} o={interpolate(f, [235, 250], [0, 1], CL)} solid>
         YOU
       </Tag>
-      <Tag s={toScreen(cam, mate.clone().add(new V(0, 260, 0)))} color={ORANGE} o={interpolate(f, [245, 260], [0, 1], CL) * (jump > 0.8 ? 0 : 1)} solid>
+      <Tag s={toScreen(cam, mate.clone().add(new V(0, 60, 0)))} color={ORANGE} o={interpolate(f, [245, 260], [0, 1], CL) * (jump > 0.8 ? 0 : 1)} solid>
         YOUR MATE
       </Tag>
       {f >= 290 ? (
@@ -1002,14 +1200,15 @@ const End: React.FC = () => {
   const f = useCurrentFrame();
   const s = path(f, [
     [0, shot(700, 120, 420, DOWNTOWN.x, 40, DOWNTOWN.z, 50)],
-    [360, shot(1400, 1500, 1400, 0, 0, 0, 50)],
+    [360, shot(820, 560, 1000, 60, 0, -220, 45)],
   ]);
   return (
     <Fade len={S.end[1] - S.end[0]}>
-      <CityStage s={s} sky={NIGHT} sunArea={1400} dusk glow={0.5}>
+      <CityStage s={s} sky={NIGHT} sunArea={800} dusk glow={0.7} neon>
         <Blips pts={CROWD} r={5} color={CYAN} />
         <Lines segs={CROWD_SEGS} color="#BFE6FF" opacity={0.18 + 0.08 * Math.sin(f / 6)} count={Math.floor(interpolate(f, [0, 200], [200, CROWD_PAIRS.length], CL))} />
       </CityStage>
+      <TiltShift o={interpolate(f, [60, 160], [0, 1], CL)} />
       <Footage from={360} o={interpolate(f, [200, 226], [0, 1], CL)} />
       <Shade />
       {f >= 20 && f < 220 ? (
@@ -1021,7 +1220,7 @@ const End: React.FC = () => {
       {f >= 230 ? (
         <div style={{ position: "absolute", top: 400, left: 40, right: 40, textAlign: "center", textTransform: "uppercase", textShadow: "0 6px 40px rgba(0,0,0,0.85)" }}>
           <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 70, color: "#FFFFFF", ...slam(f, 230, 1.4) }}>engineering</div>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 150, lineHeight: 1, color: CYAN, ...slam(f, 236, 2) }}>one world</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 150, lineHeight: 1, color: CYAN, textShadow: NEON_GLOW(CYAN), ...slam(f, 236, 2) }}>one world</div>
           <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 70, color: "#FFFFFF", ...slam(f, 242, 1.4) }}>for millions.</div>
           <div style={{ margin: "26px auto 0", height: 4, width: interpolate(f, [246, 262], [0, 300], CL), background: CYAN, boxShadow: `0 0 16px ${CYAN}` }} />
         </div>
@@ -1060,6 +1259,7 @@ export const Gta6OnlineEpisode: React.FC<{ handle?: string }> = ({ handle = BRAN
       <Sequence name="follow" from={S.follow[0]} durationInFrames={S.follow[1] - S.follow[0]}>
         <FollowCard handle={handle} />
       </Sequence>
+      <Retro />
       <Captions />
       <Hud caseNo="006" topic="GTA 6 ONLINE" accent={ACC} />
       <Audio name="Music bed" src={staticFile("audio/music.wav")} volume={(fr) => interpolate(fr, [0, 6, GTA6_FRAMES - 45, GTA6_FRAMES], [0, 0.28, 0.28, 0], CL)} />

@@ -49,14 +49,14 @@ export const makeCity = (o: CityOpts): City => {
 
 export type MapColours = { land: string; block: string; road: string; line: string; water: string; waterDeep: string; sand: string; park: string };
 
-// Paint the street map (2048² canvas) for the whole city
-export const mapTexture = (city: City, c: MapColours, extra?: (ctx: CanvasRenderingContext2D, px: (v: number) => number) => void) =>
-  canvasTexture(`map-${city.opts.seed}`, 2048, 2048, (ctx) => {
+// Paint the street map (R² canvas, 2048 by default) for the whole city
+export const mapTexture = (city: City, c: MapColours, extra?: (ctx: CanvasRenderingContext2D, px: (v: number) => number) => void, R = 2048) =>
+  canvasTexture(`map-${city.opts.seed}-${R}-${Object.values(c).join("")}`, R, R, (ctx) => {
     const o = city.opts;
-    const S = 2048 / (o.half * 2);
+    const S = R / (o.half * 2);
     const px = (v: number) => (v + o.half) * S;
     ctx.fillStyle = c.land;
-    ctx.fillRect(0, 0, 2048, 2048);
+    ctx.fillRect(0, 0, R, R);
     // blocks (pavement)
     const n = Math.floor(o.half / o.pitch);
     for (let i = -n; i < n; i++) {
@@ -79,20 +79,20 @@ export const mapTexture = (city: City, c: MapColours, extra?: (ctx: CanvasRender
     }
     // lane markings down the middle of each street
     ctx.strokeStyle = c.line;
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([6, 8]);
+    ctx.lineWidth = (1.2 * R) / 2048;
+    ctx.setLineDash([(6 * R) / 2048, (8 * R) / 2048]);
     for (let i = -n; i <= n; i++) {
       ctx.beginPath();
       ctx.moveTo(px(i * o.pitch), 0);
-      ctx.lineTo(px(i * o.pitch), 2048);
+      ctx.lineTo(px(i * o.pitch), R);
       ctx.moveTo(0, px(i * o.pitch));
-      ctx.lineTo(2048, px(i * o.pitch));
+      ctx.lineTo(R, px(i * o.pitch));
       ctx.stroke();
     }
     ctx.setLineDash([]);
     // water and beach, sampled every 2px
-    for (let y = 0; y < 2048; y += 2) {
-      for (let x = 0; x < 2048; x += 2) {
+    for (let y = 0; y < R; y += 2) {
+      for (let x = 0; x < R; x += 2) {
         const wx = x / S - o.half;
         const wz = y / S - o.half;
         if (o.water(wx, wz)) {
