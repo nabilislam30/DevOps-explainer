@@ -93,9 +93,11 @@ export const Timer: React.FC<{ seconds: number; label?: string; color?: string; 
 // ---------- a label joined to a point by a thin leader line ----------
 export const Leader: React.FC<{ x: number; y: number; dx: number; dy: number; title: string; sub?: string; color?: string; o?: number }> = ({ x, y, dx, dy, title, sub, color = "#D8E2FF", o = 1 }) => {
   if (o < 0.01) return null;
-  const lx = Math.max(60, Math.min(W - 60, x + dx));
   const ly = y + dy;
-  const left = lx < x;
+  const left = x + dx < x;
+  // keep the whole label on screen: estimate its width from the monospace text
+  const wEst = Math.max(title.length * 16.5, (sub?.length ?? 0) * 13.5) + 34;
+  const lx = left ? Math.max(24 + wEst, Math.min(W - 24, x + dx)) : Math.min(W - 24 - wEst, Math.max(24, x + dx));
   return (
     <AbsoluteFill style={{ opacity: o, pointerEvents: "none" }}>
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>

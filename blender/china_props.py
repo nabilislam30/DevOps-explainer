@@ -9,7 +9,7 @@ shots:
   parcel    labelled parcels ride a belt; a plain, unmarked box trips the scanner and is pushed off
 """
 
-import bpy, json, math, sys, time
+import bpy, json, math, os, sys, time
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 
@@ -59,7 +59,8 @@ def box(name, loc, size, m, bevel=0.01, rot=(0, 0, 0)):
     o = bpy.context.object
     o.name = name
     o.scale = size
-    bpy.ops.object.transform_apply(scale=True)
+    # scale only: applying location too would move the origin to the world centre and break keyframes and anchors
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     if bevel:
         b = o.modifiers.new("Bevel", "BEVEL")
         b.width = bevel
@@ -260,7 +261,7 @@ elif SHOT == "parcel":
     pusher = box("Pusher", (0.6, 1.2, 0.75), (0.5, 0.12, 0.3), mat("Pusher", "#FF4D4D", 0.35, 0.3), 0.02)
     key(pusher, "location", [(1, (0.6, 1.2, 0.75)), (94, (0.6, 1.2, 0.75)), (108, (0.6, -0.2, 0.75)), (126, (0.6, 1.2, 0.75))], "LINEAR")
     anchors = {"plain": plain, "scanner": scan}
-    cam_keys = [(1, (3.4, -5.4, 2.9), (0.3, 0, 0.7)), (150, (2.9, -4.8, 2.6), (0.5, 0, 0.75))]
+    cam_keys = [(1, (2.5, -3.9, 2.1), (0.35, 0, 0.75)), (150, (2.1, -3.3, 1.85), (0.5, -0.2, 0.7))]
 
 # ---------- camera ----------
 bpy.ops.object.camera_add()
@@ -294,6 +295,9 @@ if ANCHORS:
             row[k] = [round(c.x, 4), round(1 - c.y, 4)]
         data.append(row)
     json.dump(data, open(ANCHORS, "w"))
+if os.environ.get("ANCHORS_ONLY"):
+    print("ANCHORS_ONLY: skipped render")
+    sys.exit(0)
 t = time.time()
 bpy.ops.render.render(animation=True)
 print("RENDER_SECONDS", round(time.time() - t, 1), "frames", F1 - F0 + 1)
