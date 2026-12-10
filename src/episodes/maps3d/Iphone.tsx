@@ -34,8 +34,8 @@ export const MapsIcon: React.FC<{ size: number; style?: React.CSSProperties }> =
 );
 
 // ---------- screen drawing ----------
-const SW = 600;
-const SH = 1300;
+export const SW = 600;
+export const SH = 1300;
 const rr = (c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
   c.beginPath();
   c.roundRect(x, y, w, h, r);
@@ -438,7 +438,8 @@ const Cam: React.FC = () => {
   return null;
 };
 
-const Phone: React.FC<{ t: number }> = ({ t }) => {
+type Draw = (c: CanvasRenderingContext2D, t: number) => void;
+const Phone: React.FC<{ t: number; draw?: Draw }> = ({ t, draw = drawScreen }) => {
   const canvas = useMemo(() => {
     const cv = document.createElement("canvas");
     cv.width = SW;
@@ -451,7 +452,7 @@ const Phone: React.FC<{ t: number }> = ({ t }) => {
     x.anisotropy = 8;
     return x;
   }, [canvas]);
-  drawScreen(canvas.getContext("2d")!, t);
+  draw(canvas.getContext("2d")!, t);
   tex.needsUpdate = true;
   const geo = useMemo(() => {
     const g = new THREE.ExtrudeGeometry(roundedRect(PW - 1.2, PH - 1.2, 10.5), { depth: PD - 1.2, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 0.6, bevelSegments: 4, curveSegments: 28 });
@@ -527,13 +528,16 @@ const Phone: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // the whole shot: the phone flips in, opens Maps, then pushes towards the screen
-export const PhoneShot: React.FC<{ t: number; width: number; height: number }> = ({ t, width, height }) => {
+export type Pose = { x?: number; y: number; z: number; rx: number; ry: number; rz?: number };
+// draw and pose let another episode reuse the phone with its own screen and camera move; the defaults are the Maps shot
+export const PhoneShot: React.FC<{ t: number; width: number; height: number; draw?: Draw; pose?: (t: number) => Pose }> = ({ t, width, height, draw, pose }) => {
   const flip = interpolate(t, [0, 26], [0, 1], { ...CL, easing: Easing.out(Easing.cubic) });
   const out = interpolate(t, [176, 192], [0, 1], { ...CL, easing: Easing.in(Easing.cubic) });
   const ry = Math.PI * (1 - flip) - 0.22 + 0.1 * interpolate(t, [26, 176], [0, 1], CL);
   const rx = 0.35 * (1 - flip) + 0.05;
   const y = 28 - 150 * (1 - flip) + 2 * Math.sin(t / 18);
   const z = 330 * out;
+  const P: Pose = pose ? pose(t) : { y, z, rx, ry: ry * (1 - out) };
   return (
     <ThreeCanvas width={width} height={height}>
       <Cam />
@@ -541,8 +545,8 @@ export const PhoneShot: React.FC<{ t: number; width: number; height: number }> =
       <ambientLight intensity={0.35} />
       <directionalLight position={[120, 160, 260]} intensity={1.6} />
       <directionalLight position={[-200, -40, 120]} intensity={0.5} color="#8FB1FF" />
-      <group position={[0, y, z]} rotation={[rx, ry * (1 - out), 0]}>
-        <Phone t={t} />
+      <group position={[P.x ?? 0, P.y, P.z]} rotation={[P.rx, P.ry, P.rz ?? 0]}>
+        <Phone t={t} draw={draw} />
       </group>
     </ThreeCanvas>
   );
