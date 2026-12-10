@@ -64,6 +64,14 @@ RED = mat("Cross", srgb("#FF2A2A"), 0.3, 0, srgb("#FF2A2A"), 2.5)
 DARKSCREEN = mat("DarkScreen", srgb("#050607"), 0.2)
 FLOOR = mat("Granite", srgb("#555A64"), 0.3, 0.0)
 PURPLE = mat("Purple", srgb("#6950A1"), 0.4, 0, srgb("#6950A1"), 1.5)
+# the morning-after reader display: green until Adam taps, then red
+HERO_GLYPH = mat("HeroGlyph", srgb("#2BFF6A"), 0.3, 0, srgb("#2BFF6A"), 2.5)
+_hg = HERO_GLYPH.node_tree.nodes["Principled BSDF"]
+for _fr, _c in ((36, "#2BFF6A"), (38, "#FF2A2A")):
+    _hg.inputs["Emission Color"].default_value = (*srgb(_c), 1)
+    _hg.inputs["Emission Color"].keyframe_insert("default_value", frame=_fr)
+    _hg.inputs["Base Color"].default_value = (*srgb(_c), 1)
+    _hg.inputs["Base Color"].keyframe_insert("default_value", frame=_fr)
 
 
 def flat(name, hex_col):
@@ -238,7 +246,7 @@ for i, x in enumerate(PEDS):
     # slim post with the arrow display
     rbox(f"Post{i}", (x, -PED_L / 2 + 0.38, PED_H + 0.2), (0.05, 0.06, 0.42), BLACK, 0.008)
     rbox(f"Display{i}", (x, -PED_L / 2 + 0.36, PED_H + 0.42), (0.1, 0.08, 0.12), BLACK, 0.012)
-    rbox(f"Glyph{i}", (x, -PED_L / 2 + 0.315, PED_H + 0.43), (0.06, 0.005, 0.06), RED if SHUT else GREEN, 0.0)
+    rbox(f"Glyph{i}", (x, -PED_L / 2 + 0.315, PED_H + 0.43), (0.06, 0.005, 0.06), HERO_GLYPH if (SHUT and i == 1) else GREEN, 0.0)
     # small purple label under the reader (the Elizabeth line plate)
     rbox(f"Plate{i}", (x, -PED_L / 2 + 0.005, PED_H - 0.12), (0.12, 0.004, 0.05), PURPLE, 0.0)
 
@@ -281,6 +289,8 @@ phone.location = (reader_top[0] - 0.01, reader_top[1] - 0.07, reader_top[2] + 0.
 phone.keyframe_insert("location", frame=34)
 phone.keyframe_insert("location", frame=44)
 phone.location = (reader_top[0] - 0.3, reader_top[1] + 0.45, reader_top[2] + 0.05)
+if SHUT:  # refused: the phone comes back towards Adam instead of going through
+    phone.location = (reader_top[0] + 0.18, reader_top[1] - 0.5, reader_top[2] + 0.02)
 phone.keyframe_insert("location", frame=70)
 
 # ---------- lights: soft key, cool rim, overhead station strip ----------
