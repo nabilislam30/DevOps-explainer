@@ -58,7 +58,8 @@ def mat(name, base, rough=0.5, metal=0.0, emit=None, strength=0.0, coat=0.0, ani
 STEEL = mat("BrushedSteel", srgb("#C9CDD2"), 0.28, 1.0, aniso=0.6)
 RUBBER = mat("Paddle", srgb("#26282C"), 0.62, 0.0)
 BLACK = mat("ReaderBody", srgb("#121316"), 0.35, 0.1, coat=0.6)
-DISC = mat("TapDisc", srgb("#F3F4F6"), 0.25, 0.0, srgb("#FFFFFF"), 0.25)
+# Elizabeth line readers have a white tap disc; the Underground (Shepherd's Bush, Central line) uses the yellow reader
+DISC = mat("TapDisc", srgb("#FFD100"), 0.3, 0.0, srgb("#FFD100"), 0.2) if SHUT else mat("TapDisc", srgb("#F3F4F6"), 0.25, 0.0, srgb("#FFFFFF"), 0.25)
 GREEN = mat("Arrow", srgb("#2BFF6A"), 0.3, 0, srgb("#2BFF6A"), 2.5)
 RED = mat("Cross", srgb("#FF2A2A"), 0.3, 0, srgb("#FF2A2A"), 2.5)
 DARKSCREEN = mat("DarkScreen", srgb("#050607"), 0.2)
@@ -226,9 +227,11 @@ def roundel(center, size, ring_col, bar_col):
     sol.thickness = 0.02
     bar = rbox("RoundelBar", (center[0], center[1] - 0.012, center[2]), (24 * k, 0.02, (24 * 82.17 / 500) * k), bar_m, 0.0)
     return ring, bar
-roundel((-0.3, 3.12, 2.0), 0.95, "#6950A1", "#0019A8")
+# Elizabeth line roundel at Heathrow; the red Underground roundel at Shepherd's Bush the next morning
+roundel((-0.3, 3.12, 2.0), 0.95, "#DC241F" if SHUT else "#6950A1", "#0019A8")
 # a purple Elizabeth line band along the wall, as on the signage
-rbox("Band", (0, 3.17, 1.42), (14, 0.01, 0.07), PURPLE, 0.0)
+if not SHUT:
+    rbox("Band", (0, 3.17, 1.42), (14, 0.01, 0.07), PURPLE, 0.0)
 
 # ---------- the gateline: three pedestals, two aisles, paddles closing to the middle ----------
 PED_W, PED_H, PED_L = 0.22, 1.0, 1.25
@@ -248,7 +251,8 @@ for i, x in enumerate(PEDS):
     rbox(f"Display{i}", (x, -PED_L / 2 + 0.36, PED_H + 0.42), (0.1, 0.08, 0.12), BLACK, 0.012)
     rbox(f"Glyph{i}", (x, -PED_L / 2 + 0.315, PED_H + 0.43), (0.06, 0.005, 0.06), HERO_GLYPH if (SHUT and i == 1) else GREEN, 0.0)
     # small purple label under the reader (the Elizabeth line plate)
-    rbox(f"Plate{i}", (x, -PED_L / 2 + 0.005, PED_H - 0.12), (0.12, 0.004, 0.05), PURPLE, 0.0)
+    if not SHUT:
+        rbox(f"Plate{i}", (x, -PED_L / 2 + 0.005, PED_H - 0.12), (0.12, 0.004, 0.05), PURPLE, 0.0)
 
 # paddles for the hero aisle (between pedestal 0 and 1), hinged at each pedestal
 HINGE_Y = 0.12

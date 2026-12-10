@@ -91,10 +91,10 @@ const Hook: React.FC = () => {
     <Fade len={S.hook[1] - S.hook[0]} first>
       <Clip name="globe_ist_lhr" freezeAt={149} />
       <Vignette />
-      <Leader x={g.from[0] * W} y={g.from[1] * H} dx={-120} dy={110} title="ISTANBUL" sub="Adam's flight home" o={interpolate(f, [10, 24, 120, 132], [0, 1, 1, 0], CL)} />
+      <Leader x={g.from[0] * W} y={g.from[1] * H} dx={-120} dy={-130} title="ISTANBUL" sub="Adam's flight home" o={interpolate(f, [10, 24, 100, 112], [0, 1, 1, 0], CL)} />
       <Leader x={g.to[0] * W} y={g.to[1] * H} dx={130} dy={-150} title="LONDON · HEATHROW" color="#B8A6F0" o={interpolate(f, [92, 104], [0, 1], CL)} />
       {f >= 30 ? (
-        <div style={{ position: "absolute", left: 70, right: 70, top: 1250, ...slam(f, 30, 1.3) }}>
+        <div style={{ position: "absolute", left: 70, right: 70, top: 1380, ...slam(f, 30, 1.3) }}>
           <div style={{ padding: "22px 28px", borderRadius: 26, background: "rgba(250,250,255,0.1)", border: "1.5px solid rgba(255,255,255,0.25)", backdropFilter: "blur(14px)", fontFamily: DISPLAY }}>
             <div style={{ fontSize: 24, letterSpacing: 2, color: "#C8D1E6" }}>CURRENT ACCOUNT · ADAM</div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 6 }}>
@@ -149,7 +149,7 @@ const Explode: React.FC = () => {
     <Fade len={S.explode[1] - S.explode[0]}>
       <Clip name="reader_exploded" freezeAt={149} />
       <Vignette />
-      <Leader {...P("top")} dx={-260} dy={-40} title="TOP COVER" sub="the disc you tap" o={lab(70)} />
+      <Leader {...P("top")} dx={-250} dy={110} title="TOP COVER" sub="the disc you tap" o={lab(70)} />
       <Leader {...P("coil")} dx={250} dy={-30} title="ANTENNA" sub="copper coil" color="#FF9A5C" o={lab(84)} />
       <Leader {...P("board")} dx={-250} dy={40} title="PROCESSOR" o={lab(98)} />
       {/* the memory chip sits right of the board centre (the anchor is the board origin) */}
