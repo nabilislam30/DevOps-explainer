@@ -181,17 +181,17 @@ for gx in (-2.2, -0.8, 0.6, 2.0):
         sp.data.spot_size = math.radians(70)
         sp.data.spot_blend = 0.6
         sp.data.color = srgb("#FFF1E0")
-# the official Elizabeth line roundel (no text), proportions from TfL's roundel artwork:
-# ring outer radius 9.75, inner 6.0, bar 24 x 4.5 (units of the 24-unit drawing)
+# the official roundel (no text). Proportions from the TfL roundel artwork on Wikimedia Commons
+# ("Underground (no text).svg"): outer radius 203.13, inner 131.07, bar 500 x 82.17
 def roundel(center, size, ring_col, bar_col):
-    k = size / 24.0
+    k = size / 24.0  # size = bar width; the drawing below is in 24-unit terms
     ring_m = mat("RoundelRing", srgb(ring_col), 0.35, 0, srgb(ring_col), 0.15)
     bar_m = mat("RoundelBar", srgb(bar_col), 0.35, 0, srgb(bar_col), 0.15)
     import bmesh
     bm = bmesh.new()
     n = 96
-    outer = [bm.verts.new((9.75 * k * math.cos(2 * math.pi * i / n), 0, 9.75 * k * math.sin(2 * math.pi * i / n))) for i in range(n)]
-    inner = [bm.verts.new((6.0 * k * math.cos(2 * math.pi * i / n), 0, 6.0 * k * math.sin(2 * math.pi * i / n))) for i in range(n)]
+    outer = [bm.verts.new(((24 * 203.13 / 500) * k * math.cos(2 * math.pi * i / n), 0, (24 * 203.13 / 500) * k * math.sin(2 * math.pi * i / n))) for i in range(n)]
+    inner = [bm.verts.new(((24 * 131.07 / 500) * k * math.cos(2 * math.pi * i / n), 0, (24 * 131.07 / 500) * k * math.sin(2 * math.pi * i / n))) for i in range(n)]
     for i in range(n):
         bm.faces.new((outer[i], outer[(i + 1) % n], inner[(i + 1) % n], inner[i]))
     me = bpy.data.meshes.new("Ring")
@@ -203,7 +203,7 @@ def roundel(center, size, ring_col, bar_col):
     ring.data.materials.append(ring_m)
     sol = ring.modifiers.new("Thick", "SOLIDIFY")
     sol.thickness = 0.02
-    bar = rbox("RoundelBar", (center[0], center[1] - 0.012, center[2]), (24 * k, 0.02, 4.5 * k), bar_m, 0.0)
+    bar = rbox("RoundelBar", (center[0], center[1] - 0.012, center[2]), (24 * k, 0.02, (24 * 82.17 / 500) * k), bar_m, 0.0)
     return ring, bar
 roundel((-1.9, 3.15, 2.35), 1.1, "#6950A1", "#0019A8")
 # a purple Elizabeth line band along the wall, as on the signage
