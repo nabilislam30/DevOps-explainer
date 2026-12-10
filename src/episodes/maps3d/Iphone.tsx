@@ -364,10 +364,10 @@ export const drawScreen = (c: CanvasRenderingContext2D, t: number) => {
     c.fill();
     c.fillStyle = "#81C995";
     c.font = `700 50px ${DISPLAY}`;
-    c.fillText("1 hr 10 min", 44, sheetY + 96);
+    c.fillText("1 hr 30 min", 44, sheetY + 96);
     c.fillStyle = "#C9D1DD";
     c.font = `500 26px ${DISPLAY}`;
-    c.fillText("Arrive 08:10 · fastest route now", 44, sheetY + 140);
+    c.fillText("Arrive 08:30 · fastest route now", 44, sheetY + 140);
     const tap = t >= 168 && t < 178;
     c.fillStyle = tap ? "#8AB4F8" : "#669DF6";
     rr(c, 44, sheetY + 176, 200, 74, 37);

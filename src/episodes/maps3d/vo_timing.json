@@ -1,0 +1,523 @@
+{
+ "S": {
+  "hook": [
+   0,
+   372
+  ],
+  "ask": [
+   364,
+   475
+  ],
+  "phone": [
+   467,
+   853
+  ],
+  "crowd": [
+   845,
+   1469
+  ],
+  "berlin": [
+   1461,
+   1955
+  ],
+  "predict": [
+   1947,
+   2460
+  ],
+  "graph": [
+   2452,
+   3127
+  ],
+  "crash": [
+   3119,
+   3727
+  ],
+  "end": [
+   3719,
+   4141
+  ],
+  "outro": [
+   4133,
+   4261
+  ],
+  "follow": [
+   4253,
+   4358
+  ]
+ },
+ "captions": [
+  {
+   "text": "It's seven in the morning.",
+   "from": 0.267,
+   "to": 1.512,
+   "scene": "hook"
+  },
+  {
+   "text": "Adam's flying to Turkey,",
+   "from": 1.812,
+   "to": 3.207,
+   "scene": "hook"
+  },
+  {
+   "text": "and he has to be at Heathrow by ten.",
+   "from": 3.327,
+   "to": 5.202,
+   "scene": "hook"
+  },
+  {
+   "text": "He types it into Google Maps.",
+   "from": 5.502,
+   "to": 7.107,
+   "scene": "hook"
+  },
+  {
+   "text": "It says he will get there by half 8.",
+   "from": 7.407,
+   "to": 9.402,
+   "scene": "hook"
+  },
+  {
+   "text": "Loads of time right?",
+   "from": 9.702,
+   "to": 10.737,
+   "scene": "hook"
+  },
+  {
+   "text": "So how does Google know",
+   "from": 12.4,
+   "to": 13.915,
+   "scene": "ask"
+  },
+  {
+   "text": "how long the drive will take?",
+   "from": 14.035,
+   "to": 15.37,
+   "scene": "ask"
+  },
+  {
+   "text": "It starts with your phone.",
+   "from": 15.833,
+   "to": 17.018,
+   "scene": "phone"
+  },
+  {
+   "text": "If location is turned on,",
+   "from": 17.318,
+   "to": 19.073,
+   "scene": "phone"
+  },
+  {
+   "text": "your phone knows where you are.",
+   "from": 19.193,
+   "to": 20.978,
+   "scene": "phone"
+  },
+  {
+   "text": "When you drive,",
+   "from": 21.278,
+   "to": 22.163,
+   "scene": "phone"
+  },
+  {
+   "text": "that spot keeps moving.",
+   "from": 22.283,
+   "to": 23.678,
+   "scene": "phone"
+  },
+  {
+   "text": "And how much it moves each",
+   "from": 23.978,
+   "to": 25.613,
+   "scene": "phone"
+  },
+  {
+   "text": "second",
+   "from": 25.733,
+   "to": 26.348,
+   "scene": "phone"
+  },
+  {
+   "text": "will tell Google your speed.",
+   "from": 26.468,
+   "to": 27.983,
+   "scene": "phone"
+  },
+  {
+   "text": "One slow phone doesn't tell you much.",
+   "from": 28.433,
+   "to": 30.548,
+   "scene": "crowd"
+  },
+  {
+   "text": "Maybe the driver pulled over.",
+   "from": 30.848,
+   "to": 32.393,
+   "scene": "crowd"
+  },
+  {
+   "text": "Maybe they're stuck at a red light.",
+   "from": 32.693,
+   "to": 34.418,
+   "scene": "crowd"
+  },
+  {
+   "text": "But if loads of phones",
+   "from": 34.718,
+   "to": 36.173,
+   "scene": "crowd"
+  },
+  {
+   "text": "on one road slow down together,",
+   "from": 36.293,
+   "to": 38.378,
+   "scene": "crowd"
+  },
+  {
+   "text": "that's called traffic.",
+   "from": 38.498,
+   "to": 39.413,
+   "scene": "crowd"
+  },
+  {
+   "text": "Phones will send the data back",
+   "from": 39.713,
+   "to": 41.228,
+   "scene": "crowd"
+  },
+  {
+   "text": "and Google puts it all together.",
+   "from": 41.348,
+   "to": 42.893,
+   "scene": "crowd"
+  },
+  {
+   "text": "Then it will work out how fast",
+   "from": 43.193,
+   "to": 45.278,
+   "scene": "crowd"
+  },
+  {
+   "text": "each road is moving.",
+   "from": 45.398,
+   "to": 46.643,
+   "scene": "crowd"
+  },
+  {
+   "text": "That's called crowdsourcing.",
+   "from": 46.943,
+   "to": 48.488,
+   "scene": "crowd"
+  },
+  {
+   "text": "The idea is so simple,",
+   "from": 48.967,
+   "to": 50.752,
+   "scene": "berlin"
+  },
+  {
+   "text": "you can fool it.",
+   "from": 50.872,
+   "to": 51.727,
+   "scene": "berlin"
+  },
+  {
+   "text": "In twenty-twenty,",
+   "from": 52.027,
+   "to": 53.092,
+   "scene": "berlin"
+  },
+  {
+   "text": "an artist in Berlin",
+   "from": 53.212,
+   "to": 54.607,
+   "scene": "berlin"
+  },
+  {
+   "text": "put ninety-nine phones in a little wagon.",
+   "from": 54.727,
+   "to": 57.082,
+   "scene": "berlin"
+  },
+  {
+   "text": "He walked it slowly down the streets.",
+   "from": 57.382,
+   "to": 59.197,
+   "scene": "berlin"
+  },
+  {
+   "text": "And on Google Maps,",
+   "from": 59.497,
+   "to": 60.652,
+   "scene": "berlin"
+  },
+  {
+   "text": "the street turned red.",
+   "from": 60.772,
+   "to": 62.107,
+   "scene": "berlin"
+  },
+  {
+   "text": "To Google,",
+   "from": 62.407,
+   "to": 63.232,
+   "scene": "berlin"
+  },
+  {
+   "text": "it looked like a traffic jam.",
+   "from": 63.352,
+   "to": 64.717,
+   "scene": "berlin"
+  },
+  {
+   "text": "But the traffic right now isn't enough.",
+   "from": 65.167,
+   "to": 67.072,
+   "scene": "predict"
+  },
+  {
+   "text": "Adam won't reach most of those roads for another half an hour.",
+   "from": 67.372,
+   "to": 70.927,
+   "scene": "predict"
+  },
+  {
+   "text": "So Google also checks",
+   "from": 71.227,
+   "to": 72.502,
+   "scene": "predict"
+  },
+  {
+   "text": "how busy each road normally is at that time.",
+   "from": 72.622,
+   "to": 75.457,
+   "scene": "predict"
+  },
+  {
+   "text": "It mixes that with the traffic right now.",
+   "from": 75.757,
+   "to": 77.872,
+   "scene": "predict"
+  },
+  {
+   "text": "Then it predicts",
+   "from": 78.172,
+   "to": 79.057,
+   "scene": "predict"
+  },
+  {
+   "text": "how the road will look",
+   "from": 79.177,
+   "to": 80.392,
+   "scene": "predict"
+  },
+  {
+   "text": "when Adam gets there.",
+   "from": 80.512,
+   "to": 81.517,
+   "scene": "predict"
+  },
+  {
+   "text": "Now it needs a route.",
+   "from": 82.0,
+   "to": 83.005,
+   "scene": "graph"
+  },
+  {
+   "text": "Picture every junction as a dot.",
+   "from": 83.305,
+   "to": 85.27,
+   "scene": "graph"
+  },
+  {
+   "text": "Picture every road between them as a line.",
+   "from": 85.57,
+   "to": 88.105,
+   "scene": "graph"
+  },
+  {
+   "text": "Each line gets a time,",
+   "from": 88.405,
+   "to": 89.83,
+   "scene": "graph"
+  },
+  {
+   "text": "which is how long that bit of road will take.",
+   "from": 89.95,
+   "to": 92.185,
+   "scene": "graph"
+  },
+  {
+   "text": "That's called a graph.",
+   "from": 92.485,
+   "to": 93.49,
+   "scene": "graph"
+  },
+  {
+   "text": "Google adds up",
+   "from": 93.79,
+   "to": 95.035,
+   "scene": "graph"
+  },
+  {
+   "text": "the times for each way Adam could go.",
+   "from": 95.155,
+   "to": 97.36,
+   "scene": "graph"
+  },
+  {
+   "text": "Then picks the quickest time.",
+   "from": 97.66,
+   "to": 98.995,
+   "scene": "graph"
+  },
+  {
+   "text": "That's why a longer road that's moving",
+   "from": 99.295,
+   "to": 101.68,
+   "scene": "graph"
+  },
+  {
+   "text": "can beat a shorter road that's jammed.",
+   "from": 101.8,
+   "to": 103.765,
+   "scene": "graph"
+  },
+  {
+   "text": "Twenty minutes in,",
+   "from": 104.233,
+   "to": 105.178,
+   "scene": "crash"
+  },
+  {
+   "text": "there's a crash on the North Circular.",
+   "from": 105.298,
+   "to": 106.993,
+   "scene": "crash"
+  },
+  {
+   "text": "The phones behind it slows down.",
+   "from": 107.293,
+   "to": 109.198,
+   "scene": "crash"
+  },
+  {
+   "text": "So that line on the graph",
+   "from": 109.498,
+   "to": 110.953,
+   "scene": "crash"
+  },
+  {
+   "text": "suddenly takes",
+   "from": 111.073,
+   "to": 111.928,
+   "scene": "crash"
+  },
+  {
+   "text": "much longer.",
+   "from": 112.048,
+   "to": 112.783,
+   "scene": "crash"
+  },
+  {
+   "text": "Maps works out the route again",
+   "from": 113.083,
+   "to": 114.928,
+   "scene": "crash"
+  },
+  {
+   "text": "and finds a way round.",
+   "from": 115.048,
+   "to": 116.233,
+   "scene": "crash"
+  },
+  {
+   "text": "Adam's arrival time jumps up.",
+   "from": 116.533,
+   "to": 118.438,
+   "scene": "crash"
+  },
+  {
+   "text": "Then it comes back down,",
+   "from": 118.738,
+   "to": 119.983,
+   "scene": "crash"
+  },
+  {
+   "text": "as Google Maps",
+   "from": 120.103,
+   "to": 121.258,
+   "scene": "crash"
+  },
+  {
+   "text": "sends him onto the",
+   "from": 121.378,
+   "to": 122.683,
+   "scene": "crash"
+  },
+  {
+   "text": "M25.",
+   "from": 122.803,
+   "to": 123.778,
+   "scene": "crash"
+  },
+  {
+   "text": "Adam gets to Heathrow",
+   "from": 124.233,
+   "to": 125.748,
+   "scene": "end"
+  },
+  {
+   "text": "with time to spare.",
+   "from": 125.868,
+   "to": 126.963,
+   "scene": "end"
+  },
+  {
+   "text": "And here's the funny part.",
+   "from": 127.263,
+   "to": 128.298,
+   "scene": "end"
+  },
+  {
+   "text": "To Google,",
+   "from": 128.598,
+   "to": 129.453,
+   "scene": "end"
+  },
+  {
+   "text": "a traffic jam",
+   "from": 129.573,
+   "to": 130.608,
+   "scene": "end"
+  },
+  {
+   "text": "is just a lot of phones moving slowly.",
+   "from": 130.728,
+   "to": 132.813,
+   "scene": "end"
+  },
+  {
+   "text": "That's why one man with a wagon",
+   "from": 133.113,
+   "to": 135.138,
+   "scene": "end"
+  },
+  {
+   "text": "could make a jam out of nothing.",
+   "from": 135.258,
+   "to": 136.893,
+   "scene": "end"
+  }
+ ],
+ "voStarts": {
+  "hook": 8,
+  "ask": 372,
+  "phone": 475,
+  "crowd": 853,
+  "berlin": 1469,
+  "predict": 1955,
+  "graph": 2460,
+  "crash": 3127,
+  "end": 3727
+ }
+}

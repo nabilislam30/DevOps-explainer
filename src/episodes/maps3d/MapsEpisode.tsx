@@ -13,6 +13,8 @@ import { DISPLAY, MONO } from "../../theme";
 import { slam } from "../worldcup/fx";
 import { CarFleet, CarState, Crowd, Person } from "../city3d/kit";
 import { MapsIcon, PhoneShot } from "./Iphone";
+import VO from "./vo_timing.json";
+import { BERLIN_XY, EU_H, EU_PATHS, EU_W } from "./europe";
 
 // CASE FILE #003 · How Google Maps got Adam to Heathrow by 10.
 // Night-time low-poly motorway look: every car carries a phone, the road colours itself by speed,
@@ -32,67 +34,53 @@ const CL = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = Easing.bezier(0.45, 0, 0.2, 1);
 const V = THREE.Vector3;
 
+// scene windows fitted to the recorded voice-over (see vo_timing.json; the voice starts 8 frames into each scene)
 const S = {
-  hook: [0, 458],
-  ask: [450, 578],
-  phone: [570, 968],
-  crowd: [960, 1658],
-  berlin: [1650, 2138],
-  predict: [2130, 2858],
-  graph: [2850, 3578],
-  crash: [3570, 4088],
-  end: [4080, 4508],
-  outro: [4500, 4628],
-  follow: [4618, 4723],
+  hook: [0, 372],
+  ask: [364, 475],
+  phone: [467, 853],
+  crowd: [845, 1469],
+  berlin: [1461, 1955],
+  predict: [1947, 2460],
+  graph: [2452, 3127],
+  crash: [3119, 3727],
+  end: [3719, 4141],
+  outro: [4133, 4261],
+  follow: [4253, 4358],
 } as const;
 export const MAPS_FRAMES = S.follow[1];
 
-// ---------- script (for captions, until the voiceover is recorded and aligned) ----------
-const SCRIPT: [keyof typeof S, string][] = [
-  ["hook", "It's seven in the morning. Adam's flying to Turkey, and he has to be at Heathrow by ten. He types it into Google Maps. It says he'll get there at ten past eight. Loads of time."],
-  ["ask", "So how does Google know how long the drive will take?"],
-  ["phone", "It starts with your phone. If location is turned on, your phone knows where you are. When you drive, that spot keeps moving. And how far it moves each second tells Google your speed."],
-  ["crowd", "One slow phone doesn't tell you much. Maybe the driver's pulled over. Maybe they're stuck at a red light. But if lots of phones on one road slow down together, that's traffic. Phones like Adam's send this data back. Google puts it all together. Then it works out how fast each road is moving. That's called crowdsourcing."],
-  ["berlin", "The idea is so simple, you can fool it. In twenty-twenty, an artist in Berlin put ninety-nine phones in a little wagon. He walked it slowly down the street. And on Google Maps, the street turned red. To Google, it looked like a traffic jam."],
-  ["predict", "But the traffic right now isn't enough. Adam won't reach most of those roads for another half an hour. So Google also checks how busy each road normally is at that time. It mixes that with the traffic right now. Then it predicts how the road will look when Adam gets there. Google says its arrival times are accurate for over ninety-seven percent of trips."],
-  ["graph", "Now it needs a route. Picture every junction as a dot. Picture every road between them as a line. Each line gets a time, which is how long that bit of road will take. That's called a graph. Google adds up the times for each way Adam could go. Then it picks the quickest. That's why a longer road that's moving can beat a shorter road that's jammed."],
-  ["crash", "Twenty minutes in, there's a crash on the North Circular. The phones behind it slow right down. So that line on the graph suddenly takes much longer. Maps works out the route again and finds a way round. Adam's arrival time jumps up. Then it comes back down, as Maps sends him onto the M25."],
-  ["end", "Adam gets to Heathrow with time to spare. And here's the funny part. To Google, a traffic jam is just a lot of phones moving slowly. That's why one man with a wagon could make a jam out of nothing."],
-  ["outro", "Next time, I'll show you how Street View blurs your face."],
-];
+// ---------- captions: the script word for word, each line timed to where it is said in the recording ----------
 const KEY = new Set(
-  "seven turkey heathrow ten maps time know phone location knows speed slow pulled red traffic together crowdsourcing fool berlin ninety-nine wagon normally predicts ninety-seven junction dot line graph quickest moving jammed crash longer m25 spare jam nothing street".split(" "),
+  "seven turkey heathrow ten maps time know phone location speed slow pulled red traffic together crowdsourcing fool berlin ninety-nine wagon normally predicts junction dot line graph quickest moving jammed crash longer m25 spare jam nothing".split(" "),
 );
 type Chunk = { from: number; to: number; words: string[] };
-const CHUNKS: Chunk[] = (() => {
-  const out: Chunk[] = [];
-  SCRIPT.forEach(([scene, text]) => {
-    const [a, b] = S[scene];
-    const words = text.split(" ");
-    const groups: string[][] = [];
-    let cur: string[] = [];
-    words.forEach((w) => {
-      cur.push(w);
-      if (cur.length >= 3 || /[.,?:!]$/.test(w)) {
-        groups.push(cur);
-        cur = [];
-      }
-    });
-    if (cur.length) groups.push(cur);
-    const total = groups.reduce((s, g) => s + g.join(" ").length + 4, 0);
-    let t = a + 8;
-    const span = b - a - 14;
-    groups.forEach((g) => {
-      const d = ((g.join(" ").length + 4) / total) * span;
-      out.push({ from: Math.round(t), to: Math.round(t + d), words: g });
-      t += d;
-    });
+const CHUNKS: Chunk[] = VO.captions.flatMap((c) => {
+  const words = c.text.split(" ");
+  const groups: string[][] = [];
+  let cur: string[] = [];
+  words.forEach((w, i) => {
+    cur.push(w);
+    const left = words.length - i - 1;
+    if ((cur.length >= 3 && left !== 1) || /[,]$/.test(w)) {
+      groups.push(cur);
+      cur = [];
+    }
   });
-  return out;
-})();
+  if (cur.length) groups.push(cur);
+  const total = groups.reduce((n, g) => n + g.join(" ").length + 3, 0);
+  let t = c.from * 30;
+  const span = (c.to - c.from) * 30;
+  return groups.map((g) => {
+    const d = ((g.join(" ").length + 3) / total) * span;
+    const out = { from: Math.round(t), to: Math.round(t + d), words: g };
+    t += d;
+    return out;
+  });
+});
 const Captions: React.FC = () => {
   const f = useCurrentFrame();
-  const c = CHUNKS.find((k) => f >= k.from && f < k.to);
+  const c = CHUNKS.find((k, i) => f >= k.from && f < Math.max(k.to, Math.min((CHUNKS[i + 1]?.from ?? k.to) , k.to + 8)));
   if (!c) return null;
   const pop = interpolate(f - c.from, [0, 4], [0.9, 1], CL);
   return (
@@ -667,7 +655,7 @@ const Hook: React.FC = () => {
           </AbsoluteFill>
         </>
       ) : null}
-      {f >= 330 ? <Eta mins={10} o={interpolate(f, [330, 345], [0, 1], CL)} /> : null}
+      {f >= 330 ? <Eta mins={30} o={interpolate(f, [330, 345], [0, 1], CL)} /> : null}
       <Callout s={toScreen(cam, sim.adamPos.clone().add(new V(0, 1.6, 0)))} dx={90} dy={-320} text="Adam" color={TEAL} o={interpolate(f, [345, 360], [0, 1], CL)} />
       {probe ? <Callout s={toScreen(cam, lanePos(probe.u, probe.dir, probe.k).add(new V(0, 1.45, 0)))} dx={150} dy={-170} text="a dot = someone's phone" color={BLUE} o={interpolate(f, [40, 55, 120, 135], [0, 1, 1, 0], CL)} /> : null}
       <AbsoluteFill style={{ opacity: interpolate(f, [132, 140, 330, 340], [1, 0, 0, 1], CL) }}>
@@ -679,7 +667,7 @@ const Hook: React.FC = () => {
 
 const Ask: React.FC = () => {
   const f = useCurrentFrame();
-  const fr = 458 + f;
+  const fr = S.hook[1] + f;
   const sim = useMemo(() => simulate(fr, 99999), [fr]);
   const side = leftOf(sim.adamTan);
   const s: Shot = { pos: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(-8)).add(side.clone().multiplyScalar(-1.2)).add(new V(0, 2.6, 0)), target: sim.adamPos.clone().add(sim.adamTan.clone().multiplyScalar(22)).add(new V(0, 4.2, 0)), fov: 50 };
@@ -879,8 +867,8 @@ const Crowdsource: React.FC = () => {
 // ---------- 03 fooling it: Berlin, 2020 ----------
 const STREET = new THREE.LineCurve3(new V(-60, 0, 60), new V(40, 0, 60));
 const STREET_GEO = ribbon(STREET, 0, 1, 5, 0.02, 40);
-const STREET_STRIP_L = ribbon(STREET, 0, 1, 0.45, 0.05, 200, 2.9);
-const STREET_STRIP_R = ribbon(STREET, 0, 1, 0.45, 0.05, 200, -2.9);
+const STREET_STRIP_L = ribbon(STREET, 0, 1, 0.6, 0.09, 200, 2.85);
+const STREET_STRIP_R = ribbon(STREET, 0, 1, 0.6, 0.09, 200, -2.85);
 const PHONES99 = Array.from({ length: 99 }, (_, i) => new THREE.Matrix4().makeTranslation(((i % 11) - 5) * 0.085, 0.45 + Math.floor(i / 33) * 0.03, ((Math.floor(i / 11) % 3) - 1) * 0.17));
 // cars parked along both kerbs of the Berlin street
 const PARKED: CarState[] = [-1, 1].flatMap((side) =>
@@ -888,15 +876,117 @@ const PARKED: CarState[] = [-1, 1].flatMap((side) =>
     .filter(({ i }) => random(`pk${side},${i}`) > 0.25)
     .map(({ x, i }) => ({ p: new V(x, 0, 60 + side * 1.85), yaw: side > 0 ? -Math.PI / 2 : Math.PI / 2, color: CAR_COLS[(i + (side > 0 ? 3 : 0)) % CAR_COLS.length] })),
 );
+const FACADE_COLS = ["#E6DECF", "#D8C9AF", "#C9CFC4", "#BCC7D2", "#E1D3BE", "#CDB9A0", "#D6D6D0", "#B9C2B4"];
+const FRONT = 9; // facades stand 9 m either side of the street's centre line: narrow road, wide pavements
+const mtx = (x: number, y: number, z: number, sx: number, sy: number, sz: number) => new THREE.Matrix4().compose(new V(x, y, z), new THREE.Quaternion(), new V(sx, sy, sz));
+const BERLIN_ST = (() => {
+  const blocks: THREE.Matrix4[] = [];
+  const blockCols: string[] = [];
+  const trim: THREE.Matrix4[] = [];
+  const glass: THREE.Matrix4[] = [];
+  const shop: THREE.Matrix4[] = [];
+  const roof: THREE.Matrix4[] = [];
+  ([-1, 1] as const).forEach((side) => {
+    let x = -68;
+    let i = 0;
+    while (x < 46) {
+      const w = 7 + random(`bw${side}${i}`) * 3.5;
+      const h = 16 + random(`bh${side}${i}`) * 3.5;
+      const cx = x + w / 2;
+      const zf = 60 + side * FRONT;
+      blocks.push(mtx(cx, h / 2, zf + side * 5, w - 0.06, h, 10));
+      blockCols.push(FACADE_COLS[Math.floor(random(`bc${side}${i}`) * FACADE_COLS.length)]);
+      roof.push(mtx(cx, h + 0.7, zf + side * 5, w - 0.06, 1.4, 10));
+      trim.push(mtx(cx, h - 0.3, zf - side * 0.25, w - 0.06, 0.55, 0.6)); // main cornice
+      shop.push(mtx(cx, 1.75, zf - side * 0.04, w - 0.3, 3.5, 0.08)); // ground floor
+      glass.push(mtx(cx, 1.65, zf - side * 0.1, (w - 0.3) * 0.62, 2.3, 0.05)); // shop window
+      const n = Math.max(2, Math.floor((w - 1) / 2.3));
+      for (let fl = 0; fl < 4; fl++) {
+        const y = 4.6 + fl * 3.3;
+        trim.push(mtx(cx, y - 1.25, zf - side * 0.1, w - 0.06, 0.16, 0.25)); // floor band
+        for (let k = 0; k < n; k++) {
+          const wx = x + (w / n) * (k + 0.5);
+          trim.push(mtx(wx, y, zf - side * 0.03, 1.38, 2.2, 0.08)); // window surround
+          glass.push(mtx(wx, y, zf - side * 0.075, 1.08, 1.92, 0.05));
+        }
+      }
+      x += w;
+      i++;
+    }
+  });
+  const trunks: THREE.Matrix4[] = [];
+  const crowns: THREE.Matrix4[] = [];
+  const poles: THREE.Matrix4[] = [];
+  const lamps: THREE.Matrix4[] = [];
+  ([-1, 1] as const).forEach((side) => {
+    for (let x = -64; x < 44; x += 10) {
+      const z = 60 + side * 4.7;
+      trunks.push(mtx(x, 1.7, z, 0.36, 3.4, 0.36));
+      crowns.push(mtx(x, 5.0, z, 2.3, 2.0, 2.3));
+      crowns.push(mtx(x + 0.9, 5.9, z + side * 0.4, 1.6, 1.4, 1.6));
+    }
+    for (let x = -59; x < 44 && side < 0; x += 15) {
+      // lamps only on the far pavement, so none blocks the camera on the near side
+      poles.push(mtx(x, 2.4, 60 + side * 3.0, 0.14, 4.8, 0.14));
+      lamps.push(mtx(x, 4.95, 60 + side * 3.0, 0.42, 0.6, 0.42));
+    }
+  });
+  // the pavement starts just beyond the traffic colour strips, so the street can visibly turn red
+  const pave = [-1, 1].map((side) => mtx(-12, 0.07, 60 + side * (3.35 + (FRONT - 3.35) / 2), 116, 0.14, FRONT - 3.35));
+  const kerb = [-1, 1].map((side) => mtx(-12, 0.08, 60 + side * 3.3, 116, 0.17, 0.14));
+  return { blocks, blockCols, trim, glass, shop, roof, trunks, crowns, poles, lamps, pave, kerb };
+})();
+const BerlinStreet: React.FC = () => (
+  <group>
+    <Instanced mats={BERLIN_ST.pave} geo={<boxGeometry args={[1, 1, 1]} />} mat={<meshStandardMaterial color="#8D9097" roughness={0.9} />} />
+    <Instanced mats={BERLIN_ST.kerb} geo={<boxGeometry args={[1, 1, 1]} />} mat={<meshStandardMaterial color="#B6B8BC" roughness={0.8} />} />
+    <Instanced mats={BERLIN_ST.blocks} colors={BERLIN_ST.blockCols} geo={<boxGeometry args={[1, 1, 1]} />} mat={<meshStandardMaterial roughness={0.85} />} />
+    <Instanced mats={BERLIN_ST.roof} geo={<boxGeometry args={[1, 1, 1]} />} mat={<meshStandardMaterial color="#4E535C" roughness={0.8} />} />
+    <Instanced mats={BERLIN_ST.trim} geo={<boxGeometry args={[1, 1, 1]} />} mat={<meshStandardMaterial color="#F1EEE6" roughness={0.7} />} />
+    <Instanced mats={BERLIN_ST.shop} geo={<boxGeometry args={[1, 1, 1]} />} mat={<meshStandardMaterial color="#3F444D" roughness={0.6} />} />
+    <Instanced mats={BERLIN_ST.glass} geo={<boxGeometry args={[1, 1, 1]} />} mat={<meshStandardMaterial color="#26303D" roughness={0.15} metalness={0.4} emissive="#3A4660" emissiveIntensity={0.25} />} />
+    <Instanced mats={BERLIN_ST.trunks} geo={<cylinderGeometry args={[0.5, 0.5, 1, 10]} />} mat={<meshStandardMaterial color="#4A3A2C" roughness={0.9} />} />
+    <Instanced mats={BERLIN_ST.crowns} geo={<icosahedronGeometry args={[1, 1]} />} mat={<meshStandardMaterial color="#3F6B3B" roughness={0.9} flatShading />} />
+    <Instanced mats={BERLIN_ST.poles} geo={<cylinderGeometry args={[0.5, 0.5, 1, 8]} />} mat={<meshStandardMaterial color="#2F3A35" roughness={0.6} metalness={0.4} />} />
+    <Instanced mats={BERLIN_ST.lamps} geo={<boxGeometry args={[1, 1, 1]} />} mat={<meshStandardMaterial color="#FFF1D6" emissive="#FFE7BC" emissiveIntensity={0.9} />} />
+  </group>
+);
+// the quick hop to Berlin: a real map of Europe (Natural Earth), zooming in on the city
+const BerlinMap: React.FC<{ f: number }> = ({ f }) => {
+  const k = interpolate(f, [0, 135], [0.5, 4.2], { ...CL, easing: Easing.inOut(Easing.cubic) });
+  const t = interpolate(f, [0, 120], [0, 1], { ...CL, easing: Easing.inOut(Easing.cubic) });
+  const bx = interpolate(t, [0, 1], [EU_W * 0.52, BERLIN_XY[0]]);
+  const by = interpolate(t, [0, 1], [EU_H * 0.5, BERLIN_XY[1]]);
+  const pin = interpolate(f, [100, 112], [0, 1], CL);
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#060A14", opacity: interpolate(f, [150, 176], [1, 0], CL) }}>
+      <svg width={W} height={H}>
+        <g transform={`translate(${W / 2},${H / 2}) scale(${k}) translate(${-bx},${-by})`}>
+          {EU_PATHS.map(([name, d]) => (
+            <path key={name} d={d} fill={name === "Germany" ? "#1B2E57" : "#111B30"} stroke={name === "Germany" ? TEAL : "#2C3C60"} strokeWidth={(name === "Germany" ? 2.2 : 1.2) / k} />
+          ))}
+          <circle cx={BERLIN_XY[0]} cy={BERLIN_XY[1]} r={(10 + 26 * ((f % 30) / 30)) / k} fill="none" stroke={TEAL} strokeWidth={3 / k} opacity={pin * (1 - (f % 30) / 30)} />
+          <circle cx={BERLIN_XY[0]} cy={BERLIN_XY[1]} r={9 / k} fill={TEAL} opacity={pin} />
+        </g>
+      </svg>
+      {pin > 0 ? (
+        <div style={{ position: "absolute", left: W / 2 + 26, top: H / 2 - 64, opacity: pin, fontFamily: DISPLAY, fontWeight: 700, fontSize: 64, color: "#FFFFFF", textShadow: "0 4px 18px rgba(0,0,0,0.8)" }}>
+          Berlin
+          <div style={{ fontFamily: MONO, fontWeight: 500, fontSize: 24, letterSpacing: 3, color: TEAL }}>GERMANY · 2020</div>
+        </div>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
 const Berlin: React.FC = () => {
   const f = useCurrentFrame();
   const x = -40 + f * 0.04;
   const s = path(f, [
-    [0, shot(x - 10, 3.5, 70, x - 2, 0.8, 60, 46)],
-    [488, shot(x - 6, 9, 74, x, 0, 60, 46)],
+    [150, shot(x - 12, 2.4, 65.5, x - 2, 1.6, 60, 52)],
+    [495, shot(x - 7, 6.5, 66, x, 0.4, 60, 50)],
   ]);
   const cam = makeCamera(s);
-  const red = interpolate(f, [70, 220], [0, 1], CL);
+  const red = interpolate(f, [300, 400], [0, 1], CL);
   const stripColour = (col: THREE.BufferAttribute) => {
     for (let i = 0; i <= 200; i++) {
       const sx = -60 + (i / 200) * 100;
@@ -924,6 +1014,7 @@ const Berlin: React.FC = () => {
         <mesh geometry={STREET_STRIP_R}>
           <meshBasicMaterial vertexColors />
         </mesh>
+        <BerlinStreet />
         <Crowd people={[walker]} />
         <CarFleet cars={PARKED} len={1.75} />
         <group position={[x, 0, 60]} scale={0.55}>
@@ -946,11 +1037,12 @@ const Berlin: React.FC = () => {
           <Instanced mats={PHONES99} geo={<boxGeometry args={[0.07, 0.02, 0.14]} />} mat={<meshBasicMaterial color={BLUE} />} />
         </group>
       </Stage>
+      {f < 176 ? <BerlinMap f={f} /> : null}
       <Chapter n="03" title="FOOLING IT" />
       <div style={{ position: "absolute", top: 240, left: 56, display: "flex", gap: 14 }}>
-        <Chip at={30} color={BLUE}>BERLIN · 2020</Chip>
+        <Chip at={176} color={BLUE}>BERLIN · 2020</Chip>
       </div>
-      <Callout s={toScreen(cam, new V(x, 0.35, 60))} dx={120} dy={-180} text="99 phones" color={BLUE} o={interpolate(f, [90, 105], [0, 1], CL)} />
+      <Callout s={toScreen(cam, new V(x, 0.35, 60))} dx={120} dy={-180} text="99 phones" color={BLUE} o={interpolate(f, [190, 205], [0, 1], CL)} />
       <Speed mph={3} note="" usual={30} />
     </Fade>
   );
@@ -979,12 +1071,6 @@ const Predict: React.FC = () => {
         {f >= 150 ? <Chip at={150} color={AMBER}>{`Adam gets there 07:${String(Math.round(clock)).padStart(2, "0")}`}</Chip> : null}
       </div>
       <Callout s={toScreen(cam, lanePos(0.66, 1, 3).add(new V(0, 1, 0)))} dx={60} dy={-220} text={`usual at 07:40: ${clock > 30 ? 31 : 58} mph`} color={AMBER} o={interpolate(f, [260, 275], [0, 1], CL)} />
-      {f >= 560 ? (
-        <div style={{ position: "absolute", top: 400, width: "100%", textAlign: "center", ...slam(f, 560, 1.6) }}>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 150, color: "#FFFFFF", lineHeight: 1 }}>97%</div>
-          <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: "#C7D2E4" }}>OF TRIPS ACCURATE · SOURCE: GOOGLE</div>
-        </div>
-      ) : null}
       <Speed mph={62} note="" usual={62} />
     </Fade>
   );
@@ -1165,7 +1251,7 @@ const Crash: React.FC = () => {
   const k = f - CF;
   const sh = k >= 0 && k < 14 ? (14 - k) * 1.2 : 0;
   const cam = makeCamera(s);
-  const eta = 10 + interpolate(f, [CF + 20, CF + 70], [0, 22], CL) - interpolate(f, [380, 430], [0, 13], { ...CL, easing: ease });
+  const eta = 30 + interpolate(f, [CF + 20, CF + 70], [0, 22], CL) - interpolate(f, [380, 430], [0, 13], { ...CL, easing: ease });
   const colour = f >= 380 ? TEAL : f >= CF + 20 ? RED : "#FFFFFF";
   const hide = (c: Car) => f >= P1 && c.dir === 1 && c.k <= 2 && c.u > CRASH_U + 0.004 && c.u < CRASH_AT + 0.03;
   const queued = lanePos(CRASH_U - 0.03, 1, 2).add(new V(0, 1.5, 0));
@@ -1179,7 +1265,7 @@ const Crash: React.FC = () => {
       </AbsoluteFill>
       {k >= 0 && k < 6 ? <AbsoluteFill style={{ backgroundColor: "#FFFFFF", opacity: 0.45 * (1 - k / 6) }} /> : null}
       <Chapter n="06" title="THE CRASH" />
-      <Eta mins={eta} colour={colour} note={eta > 10.5 ? `+${Math.round(eta - 10)} min` : undefined} />
+      <Eta mins={eta} colour={colour} note={eta > 30.5 ? `+${Math.round(eta - 30)} min` : undefined} />
       {f < P1 || f >= P2 ? <Callout s={toScreen(cam, sim.adamPos.clone().add(new V(0, 1.6, 0)))} dx={90} dy={-300} text="Adam" color={TEAL} /> : null}
       {f >= CF + 6 && f < P2 ? <Callout s={toScreen(cam, crashCars(f).impact.clone().add(new V(0, 1.2, 0)))} dx={-80} dy={-260} text="crash · North Circular" color={RED} o={interpolate(f, [CF + 6, CF + 16], [0, 1], CL)} /> : null}
       {f >= CF + 60 && f < P2 ? <Callout s={toScreen(cam, queued)} dx={110} dy={150} text="phones behind it: stopped" color={RED} o={interpolate(f, [CF + 60, CF + 72], [0, 1], CL)} /> : null}
@@ -1204,7 +1290,7 @@ const End: React.FC = () => {
       <Stage s={s}>
         <Traffic f={fr} crashF={600} hideAdam />
       </Stage>
-      <Eta mins={19} colour={GREEN} note="✓ ARRIVED" label="HEATHROW · FLIGHT AT 10:00" o={interpolate(f, [0, 12, 200, 220], [0, 1, 1, 0], CL)} />
+      <Eta mins={39} colour={GREEN} note="✓ ARRIVED" label="HEATHROW · FLIGHT AT 10:00" o={interpolate(f, [0, 12, 200, 220], [0, 1, 1, 0], CL)} />
       {f >= 230 ? (
         <div style={{ position: "absolute", top: 330, left: 56, right: 56, ...slam(f, 230, 1.4) }}>
           <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 72, color: "#FFFFFF", lineHeight: 1.08, textShadow: "0 6px 30px rgba(0,0,0,0.8)" }}>
@@ -1251,7 +1337,8 @@ export const MapsEpisode3D: React.FC<{ handle?: string }> = ({ handle = BRAND.ha
       </Sequence>
       <Captions />
       <Hud caseNo="003" topic="GOOGLE MAPS" accent={TEAL} />
-      <Audio name="Music bed" src={staticFile("audio/music.wav")} volume={(fr) => interpolate(fr, [0, 6, MAPS_FRAMES - 45, MAPS_FRAMES], [0, 0.28, 0.28, 0], CL)} />
+      <Audio name="Voice-over" src={staticFile("audio/maps_vo.wav")} />
+      <Audio name="Music bed" src={staticFile("audio/music.wav")} volume={(fr) => interpolate(fr, [0, 6, MAPS_FRAMES - 45, MAPS_FRAMES], [0, 0.11, 0.11, 0], CL)} />
     </AbsoluteFill>
   </PaletteContext.Provider>
 );
