@@ -9,6 +9,7 @@ import { TUBE_FRAMES, TubeEpisode } from "./episodes/tube/TubeEpisode";
 import { CHINA_FRAMES, ChinaEpisode } from "./episodes/china/ChinaEpisode";
 import { KitTest } from "./episodes/city3d/KitTest";
 import { MAPS_FRAMES, MapsEpisode3D } from "./episodes/maps3d/MapsEpisode";
+import { MapsThumbLinkedIn, MapsThumbSocial } from "./episodes/maps3d/MapsThumbs";
 import { TerraformTrailer, TF_TRAILER_FRAMES } from "./episodes/terraform-trailer/TerraformTrailer";
 import { PS_FRAMES, sceneLength } from "./episodes/playstation/timing";
 import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
@@ -133,6 +134,8 @@ export const RemotionRoot: React.FC = () => {
       <Still id="CaseFile002-LiveStreaming-Thumbnail" component={WorldCupThumbnail} width={1080} height={1920} />
       <Composition id="CaseFile003-GoogleMaps-LinkedIn" component={MapsEpisode3D} width={1080} height={1920} fps={30} durationInFrames={MAPS_FRAMES} defaultProps={{ handle: BRAND.handle }} />
       <Composition id="CaseFile003-GoogleMaps-InstagramTikTok" component={MapsEpisode3D} width={1080} height={1920} fps={30} durationInFrames={MAPS_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
+      <Still id="CaseFile003-GoogleMaps-Thumbnail-LinkedIn" component={MapsThumbLinkedIn} width={1080} height={1920} />
+      <Still id="CaseFile003-GoogleMaps-Thumbnail-Social" component={MapsThumbSocial} width={1080} height={1920} />
       <Composition id="CaseFile006-GTA6Online-LinkedIn" component={Gta6OnlineEpisode} width={1080} height={1920} fps={30} durationInFrames={GTA6_FRAMES} defaultProps={{ handle: BRAND.handle }} />
       <Composition id="CaseFile006-GTA6Online-InstagramTikTok" component={Gta6OnlineEpisode} width={1080} height={1920} fps={30} durationInFrames={GTA6_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
       <Composition id="CaseFile009-Fortnite-LinkedIn" component={FortniteEpisode} width={1080} height={1920} fps={30} durationInFrames={FORTNITE_FRAMES} defaultProps={{ handle: BRAND.handle }} />

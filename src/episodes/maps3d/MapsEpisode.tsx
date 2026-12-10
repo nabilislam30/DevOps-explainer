@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useMemo, useRef } from "react";
+import React, { createContext, useContext, useLayoutEffect, useMemo, useRef } from "react";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -78,8 +78,11 @@ const CHUNKS: Chunk[] = VO.captions.flatMap((c) => {
     return out;
   });
 });
+const Clean = createContext(false);
 const Captions: React.FC = () => {
   const f = useCurrentFrame();
+  const clean = useContext(Clean);
+  if (clean) return null;
   const c = CHUNKS.find((k, i) => f >= k.from && f < Math.max(k.to, Math.min((CHUNKS[i + 1]?.from ?? k.to) , k.to + 8)));
   if (!c) return null;
   const pop = interpolate(f - c.from, [0, 4], [0.9, 1], CL);
@@ -553,7 +556,8 @@ const Traffic: React.FC<{ f: number; crashF: number; exitAfter?: number; phones?
 // ---------- 2D overlays in the reference style ----------
 const Chapter: React.FC<{ n: string; title: string; at?: number }> = ({ n, title, at: a = 4 }) => {
   const f = useCurrentFrame();
-  return f >= a ? (
+  const clean = useContext(Clean);
+  return f >= a && !clean ? (
     <div style={{ position: "absolute", left: 56, top: 150, display: "flex", alignItems: "center", gap: 16, ...slam(f, a, 1.3) }}>
       <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, color: TEAL, padding: "2px 10px", borderRadius: 8, border: `2px solid ${TEAL}`, background: "rgba(45,212,191,0.12)" }}>{n}</span>
       <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 52, color: "#FFFFFF", letterSpacing: 1 }}>{title}</span>
@@ -1307,7 +1311,7 @@ const End: React.FC = () => {
 
 const Outro: React.FC = () => (
   <Fade len={S.outro[1] - S.outro[0]}>
-    <CaseClosed accent={TEAL} next={<>How Street View <span style={{ color: TEAL }}>blurs your face</span></>} disclaimer="Not affiliated with or endorsed by Google." />
+    <CaseClosed accent={TEAL} next={<>The <span style={{ color: TEAL }}>Tube</span></>} disclaimer="Not affiliated with or endorsed by Google." />
   </Fade>
 );
 
@@ -1324,8 +1328,9 @@ const SCENES: [keyof typeof S, React.FC][] = [
   ["outro", Outro],
 ];
 
-export const MapsEpisode3D: React.FC<{ handle?: string }> = ({ handle = BRAND.handle }) => (
+export const MapsEpisode3D: React.FC<{ handle?: string; clean?: boolean }> = ({ handle = BRAND.handle, clean = false }) => (
   <PaletteContext.Provider value={p}>
+   <Clean.Provider value={clean}>
     <AbsoluteFill style={{ backgroundColor: BG }}>
       {SCENES.map(([name, Scene]) => (
         <Sequence key={name} name={name} from={S[name][0]} durationInFrames={S[name][1] - S[name][0]} premountFor={20}>
@@ -1336,9 +1341,10 @@ export const MapsEpisode3D: React.FC<{ handle?: string }> = ({ handle = BRAND.ha
         <FollowCard handle={handle} />
       </Sequence>
       <Captions />
-      <Hud caseNo="003" topic="GOOGLE MAPS" accent={TEAL} />
+      {clean ? null : <Hud caseNo="003" topic="GOOGLE MAPS" accent={TEAL} />}
       <Audio name="Voice-over" src={staticFile("audio/maps_vo.wav")} />
       <Audio name="Music bed" src={staticFile("audio/music.wav")} volume={(fr) => interpolate(fr, [0, 6, MAPS_FRAMES - 45, MAPS_FRAMES], [0, 0.11, 0.11, 0], CL)} />
     </AbsoluteFill>
+   </Clean.Provider>
   </PaletteContext.Provider>
 );
