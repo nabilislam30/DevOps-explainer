@@ -381,7 +381,7 @@ const Night: React.FC = () => {
       </svg>
       <div style={{ position: "absolute", left: cx, top: cy, translate: "-50% -50%", fontFamily: MONO, fontWeight: 700, fontSize: 28, color: "#FFFFFF" }}>TfL</div>
       {/* the clock jumps to the end of the travel day */}
-      <div style={{ position: "absolute", right: 56, top: 440, textAlign: "right", fontFamily: MONO, opacity: interpolate(f, [130, 150], [0, 1], CL) }}>
+      <div style={{ position: "absolute", right: 56, top: 440, textAlign: "right", fontFamily: MONO, opacity: interpolate(f, [130, 150, 680, 698], [0, 1, 1, 0], CL) }}>
         <div style={{ fontSize: 20, letterSpacing: 4, color: "#9FB0D6" }}>{clockT < 1 ? "+6 HOURS" : "END OF THE TRAVEL DAY"}</div>
         <div style={{ fontSize: 84, fontWeight: 700, color: "#FFFFFF" }}>{clockT < 1 ? `0${Math.floor(interpolate(clockT, [0, 1], [22, 28]) % 24)}`.slice(-2) + ":" + String(Math.floor(interpolate(clockT, [0, 1], [0, 29]))).padStart(2, "0") : "04:29"}</div>
       </div>
