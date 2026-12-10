@@ -44,20 +44,20 @@ const S = {
 export const TUBE_FRAMES = S.follow[1];
 
 const SCRIPT: [keyof typeof S, string][] = [
-  ["hook", "Adam's bank account hit zero in Turkey. He lands at Heathrow,"],
-  ["tap", "taps his phone on the Elizabeth line gate, and it opens. No money. Gate open. So what did it actually check?"],
-  ["explode", "The gate has half a second to decide, and it doesn't ask his bank."],
-  ["check", "First it talks to the chip in his phone and checks it's genuine, not a copy. Then it checks one list, stored right there inside the gate: cards that owe TfL money. That's called a deny list. Adam's not on it. Yet."],
-  ["bank", "Why not ask the bank? Because the bank's too slow. At rush hour, thousands of people pour through these gates. At half a second each, the queue keeps moving. Wait for a bank, and the whole station backs up. So the gate decides on its own, and settles up later."],
-  ["journey", "Adam takes the Elizabeth line to Ealing Broadway, changes to the Central line, and taps out at Shepherd's Bush. TfL now knows where he started and where he finished. It still hasn't charged him a penny."],
-  ["night", "That happens overnight. Every tap from every gate in London goes back to TfL. When the travel day ends, at half four in the morning, it pairs each tap in with its tap out, works out every journey, and adds up the day. If it comes to more than the daily cap, you only pay the cap. Then it sends your bank one charge for the whole day. Doing it all in one big go, later, is called batch processing."],
-  ["declined", "Adam's bank says no."],
-  ["broadcast", "His card goes on the deny list, and that list goes out to every gate in London."],
-  ["refused", "Next morning, Adam taps in at Shepherd's Bush, and the gate stays shut."],
-  ["end", "The gate never checked his money. It checked whether he'd let it down before."],
-  ["outro", "Next time: why Instagram never loads in Shanghai."],
+  ["hook", "Adam spent everything in Turkey. His bank account is on zero. He lands at Heathrow."],
+  ["tap", "He taps his phone on the Elizabeth line gate. And it opens. No money, but the gate still opens. So what did it actually check?"],
+  ["explode", "The gate has about half a second to decide. And it doesn't ask his bank."],
+  ["check", "First, it talks to the chip in his phone. It checks the chip is real, not a copy. Then it checks a list that's kept inside the gate. It's a list of cards that owe TfL money. That's called a deny list. Adam's not on it. Not yet."],
+  ["bank", "So why not just ask the bank? Because the bank is too slow. At rush hour, thousands of people go through these gates. At half a second each, the queue keeps moving. If every gate waited for a bank, the whole station would back up. So the gate decides by itself, and sorts out the money later."],
+  ["journey", "Adam takes the Elizabeth line to Ealing Broadway. He changes to the Central line. Then he taps out at Shepherd's Bush. Now TfL knows where he started, and where he finished. But it still hasn't charged him a penny."],
+  ["night", "That happens overnight. Every tap, from every gate in London, goes back to TfL. The travel day ends at half four in the morning. Then TfL matches each tap in with its tap out. That gives it every journey. It adds up the day. If the total is more than the daily cap, you only pay the cap. Then it sends your bank one charge for the whole day. Doing it all in one go, later on, is called batch processing."],
+  ["declined", "But Adam's bank says no."],
+  ["broadcast", "So his card goes on the deny list. And that list is sent to every gate in London."],
+  ["refused", "The next morning, Adam taps in at Shepherd's Bush. And the gate stays shut."],
+  ["end", "The gate never checked his money. It checked his record."],
+  ["outro", "Next time, why Instagram never loads in Shanghai."],
 ];
-const KEYS = new Set("zero heathrow opens check second bank genuine list deny slow queue own later shepherd's bush penny overnight tfl journey cap charge batch processing no gate shut money before shanghai".split(" "));
+const KEYS = new Set("zero heathrow opens check second bank chip real copy list deny slow queue itself later shepherd's bush penny overnight tfl journey cap charge batch processing no gate shut money record shanghai".split(" "));
 const CHUNKS = chunkScript(S, SCRIPT, 5);
 
 // ---------- footage helpers ----------

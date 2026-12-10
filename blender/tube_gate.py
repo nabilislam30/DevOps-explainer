@@ -29,9 +29,9 @@ ee.use_ssr = True
 ee.use_soft_shadows = True
 ee.shadow_cube_size = "2048"
 ee.shadow_cascade_size = "2048"
-sc.view_settings.view_transform = "AgX"
-sc.view_settings.look = "AgX - Medium High Contrast"
-sc.view_settings.exposure = -0.2
+sc.view_settings.view_transform = "Standard"
+sc.view_settings.look = "None"
+sc.view_settings.exposure = -0.75
 
 
 def srgb(h):
@@ -59,11 +59,24 @@ STEEL = mat("BrushedSteel", srgb("#C9CDD2"), 0.28, 1.0, aniso=0.6)
 RUBBER = mat("Paddle", srgb("#26282C"), 0.62, 0.0)
 BLACK = mat("ReaderBody", srgb("#121316"), 0.35, 0.1, coat=0.6)
 DISC = mat("TapDisc", srgb("#F3F4F6"), 0.25, 0.0, srgb("#FFFFFF"), 0.25)
-GREEN = mat("Arrow", srgb("#2BFF6A"), 0.3, 0, srgb("#2BFF6A"), 9)
-RED = mat("Cross", srgb("#FF2A2A"), 0.3, 0, srgb("#FF2A2A"), 9)
+GREEN = mat("Arrow", srgb("#2BFF6A"), 0.3, 0, srgb("#2BFF6A"), 2.5)
+RED = mat("Cross", srgb("#FF2A2A"), 0.3, 0, srgb("#FF2A2A"), 2.5)
 DARKSCREEN = mat("DarkScreen", srgb("#050607"), 0.2)
-FLOOR = mat("Granite", srgb("#7B8089"), 0.22, 0.0)
+FLOOR = mat("Granite", srgb("#555A64"), 0.3, 0.0)
 PURPLE = mat("Purple", srgb("#6950A1"), 0.4, 0, srgb("#6950A1"), 1.5)
+
+
+def flat(name, hex_col):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    N = m.node_tree.nodes
+    for n in list(N):
+        N.remove(n)
+    e = N.new("ShaderNodeEmission")
+    e.inputs["Color"].default_value = (*srgb(hex_col), 1)
+    e.inputs["Strength"].default_value = 2 ** 0.75
+    m.node_tree.links.new(e.outputs[0], N.new("ShaderNodeOutputMaterial").inputs["Surface"])
+    return m
 
 
 def rbox(name, loc, size, m, bevel=0.01, rot=(0, 0, 0)):
@@ -125,7 +138,7 @@ WL.new(sep.outputs["Z"], ramp.inputs["Fac"])
 ramp.color_ramp.elements[0].color = (*srgb("#9AA2B4"), 1)
 ramp.color_ramp.elements[1].color = (*srgb("#E8ECF4"), 1)
 WL.new(ramp.outputs["Color"], WN["Background"].inputs["Color"])
-WN["Background"].inputs["Strength"].default_value = 0.35
+WN["Background"].inputs["Strength"].default_value = 0.22
 # a curved backdrop with the Elizabeth line purple fading into TfL blue
 BACK = bpy.data.materials.new("Backdrop")
 BACK.use_nodes = True
@@ -149,9 +162,9 @@ TILE = bpy.data.materials.new("WallTiles")
 TILE.use_nodes = True
 TN, TL = TILE.node_tree.nodes, TILE.node_tree.links
 brick = TN.new("ShaderNodeTexBrick")
-brick.inputs["Color1"].default_value = (*srgb("#ECEDEF"), 1)
-brick.inputs["Color2"].default_value = (*srgb("#E3E5E8"), 1)
-brick.inputs["Mortar"].default_value = (*srgb("#B4B8BF"), 1)
+brick.inputs["Color1"].default_value = (*srgb("#A3A8B2"), 1)
+brick.inputs["Color2"].default_value = (*srgb("#9AA0AA"), 1)
+brick.inputs["Mortar"].default_value = (*srgb("#6B707A"), 1)
 brick.inputs["Scale"].default_value = 1.0
 brick.inputs["Mortar Size"].default_value = 0.006
 brick.inputs["Brick Width"].default_value = 0.32
@@ -177,7 +190,7 @@ for gx in (-2.2, -0.8, 0.6, 2.0):
         bpy.context.object.data.materials.append(DL)
         bpy.ops.object.light_add(type="SPOT", location=(gx, gy, 3.5))
         sp = bpy.context.object
-        sp.data.energy = 70
+        sp.data.energy = 45
         sp.data.spot_size = math.radians(70)
         sp.data.spot_blend = 0.6
         sp.data.color = srgb("#FFF1E0")
@@ -185,8 +198,8 @@ for gx in (-2.2, -0.8, 0.6, 2.0):
 # ("Underground (no text).svg"): outer radius 203.13, inner 131.07, bar 500 x 82.17
 def roundel(center, size, ring_col, bar_col):
     k = size / 24.0  # size = bar width; the drawing below is in 24-unit terms
-    ring_m = mat("RoundelRing", srgb(ring_col), 0.35, 0, srgb(ring_col), 0.15)
-    bar_m = mat("RoundelBar", srgb(bar_col), 0.35, 0, srgb(bar_col), 0.15)
+    # flat emission so the rendered colour is the official one: Standard view, strength undoes the exposure
+    ring_m, bar_m = flat("RoundelRing", ring_col), flat("RoundelBar", bar_col)
     import bmesh
     bm = bmesh.new()
     n = 96
@@ -205,9 +218,9 @@ def roundel(center, size, ring_col, bar_col):
     sol.thickness = 0.02
     bar = rbox("RoundelBar", (center[0], center[1] - 0.012, center[2]), (24 * k, 0.02, (24 * 82.17 / 500) * k), bar_m, 0.0)
     return ring, bar
-roundel((-1.9, 3.15, 2.35), 1.1, "#6950A1", "#0019A8")
+roundel((-0.3, 3.12, 2.0), 0.95, "#6950A1", "#0019A8")
 # a purple Elizabeth line band along the wall, as on the signage
-rbox("Band", (0, 3.17, 3.05), (14, 0.01, 0.08), PURPLE, 0.0)
+rbox("Band", (0, 3.17, 1.42), (14, 0.01, 0.07), PURPLE, 0.0)
 
 # ---------- the gateline: three pedestals, two aisles, paddles closing to the middle ----------
 PED_W, PED_H, PED_L = 0.22, 1.0, 1.25
@@ -255,26 +268,26 @@ for side, pivot in paddles:
         pivot.keyframe_insert("rotation_euler", frame=52)
 
 # ---------- the phone: comes down onto the reader of pedestal 1 ----------
-PHONE_SCREEN = mat("PhoneScreen", srgb("#101318"), 0.15, 0, srgb("#6950A1"), 0.6)
-PHONE_BODY = mat("PhoneBody", srgb("#2B2E35"), 0.25, 0.85)
+PHONE_SCREEN = mat("PhoneScreen", srgb("#101318"), 0.15, 0, srgb("#7A5FD0"), 1.6)
+PHONE_BODY = mat("PhoneBody", srgb("#5E1626"), 0.3, 0.85)  # Adam's burgundy iPhone, as in the Maps episode
 phone = rbox("Phone", (0, 0, 0), (0.072, 0.0085, 0.15), PHONE_BODY, 0.006)
 scr = rbox("PhoneScreenFace", (0, -0.0046, 0), (0.067, 0.001, 0.145), PHONE_SCREEN, 0.004)
 scr.parent = phone
 reader_top = (PEDS[1], -PED_L / 2 + 0.15, PED_H + 0.2)
-phone.rotation_euler = (math.radians(68), 0, math.radians(8))
-phone.location = (reader_top[0] + 0.05, reader_top[1] - 0.55, reader_top[2] + 0.45)
+phone.rotation_euler = (math.radians(-38), 0, math.radians(-12))  # screen towards Adam, top leaning onto the reader
+phone.location = (reader_top[0] + 0.22, reader_top[1] - 0.55, reader_top[2] + 0.06)
 phone.keyframe_insert("location", frame=1)
-phone.location = (reader_top[0], reader_top[1] - 0.02, reader_top[2] - 0.02)
+phone.location = (reader_top[0] - 0.01, reader_top[1] - 0.07, reader_top[2] + 0.02)
 phone.keyframe_insert("location", frame=34)
 phone.keyframe_insert("location", frame=44)
-phone.location = (reader_top[0] - 0.02, reader_top[1] + 0.35, reader_top[2] + 0.25)
+phone.location = (reader_top[0] - 0.3, reader_top[1] + 0.45, reader_top[2] + 0.05)
 phone.keyframe_insert("location", frame=70)
 
 # ---------- lights: soft key, cool rim, overhead station strip ----------
 bpy.ops.object.light_add(type="AREA", location=(1.6, -2.2, 2.4))
 k = bpy.context.object
 k.data.size = 2.5
-k.data.energy = 520
+k.data.energy = 380
 k.data.color = srgb("#FFF3E6")
 k.rotation_euler = (math.radians(55), 0, math.radians(35))
 bpy.ops.object.light_add(type="AREA", location=(-2.0, 1.5, 2.0))
@@ -293,20 +306,20 @@ o.data.energy = 500
 bpy.ops.object.camera_add()
 cam = bpy.context.object
 sc.camera = cam
-cam.data.lens = 32
+cam.data.lens = 30
 cam.data.dof.use_dof = True
 cam.data.dof.aperture_fstop = 2.2
 look = bpy.data.objects.new("Look", None)
 sc.collection.objects.link(look)
-look.location = (PEDS[1] - 0.35, -0.25, 0.9)
+look.location = (PEDS[1] - 0.2, -0.2, 0.95)
 cam.data.dof.focus_object = look
 tr = cam.constraints.new("TRACK_TO")
 tr.target = look
 tr.track_axis = "TRACK_NEGATIVE_Z"
 tr.up_axis = "UP_Y"
-cam.location = (1.05, -2.45, 1.75)
+cam.location = (-0.3, -1.95, 1.55)
 cam.keyframe_insert("location", frame=1)
-cam.location = (0.85, -2.05, 1.6)
+cam.location = (-0.34, -1.58, 1.45)
 cam.keyframe_insert("location", frame=90)
 
 sc.frame_start, sc.frame_end = F0, F1

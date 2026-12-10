@@ -46,17 +46,17 @@ const S = {
 export const CHINA_FRAMES = S.follow[1];
 
 const SCRIPT: [keyof typeof S, string][] = [
-  ["hook", "Adam's in Shanghai for work. He opens Instagram to post the skyline, and it just spins."],
-  ["spin", "No error. No warning. It never loads."],
-  ["wall", "Here's what happened to his request, slowed right down."],
-  ["dns", "First, his phone needs Instagram's address, so it asks the internet's phonebook. That's DNS. The question has to cross the border. A machine at the border sees it go past and fires back a fake answer before the real one can arrive. Phones trust the first answer they get. That's called DNS injection."],
-  ["sni", "Say he gets the right address anyway. Instagram's encrypted, like a sealed envelope. But the name of the site is written on the outside. The firewall reads it. That's called the SNI, the server name."],
-  ["rst", "When it spots a name on its list, it sends both sides a message pretending to be the other one: I'm hanging up. Adam's phone just sees connection reset. That's a TCP reset."],
-  ["fet", "Some apps disguise their traffic as random noise, so there's nothing to read. Researchers found the firewall checks the very first packet. And if it looks like nothing at all, that's exactly what gives it away."],
-  ["recap", "So nobody switched the internet off. Adam's phone was lied to, read, and hung up on before the page could even start loading."],
+  ["hook", "Adam's in Shanghai for work. He opens Instagram to post the skyline. And it just spins."],
+  ["spin", "No error. No warning. It just never loads."],
+  ["wall", "So what happened to his request? Let's slow it right down."],
+  ["dns", "First, his phone needs Instagram's address. So it asks the internet's phonebook. That's called DNS. The question has to cross the border. And at the border, a machine sees it go past. It sends back a fake answer, before the real one can get there. And phones trust the first answer they get. That's called DNS injection."],
+  ["sni", "Say the phone gets the right address anyway. Instagram is encrypted. Think of it like a sealed envelope. But the name of the site is written on the outside. And the firewall can read it. That's called the SNI. It stands for server name indication."],
+  ["rst", "If that name is on its list, the firewall cuts in. It sends a message to both sides, pretending to be the other one. And the message says, I'm hanging up. Adam's phone just sees, connection reset. That's called a TCP reset."],
+  ["fet", "Some apps try to hide. They make their traffic look like random noise, so there's nothing to read. But researchers found the firewall checks the very first packet. And if it looks like nothing at all, that's exactly what gives it away."],
+  ["recap", "So nobody switched the internet off. Adam's phone was lied to. It was read. And it was hung up on. All before the page could even start to load."],
   ["end", "That's the Great Firewall."],
 ];
-const KEYS = new Set("shanghai spins error warning loads request dns phonebook border fake first injection envelope encrypted outside name sni reads hanging reset tcp noise packet nothing away lied read hung off firewall".split(" "));
+const KEYS = new Set("shanghai spins error warning loads request dns phonebook border fake first injection envelope encrypted outside name sni read hanging reset tcp noise packet nothing away lied hung off firewall".split(" "));
 const CHUNKS = chunkScript(S, SCRIPT, 5);
 
 // ---------- helpers ----------
