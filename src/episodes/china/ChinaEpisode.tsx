@@ -21,6 +21,7 @@ import PARCEL from "../../../public/renders/china_parcel.json";
 // Adam opens Instagram in Shanghai and it just spins. His request is lied to (DNS injection), read (SNI),
 // hung up on (forged TCP resets), and, for traffic dressed as noise, spotted from its first packet.
 // Sources: GFWatch (USENIX Security 2021); Rambert et al., "Chinese Wall or Swiss Cheese?" (WWW 2021);
+// Hoang et al., GFWeb (USENIX Security 2024: a censored SNI gets RST/ACKs injected to both client and server);
 // Clayton, Murdoch & Watson (PET 2006); Wu et al. (USENIX Security 2023).
 
 const p = PALETTES.floodlightBlue;
@@ -297,7 +298,7 @@ const Rst: React.FC = () => {
         </div>
       ) : null}
       <BigTitle at={drop + 70} a="TCP" b="RESET" color={RED} />
-      <Source text="CLAYTON ET AL. · 2006" at={drop + 80} />
+      <Source text="GFWEB · USENIX SECURITY 2024" at={drop + 80} />
       <Timer seconds={interpolate(f, [0, 408], [0.12, 0.16], CL)} label={TIMER_LABEL} />
     </Fade>
   );

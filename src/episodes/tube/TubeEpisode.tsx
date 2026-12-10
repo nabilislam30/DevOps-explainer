@@ -243,7 +243,7 @@ const Bank: React.FC = () => {
         <circle cx={proj(51.47, -0.45).x} cy={proj(51.47, -0.45).y} r={14} fill="#FFFFFF" />
       </svg>
       <div style={{ position: "absolute", left: 0, right: 0, top: 470, textAlign: "center", fontFamily: MONO, fontSize: 26, letterSpacing: 4, color: "#FF7A70", opacity: rewind ? 0 : 1 }}>WHAT IF THE GATE ASKED THE BANK?</div>
-      <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
+      <svg width={W} height={H} style={{ position: "absolute", inset: 0, opacity: interpolate(f, [450, 480], [1, 0.12], CL) }}>
         {NODES.slice(0, -1).map((_, i) => {
           const k = hop(i);
           const y0 = ys[i];
@@ -258,7 +258,7 @@ const Bank: React.FC = () => {
         })}
       </svg>
       {NODES.map((n, i) => (
-        <div key={n} style={{ position: "absolute", left: 540, top: ys[i], translate: "-50% -50%", opacity: interpolate(f, [20 + i * 60, 34 + i * 60], [0, 1], CL), fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 3, color: "#FFFFFF", padding: "12px 22px", borderRadius: 12, background: "rgba(8,12,30,0.9)", border: `2px solid ${i === 3 ? "#FF7A70" : "#8FB4FF"}` }}>
+        <div key={n} style={{ position: "absolute", left: 540, top: ys[i], translate: "-50% -50%", opacity: interpolate(f, [20 + i * 60, 34 + i * 60], [0, 1], CL) * interpolate(f, [450, 480], [1, 0.12], CL), fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 3, color: "#FFFFFF", padding: "12px 22px", borderRadius: 12, background: "rgba(8,12,30,0.9)", border: `2px solid ${i === 3 ? "#FF7A70" : "#8FB4FF"}` }}>
           {n}
         </div>
       ))}
@@ -332,7 +332,7 @@ const Journey: React.FC = () => {
           ["TAP OUT", "Shepherd's Bush", 300],
         ].map(([k, v, a]) =>
           f >= (a as number) ? (
-            <div key={k as string} style={{ ...slam(f, a as number, 1.4), transform: `translateX(${out ? interpolate(f, [330, 360], [0, k === "TAP IN" ? 150 : -150], CL) : 0}px)`, padding: "14px 20px", borderRadius: 14, background: "rgba(255,255,255,0.08)", border: "1.5px solid rgba(255,255,255,0.3)", fontFamily: MONO, color: "#FFFFFF" }}>
+            <div key={k as string} style={{ ...slam(f, a as number, 1.4), transform: `translateX(${out ? interpolate(f, [330, 360], [0, k === "TAP IN" ? 150 : -150], CL) : 0}px)`, opacity: out ? interpolate(f, [340, 362], [1, 0], CL) : 1, padding: "14px 20px", borderRadius: 14, background: "rgba(255,255,255,0.08)", border: "1.5px solid rgba(255,255,255,0.3)", fontFamily: MONO, color: "#FFFFFF" }}>
               <div style={{ fontSize: 20, letterSpacing: 3, color: "#9FB0D6" }}>{k}</div>
               <div style={{ fontSize: 28, fontWeight: 700 }}>{v}</div>
             </div>
@@ -352,17 +352,19 @@ const Journey: React.FC = () => {
 
 // ---------- 8 · overnight: every tap, paired, capped, one charge ----------
 const PARTICLES = Array.from({ length: 220 }, (_, i) => ({ a: random(`pa${i}`) * Math.PI * 2, r: 380 + random(`pr${i}`) * 520, d: random(`pd${i}`) * 120 }));
+// London on the globe at frame 128 (from globe_ist_lhr.json), after the 1.05 zoom
+const LON = { x: 540 + (0.3206 * W - 540) * 1.05, y: 960 + (0.4171 * H - 960) * 1.05 };
 const Night: React.FC = () => {
   const f = useCurrentFrame();
-  const cx = W / 2;
-  const cy = 860;
+  const cx = LON.x;
+  const cy = LON.y;
   const clockT = interpolate(f, [150, 190], [0, 1], CL);
   const gauge = interpolate(f, [360, 470], [0, 1.25], { ...CL, easing: Easing.out(Easing.cubic) });
   const capped = Math.min(gauge, 1);
   const fly = interpolate(f, [560, 640], [0, 1], { ...CL, easing: ease });
   return (
     <Fade len={S.night[1] - S.night[0]}>
-      <Clip name="globe_ist_lhr" from={149} freezeAt={0} scale={1.15} dim={0.25} />
+      <Clip name="globe_ist_lhr" from={128} freezeAt={0} scale={1.05} dim={0.25} />
       <Vignette />
       {/* taps streaming in from all over London */}
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
@@ -378,7 +380,7 @@ const Night: React.FC = () => {
       </svg>
       <div style={{ position: "absolute", left: cx, top: cy, translate: "-50% -50%", fontFamily: MONO, fontWeight: 700, fontSize: 28, color: "#FFFFFF" }}>TfL</div>
       {/* the clock jumps to the end of the travel day */}
-      <div style={{ position: "absolute", right: 56, top: 180, textAlign: "right", fontFamily: MONO, opacity: interpolate(f, [130, 150], [0, 1], CL) }}>
+      <div style={{ position: "absolute", right: 56, top: 440, textAlign: "right", fontFamily: MONO, opacity: interpolate(f, [130, 150], [0, 1], CL) }}>
         <div style={{ fontSize: 20, letterSpacing: 4, color: "#9FB0D6" }}>{clockT < 1 ? "+6 HOURS" : "END OF THE TRAVEL DAY"}</div>
         <div style={{ fontSize: 84, fontWeight: 700, color: "#FFFFFF" }}>{clockT < 1 ? `0${Math.floor(interpolate(clockT, [0, 1], [22, 28]) % 24)}`.slice(-2) + ":" + String(Math.floor(interpolate(clockT, [0, 1], [0, 29]))).padStart(2, "0") : "04:29"}</div>
       </div>
@@ -420,7 +422,7 @@ const Night: React.FC = () => {
       ) : null}
       {/* one charge for the whole day flies to Adam's bank */}
       {f >= 540 ? (
-        <div style={{ position: "absolute", left: cx, top: interpolate(fly, [0, 1], [cy, 1180]), translate: "-50% -50%", padding: "16px 24px", borderRadius: 14, background: "#FFFFFF", fontFamily: MONO, color: "#0B1430", boxShadow: "0 0 40px rgba(127,231,255,0.5)", ...slam(f, 540, 1.3) }}>
+        <div style={{ position: "absolute", left: interpolate(fly, [0, 1], [cx, W / 2]), top: interpolate(fly, [0, 1], [cy, 1180]), translate: "-50% -50%", padding: "16px 24px", borderRadius: 14, background: "#FFFFFF", fontFamily: MONO, color: "#0B1430", boxShadow: "0 0 40px rgba(127,231,255,0.5)", ...slam(f, 540, 1.3) }}>
           <div style={{ fontSize: 20, letterSpacing: 3 }}>TfL TRAVEL CHARGE</div>
           <div style={{ fontSize: 30, fontWeight: 700 }}>1 CHARGE · THE WHOLE DAY</div>
           <div style={{ fontSize: 20, letterSpacing: 2, color: "#5E6B8C" }}>→ ADAM'S BANK</div>
@@ -468,12 +470,12 @@ const Broadcast: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <Fade len={S.broadcast[1] - S.broadcast[0]}>
-      <Clip name="globe_ist_lhr" from={149} freezeAt={0} scale={1.15} dim={0.3} />
+      <Clip name="globe_ist_lhr" from={128} freezeAt={0} scale={1.05} dim={0.3} />
       <Vignette />
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
         {[0, 1, 2, 3].map((i) => {
           const k = ((f + i * 25) % 100) / 100;
-          return f > 40 ? <circle key={i} cx={W / 2} cy={860} r={40 + k * 560} fill="none" stroke={RED} strokeWidth={5} opacity={1 - k} /> : null;
+          return f > 40 ? <circle key={i} cx={LON.x} cy={LON.y} r={40 + k * 560} fill="none" stroke={RED} strokeWidth={5} opacity={1 - k} /> : null;
         })}
       </svg>
       <Panel x={110} y={1080} w={860} o={interpolate(f, [10, 24], [0, 1], CL)} border={RED}>
