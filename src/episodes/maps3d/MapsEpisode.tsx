@@ -49,19 +49,19 @@ export const MAPS_FRAMES = S.follow[1];
 
 // ---------- script (for captions, until the voiceover is recorded and aligned) ----------
 const SCRIPT: [keyof typeof S, string][] = [
-  ["hook", "It's 7am. Adam's flying to Turkey, and he needs to be at Heathrow by 10. He puts it into Google Maps, and it says he'll be there at ten past eight. Plenty of time."],
-  ["ask", "But how does Google know how long the drive will take?"],
-  ["phone", "Start with your phone. If your location's on, it knows where you are. And as you drive, your position keeps changing, so it can tell how fast you're going."],
-  ["crowd", "One phone going slowly doesn't mean much. Maybe someone's pulled over. Maybe they're at a red light. But when loads of phones on the same road all slow down at once, that's traffic. Google Maps takes location data from phones like yours, adds it all together, and works out how fast every road is moving. That's called crowdsourcing."],
-  ["berlin", "It's so simple you can fool it. In 2020, a man in Berlin pulled a little red wagon down the road with 99 phones inside, and Google Maps turned the road red. To Google, 99 phones moving at walking pace looked like 99 slow cars."],
-  ["predict", "But knowing the traffic right now isn't enough for Adam. He won't reach most of those roads for another half an hour. So Google also looks at what each road is usually like at that time of day, mixes it with what's happening now, and predicts what it'll be like when he gets there. Google says its arrival times are accurate on more than 97% of trips."],
-  ["graph", "Then picking the route is maths. Picture every junction as a dot, and every road between two junctions as a line. Each line gets a time: how long that stretch will take. That's called a graph. Google adds up the times along the different ways Adam could go, and picks the quickest. So a longer road that's moving can beat a shorter one that's jammed."],
-  ["crash", "Twenty minutes in, there's a crash on the North Circular. The phones stuck behind it slow right down, those lines suddenly take much longer, and the maths picks a new way round. Adam's arrival time jumps, then drops again as Maps sends him onto the M25."],
-  ["end", "Adam makes it to Heathrow with time to spare. And to Google, that traffic jam was just a lot of phones moving slowly. Which is why one man with a wagon could make one out of nothing."],
+  ["hook", "It's seven in the morning. Adam's flying to Turkey, and he has to be at Heathrow by ten. He types it into Google Maps. It says he'll get there at ten past eight. Loads of time."],
+  ["ask", "So how does Google know how long the drive will take?"],
+  ["phone", "It starts with your phone. If location is turned on, your phone knows where you are. When you drive, that spot keeps moving. And how far it moves each second tells Google your speed."],
+  ["crowd", "One slow phone doesn't tell you much. Maybe the driver's pulled over. Maybe they're stuck at a red light. But if lots of phones on one road slow down together, that's traffic. Phones like Adam's send this data back. Google puts it all together. Then it works out how fast each road is moving. That's called crowdsourcing."],
+  ["berlin", "The idea is so simple, you can fool it. In twenty-twenty, an artist in Berlin put ninety-nine phones in a little wagon. He walked it slowly down the street. And on Google Maps, the street turned red. To Google, it looked like a traffic jam."],
+  ["predict", "But the traffic right now isn't enough. Adam won't reach most of those roads for another half an hour. So Google also checks how busy each road normally is at that time. It mixes that with the traffic right now. Then it predicts how the road will look when Adam gets there. Google says its arrival times are accurate for over ninety-seven percent of trips."],
+  ["graph", "Now it needs a route. Picture every junction as a dot. Picture every road between them as a line. Each line gets a time, which is how long that bit of road will take. That's called a graph. Google adds up the times for each way Adam could go. Then it picks the quickest. That's why a longer road that's moving can beat a shorter road that's jammed."],
+  ["crash", "Twenty minutes in, there's a crash on the North Circular. The phones behind it slow right down. So that line on the graph suddenly takes much longer. Maps works out the route again and finds a way round. Adam's arrival time jumps up. Then it comes back down, as Maps sends him onto the M25."],
+  ["end", "Adam gets to Heathrow with time to spare. And here's the funny part. To Google, a traffic jam is just a lot of phones moving slowly. That's why one man with a wagon could make a jam out of nothing."],
   ["outro", "Next time, I'll show you how Street View blurs your face."],
 ];
 const KEY = new Set(
-  "7am turkey heathrow 10 maps plenty know phone location's knows fast position slowly pulled red traffic together crowdsourcing fool berlin 99 wagon walking usually predicts 97% maths junction dot line time graph quickest moving jammed crash slow longer m25 spare phones nothing street".split(" "),
+  "seven turkey heathrow ten maps time know phone location knows speed slow pulled red traffic together crowdsourcing fool berlin ninety-nine wagon normally predicts ninety-seven junction dot line graph quickest moving jammed crash longer m25 spare jam nothing street".split(" "),
 );
 type Chunk = { from: number; to: number; words: string[] };
 const CHUNKS: Chunk[] = (() => {
