@@ -10,7 +10,7 @@ import { DISPLAY, MONO } from "../../theme";
 import { slam } from "../worldcup/fx";
 import { proj, UK_PATHS } from "../worldcup/ukmap";
 import { chunkScript, CL, Fade, H, Leader, Panel, Roundel, TFL, Timer, TopCaptions, W } from "../shared/reel";
-import GLOBE from "../../../public/renders/globe_ist_lhr.json";
+import GLOBE from "../../../public/renders/globe_flight.json";
 import READER from "../../../public/renders/reader_exploded.json";
 
 // CASE FILE #008 · The gate that doesn't check your money.
@@ -26,20 +26,21 @@ const CYAN = "#7FE7FF";
 const ease = Easing.bezier(0.45, 0, 0.2, 1);
 
 const S = {
-  hook: [0, 175],
-  tap: [168, 370],
-  explode: [362, 560],
-  check: [552, 975],
-  open: [967, 1040],
-  bank: [1032, 1600],
-  journey: [1592, 2030],
-  night: [2022, 2890],
-  declined: [2882, 3000],
-  broadcast: [2992, 3200],
-  refused: [3192, 3360],
-  end: [3352, 3530],
-  outro: [3522, 3650],
-  follow: [3640, 3745],
+  hook: [0, 240],
+  tap: [232, 434],
+  explode: [426, 624],
+  check: [616, 1039],
+  open: [1031, 1104],
+  bank: [1096, 1664],
+  platform: [1656, 1846],
+  journey: [1838, 2210],
+  night: [2202, 3070],
+  declined: [3062, 3200],
+  broadcast: [3192, 3400],
+  refused: [3392, 3560],
+  end: [3552, 3730],
+  outro: [3722, 3850],
+  follow: [3840, 3945],
 } as const;
 export const TUBE_FRAMES = S.follow[1];
 
@@ -49,7 +50,8 @@ const SCRIPT: [keyof typeof S, string][] = [
   ["explode", "The gate has about half a second to decide. And it doesn't ask his bank."],
   ["check", "First, it talks to the chip in his phone. It checks the chip is real, not a copy. Then it checks a list that's kept inside the gate. It's a list of cards that owe TfL money. That's called a deny list. Adam's not on it. Not yet."],
   ["bank", "So why not just ask the bank? Because the bank is too slow. At rush hour, thousands of people go through these gates. At half a second each, the queue keeps moving. If every gate waited for a bank, the whole station would back up. So the gate decides by itself, and sorts out the money later."],
-  ["journey", "Adam takes the Elizabeth line to Ealing Broadway. He changes to the Central line. Then he taps out at Shepherd's Bush. Now TfL knows where he started, and where he finished. But it still hasn't charged him a penny."],
+  ["platform", "Adam takes the Elizabeth line to Ealing Broadway."],
+  ["journey", "He changes to the Central line. Then he taps out at Shepherd's Bush. Now TfL knows where he started, and where he finished. But it still hasn't charged him a penny."],
   ["night", "That happens overnight. Every tap, from every gate in London, goes back to TfL. The travel day ends at half four in the morning. Then TfL matches each tap in with its tap out. That gives it every journey. It adds up the day. If the total is more than the daily cap, you only pay the cap. Then it sends your bank one charge for the whole day. Doing it all in one go, later on, is called batch processing."],
   ["declined", "But Adam's bank says no."],
   ["broadcast", "So his card goes on the deny list. And that list is sent to every gate in London."],
@@ -71,6 +73,16 @@ const Clip: React.FC<{ name: string; from?: number; rate?: number; freezeAt?: nu
     </AbsoluteFill>
   );
 };
+// a prop rendered on transparent background (Blender), placed and sized by Remotion
+const Prop: React.FC<{ name: string; x: number; y: number; size: number; freezeAt?: number; o?: number; rot?: number }> = ({ name, x, y, size, freezeAt, o = 1, rot = 0 }) => {
+  const f = useCurrentFrame();
+  const v = <OffthreadVideo transparent src={staticFile(`renders/${name}.webm`)} muted style={{ width: "100%", height: "100%" }} />;
+  return o > 0.01 ? (
+    <div style={{ position: "absolute", left: x - size / 2, top: y - size / 2, width: size, height: size, opacity: o, rotate: `${rot}deg` }}>
+      {freezeAt !== undefined && f >= freezeAt ? <Freeze frame={freezeAt}>{v}</Freeze> : v}
+    </div>
+  ) : null;
+};
 const at = <T,>(rows: T[], f: number) => rows[Math.max(0, Math.min(rows.length - 1, Math.round(f)))];
 const Vignette: React.FC = () => <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(5,7,18,0.75) 0%, rgba(5,7,18,0) 26%, rgba(5,7,18,0) 70%, rgba(5,7,18,0.8) 100%)", pointerEvents: "none" }} />;
 const StationTag: React.FC<{ ring: string; name: string; line: string; o?: number }> = ({ ring, name, line, o = 1 }) => (
@@ -83,27 +95,33 @@ const StationTag: React.FC<{ ring: string; name: string; line: string; o?: numbe
   </div>
 );
 
-// ---------- 1 · Istanbul to Heathrow, £0 in the bank ----------
+// ---------- 1 · the whole planet, then Adam's flight home; his card is on £0 ----------
+type G = { from: [number, number, boolean]; to: [number, number, boolean]; plane: [number, number, boolean] };
 const Hook: React.FC = () => {
   const f = useCurrentFrame();
-  const g = at(GLOBE, f) as unknown as { from: [number, number, boolean]; to: [number, number, boolean] };
+  const g = at(GLOBE, f) as unknown as G;
+  const cardOut = interpolate(f, [168, 188], [0, 1], { ...CL, easing: Easing.in(Easing.cubic) });
   return (
     <Fade len={S.hook[1] - S.hook[0]} first>
-      <Clip name="globe_ist_lhr" freezeAt={149} />
+      <Clip name="globe_flight" freezeAt={209} />
       <Vignette />
-      <Leader x={g.from[0] * W} y={g.from[1] * H} dx={-120} dy={-130} title="ISTANBUL" sub="Adam's flight home" o={interpolate(f, [10, 24, 100, 112], [0, 1, 1, 0], CL)} />
-      <Leader x={g.to[0] * W} y={g.to[1] * H} dx={130} dy={-150} title="LONDON · HEATHROW" color="#B8A6F0" o={interpolate(f, [92, 104], [0, 1], CL)} />
-      {f >= 30 ? (
-        <div style={{ position: "absolute", left: 70, right: 70, top: 1380, ...slam(f, 30, 1.3) }}>
-          <div style={{ padding: "22px 28px", borderRadius: 26, background: "rgba(250,250,255,0.1)", border: "1.5px solid rgba(255,255,255,0.25)", backdropFilter: "blur(14px)", fontFamily: DISPLAY }}>
-            <div style={{ fontSize: 24, letterSpacing: 2, color: "#C8D1E6" }}>CURRENT ACCOUNT · ADAM</div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 6 }}>
-              <span style={{ fontSize: 96, fontWeight: 700, color: RED }}>£0.00</span>
-              <span style={{ fontFamily: MONO, fontSize: 22, color: "#C8D1E6" }}>available</span>
-            </div>
+      <Leader x={g.from[0] * W} y={g.from[1] * H} dx={120} dy={130} title="ISTANBUL" sub="Adam's flight home" o={interpolate(f, [66, 78, 112, 122], [0, 1, 1, 0], CL)} />
+      {g.plane[2] ? <Leader x={g.plane[0] * W} y={g.plane[1] * H} dx={-150} dy={-170} title="ADAM" sub="flying home to London" color={CYAN} o={interpolate(f, [100, 110, 166, 174], [0, 1, 1, 0], CL)} /> : null}
+      <Leader x={g.to[0] * W} y={g.to[1] * H} dx={140} dy={-160} title="LONDON · HEATHROW" color="#B8A6F0" o={interpolate(f, [178, 190], [0, 1], CL)} />
+      {/* his debit card, and what's left on it */}
+      <AbsoluteFill style={{ opacity: 1 - cardOut, translate: `0 ${cardOut * 260}px` }}>
+        <Sequence from={56}>
+          <Prop name="card" x={W / 2} y={1340} size={820} freezeAt={89} />
+        </Sequence>
+        {f >= 84 ? (
+          <div style={{ position: "absolute", left: 150, right: 150, top: 1640, textAlign: "center", ...slam(f, 84, 1.3) }}>
+            <span style={{ display: "inline-flex", alignItems: "baseline", gap: 16, padding: "12px 24px", borderRadius: 16, background: "rgba(8,12,30,0.85)", border: "1.5px solid rgba(255,255,255,0.25)", fontFamily: DISPLAY }}>
+              <span style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 2, color: "#C8D1E6" }}>AVAILABLE</span>
+              <span style={{ fontSize: 64, fontWeight: 700, color: RED }}>£0.00</span>
+            </span>
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </AbsoluteFill>
     </Fade>
   );
 };
@@ -173,7 +191,7 @@ const Check: React.FC = () => {
   const scan = Math.floor(interpolate(f, [230, 330], [0, DENY.length], CL));
   return (
     <Fade len={S.check[1] - S.check[0]}>
-      <Clip name="reader_exploded" from={120} freezeAt={20} scale={1.25} dim={0.35} />
+      <Clip name="reader_exploded" from={120} freezeAt={20} dim={0.35} />
       <Vignette />
       <Panel x={70} y={520} w={940} o={interpolate(f, [10, 22, 190, 200], [0, 1, 1, 0.25], CL)} border={f > 150 && !step2 ? GREEN : undefined}>
         <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 4, color: "#9FB0D6" }}>CHECK 1 · IS THE CHIP GENUINE?</div>
@@ -233,7 +251,7 @@ const Bank: React.FC = () => {
   const shown = rewind ? interpolate(f, [450, 500], [t, 0.3], CL) : t;
   const queue = Math.round(rewind ? interpolate(f, [450, 500], [44, 0], CL) : interpolate(f, [60, 380], [0, 44], { ...CL, easing: Easing.in(Easing.quad) }));
   const hop = (i: number) => interpolate(f, [40 + i * 60, 90 + i * 60], [0, 1], { ...CL, easing: ease });
-  const ys = [580, 740, 900, 1060];
+  const ys = [580, 740, 900, 1040];
   return (
     <Fade len={S.bank[1] - S.bank[0]}>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, #1B2A6B 0%, #0B1030 55%, #05070E 100%)" }} />
@@ -258,13 +276,18 @@ const Bank: React.FC = () => {
           return k > 0 && !rewind ? <path key={`b${i}`} d={`M 540 ${y0} C 320 ${y0}, 320 ${y1}, 540 ${y1}`} fill="none" stroke={RED} strokeWidth={4} strokeDasharray="600" strokeDashoffset={600 * (1 - k)} /> : null;
         })}
       </svg>
-      {NODES.map((n, i) => (
+      {/* Adam's bank: the building itself */}
+      <Sequence from={180}>
+        <Prop name="bank" x={540} y={1060} size={300} freezeAt={59} o={interpolate(f, [180, 192, 450, 480], [0, 1, 1, 0.15], CL)} />
+      </Sequence>
+      {NODES.slice(0, 3).map((n, i) => (
         <div key={n} style={{ position: "absolute", left: 540, top: ys[i], translate: "-50% -50%", opacity: interpolate(f, [20 + i * 60, 34 + i * 60], [0, 1], CL) * interpolate(f, [450, 480], [1, 0.12], CL), fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 3, color: "#FFFFFF", padding: "12px 22px", borderRadius: 12, background: "rgba(8,12,30,0.9)", border: `2px solid ${i === 3 ? "#FF7A70" : "#8FB4FF"}` }}>
           {n}
         </div>
       ))}
       {/* the queue behind the gate */}
-      <div style={{ position: "absolute", left: 70, right: 70, top: 1200, display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
+      <div style={{ position: "absolute", left: 540, top: 1205, translate: "-50% -50%", fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 3, color: "#FFFFFF", opacity: interpolate(f, [190, 204], [0, 1], CL) * interpolate(f, [450, 480], [1, 0.12], CL) }}>ADAM'S BANK</div>
+      <div style={{ position: "absolute", left: 70, right: 70, top: 1310, display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
         {Array.from({ length: queue }, (_, i) => (
           <svg key={i} width={26} height={42} viewBox="0 0 26 42">
             <circle cx={13} cy={8} r={7} fill={i % 3 ? "#C8D1E6" : "#FF7A70"} />
@@ -272,7 +295,7 @@ const Bank: React.FC = () => {
           </svg>
         ))}
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1150, textAlign: "center", fontFamily: MONO, fontSize: 24, letterSpacing: 3, color: "#9FB0D6" }}>QUEUE BEHIND THE GATE · {queue}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1262, textAlign: "center", fontFamily: MONO, fontSize: 24, letterSpacing: 3, color: "#9FB0D6" }}>QUEUE BEHIND THE GATE · {queue}</div>
       {rewind ? (
         <div style={{ position: "absolute", left: 40, right: 40, top: 640, textAlign: "center", ...slam(f, 470, 1.6) }}>
           <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 118, color: "#FFFFFF", lineHeight: 1 }}>DECIDE AT</div>
@@ -280,6 +303,23 @@ const Bank: React.FC = () => {
         </div>
       ) : null}
       <Timer seconds={shown} label={rewind ? "SINCE TAP · DECIDED AT THE GATE" : "IF IT WAITED FOR THE BANK"} color={rewind ? GREEN : shown > 0.5 ? RED : "#FFFFFF"} note={!rewind && shown > 0.5 ? "OVER HALF A SECOND · QUEUE BUILDS" : undefined} />
+    </Fade>
+  );
+};
+
+// ---------- 7a · on the platform: the Elizabeth line train pulls in ----------
+const Platform: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <Fade len={S.platform[1] - S.platform[0]}>
+      <Clip name="platform" rate={0.82} freezeAt={181} />
+      <Vignette />
+      <StationTag ring={TFL.purple} name="Heathrow Terminals 2 & 3" line="ELIZABETH LINE · PLATFORM" o={interpolate(f, [6, 18], [0, 1], CL)} />
+      {f >= 30 ? (
+        <div style={{ position: "absolute", right: 56, top: 470, ...slam(f, 30, 1.3), fontFamily: MONO, fontSize: 24, letterSpacing: 2, padding: "8px 14px", borderRadius: 8, background: "rgba(8,12,28,0.82)", border: "1.5px solid #B8A6F088", color: "#FFFFFF" }}>
+          NEXT · ABBEY WOOD
+        </div>
+      ) : null}
     </Fade>
   );
 };
@@ -292,8 +332,8 @@ const Y0 = 520;
 const DY = 74;
 const Journey: React.FC = () => {
   const f = useCurrentFrame();
-  const pos = interpolate(f, [40, 300], [0, STOPS.length - 1], { ...CL, easing: Easing.inOut(Easing.cubic) });
-  const out = f >= 300;
+  const pos = interpolate(f, [16, 250], [0, STOPS.length - 1], { ...CL, easing: Easing.inOut(Easing.cubic) });
+  const out = f >= 250;
   const x = 300;
   return (
     <Fade len={S.journey[1] - S.journey[0]}>
@@ -330,18 +370,18 @@ const Journey: React.FC = () => {
       <div style={{ position: "absolute", left: 70, right: 70, top: 1400, display: "flex", gap: 18, justifyContent: "center" }}>
         {[
           ["TAP IN", "Heathrow T2 & 3", 10],
-          ["TAP OUT", "Shepherd's Bush", 300],
+          ["TAP OUT", "Shepherd's Bush", 250],
         ].map(([k, v, a]) =>
           f >= (a as number) ? (
-            <div key={k as string} style={{ ...slam(f, a as number, 1.4), transform: `translateX(${out ? interpolate(f, [330, 360], [0, k === "TAP IN" ? 150 : -150], CL) : 0}px)`, opacity: out ? interpolate(f, [340, 362], [1, 0], CL) : 1, padding: "14px 20px", borderRadius: 14, background: "rgba(255,255,255,0.08)", border: "1.5px solid rgba(255,255,255,0.3)", fontFamily: MONO, color: "#FFFFFF" }}>
+            <div key={k as string} style={{ ...slam(f, a as number, 1.4), transform: `translateX(${out ? interpolate(f, [270, 296], [0, k === "TAP IN" ? 150 : -150], CL) : 0}px)`, opacity: out ? interpolate(f, [278, 298], [1, 0], CL) : 1, padding: "14px 20px", borderRadius: 14, background: "rgba(255,255,255,0.08)", border: "1.5px solid rgba(255,255,255,0.3)", fontFamily: MONO, color: "#FFFFFF" }}>
               <div style={{ fontSize: 20, letterSpacing: 3, color: "#9FB0D6" }}>{k}</div>
               <div style={{ fontSize: 28, fontWeight: 700 }}>{v}</div>
             </div>
           ) : null,
         )}
       </div>
-      {f >= 362 ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1540, textAlign: "center", ...slam(f, 362, 1.6) }}>
+      {f >= 300 ? (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1540, textAlign: "center", ...slam(f, 300, 1.6) }}>
           <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 3, color: "#0B1430", padding: "12px 22px", borderRadius: 12, background: "#FFFFFF", border: "3px solid #0B1430" }}>
             1 JOURNEY · CHARGED <span style={{ color: TFL.red }}>£0</span> SO FAR
           </span>
@@ -353,8 +393,9 @@ const Journey: React.FC = () => {
 
 // ---------- 8 · overnight: every tap, paired, capped, one charge ----------
 const PARTICLES = Array.from({ length: 220 }, (_, i) => ({ a: random(`pa${i}`) * Math.PI * 2, r: 380 + random(`pr${i}`) * 520, d: random(`pd${i}`) * 120 }));
-// London on the globe at frame 128 (from globe_ist_lhr.json), after the 1.05 zoom
-const LON = { x: 540 + (0.3206 * W - 540) * 1.05, y: 960 + (0.4171 * H - 960) * 1.05 };
+// London on the last frame of the flight shot (from globe_flight.json)
+const LAST = GLOBE[GLOBE.length - 1] as unknown as G;
+const LON = { x: LAST.to[0] * W, y: LAST.to[1] * H };
 const Night: React.FC = () => {
   const f = useCurrentFrame();
   const cx = LON.x;
@@ -365,7 +406,7 @@ const Night: React.FC = () => {
   const fly = interpolate(f, [560, 640], [0, 1], { ...CL, easing: ease });
   return (
     <Fade len={S.night[1] - S.night[0]}>
-      <Clip name="globe_ist_lhr" from={128} freezeAt={0} scale={1.05} dim={0.25} />
+      <Clip name="globe_flight" from={209} freezeAt={0} dim={0.25} />
       <Vignette />
       {/* taps streaming in from all over London */}
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
@@ -422,6 +463,7 @@ const Night: React.FC = () => {
         </div>
       ) : null}
       {/* one charge for the whole day flies to Adam's bank */}
+      {f >= 520 ? <Prop name="bank" x={W / 2} y={1380} size={300} freezeAt={59} o={interpolate(f, [520, 534, 690, 700], [0, 1, 1, 0], CL)} /> : null}
       {f >= 540 ? (
         <div style={{ position: "absolute", left: interpolate(fly, [0, 1], [cx, W / 2]), top: interpolate(fly, [0, 1], [cy, 1180]), translate: "-50% -50%", padding: "16px 24px", borderRadius: 14, background: "#FFFFFF", fontFamily: MONO, color: "#0B1430", boxShadow: "0 0 40px rgba(127,231,255,0.5)", ...slam(f, 540, 1.3) }}>
           <div style={{ fontSize: 20, letterSpacing: 3 }}>TfL TRAVEL CHARGE</div>
@@ -447,19 +489,16 @@ const Declined: React.FC = () => {
     <Fade len={S.declined[1] - S.declined[0]}>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, #2A1030 0%, #0B0820 60%, #05070E 100%)" }} />
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
-        <path d="M 260 1100 C 360 620, 720 620, 820 1100" fill="none" stroke={f > 45 ? RED : "#8FB4FF"} strokeWidth={6} strokeDasharray="1200" strokeDashoffset={1200 * (1 - k)} />
+        <path d="M 230 1180 C 330 760, 730 760, 830 1130" fill="none" stroke={f > 45 ? RED : "#8FB4FF"} strokeWidth={6} strokeDasharray="1200" strokeDashoffset={1200 * (1 - k)} />
       </svg>
-      {[
-        ["TfL", 260],
-        ["ADAM'S BANK", 820],
-      ].map(([n, x]) => (
-        <div key={n as string} style={{ position: "absolute", left: x as number, top: 1140, translate: "-50% 0", fontFamily: MONO, fontWeight: 700, fontSize: 30, color: "#FFFFFF", padding: "12px 20px", borderRadius: 12, background: "rgba(8,12,30,0.9)", border: "2px solid #8FB4FF" }}>
-          {n}
-        </div>
-      ))}
+      <div style={{ position: "absolute", left: 230, top: 1200, translate: "-50% 0", fontFamily: MONO, fontWeight: 700, fontSize: 30, color: "#FFFFFF", padding: "12px 20px", borderRadius: 12, background: "rgba(8,12,30,0.9)", border: "2px solid #8FB4FF" }}>TfL</div>
+      <Prop name="bank" x={830} y={1250} size={340} freezeAt={59} />
+      <div style={{ position: "absolute", left: 830, top: 1410, translate: "-50% 0", fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 3, color: "#FFFFFF" }}>ADAM'S BANK</div>
+      {/* the card the charge went to */}
+      <Prop name="card" x={540} y={600} size={700} freezeAt={89} o={interpolate(f, [4, 14], [0, 1], CL)} />
       {f > 45 ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 640, textAlign: "center", ...slam(f, 45, 2.2) }}>
-          <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 130, color: RED, border: `8px solid ${RED}`, borderRadius: 18, padding: "0 30px", display: "inline-block", transform: "rotate(-6deg)" }}>DECLINED</span>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 540, textAlign: "center", ...slam(f, 45, 2.2) }}>
+          <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 130, color: RED, border: `8px solid ${RED}`, borderRadius: 18, padding: "0 30px", display: "inline-block", transform: "rotate(-6deg)", background: "rgba(10,6,20,0.55)" }}>DECLINED</span>
         </div>
       ) : null}
     </Fade>
@@ -471,7 +510,7 @@ const Broadcast: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <Fade len={S.broadcast[1] - S.broadcast[0]}>
-      <Clip name="globe_ist_lhr" from={128} freezeAt={0} scale={1.05} dim={0.3} />
+      <Clip name="globe_flight" from={209} freezeAt={0} dim={0.3} />
       <Vignette />
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
         {[0, 1, 2, 3].map((i) => {
@@ -534,6 +573,7 @@ const SCENES: [keyof typeof S, React.FC][] = [
   ["check", Check],
   ["open", Open],
   ["bank", Bank],
+  ["platform", Platform],
   ["journey", Journey],
   ["night", Night],
   ["declined", Declined],
