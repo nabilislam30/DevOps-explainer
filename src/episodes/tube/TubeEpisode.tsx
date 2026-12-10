@@ -152,7 +152,8 @@ const Explode: React.FC = () => {
       <Leader {...P("top")} dx={-260} dy={-40} title="TOP COVER" sub="the disc you tap" o={lab(70)} />
       <Leader {...P("coil")} dx={250} dy={-30} title="ANTENNA" sub="copper coil" color="#FF9A5C" o={lab(84)} />
       <Leader {...P("board")} dx={-250} dy={40} title="PROCESSOR" o={lab(98)} />
-      <Leader {...P("memory")} dx={230} dy={110} title="MEMORY" sub="holds the deny list" color="#B8A6F0" o={lab(112)} />
+      {/* the memory chip sits right of the board centre (the anchor is the board origin) */}
+      <Leader x={P("memory").x + 24} y={P("memory").y + 56} dx={206} dy={54} title="MEMORY" sub="holds the deny list" color="#B8A6F0" o={lab(112)} />
       <Leader {...P("base")} dx={-240} dy={60} title="BASE" o={lab(126)} />
       {f >= 140 ? (
         <div style={{ position: "absolute", left: 0, right: 0, top: 470, textAlign: "center", ...slam(f, 140, 1.4) }}>
