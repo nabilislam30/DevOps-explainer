@@ -228,7 +228,8 @@ def roundel(center, size, ring_col, bar_col):
     bar = rbox("RoundelBar", (center[0], center[1] - 0.012, center[2]), (24 * k, 0.02, (24 * 82.17 / 500) * k), bar_m, 0.0)
     return ring, bar
 # Elizabeth line roundel at Heathrow; the red Underground roundel at Shepherd's Bush the next morning
-roundel((-0.3, 3.12, 2.0), 0.95, "#DC241F" if SHUT else "#6950A1", "#0019A8")
+# mounted high above the gateline so it sits clear of the captions in the 9:16 frame
+roundel((-0.3, 3.12, 2.32), 0.72, "#DC241F" if SHUT else "#6950A1", "#0019A8")
 # a purple Elizabeth line band along the wall, as on the signage
 if not SHUT:
     rbox("Band", (0, 3.17, 1.42), (14, 0.01, 0.07), PURPLE, 0.0)

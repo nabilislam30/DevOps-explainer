@@ -91,22 +91,22 @@ export const Timer: React.FC<{ seconds: number; label?: string; color?: string; 
   ) : null;
 
 // ---------- a label joined to a point by a thin leader line ----------
-export const Leader: React.FC<{ x: number; y: number; dx: number; dy: number; title: string; sub?: string; color?: string; o?: number }> = ({ x, y, dx, dy, title, sub, color = "#D8E2FF", o = 1 }) => {
+export const Leader: React.FC<{ x: number; y: number; dx: number; dy: number; title: string; sub?: string; color?: string; o?: number; size?: number }> = ({ x, y, dx, dy, title, sub, color = "#D8E2FF", o = 1, size = 1 }) => {
   if (o < 0.01) return null;
   const ly = y + dy;
   const left = x + dx < x;
   // keep the whole label on screen: estimate its width from the monospace text
-  const wEst = Math.max(title.length * 16.5, (sub?.length ?? 0) * 13.5) + 34;
+  const wEst = Math.max(title.length * 16.5, (sub?.length ?? 0) * 13.5) * size + 34;
   const lx = left ? Math.max(24 + wEst, Math.min(W - 24, x + dx)) : Math.min(W - 24 - wEst, Math.max(24, x + dx));
   return (
     <AbsoluteFill style={{ opacity: o, pointerEvents: "none" }}>
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
         <polyline points={`${x},${y} ${x + (lx - x) * 0.35},${ly} ${lx},${ly}`} fill="none" stroke={color} strokeWidth={2} />
-        <circle cx={x} cy={y} r={6} fill="#0B1020" stroke={color} strokeWidth={2.5} />
+        <circle cx={x} cy={y} r={6 * Math.sqrt(size)} fill="#0B1020" stroke={color} strokeWidth={2.5} />
       </svg>
       <div style={{ position: "absolute", left: lx, top: ly, translate: `${left ? "-100%" : "0"} -50%`, padding: "8px 14px", borderRadius: 8, background: "rgba(8,12,28,0.82)", border: `1.5px solid ${color}88`, fontFamily: MONO, whiteSpace: "nowrap" }}>
-        <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: 2, color: "#FFFFFF" }}>{title}</div>
-        {sub ? <div style={{ fontSize: 19, letterSpacing: 2, color: "#9FB0D6", marginTop: 2 }}>{sub}</div> : null}
+        <div style={{ fontSize: 24 * size, fontWeight: 700, letterSpacing: 2, color: "#FFFFFF" }}>{title}</div>
+        {sub ? <div style={{ fontSize: 19 * size, letterSpacing: 2, color: "#9FB0D6", marginTop: 2 }}>{sub}</div> : null}
       </div>
     </AbsoluteFill>
   );

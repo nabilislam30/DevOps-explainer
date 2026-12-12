@@ -30,21 +30,33 @@ const LON0 = 121.47;
 const KX = (111.32 * Math.cos((LAT0 * Math.PI) / 180)) / 4;
 const KZ = 110.57 / 4;
 const proj = (lat: number, lon: number): [number, number] => [(lon - LON0) * KX, -(lat - LAT0) * KZ];
-const RING = (BORDER as [number, number][]).map(([la, lo]) => proj(la, lo));
-export const onLand = (x: number, z: number) => {
+const RAW = (BORDER as [number, number][]).map(([la, lo]) => proj(la, lo));
+// 1:50m data is a zig-zag at this zoom; three rounds of Chaikin corner-cutting give a smooth coast
+const chaikin = (r: [number, number][]) => {
+  const o: [number, number][] = [];
+  r.forEach(([x, z], i) => {
+    const [x2, z2] = r[(i + 1) % r.length];
+    o.push([0.75 * x + 0.25 * x2, 0.75 * z + 0.25 * z2], [0.25 * x + 0.75 * x2, 0.25 * z + 0.75 * z2]);
+  });
+  return o;
+};
+const RING = chaikin(chaikin(chaikin(RAW)));
+const inside = (ring: [number, number][], x: number, z: number) => {
   let c = false;
-  for (let i = 0, j = RING.length - 1; i < RING.length; j = i++) {
-    const [xi, zi] = RING[i];
-    const [xj, zj] = RING[j];
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, zi] = ring[i];
+    const [xj, zj] = ring[j];
     if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi + 1e-9) + xi) c = !c;
   }
   return c;
 };
+export const onLand = (x: number, z: number) => inside(RING, x, z);
+const roughLand = (x: number, z: number) => inside(RAW, x, z);
 
 // ---------- layout ----------
 export const PHONE_AT = new V(-1.5, 0, 0.5);
-export const PHONE_TOP = new V(-1.1, 3.6, 0.5); // where requests leave the phone
-export const WALL_H = 2.0;
+export const PHONE_TOP = new V(-1.5, 4.6, 0.5); // where requests leave the phone (its top edge)
+export const WALL_H = 1.8;
 export const BEACONS: { name: "google" | "youtube" | "instagram" | "whatsapp"; at: THREE.Vector3 }[] = [
   { name: "google", at: new V(13.5, 3.0, -8) },
   { name: "youtube", at: new V(15, 3.0, -2.7) },
@@ -52,14 +64,24 @@ export const BEACONS: { name: "google" | "youtube" | "instagram" | "whatsapp"; a
   { name: "whatsapp", at: new V(13.5, 3.0, 8) },
 ];
 export const IG = BEACONS[2].at;
-export const DNS_AT = new V(12.5, 2.6, -5);
+export const DNS_AT = new V(12.5, 3.0, -5);
+export const PROXY_AT = new V(14, 3.0, 0);
 // where a straight request from the phone to a destination meets the coast (and the wall)
+const CROSS = new Map<string, { k: number; p: THREE.Vector3 }>();
 export const crossing = (to: THREE.Vector3) => {
+  const key = `${to.x},${to.y},${to.z}`;
+  const hit = CROSS.get(key);
+  if (hit) return { k: hit.k, p: hit.p.clone() };
+  let out = { k: 0.5, p: PHONE_TOP.clone().lerp(to, 0.5) };
   for (let k = 0.02; k < 1; k += 0.004) {
     const p = PHONE_TOP.clone().lerp(to, k);
-    if (!onLand(p.x, p.z)) return { k, p: new V(p.x, Math.min(p.y, WALL_H * 0.62), p.z) };
+    if (!onLand(p.x, p.z)) {
+      out = { k, p: new V(p.x, WALL_H * 0.55, p.z) };
+      break;
+    }
   }
-  return { k: 0.5, p: PHONE_TOP.clone().lerp(to, 0.5) };
+  CROSS.set(key, out);
+  return { k: out.k, p: out.p.clone() };
 };
 export const along = (a: THREE.Vector3, b: THREE.Vector3, t: number) => a.clone().lerp(b, Math.max(0, Math.min(1, t)));
 // requests travel low across the city to the wall, then climb out to sea
@@ -82,6 +104,25 @@ export const path = (f: number, keys: [number, Shot][]): Shot => {
     if (f <= b) return mixShot(sa, sb, ease((f - a) / (b - a)));
   }
   return keys[keys.length - 1][1];
+};
+// a shot set up along the line from Adam's phone to a destination
+export const frame = (to: THREE.Vector3, back: number, up: number, ahead: number, ty: number, fov: number, side = 0, tside = 0): Shot => {
+  const dir = new V(to.x - PHONE_AT.x, 0, to.z - PHONE_AT.z).normalize();
+  const perp = new V(-dir.z, 0, dir.x);
+  return {
+    pos: PHONE_AT.clone().addScaledVector(dir, -back).addScaledVector(perp, side).add(new V(0, up, 0)),
+    target: PHONE_AT.clone().addScaledVector(dir, ahead).addScaledVector(perp, tside).add(new V(0, ty, 0)),
+    fov,
+  };
+};
+export const WIDE = (to: THREE.Vector3, k = 0) => frame(to, 10 - k * 0.8, 12 - k * 0.6, 10, 0, 60, 6 - k * 0.5, -2);
+export const CLOSE = (to: THREE.Vector3) => frame(to, 11, 7, 4, 2.2, 38, 3, 0);
+// close on the crossing point, where the firewall works
+export const AT_WALL = (to: THREE.Vector3, k = 0): Shot => {
+  const c = crossing(to).p;
+  const dir = new V(to.x - PHONE_AT.x, 0, to.z - PHONE_AT.z).normalize();
+  const perp = new V(-dir.z, 0, dir.x);
+  return { pos: c.clone().addScaledVector(dir, -8 + k).addScaledVector(perp, 3.2).add(new V(0, 5.5 - k * 0.3, 0)), target: c.clone().add(new V(0, 0.7, 0)), fov: 40 };
 };
 export const makeCamera = (s: Shot) => {
   const c = new THREE.PerspectiveCamera(s.fov, W / H, 0.3, 600);
@@ -128,29 +169,42 @@ const COAST_LINE = (() => {
   return g;
 })();
 // the wall: a glowing curtain standing on the coastline near Shanghai, as on the globe
+// full strength along the Pudong coast, gone before the far bank of the Yangtze estuary
+const fade = (x: number, z: number) => Math.max(0, Math.min(1, 1 - (Math.hypot(x - 5, z) - 8.5) / 4.5));
 const WALL_GEO = (() => {
   const pos: number[] = [];
   const uv: number[] = [];
+  const col: number[] = [];
   for (let i = 0; i < RING.length; i++) {
     const [x, z] = RING[i];
     const [x2, z2] = RING[(i + 1) % RING.length];
-    if (Math.hypot(x, z) > 90 || Math.hypot(x2, z2) > 90) continue;
+    const a = fade(x, z);
+    const b = fade(x2, z2);
+    if (a <= 0 && b <= 0) continue;
     pos.push(x, 0, z, x2, 0, z2, x2, WALL_H, z2, x, 0, z, x2, WALL_H, z2, x, WALL_H, z);
     uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+    [a, b, b, a, b, a].forEach((k) => col.push(k, k, k));
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
   return g;
 })();
 const WALL_TOP = (() => {
   const pts: number[] = [];
+  const col: number[] = [];
   RING.forEach(([x, z], i) => {
     const [x2, z2] = RING[(i + 1) % RING.length];
-    if (Math.hypot(x, z) < 90 && Math.hypot(x2, z2) < 90) pts.push(x, WALL_H, z, x2, WALL_H, z2);
+    const a = fade(x, z);
+    const b = fade(x2, z2);
+    if (a <= 0 && b <= 0) return;
+    pts.push(x, WALL_H, z, x2, WALL_H, z2);
+    col.push(a, a, a, b, b, b);
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
   return g;
 })();
 const WALL_TEX = (() => {
@@ -160,31 +214,58 @@ const WALL_TEX = (() => {
   c.height = 128;
   const g = c.getContext("2d")!;
   const gr = g.createLinearGradient(0, 128, 0, 0);
-  gr.addColorStop(0, "rgba(255,77,77,0.85)");
-  gr.addColorStop(0.7, "rgba(255,77,77,0.25)");
-  gr.addColorStop(1, "rgba(255,120,120,0.6)");
+  gr.addColorStop(0, "rgba(255,77,77,0.9)");
+  gr.addColorStop(0.35, "rgba(255,77,77,0.32)");
+  gr.addColorStop(0.92, "rgba(255,77,77,0.06)");
+  gr.addColorStop(1, "rgba(255,140,140,0.5)");
   g.fillStyle = gr;
   g.fillRect(0, 0, 4, 128);
   const t = new THREE.CanvasTexture(c);
   return t;
 })();
 const mtx = (x: number, y: number, z: number, sx: number, sy: number, sz: number) => new THREE.Matrix4().compose(new V(x, y, z), new THREE.Quaternion(), new V(sx, sy, sz));
-// the city: low blocks and warm lights, only on land, thickest around the centre
+// the city at night: dark low blocks, and thousands of small lights that thicken along roads
 const CITY = (() => {
   const blocks: THREE.Matrix4[] = [];
-  const lights: THREE.Matrix4[] = [];
-  for (let i = 0; i < 2600; i++) {
-    const r = Math.pow(random(`cr${i}`), 0.75) * 15;
+  for (let i = 0; i < 1400 && blocks.length < 420; i++) {
+    const r = Math.pow(random(`cr${i}`), 0.8) * 13;
     const a = random(`ca${i}`) * Math.PI * 2;
     const x = Math.cos(a) * r - 1;
     const z = Math.sin(a) * r;
-    if (!onLand(x, z) || Math.hypot(x - PHONE_AT.x, z - PHONE_AT.z) < 2.2) continue;
-    if (i % 3 === 0 && blocks.length < 520) {
-      const h = 0.08 + Math.pow(random(`ch${i}`), 3) * (r < 5 ? 1.1 : 0.4);
-      blocks.push(mtx(x, h / 2, z, 0.26, h, 0.26));
-    } else lights.push(mtx(x, 0.05, z, 0.09, 0.06, 0.09));
+    if (!roughLand(x, z) || Math.hypot(x - PHONE_AT.x, z - PHONE_AT.z) < 2.4) continue;
+    const h = 0.06 + Math.pow(random(`ch${i}`), 3.2) * (r < 5 ? 1.0 : 0.35);
+    blocks.push(mtx(x, h / 2, z, 0.2, h, 0.2));
   }
-  return { blocks, lights };
+  const pos: number[] = [];
+  const col: number[] = [];
+  const add = (x: number, z: number, seed: string, bright: number) => {
+    if (!roughLand(x, z) || Math.hypot(x - PHONE_AT.x, z - PHONE_AT.z) < 1.6) return;
+    if (z < -10 + 0.616 * (x + 2.8)) return; // keep the far (north) bank of the Yangtze estuary dark
+    pos.push(x, 0.05, z);
+    const b = bright * (0.35 + 0.65 * random(`b${seed}`));
+    const cool = random(`c${seed}`) < 0.28;
+    col.push((cool ? 0.78 : 1) * b, (cool ? 0.88 : 0.9) * b, (cool ? 1 : 0.8) * b);
+  };
+  // scattered blocks of light, densest in the centre
+  for (let i = 0; i < 5200; i++) {
+    const r = Math.pow(random(`lr${i}`), 0.85) * 22;
+    const a = random(`la${i}`) * Math.PI * 2;
+    add(Math.cos(a) * r - 1, Math.sin(a) * r, `s${i}`, r < 6 ? 1 : 0.7);
+  }
+  // radial roads and two ring roads: lines of light
+  for (let k = 0; k < 11; k++) {
+    const a0 = (k / 11) * Math.PI * 2 + random(`ra${k}`) * 0.4;
+    const bend = (random(`rb${k}`) - 0.5) * 0.05;
+    for (let n = 0; n < 260; n++) {
+      const d = 1.2 + n * 0.075;
+      const a = a0 + bend * d;
+      add(Math.cos(a) * d - 1 + (random(`rj${k}_${n}`) - 0.5) * 0.08, Math.sin(a) * d + (random(`rk${k}_${n}`) - 0.5) * 0.08, `r${k}_${n}`, 0.55);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  return { blocks, lights: g };
 })();
 const Instanced: React.FC<{ mats: THREE.Matrix4[]; children: React.ReactNode; geo?: React.ReactNode }> = ({ mats, children, geo }) => {
   const ref = React.useRef<THREE.InstancedMesh>(null);
@@ -248,10 +329,10 @@ export const Capsule: React.FC<{ at: THREE.Vector3; dir?: THREE.Vector3; color?:
   return (
     <group position={at}>
       <mesh quaternion={q} rotation={noise ? [noise, noise * 2, 0] : undefined}>
-        <capsuleGeometry args={[0.3, 0.9, 6, 12]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={noise ? 0.4 : 1} transparent opacity={o} wireframe={noise > 0} />
+        <capsuleGeometry args={[0.22, 0.7, 6, 12]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={noise ? 0.4 : 0.75} transparent opacity={o} wireframe={noise > 0} />
       </mesh>
-      <Glow at={new V(0, 0, 0)} color={color} size={2.8} o={0.6 * o} />
+      <Glow at={new V(0, 0, 0)} color={color} size={1.8} o={0.4 * o} />
     </group>
   );
 };
@@ -276,7 +357,7 @@ export const Scanner: React.FC<{ at: THREE.Vector3; dir: THREE.Vector3; color: s
 
 // ---------- Adam's phone: the burgundy iPhone from the opening, still on Instagram ----------
 export type ScreenMode = "loading" | "reset";
-export const AdamPhone: React.FC<{ t: number; mode: ScreenMode }> = ({ t, mode }) => {
+export const AdamPhone: React.FC<{ t: number; mode: ScreenMode; face?: THREE.Vector3 }> = ({ t, mode, face }) => {
   const canvas = useMemo(() => {
     const cv = document.createElement("canvas");
     cv.width = IG_SW;
@@ -306,11 +387,13 @@ export const AdamPhone: React.FC<{ t: number; mode: ScreenMode }> = ({ t, mode }
     c.fillText("Try again", IG_SW / 2, 690);
   }
   tex.needsUpdate = true;
+  const yaw = face ? Math.atan2(face.x - PHONE_AT.x, face.z - PHONE_AT.z) : -Math.PI / 2;
   return (
-    <group position={[PHONE_AT.x, 2.2, PHONE_AT.z]} rotation={[0, -Math.PI / 2, 0]}>
+    <group position={[PHONE_AT.x, 2.25, PHONE_AT.z]} rotation={[0, yaw, 0]}>
+      <Glow at={new V(0, 0, -0.6)} color="#7FA6FF" size={9} o={0.32} />
       <mesh position={[0, 0, -0.1]}>
         <boxGeometry args={[2.15, 4.4, 0.22]} />
-        <meshStandardMaterial color="#5E1626" metalness={0.8} roughness={0.32} />
+        <meshStandardMaterial color="#7A1E33" emissive="#3A0C18" emissiveIntensity={0.6} metalness={0.7} roughness={0.3} />
       </mesh>
       <mesh position={[0, 0, 0.02]}>
         <planeGeometry args={[2.0, 4.25]} />
@@ -328,7 +411,7 @@ export const AdamPhone: React.FC<{ t: number; mode: ScreenMode }> = ({ t, mode }
 export const CoastStage: React.FC<{ s: Shot; f: number; wall?: number; children?: React.ReactNode }> = ({ s, f, wall = 1, children }) => (
   <ThreeCanvas width={W} height={H}>
     <color attach="background" args={["#04070F"]} />
-    <fog attach="fog" args={["#04070F", 50, 130]} />
+    <fog attach="fog" args={["#04070F", 34, 110]} />
     <Rig s={s} />
     <ambientLight intensity={0.6} />
     <hemisphereLight args={["#9DB4FF", "#02040A", 0.8]} />
@@ -346,31 +429,18 @@ export const CoastStage: React.FC<{ s: Shot; f: number; wall?: number; children?
       <lineBasicMaterial color="#4B6BA8" />
     </lineSegments>
     <Instanced mats={CITY.blocks}>
-      <meshStandardMaterial color="#26324D" emissive="#3A4A70" emissiveIntensity={0.25} roughness={0.7} />
+      <meshStandardMaterial color="#121A2B" emissive="#1C2742" emissiveIntensity={0.35} roughness={0.8} />
     </Instanced>
-    <Instanced mats={CITY.lights}>
-      <meshBasicMaterial color="#FFE8C8" toneMapped={false} />
-    </Instanced>
+    <points geometry={CITY.lights}>
+      <pointsMaterial size={0.2} sizeAttenuation map={GLOW_TEX ?? undefined} vertexColors transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+    </points>
     {/* the wall on the coastline */}
     <mesh geometry={WALL_GEO}>
-      <meshBasicMaterial map={WALL_TEX ?? undefined} transparent opacity={0.42 * wall + 0.08 * Math.sin(f / 9) * wall} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      <meshBasicMaterial map={WALL_TEX ?? undefined} vertexColors transparent opacity={(0.5 + 0.04 * Math.sin(f / 11)) * wall} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
     <lineSegments geometry={WALL_TOP}>
-      <lineBasicMaterial color="#FF9A9A" transparent opacity={wall} />
+      <lineBasicMaterial color="#FF8C8C" vertexColors transparent opacity={0.85 * wall} />
     </lineSegments>
-    {/* the services' beacons out at sea, and a DNS resolver outside the wall */}
-    {[...BEACONS.map((b) => b.at), DNS_AT].map((p, i) => (
-      <group key={i}>
-        <mesh position={[p.x, p.y / 2 - 0.4, p.z]}>
-          <cylinderGeometry args={[0.06, 0.06, p.y - 0.8, 8]} />
-          <meshBasicMaterial color="#8FB4FF" transparent opacity={0.7} toneMapped={false} />
-        </mesh>
-        <mesh position={[p.x, 0.02, p.z]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.6, 0.75, 40]} />
-          <meshBasicMaterial color="#8FB4FF" transparent opacity={0.5} />
-        </mesh>
-      </group>
-    ))}
     {children}
   </ThreeCanvas>
 );
@@ -381,7 +451,17 @@ export const Beacon: React.FC<{ name: string; p: Pt; blocked?: boolean; o?: numb
   if (!p.ok || o < 0.01) return null;
   const s = Math.max(96, Math.min(200, 5200 / p.depth));
   const logo =
-    name === "instagram" ? (
+    name === "dns" || name === "server" ? (
+      <svg width={s * 0.46} height={s * 0.46} viewBox="0 0 48 48">
+        {[6, 19, 32].map((y) => (
+          <g key={y}>
+            <rect x={6} y={y} width={36} height={10} rx={2.5} fill="none" stroke="#CFE0FF" strokeWidth={2.4} />
+            <circle cx={12} cy={y + 5} r={1.8} fill={name === "dns" ? CYAN : "#CFE0FF"} />
+            <line x1={20} y1={y + 5} x2={36} y2={y + 5} stroke="#CFE0FF" strokeWidth={1.6} opacity={0.6} />
+          </g>
+        ))}
+      </svg>
+    ) : name === "instagram" ? (
       <svg width={s * 0.5} height={s * 0.5} viewBox="0 0 100 100">
         <defs>
           <radialGradient id="igb" cx="15%" cy="105%" r="145%">
