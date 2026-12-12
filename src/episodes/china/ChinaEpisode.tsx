@@ -11,9 +11,7 @@ import { slam } from "../worldcup/fx";
 import { PhoneShot, Pose } from "../maps3d/Iphone";
 import { chunkScript, CL, Fade, H, Leader, TopCaptions, W } from "../shared/reel";
 import { drawIgScreen, IG_TAP } from "./igScreen";
-import * as THREE from "three";
-import { AdamPhone, along, AT_WALL, Beacon, Beam, Capsule, CLOSE, CoastStage, DNS_AT, Glow, IG, kIn, makeCamera, ORANGE, path, PHONE_TOP, PROXY_AT, route, Scanner, toScreen, WIDE } from "./coastworld";
-const V = THREE.Vector3;
+import { AdamPhone, AX, Backdrop, ChapterTag, DEST_Y, Dest, Firewall, k, Note, ORANGE, PHONE_TOP_Y, Pill, Route, TitleBeat, WALL_Y, Watch, win } from "./stage";
 import WALL from "../../../public/renders/china_wall.json";
 
 // CASE FILE #010 · The four ways China says no.
@@ -145,241 +143,134 @@ const Wall: React.FC = () => {
   );
 };
 
-// ---------- the four chapters, on the Shanghai coast ----------
-// One grammar for all four: Adam's phone lower left, the request rising to the right over the coast,
-// one thing to look at and one label at a time, then the scene dims and the name of the trick lands.
-const NetChapter: React.FC<{ n: string; title: string }> = ({ n, title }) => {
-  const f = useCurrentFrame();
-  return (
-    <div style={{ position: "absolute", left: 56, top: 470, display: "flex", alignItems: "center", gap: 14, opacity: interpolate(f, [4, 14], [0, 1], CL), fontFamily: MONO }}>
-      <span style={{ fontSize: 24, fontWeight: 700, color: "#0B1020", background: "#FFFFFF", padding: "3px 9px", borderRadius: 6 }}>{n}</span>
-      <span style={{ fontSize: 24, fontWeight: 700, letterSpacing: 4, color: "#DDE5F7", textShadow: "0 2px 10px rgba(0,0,0,0.8)" }}>{title}</span>
-    </div>
-  );
-};
-// a label on a point in the scene, kept inside the action band (below the captions, above the bottom UI)
-const Lbl: React.FC<{ cam: THREE.PerspectiveCamera; at: THREE.Vector3; dx: number; dy: number; title: string; sub?: string; color?: string; o?: number }> = ({ cam, at, dx, dy, ...rest }) => {
-  const q = toScreen(cam, at);
-  if (!q.ok) return null;
-  const ly = Math.max(590, Math.min(1530, q.y + dy));
-  return <Leader x={q.x} y={q.y} dx={dx} dy={ly - q.y} size={1.3} {...rest} />;
-};
-// the end of each chapter: the scene steps back and the name gets the screen to itself
-const TitleBeat: React.FC<{ at: number; a: string; b: string; color: string; source: string }> = ({ at, a, b, color, source }) => {
-  const f = useCurrentFrame();
-  if (f < at - 10) return null;
-  return (
-    <>
-      <AbsoluteFill style={{ backgroundColor: "#04060F", opacity: interpolate(f, [at - 10, at + 6], [0, 0.66], CL) }} />
-      {f >= at ? (
-        <div style={{ position: "absolute", left: 30, right: 30, top: 820, textAlign: "center", ...slam(f, at, 1.6) }}>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 112, color: "#FFFFFF", lineHeight: 1, textShadow: "0 6px 30px rgba(0,0,0,0.6)" }}>{a}</div>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 112, color, lineHeight: 1, textShadow: `0 0 34px ${color}66` }}>{b}</div>
-        </div>
-      ) : null}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1100, display: "flex", justifyContent: "center", opacity: interpolate(f, [at + 12, at + 24], [0, 1], CL) }}>
-        <div style={{ fontFamily: MONO, fontSize: 21, letterSpacing: 2, color: "#9FB0D6", padding: "7px 14px", borderRadius: 6, border: "1px solid rgba(159,176,214,0.4)", background: "rgba(8,12,28,0.7)" }}>SOURCE · {source}</div>
-      </div>
-    </>
-  );
-};
-const win = (f: number, a: number, b: number, fade = 8) => interpolate(f, [a, a + fade, b - fade, b], [0, 1, 1, 0], CL);
+// ---------- the four chapters: one vertical axis, phone at the bottom, the wall across the middle ----------
+const QY = PHONE_TOP_Y - 62; // where a message sits as it leaves the phone
+const TOP_Y = DEST_Y + 214; // where it reaches the far end (just under its name)
 
-// 01 · the phonebook: the question goes out over the coast, a fake answer comes back first
+// 01 · the phonebook: the question crosses the wall, a fake answer comes back first
 const Dns: React.FC = () => {
   const f = useCurrentFrame();
-  const D = DNS_AT;
-  const s = path(f, [
-    [0, CLOSE(D)],
-    [60, CLOSE(D)],
-    [150, WIDE(D)],
-    [600, WIDE(D, 1)],
-  ]);
-  const cam = makeCamera(s);
-  const r = route(D);
-  const qT = interpolate(f, [140, 262, 332, 400], [0, 0.47, 0.53, 1], CL);
-  const q = f < 140 ? PHONE_TOP.clone().add(new V(0, interpolate(f, [112, 134], [-0.4, 0.4], CL), 0)) : r.at(qT);
-  const fakeT = kIn(f, 384, 446);
-  const fake = along(r.c, PHONE_TOP, fakeT);
-  const realT = interpolate(f, [432, 524], [0, 1], CL);
-  const real = along(D, PHONE_TOP, realT);
-  const dir = D.clone().sub(PHONE_TOP);
+  const q = interpolate(f, [140, 262, 330, 372], [QY, WALL_Y, WALL_Y - 44, TOP_Y], CL);
+  const fake = interpolate(f, [384, 444], [WALL_Y, QY], { ...CL, easing: Easing.out(Easing.cubic) });
+  const real = interpolate(f, [430, 512], [TOP_Y, QY - 84], { ...CL, easing: Easing.inOut(Easing.cubic) });
+  const late = f >= 505;
   return (
     <Fade len={S.dns[1] - S.dns[0]}>
-      <AbsoluteFill>
-        <CoastStage s={s} f={f}>
-          <AdamPhone t={f} mode="loading" face={s.pos} />
-          <Beam a={PHONE_TOP} b={r.c} color={CYAN} k={interpolate(qT, [0, 0.5], [0, 1], CL)} width={0.05} o={0.85} />
-          <Beam a={r.c} b={D} color={CYAN} k={interpolate(qT, [0.5, 1], [0, 1], CL)} width={0.05} o={0.6} />
-          {f >= 112 && f < 404 ? <Capsule at={q} dir={dir} o={interpolate(f, [112, 122], [0, 1], CL)} /> : null}
-          <Scanner at={r.c} dir={dir} color={ORANGE} spin={f / 9} o={win(f, 278, 392, 10) * 0.9} />
-          {f >= 384 && f < 452 ? <Capsule at={fake} dir={PHONE_TOP.clone().sub(r.c)} color={RED} /> : null}
-          <Glow at={r.c} color={RED} size={7} o={interpolate(f, [378, 386, 430], [0, 0.9, 0], CL)} />
-          {f >= 432 ? <Capsule at={real} dir={PHONE_TOP.clone().sub(D)} color={GREEN} o={interpolate(f, [524, 560], [1, 0], CL)} /> : null}
-          <Glow at={PHONE_TOP} color={RED} size={5} o={interpolate(f, [444, 452, 600], [0, 0.8, 0.3], CL)} />
-        </CoastStage>
-      </AbsoluteFill>
-      <Beacon name="dns" p={toScreen(cam, D)} blocked={false} o={interpolate(f, [96, 116], [0, 1], CL)} />
-      <Lbl cam={cam} at={new V(PHONE_TOP.x, 3.2, PHONE_TOP.z)} dx={260} dy={-200} title="instagram.com = ?" sub="the address it needs" color="#FFFFFF" o={win(f, 24, 96)} />
-      <Lbl cam={cam} at={D} dx={-150} dy={170} title="DNS SERVER" sub="the internet's phonebook" color={CYAN} o={win(f, 104, 206)} />
-      <Lbl cam={cam} at={r.c} dx={-170} dy={-170} title={f < 286 ? "THE BORDER" : "THE FIREWALL"} sub={f < 286 ? "the question crosses here" : "sees it go past"} color={f < 286 ? "#FFFFFF" : ORANGE} o={win(f, 228, 378)} />
-      <Lbl cam={cam} at={fake} dx={200} dy={120} title="FAKE ANSWER" sub="sent from the border" color={RED} o={win(f, 390, 452)} />
-      <Lbl cam={cam} at={real} dx={200} dy={170} title={f < 500 ? "REAL ANSWER" : "REAL ANSWER · TOO LATE"} sub="from the real server" color={GREEN} o={win(f, 456, 520)} />
-      <Lbl cam={cam} at={PHONE_TOP} dx={200} dy={-120} title="FIRST ANSWER WINS" sub="the phone keeps the fake one" color={RED} o={win(f, 526, 598)} />
-      <NetChapter n="01" title="THE PHONEBOOK · DNS" />
+      <Backdrop />
+      <Firewall flash={interpolate(f, [380, 386, 420], [0, 1, 0], CL)} />
+      <Route k={k(f, 30, 120)} />
+      <Dest kind="dns" name="DNS SERVER" sub="the internet's phonebook" o={k(f, 96, 116)} />
+      <Watch o={win(f, 282, 380, 10)} />
+      <AdamPhone t={f} />
+      <Pill y={q} text="instagram.com = ?" o={interpolate(f, [28, 38, 368, 378], [0, 1, 1, 0], CL)} scale={interpolate(f, [28, 38], [0.8, 1], CL)} />
+      <Pill y={fake} text="FAKE ADDRESS" color={RED} o={interpolate(f, [384, 392], [0, 1], CL)} />
+      <Pill y={real} text={late ? "REAL ADDRESS · TOO LATE" : "REAL ADDRESS"} color={GREEN} dim={late} o={interpolate(f, [430, 438], [0, 1], CL)} />
+      <Note y={WALL_Y - 130} side="right" title="THE FIREWALL" sub="sees it go past" color={ORANGE} o={win(f, 290, 380)} />
+      <Note y={QY} side="left" title="FIRST ANSWER" sub="the phone keeps it" color={RED} o={win(f, 522, 600)} />
+      <ChapterTag n="01" title="THE PHONEBOOK · DNS" />
       <TitleBeat at={604} a="DNS" b="INJECTION" color={RED} source="GFWATCH · USENIX SECURITY 2021" />
     </Fade>
   );
 };
 
 // a sealed envelope with the site's name on the front: the request as the firewall sees it
-const Envelope: React.FC<{ x: number; y: number; w: number; read: number; o?: number }> = ({ x, y, w, read, o = 1 }) =>
-  o > 0.01 ? (
-    <div style={{ position: "absolute", left: x, top: y, width: w, height: w * 0.62, translate: "-50% -50%", opacity: o, borderRadius: 10, background: "linear-gradient(180deg, #F3F6FC 0%, #DCE3F0 100%)", boxShadow: "0 18px 40px rgba(0,0,0,0.55), 0 0 40px rgba(170,200,255,0.25)", overflow: "hidden" }}>
+const Envelope: React.FC<{ y: number; read: number; o?: number; scale?: number }> = ({ y, read, o = 1, scale = 1 }) => {
+  const w = 300;
+  return o > 0.01 ? (
+    <div style={{ position: "absolute", left: AX, top: y, width: w, height: w * 0.62, translate: "-50% -50%", scale: String(scale), opacity: o, borderRadius: 12, background: "linear-gradient(180deg, #F4F6FB 0%, #DDE3EF 100%)", boxShadow: "0 24px 60px rgba(0,0,0,0.55)", overflow: "hidden" }}>
       <svg width={w} height={w * 0.62} viewBox="0 0 100 62" preserveAspectRatio="none" style={{ position: "absolute", inset: 0 }}>
-        <polyline points="0,0 50,34 100,0" fill="none" stroke="#B4BFD3" strokeWidth={1.2} />
+        <polyline points="0,0 50,32 100,0" fill="none" stroke="#B4BFD3" strokeWidth={1} />
       </svg>
-      {/* the seal: what's inside stays private */}
-      <div style={{ position: "absolute", left: "50%", top: w * 0.21, translate: "-50% -50%", width: w * 0.16, height: w * 0.16, borderRadius: "50%", background: "#1E8A57", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <svg width={w * 0.08} height={w * 0.08} viewBox="0 0 24 24">
+      <div style={{ position: "absolute", left: "50%", top: 62, translate: "-50% -50%", width: 46, height: 46, borderRadius: "50%", background: "#1E8A57", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 6px rgba(0,0,0,0.3)" }}>
+        <svg width={22} height={22} viewBox="0 0 24 24">
           <rect x={5} y={10} width={14} height={11} rx={2} fill="#FFFFFF" />
           <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#FFFFFF" strokeWidth={2.4} />
         </svg>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: w * 0.07, textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: w * 0.085, color: "#0B1020" }}>
-        <span style={{ padding: "2px 8px", borderRadius: 4, background: `rgba(255,138,61,${0.85 * read})`, color: read > 0.5 ? "#FFFFFF" : "#0B1020" }}>instagram.com</span>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 22, textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 26, color: "#0B1020" }}>
+        <span style={{ padding: "3px 10px", borderRadius: 5, background: `rgba(255,138,61,${0.9 * read})`, color: read > 0.5 ? "#FFFFFF" : "#0B1020" }}>instagram.com</span>
       </div>
     </div>
   ) : null;
+};
 
-// 02 · the envelope: the site's name is read at the coast
+// 02 · the envelope: sealed, but the name on the front is read at the wall
 const Sni: React.FC = () => {
   const f = useCurrentFrame();
-  const r = route(IG);
-  const dir = IG.clone().sub(PHONE_TOP);
-  const s = path(f, [
-    [0, CLOSE(IG)],
-    [40, CLOSE(IG)],
-    [110, WIDE(IG)],
-    [170, WIDE(IG, 0.6)],
-    [250, AT_WALL(IG)],
-    [330, AT_WALL(IG, 1)],
-  ]);
-  const cam = makeCamera(s);
-  const t = interpolate(f, [70, 256], [0, 0.5], { ...CL, easing: Easing.inOut(Easing.quad) });
-  const pos = f < 70 ? PHONE_TOP.clone() : r.at(t);
-  const read = interpolate(f, [276, 290], [0, 1], CL);
-  const p2 = toScreen(cam, pos);
-  const envW = Math.max(150, Math.min(300, 5600 / p2.depth));
-  const env = interpolate(f, [96, 112], [0, 1], CL);
+  const y = interpolate(f, [96, 236], [QY - 30, WALL_Y], { ...CL, easing: Easing.inOut(Easing.cubic) });
+  const scan = interpolate(f, [266, 290], [0, 1], CL);
   return (
     <Fade len={S.sni[1] - S.sni[0]}>
-      <AbsoluteFill>
-        <CoastStage s={s} f={f}>
-          <AdamPhone t={f} mode="loading" face={s.pos} />
-          <Beam a={PHONE_TOP} b={r.c} color={CYAN} k={Math.min(1, t / 0.5)} width={0.05} o={0.85} />
-          {f >= 60 ? <Capsule at={pos} dir={dir} o={interpolate(f, [60, 70, 96, 112], [0, 1, 1, 0], CL)} /> : null}
-          {f >= 96 ? <Glow at={pos} color="#CFE0FF" size={3.4} o={0.5} /> : null}
-          <Scanner at={r.c} dir={dir} color={ORANGE} spin={f / 8} o={interpolate(f, [244, 262], [0, 1], CL)} />
-        </CoastStage>
-      </AbsoluteFill>
-      <Beacon name="instagram" p={toScreen(cam, IG)} blocked={false} o={interpolate(f, [30, 44, 180, 210], [0, 1, 1, 0], CL)} />
-      <Envelope x={p2.x} y={p2.y} w={envW} read={read} o={env} />
-      <Lbl cam={cam} at={IG} dx={-160} dy={180} title="INSTAGRAM" sub="the right address this time" color="#FFFFFF" o={win(f, 40, 92)} />
-      <Lbl cam={cam} at={pos} dx={-150} dy={-200} title="ENCRYPTED" sub="sealed, like an envelope" color={GREEN} o={win(f, 112, 178)} />
-      <Lbl cam={cam} at={pos} dx={-150} dy={200} title="THE NAME · ON THE OUTSIDE" sub="anyone on the way can see it" color="#FFFFFF" o={win(f, 184, 268)} />
-      <Lbl cam={cam} at={r.c.clone().add(new V(0, 1.1, 0))} dx={-140} dy={-220} title="READ BY THE FIREWALL" sub="instagram.com" color={ORANGE} o={win(f, 280, 322)} />
-      <NetChapter n="02" title="THE ENVELOPE · SNI" />
+      <Backdrop />
+      <Firewall flash={interpolate(f, [266, 276, 310], [0, 0.8, 0.2], CL)} />
+      <Route k={k(f, 24, 80)} />
+      <Dest kind="instagram" name="INSTAGRAM" sub="the right address this time" o={k(f, 14, 34)} />
+      <AdamPhone t={f} />
+      <Envelope y={y} read={scan} o={interpolate(f, [86, 98], [0, 1], CL)} scale={interpolate(f, [86, 98], [0.7, 1], { ...CL, easing: Easing.out(Easing.back(1.6)) })} />
+      {/* the firewall's read: a beam sweeping across the envelope */}
+      {f >= 266 && f < 300 ? <div style={{ position: "absolute", left: AX - 170, top: WALL_Y - 100 + scan * 200, width: 340, height: 4, background: ORANGE, boxShadow: `0 0 20px ${ORANGE}`, opacity: 1 - Math.abs(scan - 0.5) }} /> : null}
+      <Note y={QY - 20} side="right" title="ENCRYPTED" sub="sealed, like an envelope" color={GREEN} o={win(f, 110, 180)} />
+      <Note y={QY - 20} side="left" title="THE NAME" sub="written on the outside" color="#FFFFFF" o={win(f, 186, 264)} />
+      <Note y={WALL_Y - 150} side="right" title="READ" sub="by the firewall" color={ORANGE} o={win(f, 276, 324)} />
+      <ChapterTag n="02" title="THE ENVELOPE · SNI" />
       <TitleBeat at={326} a="SNI" b="SERVER NAME" color={ORANGE} source="RAMBERT ET AL. · WWW 2021" />
     </Fade>
   );
 };
 
-// 03 · the hang-up: the wall sends forged resets both ways and the line goes dead
+// 03 · the hang-up: forged resets go both ways and the line goes dead
 const Rst: React.FC = () => {
   const f = useCurrentFrame();
-  const r = route(IG);
-  const s = path(f, [
-    [0, WIDE(IG, 1)],
-    [250, WIDE(IG)],
-    [320, CLOSE(IG)],
-  ]);
-  const cam = makeCamera(s);
   const cut = 100;
-  const toPhone = along(r.c, PHONE_TOP, kIn(f, cut, cut + 70));
-  const toIg = along(r.c, IG, kIn(f, cut, cut + 70));
-  const dead = interpolate(f, [222, 270], [0, 1], CL);
-  const lineCol = f < cut ? CYAN : RED;
-  const lineO = (f < cut ? 0.85 : 0.75) * (1 - dead * 0.85);
-  const flows = [0, 22, 44, 66].map((d, i) => ({ t: ((f - d) % 66) / 66, up: i % 2 === 0, on: f >= d && f < cut - 4 }));
+  const up = interpolate(f, [cut, cut + 70], [WALL_Y, TOP_Y], { ...CL, easing: Easing.out(Easing.cubic) });
+  const down = interpolate(f, [cut, cut + 70], [WALL_Y, QY], { ...CL, easing: Easing.out(Easing.cubic) });
+  const dead = k(f, 222, 262);
+  const dots = [0, 1, 2, 3, 4, 5].map((i) => {
+    const p = ((f + i * 11) % 66) / 66;
+    const upward = i % 2 === 0;
+    return { y: upward ? QY - 40 - p * (QY - 40 - TOP_Y) : TOP_Y + p * (QY - 40 - TOP_Y), o: f < cut - 6 ? Math.sin(Math.PI * p) : 0 };
+  });
   return (
     <Fade len={S.rst[1] - S.rst[0]}>
-      <AbsoluteFill>
-        <CoastStage s={s} f={f}>
-          <AdamPhone t={f} mode={f >= 300 ? "reset" : "loading"} face={s.pos} />
-          <Beam a={PHONE_TOP} b={r.c} color={lineCol} o={lineO} width={0.05} />
-          <Beam a={r.c} b={IG} color={lineCol} o={lineO} width={0.05} />
-          {flows.map((p, i) => (p.on && p.t >= 0 ? <Capsule key={i} at={p.up ? r.at(p.t) : r.at(1 - p.t)} dir={p.up ? IG.clone().sub(PHONE_TOP) : PHONE_TOP.clone().sub(IG)} o={0.85} /> : null))}
-          <Glow at={r.c} color={RED} size={8} o={interpolate(f, [60, 98, 140, 200], [0, 0.9, 0.9, 0.2], CL)} />
-          {f >= cut && f < cut + 74 ? (
-            <>
-              <Capsule at={toPhone} dir={PHONE_TOP.clone().sub(r.c)} color={RED} />
-              <Capsule at={toIg} dir={IG.clone().sub(r.c)} color={RED} />
-            </>
-          ) : null}
-        </CoastStage>
-      </AbsoluteFill>
-      <Beacon name="instagram" p={toScreen(cam, IG)} blocked={f >= 236} o={interpolate(f, [270, 300], [1, 0], CL)} />
-      <Lbl cam={cam} at={r.c} dx={-170} dy={-190} title="ON THE LIST" sub="instagram.com" color={RED} o={win(f, 16, 98)} />
-      <Lbl cam={cam} at={toPhone} dx={190} dy={150} title={`"I'M INSTAGRAM"`} sub="a reset, forged" color={RED} o={win(f, cut + 6, 216)} />
-      <Lbl cam={cam} at={toIg} dx={-170} dy={-170} title={`"I'M ADAM"`} sub="a reset, forged" color={RED} o={win(f, cut + 6, 216)} />
-      <Lbl cam={cam} at={r.c} dx={-170} dy={-190} title="LINE CLOSED" sub="both sides hang up" color={RED} o={win(f, 226, 284)} />
-      <NetChapter n="03" title="THE HANG-UP · TCP RESET" />
+      <Backdrop />
+      <Firewall flash={interpolate(f, [cut - 8, cut, cut + 40], [0, 1, 0.2], CL)} />
+      <Route color={dead > 0 ? "rgba(255,77,77,0.6)" : "rgba(127,231,255,0.7)"} dashed={dead > 0.3} o={1 - dead * 0.75} />
+      {dots.map((d, i) => (d.o > 0.01 ? <div key={i} style={{ position: "absolute", left: AX - 8, top: d.y - 8, width: 16, height: 16, borderRadius: 8, background: CYAN, opacity: d.o, boxShadow: `0 0 14px ${CYAN}` }} /> : null))}
+      <Dest kind="instagram" name="INSTAGRAM" o={1} blocked={k(f, 236, 250)} />
+      <Watch color={RED} o={win(f, 40, 112, 10)} />
+      <AdamPhone t={f} reset={k(f, 290, 302)} />
+      <Pill y={up} text={`RESET · "from Adam"`} color={RED} o={win(f, cut, 214)} />
+      <Pill y={down} text={`RESET · "from Instagram"`} color={RED} o={win(f, cut, 214)} />
+      <Note y={WALL_Y - 130} side="right" title="ON THE LIST" sub="instagram.com" color={RED} o={win(f, 30, 100)} />
+      <Note y={QY} side="left" title="HUNG UP" sub="both sides" color={RED} o={win(f, 226, 286)} />
+      <ChapterTag n="03" title="THE HANG-UP · TCP RESET" />
       <TitleBeat at={360} a="TCP" b="RESET" color={RED} source="GFWEB · USENIX SECURITY 2024" />
     </Fade>
   );
 };
 
-// 04 · the disguise: traffic dressed as pure noise is caught at its first packet and dropped in the sea
+// 04 · the disguise: a message that looks like pure noise is stopped at its first packet
+const NOISE = "x9#qF2@k7&Lm$v4!Zp8%rT1^wB6*";
 const Fet: React.FC = () => {
   const f = useCurrentFrame();
-  const D = PROXY_AT;
-  const r = route(D);
-  const dir = D.clone().sub(PHONE_TOP);
-  const s = path(f, [
-    [0, WIDE(D, 1)],
-    [150, WIDE(D)],
-    [240, AT_WALL(D)],
-    [400, AT_WALL(D, 1)],
-  ]);
-  const cam = makeCamera(s);
+  const y = interpolate(f, [40, 200], [QY, WALL_Y], { ...CL, easing: Easing.inOut(Easing.cubic) });
   const stopped = f >= 300;
-  const fall = interpolate(f, [318, 346], [0, 1], { ...CL, easing: Easing.in(Easing.quad) });
-  const pos = stopped ? r.c.clone().add(new V(1.0 * fall, -r.c.y * fall + 0.05, 0.6 * fall)) : r.at(interpolate(f, [30, 250, 300], [0, 0.47, 0.5], CL));
-  const tint = stopped ? RED : ORANGE;
-  const splash = interpolate(f, [346, 380], [0, 1], CL);
+  const gone = k(f, 322, 346);
+  const off = Math.floor(f / 2) % NOISE.length;
+  const text = (NOISE + NOISE).slice(off, off + 14);
   return (
     <Fade len={S.fet[1] - S.fet[0]}>
-      <AbsoluteFill>
-        <CoastStage s={s} f={f}>
-          <AdamPhone t={f} mode="loading" face={s.pos} />
-          <Beam a={PHONE_TOP} b={r.c} color="#9FB0D6" width={0.04} o={0.5 * interpolate(f, [20, 40], [0, 1], CL)} />
-          <Scanner at={r.c} dir={dir} color={tint} spin={f / 7} o={interpolate(f, [196, 214], [0, 1], CL) * (1 - splash * 0.6)} />
-          {f >= 30 && f < 350 ? <Capsule at={pos} dir={dir} color={stopped ? RED : "#C9D2E3"} static={0.4 + Math.sin(f * 1.7) * 0.3} /> : null}
-          {splash > 0 && splash < 1 ? (
-            <mesh position={[r.c.x + 1.0, 0.03, r.c.z + 0.6]} rotation={[-Math.PI / 2, 0, 0]}>
-              <ringGeometry args={[0.4 + splash * 2.4, 0.52 + splash * 2.4, 48]} />
-              <meshBasicMaterial color={RED} transparent opacity={1 - splash} toneMapped={false} />
-            </mesh>
-          ) : null}
-        </CoastStage>
-      </AbsoluteFill>
-      <Beacon name="server" p={toScreen(cam, D)} blocked={false} o={interpolate(f, [10, 24, 190, 230], [0, 1, 1, 0], CL)} />
-      <Lbl cam={cam} at={D} dx={-160} dy={170} title="A SERVER ABROAD" sub="where the app is headed" color="#FFFFFF" o={win(f, 14, 60)} />
-      <Lbl cam={cam} at={pos} dx={170} dy={-170} title="RANDOM NOISE" sub="nothing to read" color="#C9D2E3" o={win(f, 66, 182)} />
-      <Lbl cam={cam} at={r.c.clone().add(new V(0, 1.2, 0))} dx={-150} dy={-210} title="FIRST-PACKET CHECK" sub="what does it look like?" color={ORANGE} o={win(f, 214, 296)} />
-      <Lbl cam={cam} at={pos} dx={-150} dy={190} title="LOOKS LIKE NOTHING" sub="so it's blocked" color={RED} o={win(f, 304, 358)} />
-      <NetChapter n="04" title="THE DISGUISE · FIRST PACKET" />
+      <Backdrop />
+      <Firewall flash={interpolate(f, [300, 306, 340], [0, 1, 0.1], CL)} />
+      <Route dashed k={k(f, 10, 60)} />
+      <Dest kind="server" name="A SERVER ABROAD" sub="where the app is headed" o={k(f, 6, 26)} />
+      <Watch color={stopped ? RED : ORANGE} o={interpolate(f, [196, 210], [0, 1], CL) * (1 - gone)} />
+      <AdamPhone t={f} />
+      <Pill y={y + gone * 40} text={<span style={{ letterSpacing: 2 }}>{text}</span>} color={stopped ? RED : "#C9D2E3"} o={interpolate(f, [40, 50], [0, 1], CL) * (1 - gone)} scale={1 - gone * 0.4} />
+      <Note y={QY - 20} side="right" title="RANDOM NOISE" sub="nothing to read" color="#C9D2E3" o={win(f, 60, 182)} />
+      <Note y={WALL_Y - 140} side="right" title="FIRST PACKET" sub="checked at the wall" color={ORANGE} o={win(f, 210, 298)} />
+      <Note y={WALL_Y - 140} side="right" title="BLOCKED" sub="it looks like nothing" color={RED} o={win(f, 304, 360)} />
+      <ChapterTag n="04" title="THE DISGUISE · FIRST PACKET" />
       <TitleBeat at={362} a="NOISE IS" b="THE GIVEAWAY" color={RED} source="WU ET AL. · USENIX SECURITY 2023" />
     </Fade>
   );
@@ -396,10 +287,7 @@ const Recap: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <Fade len={S.recap[1] - S.recap[0]}>
-      <AbsoluteFill style={{ transform: `scale(${interpolate(f, [0, 278], [1.12, 1], CL)})` }}>
-        <Clip name="china_wall" from={70} freezeAt={0} dim={0.35} />
-      </AbsoluteFill>
-      <Vignette />
+      <Backdrop />
       <div style={{ position: "absolute", left: 90, right: 90, top: 620, display: "flex", flexDirection: "column", gap: 18 }}>
         {FOUR.map(([n, a, b], i) =>
           f >= 20 + i * 26 ? (
