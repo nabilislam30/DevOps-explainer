@@ -260,7 +260,7 @@ trc.up_axis = "UP_Y"
 cam.location = (0.62, -1.12, 0.78)
 cam.keyframe_insert("location", frame=1)
 cam.location = (0.5, -0.98, 0.7)
-cam.keyframe_insert("location", frame=330)
+cam.keyframe_insert("location", frame=100)  # then held still, so the ring cycles (period 40) loop seamlessly
 
 sc.frame_start, sc.frame_end = F0, F1
 sc.render.filepath = OUT

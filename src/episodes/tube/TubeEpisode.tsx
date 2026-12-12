@@ -187,7 +187,8 @@ const Check: React.FC = () => {
   const mem = { x: P("board").x + 70, y: P("board").y + 40 };
   return (
     <Fade len={S.check[1] - S.check[0]}>
-      <Clip name="reader_exploded" from={CHECK_FROM} rate={CHECK_RATE} />
+      {/* reader_check.mp4: reader frames 100-236, then the seamless 40-frame ring cycle repeated (camera is still) */}
+      <Clip name="reader_check" rate={CHECK_RATE} />
       <Leader {...P("phone")} dx={-200} dy={150} title={genuine ? "✓ GENUINE CHIP" : "CHECK 1 · IS THE CHIP REAL?"} sub={genuine ? "not a copy" : "a random number in, a signed answer out"} color={genuine ? GREEN : CYAN} size={1.25} o={interpolate(f, [8, 18, 146, 156], [0, 1, 1, 0], CL)} />
       <Leader {...mem} dx={230} dy={170} title={clear ? "✓ ADAM · NOT ON IT" : "CHECK 2 · DENY LIST"} sub={clear ? "not yet" : "kept inside the gate"} color={clear ? GREEN : "#B8A6F0"} size={1.25} o={interpolate(f, [160, 172], [0, 1], CL)} />
       {/* the list itself: cards that owe TfL money */}
