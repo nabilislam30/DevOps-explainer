@@ -110,16 +110,38 @@ tint.blend_type = "MULTIPLY"
 tint.inputs["Factor"].default_value = 1.0
 L.new(img.outputs["Color"], tint.inputs[6])
 tint.inputs[7].default_value = (*srgb("#FFE2B8"), 1)
+# NASA Blue Marble for the land and sea (public domain, "Whole world - land and oceans" on Wikimedia Commons),
+# dimmed to a night-time palette, with the city lights glowing on top
+day = N.new("ShaderNodeTexImage")
+day.image = bpy.data.images.load(os.path.join(HERE, "assets", "earth_day_bluemarble.jpg"))
+day.interpolation = "Cubic"
+L.new(uv.outputs[0], day.inputs["Vector"])
+hsv = N.new("ShaderNodeHueSaturation")
+hsv.inputs["Saturation"].default_value = 0.85
+hsv.inputs["Value"].default_value = 0.55
+L.new(day.outputs["Color"], hsv.inputs["Color"])
+cool = N.new("ShaderNodeMix")
+cool.data_type = "RGBA"
+cool.blend_type = "MULTIPLY"
+cool.inputs["Factor"].default_value = 0.6
+L.new(hsv.outputs["Color"], cool.inputs[6])
+cool.inputs[7].default_value = (*srgb("#6F86C8"), 1)
+dayglow = N.new("ShaderNodeEmission")
+L.new(cool.outputs[2], dayglow.inputs["Color"])
+dayglow.inputs["Strength"].default_value = 0.75
 emit = N.new("ShaderNodeEmission")
 L.new(tint.outputs[2], emit.inputs["Color"])
-emit.inputs["Strength"].default_value = 3.0
+emit.inputs["Strength"].default_value = 1.6
 base = N.new("ShaderNodeBsdfPrincipled")
-base.inputs["Base Color"].default_value = (*srgb("#0C1A44"), 1)
-base.inputs["Roughness"].default_value = 0.6
+L.new(cool.outputs[2], base.inputs["Base Color"])
+base.inputs["Roughness"].default_value = 0.7
 add = N.new("ShaderNodeAddShader")
+add2 = N.new("ShaderNodeAddShader")
 L.new(base.outputs[0], add.inputs[0])
-L.new(emit.outputs[0], add.inputs[1])
-L.new(add.outputs[0], out.inputs["Surface"])
+L.new(dayglow.outputs[0], add.inputs[1])
+L.new(add.outputs[0], add2.inputs[0])
+L.new(emit.outputs[0], add2.inputs[1])
+L.new(add2.outputs[0], out.inputs["Surface"])
 earth.data.materials.append(m)
 
 # atmosphere rim
