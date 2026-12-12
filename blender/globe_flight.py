@@ -335,8 +335,8 @@ upz = Vector((0, 0, 1))
 whole = unit(18, -8)
 whole2 = unit(26, 8)
 for fr, aim, dist, focus in ((1, whole, 5.4, Vector((0, 0, 0))), (55, whole2, 5.0, Vector((0, 0, 0))),
-                             (120, mid, 2.7, mid * 0.75), (178, (mid + pb * 1.4).normalized(), 2.1, (mid * 0.4 + pb * 0.6).normalized() * 0.9),
-                             (210, pb, 2.15, pb * 0.93)):
+                             (120, mid, 2.9, mid * 0.75), (178, (mid + pb * 1.4).normalized(), 2.65, (mid * 0.4 + pb * 0.6).normalized() * 0.9),
+                             (210, pb, 2.7, pb * 0.93)):  # stop at a Europe-wide view: closer, the 3840px texture goes soft
     side = aim.cross(upz).normalized()
     cam.location = aim * dist - upz * (0.0 if dist > 4 else 0.3)
     cam.keyframe_insert("location", frame=fr)

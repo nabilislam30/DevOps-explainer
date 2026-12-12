@@ -1,6 +1,6 @@
 import React from "react";
 import { Audio } from "@remotion/media";
-import { AbsoluteFill, Easing, Freeze, interpolate, OffthreadVideo, random, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Freeze, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { CaseClosed } from "../../components/CaseClosed";
 import { FollowCard } from "../../components/FollowCard";
 import { Hud } from "../../components/Hud";
@@ -9,9 +9,11 @@ import { PaletteContext, PALETTES } from "../../palettes";
 import { DISPLAY, MONO } from "../../theme";
 import { slam } from "../worldcup/fx";
 import { proj, UK_PATHS } from "../worldcup/ukmap";
-import { chunkScript, CL, Fade, H, Leader, Panel, Roundel, TFL, Timer, TopCaptions, W } from "../shared/reel";
+import { chunkScript, CL, Fade, H, Leader, Roundel, TFL, Timer, TopCaptions, W } from "../shared/reel";
 import GLOBE from "../../../public/renders/globe_flight.json";
 import READER from "../../../public/renders/reader_exploded.json";
+import LEDGER from "../../../public/renders/ledger_night.json";
+import LEDGER_B from "../../../public/renders/ledger_broadcast.json";
 
 // CASE FILE #008 · The gate that doesn't check your money.
 // Adam lands at Heathrow with £0 in his account, taps in on the Elizabeth line, and the gate opens.
@@ -129,99 +131,75 @@ const Hook: React.FC = () => {
 // ---------- 2 · the tap ----------
 const TAP_RATE = 0.6;
 const CONTACT = Math.round(34 / TAP_RATE);
+const OPENED = Math.round(52 / TAP_RATE);
+// one clean pill, no timers
+const Pill: React.FC<{ text: React.ReactNode; color: string; at: number; top?: number; o?: number }> = ({ text, color, at: a, top = 600, o = 1 }) => {
+  const f = useCurrentFrame();
+  return f >= a && o > 0.01 ? (
+    <div style={{ position: "absolute", right: 56, top, opacity: o }}>
+      <div style={{ ...slam(f, a, 1.4), fontFamily: MONO, fontSize: 30, fontWeight: 700, letterSpacing: 2, padding: "12px 20px", borderRadius: 10, background: "rgba(6,9,20,0.86)", border: `2px solid ${color}`, color: "#FFFFFF" }}>{text}</div>
+    </div>
+  ) : null;
+};
 const Tap: React.FC = () => {
   const f = useCurrentFrame();
-  const t = f < CONTACT ? 0 : interpolate(f, [CONTACT, 200], [0, 0.004], CL);
   return (
     <Fade len={S.tap[1] - S.tap[0]}>
       <Clip name="gate_open" rate={TAP_RATE} freezeAt={148} />
-      <Vignette />
       <StationTag ring={TFL.purple} name="Heathrow Terminals 2 & 3" line="ELIZABETH LINE" />
-      {f >= CONTACT ? <AbsoluteFill style={{ backgroundColor: "#FFFFFF", opacity: interpolate(f, [CONTACT, CONTACT + 6], [0.35, 0], CL) }} /> : null}
-      <div style={{ position: "absolute", right: 56, top: 380, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 12 }}>
-        {[
-          ["BANK", "NOT ASKED", RED, 110],
-          ["FARE", "?", "#FFFFFF", 128],
-          ["DESTINATION", "?", "#FFFFFF", 146],
-        ].map(([k, v, c, a]) =>
-          f >= (a as number) ? (
-            <div key={k as string} style={{ ...slam(f, a as number, 1.5), fontFamily: MONO, fontSize: 26, padding: "8px 16px", borderRadius: 8, background: "rgba(8,12,28,0.82)", border: "1.5px solid rgba(150,170,255,0.35)", color: "#9FB0D6" }}>
-              {k} · <span style={{ color: c as string, fontWeight: 700 }}>{v}</span>
-            </div>
-          ) : null,
-        )}
-      </div>
-      <Timer seconds={t} o={interpolate(f, [CONTACT - 4, CONTACT], [0, 1], CL)} />
+      {f >= CONTACT ? <AbsoluteFill style={{ backgroundColor: "#FFFFFF", opacity: interpolate(f, [CONTACT, CONTACT + 6], [0.22, 0], CL) }} /> : null}
+      <Pill at={OPENED + 6} color={GREEN} text={<>GATE · <span style={{ color: GREEN }}>OPEN</span></>} o={interpolate(f, [OPENED + 6, OPENED + 12, 126, 134], [0, 1, 1, 0], CL)} />
+      <Pill at={136} color={RED} text={<>BANK · <span style={{ color: RED }}>NOT ASKED</span></>} />
     </Fade>
   );
 };
 
-// ---------- 3 · inside the reader ----------
-type RAnchor = { top: [number, number]; coil: [number, number]; board: [number, number]; memory: [number, number]; base: [number, number] };
+// ---------- 3 · inside the reader (Blender: layers separate, Adam's phone comes down over it) ----------
+type RAnchor = { top: [number, number]; coil: [number, number]; board: [number, number]; memory: [number, number]; base: [number, number]; phone: [number, number] };
+const READER_RATE = 0.5;
 const Explode: React.FC = () => {
   const f = useCurrentFrame();
-  const r = at(READER, f) as unknown as RAnchor;
+  const r = at(READER, f * READER_RATE) as unknown as RAnchor;
   const P = (k: keyof RAnchor) => ({ x: r[k][0] * W, y: r[k][1] * H });
   const lab = (a: number) => interpolate(f, [a, a + 10], [0, 1], CL);
   return (
     <Fade len={S.explode[1] - S.explode[0]}>
-      <Clip name="reader_exploded" freezeAt={149} />
-      <Vignette />
-      <Leader {...P("top")} dx={-250} dy={110} title="TOP COVER" sub="the disc you tap" o={lab(70)} />
-      <Leader {...P("coil")} dx={250} dy={-30} title="ANTENNA" sub="copper coil" color="#FF9A5C" o={lab(84)} />
-      <Leader {...P("board")} dx={-250} dy={40} title="PROCESSOR" o={lab(98)} />
-      {/* the memory chip sits right of the board centre (the anchor is the board origin) */}
-      <Leader x={P("memory").x + 24} y={P("memory").y + 56} dx={206} dy={54} title="MEMORY" sub="holds the deny list" color="#B8A6F0" o={lab(112)} />
-      <Leader {...P("base")} dx={-240} dy={60} title="BASE" o={lab(126)} />
-      {f >= 140 ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 470, textAlign: "center", ...slam(f, 140, 1.4) }}>
-          <span style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: CYAN, padding: "8px 16px", borderRadius: 8, background: "rgba(8,12,28,0.8)", border: `1.5px solid ${CYAN}88` }}>READER FIELD · 13.56 MHz</span>
-        </div>
-      ) : null}
-      <Timer seconds={interpolate(f, [0, 198], [0.004, 0.09], CL)} />
+      <Clip name="reader_exploded" rate={READER_RATE} />
+      <Leader {...P("top")} dx={-230} dy={-90} title="TOP COVER" sub="the disc you tap" size={1.25} o={lab(70)} />
+      <Leader {...P("coil")} dx={250} dy={40} title="ANTENNA" sub="copper coil" color="#FF9A5C" size={1.25} o={lab(88)} />
+      <Leader {...P("board")} dx={-250} dy={60} title="CIRCUIT BOARD" sub="processor + memory" size={1.25} o={lab(106)} />
+      <Leader {...P("base")} dx={230} dy={70} title="BASE" size={1.25} o={lab(124)} />
     </Fade>
   );
 };
 
-// ---------- 4 · two checks: a genuine chip, not on the deny list ----------
-const DENY = ["•••• 4417", "•••• 9031", "•••• 1188", "•••• 6624", "•••• 3075", "•••• 8452", "•••• 0219", "•••• 7713", "•••• 5560", "•••• 2894", "•••• 6301", "•••• 1452"];
+// ---------- 4 · two checks, both inside the gate ----------
+const DENY = ["•••• 4417", "•••• 9031", "•••• 1188", "•••• 6624", "•••• 3075", "•••• 8452"];
+const CHECK_FROM = 100;
+const CHECK_RATE = 0.55;
 const Check: React.FC = () => {
   const f = useCurrentFrame();
-  const step2 = f >= 200;
-  const scan = Math.floor(interpolate(f, [230, 330], [0, DENY.length], CL));
+  const r = at(READER, CHECK_FROM + f * CHECK_RATE) as unknown as RAnchor;
+  const P = (k: keyof RAnchor) => ({ x: r[k][0] * W, y: r[k][1] * H });
+  const genuine = f >= 126;
+  const clear = f >= 362;
+  const scan = Math.floor(interpolate(f, [176, 350], [0, DENY.length], CL));
+  const mem = { x: P("board").x + 70, y: P("board").y + 40 };
   return (
     <Fade len={S.check[1] - S.check[0]}>
-      <Clip name="reader_exploded" from={120} freezeAt={20} dim={0.35} />
-      <Vignette />
-      <Panel x={70} y={520} w={940} o={interpolate(f, [10, 22, 190, 200], [0, 1, 1, 0.25], CL)} border={f > 150 && !step2 ? GREEN : undefined}>
-        <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 4, color: "#9FB0D6" }}>CHECK 1 · IS THE CHIP GENUINE?</div>
-        <div style={{ fontFamily: MONO, fontSize: 30, color: "#FFFFFF", marginTop: 16 }}>
-          GATE → CHIP <span style={{ color: CYAN }}>{f > 40 ? "4F1A 9C02 71D3" : ""}</span>
-        </div>
-        <div style={{ fontFamily: MONO, fontSize: 30, color: "#FFFFFF", marginTop: 10 }}>
-          CHIP → GATE <span style={{ color: "#B8A6F0" }}>{f > 90 ? "7C3E 91B0 5D2A E04F" : f > 70 ? "signing…" : ""}</span>
-        </div>
-        <div style={{ fontFamily: MONO, fontSize: 18, color: "#6F7BA0", marginTop: 10 }}>a random number in, a code signed with the chip's secret key out · values illustrative</div>
-        {f > 150 ? <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 52, color: GREEN, marginTop: 10, ...slam(f, 150, 1.3) }}>✓ GENUINE</div> : null}
-      </Panel>
-      {step2 ? (
-        <Panel x={70} y={960} w={940} o={interpolate(f, [200, 214], [0, 1], CL)} border={f > 330 ? GREEN : "#B8A6F0"}>
-          <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 4, color: "#9FB0D6" }}>CHECK 2 · DENY LIST · STORED ON THE GATE</div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px 16px", marginTop: 14 }}>
-            {DENY.map((d, i) => (
-              <div key={d} style={{ fontFamily: MONO, fontSize: 26, color: i < scan ? "#5E6B8C" : "#E6ECFF", padding: "4px 8px", borderRadius: 6, background: i === scan ? "rgba(184,166,240,0.25)" : "transparent" }}>
-                {d} <span style={{ color: RED }}>✗</span>
-              </div>
-            ))}
+      <Clip name="reader_exploded" from={CHECK_FROM} rate={CHECK_RATE} />
+      <Leader {...P("phone")} dx={-200} dy={150} title={genuine ? "✓ GENUINE CHIP" : "CHECK 1 · IS THE CHIP REAL?"} sub={genuine ? "not a copy" : "a random number in, a signed answer out"} color={genuine ? GREEN : CYAN} size={1.25} o={interpolate(f, [8, 18, 146, 156], [0, 1, 1, 0], CL)} />
+      <Leader {...mem} dx={230} dy={170} title={clear ? "✓ ADAM · NOT ON IT" : "CHECK 2 · DENY LIST"} sub={clear ? "not yet" : "kept inside the gate"} color={clear ? GREEN : "#B8A6F0"} size={1.25} o={interpolate(f, [160, 172], [0, 1], CL)} />
+      {/* the list itself: cards that owe TfL money */}
+      <div style={{ position: "absolute", left: 48, top: 560, width: 330, opacity: interpolate(f, [176, 188, 362, 374], [0, 1, 1, 0.35], CL), fontFamily: MONO, padding: "14px 18px", borderRadius: 12, background: "rgba(6,9,20,0.86)", border: "1.5px solid rgba(184,166,240,0.6)" }}>
+        <div style={{ fontSize: 18, letterSpacing: 3, color: "#B8A6F0", marginBottom: 8 }}>OWE TfL MONEY</div>
+        {DENY.map((d, i) => (
+          <div key={d} style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: i < scan ? "#5E6B8C" : "#E6ECFF", padding: "3px 6px", borderRadius: 6, background: i === scan ? "rgba(184,166,240,0.22)" : "transparent" }}>
+            <span>{d}</span>
+            <span style={{ color: RED }}>✗</span>
           </div>
-          {f > 330 ? (
-            <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 46, color: GREEN, marginTop: 12, ...slam(f, 330, 1.3) }}>
-              ADAM · NOT ON THE LIST <span style={{ fontFamily: MONO, fontSize: 24, color: "#9FB0D6" }}>(yet)</span>
-            </div>
-          ) : null}
-        </Panel>
-      ) : null}
-      <Timer seconds={interpolate(f, [0, 410], [0.09, 0.26], CL)} />
+        ))}
+      </div>
     </Fade>
   );
 };
@@ -232,12 +210,10 @@ const Open: React.FC = () => {
   return (
     <Fade len={S.open[1] - S.open[0]}>
       <Clip name="gate_open" from={38} rate={0.3} />
-      <Vignette />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 360, textAlign: "center", ...slam(f, 6, 2) }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 560, textAlign: "center", ...slam(f, 6, 2) }}>
         <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 150, color: GREEN, textShadow: `0 0 40px ${GREEN}88`, lineHeight: 1 }}>OPEN</div>
-        <div style={{ marginTop: 14, fontFamily: MONO, fontSize: 30, letterSpacing: 4, color: "#FFFFFF" }}>0.3 s · NO BANK ASKED</div>
+        <div style={{ marginTop: 14, fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: "#FFFFFF" }}>NO BANK ASKED</div>
       </div>
-      <Timer seconds={0.3} color={GREEN} />
     </Fade>
   );
 };
@@ -391,92 +367,49 @@ const Journey: React.FC = () => {
   );
 };
 
-// ---------- 8 · overnight: every tap, paired, capped, one charge ----------
-const PARTICLES = Array.from({ length: 220 }, (_, i) => ({ a: random(`pa${i}`) * Math.PI * 2, r: 380 + random(`pr${i}`) * 520, d: random(`pd${i}`) * 120 }));
-// London on the last frame of the flight shot (from globe_flight.json)
-const LAST = GLOBE[GLOBE.length - 1] as unknown as G;
-const LON = { x: LAST.to[0] * W, y: LAST.to[1] * H };
+// ---------- 8 · overnight: every tap back to TfL, paired, capped, one charge (Blender: tube_ledger.py) ----------
+type LN = Record<"hub" | "field" | "in0" | "out0" | "bar0" | "stack" | "cap" | "excess" | "paid" | "bank", [number, number]>;
+const LEDGER_END = 729;
+const TitleBeat: React.FC<{ at: number; a: string; b: string; color: string }> = ({ at: a, a: l1, b: l2, color }) => {
+  const f = useCurrentFrame();
+  if (f < a - 10) return null;
+  return (
+    <>
+      <AbsoluteFill style={{ backgroundColor: "#04060F", opacity: interpolate(f, [a - 10, a + 6], [0, 0.62], CL) }} />
+      {f >= a ? (
+        <div style={{ position: "absolute", left: 30, right: 30, top: 820, textAlign: "center", ...slam(f, a, 1.6) }}>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 112, color: "#FFFFFF", lineHeight: 1 }}>{l1}</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 112, color, lineHeight: 1, textShadow: `0 0 34px ${color}66` }}>{l2}</div>
+        </div>
+      ) : null}
+    </>
+  );
+};
 const Night: React.FC = () => {
   const f = useCurrentFrame();
-  const cx = LON.x;
-  const cy = LON.y;
-  const clockT = interpolate(f, [150, 190], [0, 1], CL);
-  const gauge = interpolate(f, [360, 470], [0, 1.25], { ...CL, easing: Easing.out(Easing.cubic) });
-  const capped = Math.min(gauge, 1);
-  const fly = interpolate(f, [560, 640], [0, 1], { ...CL, easing: ease });
+  const n = at(LEDGER, f) as unknown as LN;
+  const P = (k: keyof LN) => ({ x: n[k][0] * W, y: n[k][1] * H });
+  const win = (a: number, b: number) => interpolate(f, [a, a + 8, b - 8, b], [0, 1, 1, 0], CL);
+  const closed = f >= 226;
   return (
     <Fade len={S.night[1] - S.night[0]}>
-      <Clip name="globe_flight" from={209} freezeAt={0} dim={0.25} />
-      <Vignette />
-      {/* taps streaming in from all over London */}
-      <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
-        {f < 360
-          ? PARTICLES.map((q, i) => {
-              const k = ((f * 1.2 + q.d) % 120) / 120;
-              const px = cx + Math.cos(q.a) * q.r * (1 - k);
-              const py = cy + Math.sin(q.a) * q.r * 0.8 * (1 - k);
-              return <circle key={i} cx={px} cy={py} r={3.5} fill={CYAN} opacity={0.85 * (1 - k * 0.6)} />;
-            })
-          : null}
-        <circle cx={cx} cy={cy} r={34 + 4 * Math.sin(f / 6)} fill="none" stroke={CYAN} strokeWidth={4} />
-      </svg>
-      <div style={{ position: "absolute", left: cx, top: cy, translate: "-50% -50%", fontFamily: MONO, fontWeight: 700, fontSize: 28, color: "#FFFFFF" }}>TfL</div>
-      {/* the clock jumps to the end of the travel day */}
-      <div style={{ position: "absolute", right: 56, top: 440, textAlign: "right", fontFamily: MONO, opacity: interpolate(f, [130, 150, 680, 698], [0, 1, 1, 0], CL) }}>
-        <div style={{ fontSize: 20, letterSpacing: 4, color: "#9FB0D6" }}>{clockT < 1 ? "+6 HOURS" : "END OF THE TRAVEL DAY"}</div>
-        <div style={{ fontSize: 84, fontWeight: 700, color: "#FFFFFF" }}>{clockT < 1 ? `0${Math.floor(interpolate(clockT, [0, 1], [22, 28]) % 24)}`.slice(-2) + ":" + String(Math.floor(interpolate(clockT, [0, 1], [0, 29]))).padStart(2, "0") : "04:29"}</div>
+      <Clip name="ledger_night" freezeAt={LEDGER_END} />
+      <Leader {...P("field")} dx={-200} dy={-150} title="EVERY GATE IN LONDON" sub="sending its taps" color={GREEN} size={1.25} o={win(40, 132)} />
+      <Leader {...P("hub")} dx={190} dy={-170} title="TfL" sub="back office" color={CYAN} size={1.25} o={win(134, 186)} />
+      {/* the travel day closes */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 560, textAlign: "center", opacity: win(180, 282), fontFamily: MONO }}>
+        <div style={{ fontSize: 22, letterSpacing: 5, color: "#9FB0D6" }}>{closed ? "TRAVEL DAY CLOSED" : "THE TRAVEL DAY ENDS AT"}</div>
+        <div style={{ fontSize: 120, fontWeight: 700, color: "#FFFFFF", lineHeight: 1.1 }}>{closed ? "04:30" : `04:${String(Math.floor(interpolate(f, [186, 226], [20, 29], CL))).padStart(2, "0")}`}</div>
       </div>
-      {/* pairing taps into journeys */}
-      {f >= 200 && f < 380 ? (
-        <Panel x={90} y={1060} w={900} o={interpolate(f, [200, 214, 360, 375], [0, 1, 1, 0], CL)}>
-          <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 4, color: "#9FB0D6" }}>PAIRING EVERY TAP IN WITH ITS TAP OUT</div>
-          {[
-            ["Heathrow T2 & 3", "Shepherd's Bush", true],
-            ["Stratford", "Bank", false],
-            ["Brixton", "Oxford Circus", false],
-          ].map(([a, b, adam], i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12, fontFamily: MONO, fontSize: 26, color: adam ? "#FFFFFF" : "#8E99B4", opacity: interpolate(f, [220 + i * 25, 235 + i * 25], [0, 1], CL) }}>
-              <span>IN · {a as string}</span>
-              <span style={{ color: CYAN }}>+</span>
-              <span>OUT · {b as string}</span>
-              <span style={{ marginLeft: "auto", color: GREEN }}>= JOURNEY</span>
-            </div>
-          ))}
-        </Panel>
-      ) : null}
-      {/* the daily cap gauge */}
-      {f >= 370 ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1060, display: "flex", justifyContent: "center", opacity: interpolate(f, [370, 385, 540, 560], [0, 1, 1, 0], CL) }}>
-          <svg width={560} height={330} viewBox="0 0 560 330">
-            <path d="M 60 290 A 220 220 0 0 1 500 290" fill="none" stroke="#26304F" strokeWidth={34} strokeLinecap="round" />
-            <path d="M 60 290 A 220 220 0 0 1 500 290" fill="none" stroke={capped >= 1 ? "#FF8A3D" : GREEN} strokeWidth={34} strokeLinecap="round" strokeDasharray={Math.PI * 220} strokeDashoffset={Math.PI * 220 * (1 - capped)} />
-            <line x1={280} y1={290} x2={280 + 190 * Math.cos(Math.PI * (1 - capped))} y2={290 - 190 * Math.sin(Math.PI * (1 - capped))} stroke="#FFFFFF" strokeWidth={6} strokeLinecap="round" />
-            <circle cx={280} cy={290} r={14} fill="#FFFFFF" />
-            <text x={500} y={326} textAnchor="end" fill="#FF8A3D" fontFamily={MONO} fontSize={22}>DAILY CAP</text>
-            <text x={60} y={326} fill="#9FB0D6" fontFamily={MONO} fontSize={22}>£0</text>
-          </svg>
-        </div>
-      ) : null}
-      {gauge > 1 && f < 560 ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1000, textAlign: "center", ...slam(f, 470, 1.4) }}>
-          <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 80, color: "#FF8A3D" }}>CAPPING</span>
-        </div>
-      ) : null}
-      {/* one charge for the whole day flies to Adam's bank */}
-      {f >= 520 ? <Prop name="bank" x={W / 2} y={1380} size={300} freezeAt={59} o={interpolate(f, [520, 534, 690, 700], [0, 1, 1, 0], CL)} /> : null}
-      {f >= 540 ? (
-        <div style={{ position: "absolute", left: interpolate(fly, [0, 1], [cx, W / 2]), top: interpolate(fly, [0, 1], [cy, 1180]), translate: "-50% -50%", padding: "16px 24px", borderRadius: 14, background: "#FFFFFF", fontFamily: MONO, color: "#0B1430", boxShadow: "0 0 40px rgba(127,231,255,0.5)", ...slam(f, 540, 1.3) }}>
-          <div style={{ fontSize: 20, letterSpacing: 3 }}>TfL TRAVEL CHARGE</div>
-          <div style={{ fontSize: 30, fontWeight: 700 }}>1 CHARGE · THE WHOLE DAY</div>
-          <div style={{ fontSize: 20, letterSpacing: 2, color: "#5E6B8C" }}>→ ADAM'S BANK</div>
-        </div>
-      ) : null}
-      {f >= 700 ? (
-        <div style={{ position: "absolute", left: 40, right: 40, top: 520, textAlign: "center", ...slam(f, 700, 1.6) }}>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 104, color: "#FFFFFF", lineHeight: 1 }}>BATCH</div>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 104, color: CYAN, lineHeight: 1 }}>PROCESSING</div>
-        </div>
-      ) : null}
+      <Leader {...P("in0")} dx={-230} dy={150} title="TAP IN" color={CYAN} size={1.25} o={win(296, 344)} />
+      <Leader {...P("out0")} dx={230} dy={150} title="TAP OUT" color="#B8A6F0" size={1.25} o={win(344, 384)} />
+      <Leader {...P("bar0")} dx={220} dy={170} title="= ONE JOURNEY" color="#FFFFFF" size={1.25} o={win(392, 434)} />
+      <Leader {...P("stack")} dx={-220} dy={120} title="ONE CARD · ONE DAY" sub="example, fares stacked" color="#FFFFFF" size={1.25} o={win(446, 512)} />
+      <Leader {...P("cap")} dx={60} dy={170} title="DAILY CAP" color={CYAN} size={1.25} o={win(514, 606)} />
+      <Leader {...P("excess")} dx={-240} dy={-120} title="ABOVE THE CAP" sub="not charged" color="#9AA3BC" size={1.25} o={win(556, 612)} />
+      <Leader {...P("paid")} dx={-200} dy={170} title="1 CHARGE" sub="the whole day" color={CYAN} size={1.25} o={win(626, 700)} />
+      <Leader {...P("bank")} dx={-220} dy={-150} title="YOUR BANK" color="#FFFFFF" size={1.25} o={win(694, 740)} />
+      <TitleBeat at={744} a="BATCH" b="PROCESSING" color={CYAN} />
     </Fade>
   );
 };
@@ -505,26 +438,17 @@ const Declined: React.FC = () => {
   );
 };
 
-// ---------- 10 · onto the deny list, out to every gate ----------
+// ---------- 10 · onto the deny list, out to every gate (Blender: tube_ledger.py broadcast) ----------
+type LB = Record<"hub" | "adam" | "field", [number, number]>;
 const Broadcast: React.FC = () => {
   const f = useCurrentFrame();
+  const n = at(LEDGER_B, f) as unknown as LB;
+  const P = (k: keyof LB) => ({ x: n[k][0] * W, y: n[k][1] * H });
   return (
     <Fade len={S.broadcast[1] - S.broadcast[0]}>
-      <Clip name="globe_flight" from={209} freezeAt={0} dim={0.3} />
-      <Vignette />
-      <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
-        {[0, 1, 2, 3].map((i) => {
-          const k = ((f + i * 25) % 100) / 100;
-          return f > 40 ? <circle key={i} cx={LON.x} cy={LON.y} r={40 + k * 560} fill="none" stroke={RED} strokeWidth={5} opacity={1 - k} /> : null;
-        })}
-      </svg>
-      <Panel x={110} y={1080} w={860} o={interpolate(f, [10, 24], [0, 1], CL)} border={RED}>
-        <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 4, color: "#9FB0D6" }}>DENY LIST</div>
-        <div style={{ fontFamily: MONO, fontSize: 32, color: "#FFFFFF", marginTop: 10 }}>
-          •••• 2210 · ADAM <span style={{ color: RED, fontWeight: 700 }}>{f > 30 ? "ADDED" : ""}</span>
-        </div>
-        <div style={{ fontFamily: MONO, fontSize: 24, color: RED, marginTop: 10, opacity: interpolate(f, [60, 75], [0, 1], CL) }}>SENT TO EVERY GATE IN LONDON</div>
-      </Panel>
+      <Clip name="ledger_broadcast" freezeAt={209} />
+      <Leader {...P("adam")} dx={-220} dy={170} title="•••• 2210 · ADAM" sub="added to the deny list" color={RED} size={1.25} o={interpolate(f, [12, 22, 70, 80], [0, 1, 1, 0], CL)} />
+      <Leader {...P("field")} dx={-180} dy={-170} title="EVERY GATE IN LONDON" sub="gets the new list" color={RED} size={1.25} o={interpolate(f, [130, 142], [0, 1], CL)} />
     </Fade>
   );
 };
@@ -532,14 +456,13 @@ const Broadcast: React.FC = () => {
 // ---------- 11 · next morning: the gate stays shut ----------
 const Refused: React.FC = () => {
   const f = useCurrentFrame();
-  const c = Math.round(34 / TAP_RATE);
+  const c = Math.round(37 / TAP_RATE);
   return (
     <Fade len={S.refused[1] - S.refused[0]}>
       <Clip name="gate_shut" rate={TAP_RATE} freezeAt={148} />
-      <Vignette />
       <StationTag ring={TFL.red} name="Shepherd's Bush" line="CENTRAL LINE · NEXT MORNING" />
-      {f >= c ? <AbsoluteFill style={{ backgroundColor: RED, opacity: interpolate(f, [c, c + 8], [0.25, 0], CL) }} /> : null}
-      <Timer seconds={f < c ? 0 : interpolate(f, [c, c + 40], [0, 0.3], CL)} color={f > c + 40 ? RED : "#FFFFFF"} note={f > c + 40 ? "REFUSED" : undefined} />
+      {f >= c ? <AbsoluteFill style={{ backgroundColor: RED, opacity: interpolate(f, [c, c + 8], [0.18, 0], CL) }} /> : null}
+      <Pill at={113} color={RED} text={<>GATE · <span style={{ color: RED }}>SHUT</span></>} />
     </Fade>
   );
 };

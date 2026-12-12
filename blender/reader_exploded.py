@@ -4,7 +4,8 @@ memory chip that holds the deny list) and the base. Then field lines loop out of
 
     blender -b --factory-startup --python blender/reader_exploded.py -- <out_prefix> <w> <h> <first> <last> [anchors.json]
 
-Frames 1-20 assembled, 20-70 the layers separate, 80-150 the field lines grow.
+Frames 1-20 assembled, 20-70 the layers separate, 70-100 Adam's phone comes down over the reader,
+100-330 the coil's field pulses up to the phone (rings, period 40 frames), 185-195 the memory chip lights.
 anchors.json gets the screen position (0..1) of each layer per frame, for Remotion's labels.
 """
 
@@ -22,10 +23,10 @@ sc.render.engine = "BLENDER_EEVEE"
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = RX, RY, 100
 sc.render.fps = 30
 ee = sc.eevee
-ee.taa_render_samples = 32
+ee.taa_render_samples = 24
 ee.use_bloom = True
-ee.bloom_threshold = 0.8
-ee.bloom_intensity = 0.08
+ee.bloom_threshold = 1.2
+ee.bloom_intensity = 0.025
 ee.use_gtao = True
 ee.use_ssr = True
 ee.use_soft_shadows = True
@@ -147,35 +148,80 @@ for key, o in layers.items():
             kp.easing = "EASE_IN_OUT"
     o.rotation_euler = (0, 0, math.radians(-18))
 
-# field lines: loops that rise out of the coil, growing in from frame 80
-for i in range(9):
-    a = i / 9 * 2 * math.pi
-    fc = bpy.data.curves.new(f"F{i}", "CURVE")
-    fc.dimensions = "3D"
-    s = fc.splines.new("BEZIER")
-    s.bezier_points.add(2)
-    r0, r1, h = 0.03, 0.14 + 0.02 * (i % 3), 0.16 + 0.03 * (i % 2)
-    ca, sa = math.cos(a), math.sin(a)
-    coords = [(r0 * ca, r0 * sa, 0), (r1 * ca, r1 * sa, h), (r1 * 1.25 * ca, r1 * 1.25 * sa, -0.02)]
-    for bp, c in zip(s.bezier_points, coords):
-        bp.co = c
-        bp.handle_left_type = bp.handle_right_type = "AUTO"
-    fc.bevel_depth = 0.0012
-    fc.bevel_factor_end = 0
-    fc.keyframe_insert("bevel_factor_end", frame=80 + i * 3)
-    fc.bevel_factor_end = 1
-    fc.keyframe_insert("bevel_factor_end", frame=110 + i * 3)
-    fo = bpy.data.objects.new(f"Field{i}", fc)
-    sc.collection.objects.link(fo)
-    fo.data.materials.append(FIELD)
-    fo.location = (0, 0, stack["coil"] + spread["coil"])
+# Adam's phone: comes down over the reader, screen up, his debit card in the wallet
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+PHONE_Z = 0.53
+PBODY = mat("PhoneBody", srgb("#4A1220"), 0.35, 0.6)
+phone = rbox("Phone", (0, 0, 0), (0.072, 0.15, 0.0085), PBODY, 0.0)
+pbv = phone.modifiers.new("Round", "BEVEL")
+pbv.width, pbv.segments, pbv.limit_method = 0.011, 8, "ANGLE"
+SCR = bpy.data.materials.new("PhoneScreen")
+SCR.use_nodes = True
+SN, SL = SCR.node_tree.nodes, SCR.node_tree.links
+for n in list(SN):
+    SN.remove(n)
+s_out, s_em, s_mix, s_tex, s_map, s_uv = (SN.new(t) for t in ("ShaderNodeOutputMaterial", "ShaderNodeEmission", "ShaderNodeMixRGB", "ShaderNodeTexImage", "ShaderNodeMapping", "ShaderNodeTexCoord"))
+s_tex.image = bpy.data.images.load(os.path.join(HERE, "assets", "debit_card_face.png"))
+s_tex.extension = "CLIP"
+s_map.inputs["Scale"].default_value = (1.12, 3.9, 1)
+s_map.inputs["Location"].default_value = (-0.06, -2.15, 0)
+SL.new(s_uv.outputs["UV"], s_map.inputs["Vector"])
+SL.new(s_map.outputs["Vector"], s_tex.inputs["Vector"])
+s_mix.inputs["Color1"].default_value = (0.004, 0.004, 0.006, 1)
+SL.new(s_tex.outputs["Alpha"], s_mix.inputs["Fac"])
+SL.new(s_tex.outputs["Color"], s_mix.inputs["Color2"])
+SL.new(s_mix.outputs["Color"], s_em.inputs["Color"])
+s_em.inputs["Strength"].default_value = 1.5
+SL.new(s_em.outputs[0], s_out.inputs["Surface"])
+bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0.0046))
+scr = bpy.context.object
+scr.scale = (0.066, 0.143, 1)
+bpy.ops.object.transform_apply(scale=True)
+scr.data.materials.append(SCR)
+scr.parent = phone
+phone.rotation_euler = (math.radians(10), 0, math.radians(-18))
+phone.location = (0, 0.02, 1.05)
+phone.keyframe_insert("location", frame=70)
+phone.location = (0, 0.02, PHONE_Z)
+phone.keyframe_insert("location", frame=100)
+for fc in phone.animation_data.action.fcurves:
+    for kp in fc.keyframe_points:
+        kp.interpolation = "BEZIER"
+        kp.easing = "EASE_OUT"
+layers["phone"] = phone
+
+# the coil's field: thin rings rising to the phone, period 40 frames (so any 40-frame stretch loops)
+COIL_Z = stack["coil"] + spread["coil"]
+for i in range(4):
+    bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=0.012, major_segments=128, minor_segments=8)
+    ring = bpy.context.object
+    rm = mat(f"Ring{i}", srgb("#7FE7FF"), 0.3, 0, srgb("#7FE7FF"), 0)
+    ring.data.materials.append(rm)
+    strength = rm.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
+    ring.rotation_euler = (0, 0, 0)
+    for fr in range(96, 331):
+        t = ((fr - 100 - i * 10) % 40) / 40 if fr >= 100 + i * 10 else 0
+        on = fr >= 100 + i * 10
+        z = COIL_Z + t * (PHONE_Z - 0.02 - COIL_Z)
+        rad = 0.085 - 0.03 * t
+        ring.location = (0, 0.0, z)
+        ring.scale = (rad, rad * 1.2, rad)
+        ring.keyframe_insert("location", frame=fr)
+        ring.keyframe_insert("scale", frame=fr)
+        strength.default_value = (7 * math.sin(math.pi * t)) if on else 0
+        strength.keyframe_insert("default_value", frame=fr)
+    for fc in list(ring.animation_data.action.fcurves) + list(rm.node_tree.animation_data.action.fcurves):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
+    ring.rotation_euler = (0, 0, math.radians(-18))
 
 # the memory chip lights up purple when the deny list is checked (frames 120+)
 mb = MEM.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
 mb.default_value = 0
-mb.keyframe_insert("default_value", frame=118)
+mb.keyframe_insert("default_value", frame=185)
 mb.default_value = 9
-mb.keyframe_insert("default_value", frame=130)
+mb.keyframe_insert("default_value", frame=196)
 
 # ---------- studio: bright purple-to-blue sweep, soft lights ----------
 world = bpy.data.worlds.new("Studio")
@@ -185,11 +231,11 @@ WN, WL = world.node_tree.nodes, world.node_tree.links
 tc, sep, ramp = WN.new("ShaderNodeTexCoord"), WN.new("ShaderNodeSeparateXYZ"), WN.new("ShaderNodeValToRGB")
 WL.new(tc.outputs["Generated"], sep.inputs[0])
 WL.new(sep.outputs["Z"], ramp.inputs["Fac"])
-ramp.color_ramp.elements[0].color = (*srgb("#3B2A7A"), 1)
-ramp.color_ramp.elements[1].color = (*srgb("#123A8C"), 1)
+ramp.color_ramp.elements[0].color = (*srgb("#05070D"), 1)
+ramp.color_ramp.elements[1].color = (*srgb("#1A2246"), 1)
 WL.new(ramp.outputs["Color"], WN["Background"].inputs["Color"])
-WN["Background"].inputs["Strength"].default_value = 0.9
-for loc, e, col in (((0.5, -0.6, 0.8), 120, "#FFF2E4"), ((-0.6, 0.4, 0.6), 80, "#9FB4FF"), ((0, 0, 1.2), 60, "#FFFFFF")):
+WN["Background"].inputs["Strength"].default_value = 0.7
+for loc, e, col in (((0.5, -0.6, 0.8), 38, "#FFF2E4"), ((-0.6, 0.4, 0.6), 46, "#9FB4FF"), ((0, 0, 1.2), 14, "#FFFFFF")):
     bpy.ops.object.light_add(type="AREA", location=loc)
     l = bpy.context.object
     l.data.size = 0.6
@@ -203,18 +249,18 @@ for loc, e, col in (((0.5, -0.6, 0.8), 120, "#FFF2E4"), ((-0.6, 0.4, 0.6), 80, "
 bpy.ops.object.camera_add()
 cam = bpy.context.object
 sc.camera = cam
-cam.data.lens = 55
+cam.data.lens = 52
 look = bpy.data.objects.new("Look", None)
 sc.collection.objects.link(look)
-look.location = (0, 0, 0.17)
+look.location = (0, 0, 0.31)
 trc = cam.constraints.new("TRACK_TO")
 trc.target = look
 trc.track_axis = "TRACK_NEGATIVE_Z"
 trc.up_axis = "UP_Y"
-cam.location = (0.55, -0.95, 0.62)
+cam.location = (0.62, -1.12, 0.78)
 cam.keyframe_insert("location", frame=1)
-cam.location = (0.42, -0.8, 0.5)
-cam.keyframe_insert("location", frame=150)
+cam.location = (0.5, -0.98, 0.7)
+cam.keyframe_insert("location", frame=330)
 
 sc.frame_start, sc.frame_end = F0, F1
 sc.render.filepath = OUT
@@ -229,6 +275,9 @@ if ANCHORS:
             row[key] = [round(c.x, 4), round(1 - c.y, 4)]
         data.append(row)
     json.dump(data, open(ANCHORS, "w"))
+    import os
+    if os.environ.get("ANCHORS_ONLY"):
+        sys.exit(0)
 t = time.time()
 bpy.context.scene.render.use_overwrite = False  # resumable: skip frames already on disk
 bpy.ops.render.render(animation=True)

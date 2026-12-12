@@ -19,7 +19,7 @@ sc.render.engine = "BLENDER_EEVEE"
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = RX, RY, 100
 sc.render.fps = 30
 ee = sc.eevee
-ee.taa_render_samples = 48
+ee.taa_render_samples = 16
 ee.use_bloom = True
 ee.bloom_threshold = 1.0
 ee.bloom_intensity = 0.04
@@ -31,7 +31,7 @@ ee.use_ssr_refraction = False
 ee.ssr_quality = 0.5
 ee.ssr_thickness = 0.05
 ee.use_soft_shadows = True
-ee.shadow_cube_size = "2048"
+ee.shadow_cube_size = "1024"
 ee.shadow_cascade_size = "2048"
 sc.view_settings.view_transform = "Standard"
 sc.view_settings.look = "None"
@@ -207,6 +207,7 @@ for gx in (-2.2, -0.8, 0.6, 2.0):
         sp.data.spot_size = math.radians(70)
         sp.data.spot_blend = 0.6
         sp.data.color = srgb("#FFF1E0")
+        sp.data.use_shadow = False  # twelve shadowed spots cost minutes a frame; the key light casts the shadows
 # the official roundel (no text). Proportions from the TfL roundel artwork on Wikimedia Commons
 # ("Underground (no text).svg"): outer radius 203.13, inner 131.07, bar 500 x 82.17
 def roundel(center, size, ring_col, bar_col):
@@ -393,6 +394,7 @@ o = bpy.context.object
 o.data.shape = "RECTANGLE"
 o.data.size, o.data.size_y = 0.3, 6
 o.data.energy = 260
+o.data.specular_factor = 0.0  # no light-shaped streak on the polished floor
 
 for sx in (-3.2, 3.4):
     bpy.ops.mesh.primitive_plane_add(size=1, location=(sx, -0.6, 2.1), rotation=(math.radians(90), 0, math.radians(90 if sx < 0 else -90)))
