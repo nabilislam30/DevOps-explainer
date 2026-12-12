@@ -362,5 +362,6 @@ if POINTS:
 if os.environ.get("ANCHORS_ONLY"):
     sys.exit(0)
 t0 = time.time()
+bpy.context.scene.render.use_overwrite = False  # resumable: skip frames already on disk
 bpy.ops.render.render(animation=True)
 print("RENDER_SECONDS", round(time.time() - t0, 1), "frames", F1 - F0 + 1)

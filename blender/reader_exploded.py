@@ -230,5 +230,6 @@ if ANCHORS:
         data.append(row)
     json.dump(data, open(ANCHORS, "w"))
 t = time.time()
+bpy.context.scene.render.use_overwrite = False  # resumable: skip frames already on disk
 bpy.ops.render.render(animation=True)
 print("RENDER_SECONDS", round(time.time() - t, 1), "frames", F1 - F0 + 1)

@@ -339,5 +339,6 @@ cam.keyframe_insert("location", frame=90)
 sc.frame_start, sc.frame_end = F0, F1
 sc.render.filepath = OUT
 t = time.time()
+bpy.context.scene.render.use_overwrite = False  # resumable: skip frames already on disk
 bpy.ops.render.render(animation=True)
 print("RENDER_SECONDS", round(time.time() - t, 1), "frames", F1 - F0 + 1)
