@@ -48,9 +48,9 @@ export const TUBE_FRAMES = S.follow[1];
 
 const SCRIPT: [keyof typeof S, string][] = [
   ["hook", "It's the day before payday, and Adam's got 37p in his bank account. He's just flown back from Istanbul and needs to get home from Heathrow."],
-  ["tap", "He taps his phone on the barrier at Heathrow Terminals 2 and 3 to get the Elizabeth line. The journey costs way more than 37p. But the barrier opens."],
+  ["tap", "He heads down to the station at Terminals 2 and 3 to jump on the Elizabeth line. The journey costs way more than 37p. He taps his phone on the barrier anyway, and it opens."],
   ["explode", "That's because the barrier doesn't check how much money you've got. It has a split second to let you through, and asking your bank would take too long."],
-  ["check", "So it checks two things by itself. One, that the card on his phone is real and not a copy. Two, that the card isn't on TfL's deny list, which is a list of cards that owe TfL money. Adam's card passes both, so the barrier opens."],
+  ["check", "So it checks two things by itself. One, that the card on his phone is real and not a copy. Two, that the card isn't on TfL's deny list, which is a list of cards that owe TfL money. Adam's card passes both, so he's through."],
   ["bank", "It has to work like this. Asking a bank takes longer than a split second. At rush hour, thousands of people go through these barriers, and if every one of them waited for a bank, the queue would go back up the escalator. So the barrier lets you through now, and TfL sorts the money out later."],
   ["platform", "Adam takes the Elizabeth line to Ealing Broadway."],
   ["journey", "Then he changes to the Central line and taps out at Shepherd's Bush. TfL now knows where he started and where he finished, but it still hasn't charged him anything."],
