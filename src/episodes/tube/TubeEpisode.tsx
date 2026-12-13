@@ -47,21 +47,21 @@ const S = {
 export const TUBE_FRAMES = S.follow[1];
 
 const SCRIPT: [keyof typeof S, string][] = [
-  ["hook", "It's the day before payday, and Adam's got 37p in his bank account. He's just flown back from Istanbul and needs to get home from Heathrow."],
-  ["tap", "He heads down to the station at Terminals 2 and 3 to jump on the Elizabeth line. The journey costs way more than 37p. He taps his phone on the barrier anyway, and it opens."],
-  ["explode", "That's because the barrier doesn't check how much money you've got. It has a split second to let you through, and asking your bank would take too long."],
-  ["check", "So it checks two things by itself. One, that the card on his phone is real and not a copy. Two, that the card isn't on TfL's deny list, which is a list of cards that owe TfL money. Adam's card passes both, so he's through."],
-  ["bank", "It has to work like this. Asking a bank takes longer than a split second. At rush hour, thousands of people go through these barriers, and if every one of them waited for a bank, the queue would go back up the escalator. So the barrier lets you through now, and TfL sorts the money out later."],
-  ["platform", "Adam takes the Elizabeth line to Ealing Broadway."],
-  ["journey", "Then he changes to the Central line and taps out at Shepherd's Bush. TfL now knows where he started and where he finished, but it still hasn't charged him anything."],
-  ["night", "The charging happens overnight. Every tap from every barrier in London gets sent back to TfL. The travel day ends at half four in the morning. Then TfL matches each tap in with its tap out to work out every journey, and adds up the day. If it comes to more than the daily cap, you only pay the cap. Your bank gets one charge for the whole day. Doing it all in one go like this is called batch processing."],
-  ["declined", "When TfL tries to take the money, Adam's bank declines it. He's still only got 37p."],
-  ["broadcast", "So his card goes on the deny list, and that list is sent to every barrier in London."],
-  ["refused", "The next morning, Adam taps in at Shepherd's Bush. This time the barrier stays shut."],
-  ["end", "The barrier never checked his bank balance. It only checked whether his card owed TfL money."],
+  ["hook", "It's the day before payday, and Adam's down to 37p. He's just flown back from Istanbul and needs to get home from Heathrow."],
+  ["tap", "He heads down to the station at Terminals 2 and 3 to catch the Elizabeth line. The fare's way more than he's got. He taps his phone anyway, and the gate opens."],
+  ["explode", "That's because it never looks at your balance. There's only a split second to decide, and waiting for a bank would take too long."],
+  ["check", "Instead, it runs two quick checks on its own: that the card on his phone is genuine, not a copy, and that it isn't on TfL's deny list of cards with unpaid fares. Adam passes both."],
+  ["bank", "It has to work this way. At rush hour, thousands of people pour through these gates. If each of them had to wait for an answer from their bank, the queue would stretch back up the escalator. So you get in first, and the money gets sorted later."],
+  ["platform", "Adam rides to Ealing Broadway,"],
+  ["journey", "changes onto the Central line and taps out at Shepherd's Bush. TfL now knows exactly where he went, but it hasn't taken a penny yet."],
+  ["night", "That happens overnight. Taps from all over London are sent back to TfL, and at half four in the morning the travel day closes. Each tap in is paired with its tap out to price every journey, and the total is added up. Go over the daily cap, and you only pay the cap. Then your bank gets a single charge for the whole day. Handling it all in one go like this is called batch processing."],
+  ["declined", "When TfL asks for the money, Adam's bank says no. He's still on 37p."],
+  ["broadcast", "His card goes straight onto the deny list, and the updated list is pushed out to gates right across London."],
+  ["refused", "Next morning, he tries to tap in at Shepherd's Bush, and the barrier stays shut."],
+  ["end", "The gate never knew how much money Adam had. All it knew was that he hadn't paid for yesterday."],
   ["outro", "Next time, why Instagram won't load in Shanghai."],
 ];
-const KEYS = new Set("37p payday heathrow opens money split second bank real copy deny list both later shepherd's bush anything overnight tfl journey cap charge batch processing declines shut balance owed shanghai".split(" "));
+const KEYS = new Set("37p payday heathrow opens balance split second genuine copy deny unpaid escalator later penny overnight tfl journey cap charge batch processing no shut yesterday shanghai".split(" "));
 const CHUNKS = chunkScript(S, SCRIPT, 5);
 
 // ---------- footage helpers ----------
