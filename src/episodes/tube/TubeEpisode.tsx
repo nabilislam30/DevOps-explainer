@@ -65,11 +65,11 @@ const KEYS = new Set("zero heathrow opens check second bank chip real copy list 
 const CHUNKS = chunkScript(S, SCRIPT, 5);
 
 // ---------- footage helpers ----------
-const Clip: React.FC<{ name: string; from?: number; rate?: number; freezeAt?: number; scale?: number; dim?: number }> = ({ name, from = 0, rate = 1, freezeAt, scale = 1, dim = 0 }) => {
+const Clip: React.FC<{ name: string; from?: number; rate?: number; freezeAt?: number; scale?: number; dim?: number; shift?: number }> = ({ name, from = 0, rate = 1, freezeAt, scale = 1, dim = 0, shift = 0 }) => {
   const f = useCurrentFrame();
   const v = <OffthreadVideo src={staticFile(`renders/${name}.mp4`)} startFrom={from} playbackRate={rate} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
   return (
-    <AbsoluteFill style={{ transform: `scale(${scale})`, backgroundColor: "#05070E" }}>
+    <AbsoluteFill style={{ transform: `translateY(${shift}px) scale(${scale})`, backgroundColor: "#05070E" }}>
       {freezeAt !== undefined && f >= freezeAt ? <Freeze frame={freezeAt}>{v}</Freeze> : v}
       {dim > 0 ? <AbsoluteFill style={{ backgroundColor: `rgba(4,6,16,${dim})` }} /> : null}
     </AbsoluteFill>
@@ -87,6 +87,7 @@ const Prop: React.FC<{ name: string; x: number; y: number; size: number; freezeA
 };
 const at = <T,>(rows: T[], f: number) => rows[Math.max(0, Math.min(rows.length - 1, Math.round(f)))];
 const Vignette: React.FC = () => <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(5,7,18,0.75) 0%, rgba(5,7,18,0) 26%, rgba(5,7,18,0) 70%, rgba(5,7,18,0.8) 100%)", pointerEvents: "none" }} />;
+const TopShade: React.FC = () => <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(5,7,14,0.97) 0%, rgba(5,7,14,0.94) 22%, rgba(5,7,14,0) 31%)", pointerEvents: "none" }} />;
 const StationTag: React.FC<{ ring: string; name: string; line: string; o?: number }> = ({ ring, name, line, o = 1 }) => (
   <div style={{ position: "absolute", left: 56, top: 1420, display: "flex", alignItems: "center", gap: 14, opacity: o }}>
     <Roundel size={84} ring={ring} />
@@ -146,6 +147,7 @@ const Tap: React.FC = () => {
   return (
     <Fade len={S.tap[1] - S.tap[0]}>
       <Clip name="gate_open" rate={TAP_RATE} freezeAt={148} />
+      <TopShade />
       <StationTag ring={TFL.purple} name="Heathrow Terminals 2 & 3" line="ELIZABETH LINE" />
       {f >= CONTACT ? <AbsoluteFill style={{ backgroundColor: "#FFFFFF", opacity: interpolate(f, [CONTACT, CONTACT + 6], [0.22, 0], CL) }} /> : null}
       <Pill at={OPENED + 6} color={GREEN} text={<>GATE · <span style={{ color: GREEN }}>OPEN</span></>} o={interpolate(f, [OPENED + 6, OPENED + 12, 126, 134], [0, 1, 1, 0], CL)} />
@@ -157,14 +159,15 @@ const Tap: React.FC = () => {
 // ---------- 3 · inside the reader (Blender: layers separate, Adam's phone comes down over it) ----------
 type RAnchor = { top: [number, number]; coil: [number, number]; board: [number, number]; memory: [number, number]; base: [number, number]; phone: [number, number] };
 const READER_RATE = 0.5;
+const RS = 150; // reader shots sit 150px lower, clear of the captions
 const Explode: React.FC = () => {
   const f = useCurrentFrame();
   const r = at(READER, f * READER_RATE) as unknown as RAnchor;
-  const P = (k: keyof RAnchor) => ({ x: r[k][0] * W, y: r[k][1] * H });
+  const P = (k: keyof RAnchor) => ({ x: r[k][0] * W, y: r[k][1] * H + RS });
   const lab = (a: number) => interpolate(f, [a, a + 10], [0, 1], CL);
   return (
     <Fade len={S.explode[1] - S.explode[0]}>
-      <Clip name="reader_exploded" rate={READER_RATE} />
+      <Clip name="reader_exploded" rate={READER_RATE} shift={RS} />
       <Leader {...P("top")} dx={-230} dy={-90} title="TOP COVER" sub="the disc you tap" size={1.25} o={lab(70)} />
       <Leader {...P("coil")} dx={250} dy={40} title="ANTENNA" sub="copper coil" color="#FF9A5C" size={1.25} o={lab(88)} />
       <Leader {...P("board")} dx={-250} dy={60} title="CIRCUIT BOARD" sub="processor + memory" size={1.25} o={lab(106)} />
@@ -179,8 +182,8 @@ const CHECK_FROM = 100;
 const CHECK_RATE = 0.55;
 const Check: React.FC = () => {
   const f = useCurrentFrame();
-  const r = at(READER, CHECK_FROM + f * CHECK_RATE) as unknown as RAnchor;
-  const P = (k: keyof RAnchor) => ({ x: r[k][0] * W, y: r[k][1] * H });
+  const r = at(READER, Math.min(235, CHECK_FROM + f * CHECK_RATE)) as unknown as RAnchor;
+  const P = (k: keyof RAnchor) => ({ x: r[k][0] * W, y: r[k][1] * H + RS });
   const genuine = f >= 126;
   const clear = f >= 362;
   const scan = Math.floor(interpolate(f, [176, 350], [0, DENY.length], CL));
@@ -188,11 +191,11 @@ const Check: React.FC = () => {
   return (
     <Fade len={S.check[1] - S.check[0]}>
       {/* reader_check.mp4: reader frames 100-236, then the seamless 40-frame ring cycle repeated (camera is still) */}
-      <Clip name="reader_check" rate={CHECK_RATE} />
+      <Clip name="reader_check" rate={CHECK_RATE} shift={RS} />
       <Leader {...P("phone")} dx={-200} dy={150} title={genuine ? "✓ GENUINE CHIP" : "CHECK 1 · IS THE CHIP REAL?"} sub={genuine ? "not a copy" : "a random number in, a signed answer out"} color={genuine ? GREEN : CYAN} size={1.25} o={interpolate(f, [8, 18, 146, 156], [0, 1, 1, 0], CL)} />
       <Leader {...mem} dx={230} dy={170} title={clear ? "✓ ADAM · NOT ON IT" : "CHECK 2 · DENY LIST"} sub={clear ? "not yet" : "kept inside the gate"} color={clear ? GREEN : "#B8A6F0"} size={1.25} o={interpolate(f, [160, 172], [0, 1], CL)} />
       {/* the list itself: cards that owe TfL money */}
-      <div style={{ position: "absolute", left: 48, top: 560, width: 330, opacity: interpolate(f, [176, 188, 362, 374], [0, 1, 1, 0.35], CL), fontFamily: MONO, padding: "14px 18px", borderRadius: 12, background: "rgba(6,9,20,0.86)", border: "1.5px solid rgba(184,166,240,0.6)" }}>
+      <div style={{ position: "absolute", left: 40, top: 600, width: 300, opacity: interpolate(f, [176, 188, 362, 374], [0, 1, 1, 0.35], CL), fontFamily: MONO, padding: "14px 18px", borderRadius: 12, background: "rgba(6,9,20,0.86)", border: "1.5px solid rgba(184,166,240,0.6)" }}>
         <div style={{ fontSize: 18, letterSpacing: 3, color: "#B8A6F0", marginBottom: 8 }}>OWE TfL MONEY</div>
         {DENY.map((d, i) => (
           <div key={d} style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: i < scan ? "#5E6B8C" : "#E6ECFF", padding: "3px 6px", borderRadius: 6, background: i === scan ? "rgba(184,166,240,0.22)" : "transparent" }}>
@@ -211,6 +214,7 @@ const Open: React.FC = () => {
   return (
     <Fade len={S.open[1] - S.open[0]}>
       <Clip name="gate_open" from={38} rate={0.3} />
+      <TopShade />
       <div style={{ position: "absolute", left: 0, right: 0, top: 560, textAlign: "center", ...slam(f, 6, 2) }}>
         <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 150, color: GREEN, textShadow: `0 0 40px ${GREEN}88`, lineHeight: 1 }}>OPEN</div>
         <div style={{ marginTop: 14, fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: "#FFFFFF" }}>NO BANK ASKED</div>
@@ -461,6 +465,7 @@ const Refused: React.FC = () => {
   return (
     <Fade len={S.refused[1] - S.refused[0]}>
       <Clip name="gate_shut" rate={TAP_RATE} freezeAt={148} />
+      <TopShade />
       <StationTag ring={TFL.red} name="Shepherd's Bush" line="CENTRAL LINE · NEXT MORNING" />
       {f >= c ? <AbsoluteFill style={{ backgroundColor: RED, opacity: interpolate(f, [c, c + 8], [0.18, 0], CL) }} /> : null}
       <Pill at={113} color={RED} text={<>GATE · <span style={{ color: RED }}>SHUT</span></>} />
@@ -474,6 +479,7 @@ const End: React.FC = () => {
   return (
     <Fade len={S.end[1] - S.end[0]}>
       <Clip name="gate_shut" from={89} freezeAt={0} dim={0.55} />
+      <TopShade />
       <div style={{ position: "absolute", left: 50, right: 50, top: 600, textAlign: "center", textTransform: "uppercase" }}>
         <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 84, color: "#FFFFFF", lineHeight: 1.05, ...slam(f, 10, 1.4) }}>it never checked</div>
         <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 84, color: "#B9C2D6", lineHeight: 1.05, ...slam(f, 16, 1.4) }}>his money.</div>
