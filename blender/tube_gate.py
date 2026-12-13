@@ -35,7 +35,7 @@ ee.shadow_cube_size = "1024"
 ee.shadow_cascade_size = "2048"
 sc.view_settings.view_transform = "Standard"
 sc.view_settings.look = "None"
-sc.view_settings.exposure = -0.2
+sc.view_settings.exposure = 0.0
 
 
 def srgb(h):
@@ -67,7 +67,7 @@ DISC = mat("TapDisc", srgb("#FFD100"), 0.3, 0.0, srgb("#FFD100"), 0.2) if SHUT e
 GREEN = mat("Arrow", srgb("#2BFF6A"), 0.3, 0, srgb("#2BFF6A"), 2.5)
 RED = mat("Cross", srgb("#FF2A2A"), 0.3, 0, srgb("#FF2A2A"), 2.5)
 DARKSCREEN = mat("DarkScreen", srgb("#050607"), 0.2)
-FLOOR = mat("Granite", srgb("#16181D"), 0.16, 0.0, coat=0.4)
+FLOOR = mat("Granite", srgb("#7C828E"), 0.28, 0.0, coat=0.35)
 PURPLE = mat("Purple", srgb("#6950A1"), 0.4, 0, srgb("#6950A1"), 1.5)
 # the morning-after reader display: green until Adam taps, then red
 HERO_GLYPH = mat("HeroGlyph", srgb("#2BFF6A"), 0.3, 0, srgb("#2BFF6A"), 2.5)
@@ -87,7 +87,7 @@ def flat(name, hex_col):
         N.remove(n)
     e = N.new("ShaderNodeEmission")
     e.inputs["Color"].default_value = (*srgb(hex_col), 1)
-    e.inputs["Strength"].default_value = 2 ** 0.75
+    e.inputs["Strength"].default_value = 1.0
     m.node_tree.links.new(e.outputs[0], N.new("ShaderNodeOutputMaterial").inputs["Surface"])
     return m
 
@@ -148,10 +148,10 @@ WN, WL = world.node_tree.nodes, world.node_tree.links
 tc, sep, ramp = WN.new("ShaderNodeTexCoord"), WN.new("ShaderNodeSeparateXYZ"), WN.new("ShaderNodeValToRGB")
 WL.new(tc.outputs["Generated"], sep.inputs[0])
 WL.new(sep.outputs["Z"], ramp.inputs["Fac"])
-ramp.color_ramp.elements[0].color = (*srgb("#0A0D16"), 1)
-ramp.color_ramp.elements[1].color = (*srgb("#1A2135"), 1)
+ramp.color_ramp.elements[0].color = (*srgb("#6B7488"), 1)
+ramp.color_ramp.elements[1].color = (*srgb("#DDE3EE"), 1)
 WL.new(ramp.outputs["Color"], WN["Background"].inputs["Color"])
-WN["Background"].inputs["Strength"].default_value = 0.6
+WN["Background"].inputs["Strength"].default_value = 0.55
 # a curved backdrop with the Elizabeth line purple fading into TfL blue
 BACK = bpy.data.materials.new("Backdrop")
 BACK.use_nodes = True
@@ -175,9 +175,9 @@ TILE = bpy.data.materials.new("WallTiles")
 TILE.use_nodes = True
 TN, TL = TILE.node_tree.nodes, TILE.node_tree.links
 brick = TN.new("ShaderNodeTexBrick")
-brick.inputs["Color1"].default_value = (*srgb("#14171D"), 1)
-brick.inputs["Color2"].default_value = (*srgb("#121519"), 1)
-brick.inputs["Mortar"].default_value = (*srgb("#0E1014"), 1)
+brick.inputs["Color1"].default_value = (*srgb("#A9AFBA"), 1)
+brick.inputs["Color2"].default_value = (*srgb("#A2A8B3"), 1)
+brick.inputs["Mortar"].default_value = (*srgb("#8E939C"), 1)
 brick.inputs["Scale"].default_value = 1.0
 brick.inputs["Mortar Size"].default_value = 0.006
 brick.inputs["Brick Width"].default_value = 0.32
@@ -186,7 +186,7 @@ brick.offset = 0.0
 ttc = TN.new("ShaderNodeTexCoord")
 TL.new(ttc.outputs["Object"], brick.inputs["Vector"])
 TL.new(brick.outputs["Color"], TN["Principled BSDF"].inputs["Base Color"])
-TN["Principled BSDF"].inputs["Roughness"].default_value = 0.55
+TN["Principled BSDF"].inputs["Roughness"].default_value = 0.4
 bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 3.2, 2.0))
 wall = bpy.context.object
 wall.scale = (14, 1, 4)
@@ -203,7 +203,7 @@ for gx in (-2.2, -0.8, 0.6, 2.0):
         bpy.context.object.data.materials.append(DL)
         bpy.ops.object.light_add(type="SPOT", location=(gx, gy, 3.5))
         sp = bpy.context.object
-        sp.data.energy = 28
+        sp.data.energy = 40
         sp.data.spot_size = math.radians(70)
         sp.data.spot_blend = 0.6
         sp.data.color = srgb("#FFF1E0")
@@ -328,72 +328,46 @@ for side, pivot in paddles:
 # ---------- the phone: comes down onto the reader of pedestal 1 ----------
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-PHONE_BODY = mat("PhoneBody", srgb("#6B1A2C"), 0.28, 0.85)  # Adam's burgundy iPhone, as in the Maps episode
-# the screen: black, with Adam's debit card in his wallet
-PHONE_SCREEN = bpy.data.materials.new("PhoneScreen")
-PHONE_SCREEN.use_nodes = True
-PN, PL = PHONE_SCREEN.node_tree.nodes, PHONE_SCREEN.node_tree.links
-for n in list(PN):
-    PN.remove(n)
-pout = PN.new("ShaderNodeOutputMaterial")
-pem = PN.new("ShaderNodeEmission")
-pmix = PN.new("ShaderNodeMixRGB")
-ptex = PN.new("ShaderNodeTexImage")
-ptex.image = bpy.data.images.load(os.path.join(HERE, "assets", "debit_card_face.png"))
-ptex.extension = "CLIP"
-pmap = PN.new("ShaderNodeMapping")
-puv = PN.new("ShaderNodeTexCoord")
-# card sits in the upper half of the screen, at card proportions
-pmap.inputs["Scale"].default_value = (1.12, 3.9, 1)
-pmap.inputs["Location"].default_value = (-0.06, -2.15, 0)
-PL.new(puv.outputs["UV"], pmap.inputs["Vector"])
-PL.new(pmap.outputs["Vector"], ptex.inputs["Vector"])
-pmix.inputs["Color1"].default_value = (0.004, 0.004, 0.006, 1)
-PL.new(ptex.outputs["Alpha"], pmix.inputs["Fac"])
-PL.new(ptex.outputs["Color"], pmix.inputs["Color2"])
-PL.new(pmix.outputs["Color"], pem.inputs["Color"])
-pem.inputs["Strength"].default_value = 1.6
-PL.new(pem.outputs[0], pout.inputs["Surface"])
-phone = rbox("Phone", (0, 0, 0), (0.072, 0.0085, 0.15), PHONE_BODY, 0.0)
-pb = phone.modifiers.new("Round", "BEVEL")
-pb.width, pb.segments, pb.affect = 0.011, 8, "EDGES"
-pb.limit_method = "ANGLE"
-bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -0.0047, 0), rotation=(math.radians(90), 0, 0))
-scr = bpy.context.object
-scr.scale = (0.066, 0.143, 1)
-bpy.ops.object.transform_apply(scale=True)
-scr.data.materials.append(PHONE_SCREEN)
-scr.parent = phone
+sys.path.insert(0, HERE)
+from iphone import make_iphone
+# Adam's iPhone: wallet open on his debit card, "Done" once the reader has read it (frame 36)
+phone = make_iphone(sc, os.path.join(HERE, "assets", "wallet_hold.png"), os.path.join(HERE, "assets", "wallet_done.png"), switch_frame=36)
 reader_top = (PEDS[1], -PED_L / 2 + 0.15, PED_H + 0.2)
-phone.rotation_euler = (math.radians(-38), 0, math.radians(-12))  # screen towards Adam, top leaning onto the reader
-phone.location = (reader_top[0] + 0.22, reader_top[1] - 0.55, reader_top[2] + 0.06)
-phone.keyframe_insert("location", frame=1)
-phone.location = (reader_top[0] - 0.01, reader_top[1] - 0.07, reader_top[2] + 0.02)
-phone.keyframe_insert("location", frame=34)
-phone.keyframe_insert("location", frame=44)
-phone.location = (reader_top[0] - 0.3, reader_top[1] + 0.45, reader_top[2] + 0.05)
-if SHUT:  # refused: the phone comes back towards Adam instead of going through
-    phone.location = (reader_top[0] + 0.18, reader_top[1] - 0.5, reader_top[2] + 0.02)
-phone.keyframe_insert("location", frame=70)
+# the tap: the phone's back comes down flat onto the tilted reader disc (head tilted 30 deg towards the passenger)
+from mathutils import Vector
+DISC_AT = Vector((PEDS[1], -PED_L / 2 + 0.13, PED_H + 0.125))
+NRM = Vector((0, -math.sin(math.radians(30)), math.cos(math.radians(30))))  # the disc faces up and towards Adam
+ALONG = Vector((0, math.cos(math.radians(30)), math.sin(math.radians(30))))  # up the reader face
+touch = DISC_AT + NRM * 0.017 + ALONG * 0.025
+for fr, pos, rx, rz in ((1, touch + NRM * 0.26 + Vector((0.14, -0.05, 0)), -42, -18), (28, touch + NRM * 0.035, -58, -8), (34, touch, -60, -8), (44, touch, -60, -8),
+                        (70, (reader_top[0] + 0.18, reader_top[1] - 0.5, reader_top[2] + 0.02) if SHUT else (reader_top[0] - 0.3, reader_top[1] + 0.45, reader_top[2] + 0.05), -40, -12)):
+    phone.location = tuple(pos)
+    phone.keyframe_insert("location", frame=fr)
+    phone.rotation_euler = (math.radians(rx), 0, math.radians(rz))
+    phone.keyframe_insert("rotation_euler", frame=fr)
+for fc in phone.animation_data.action.fcurves:
+    for kp in fc.keyframe_points:
+        kp.interpolation = "BEZIER"
+        kp.easing = "EASE_IN_OUT"
 
 # ---------- lights: soft key, cool rim, overhead station strip ----------
 bpy.ops.object.light_add(type="AREA", location=(1.6, -2.2, 2.4))
 k = bpy.context.object
 k.data.size = 2.5
-k.data.energy = 260
+k.data.energy = 420
 k.data.color = srgb("#FFF3E6")
 k.rotation_euler = (math.radians(55), 0, math.radians(35))
 bpy.ops.object.light_add(type="AREA", location=(-2.0, 1.5, 2.0))
 r = bpy.context.object
 r.data.size = 2.0
-r.data.energy = 900
+r.data.energy = 700
 r.data.color = srgb("#8FA8FF")
 r.rotation_euler = (math.radians(-55), 0, math.radians(-140))
 bpy.ops.object.light_add(type="AREA", location=(0, 0, 3.2))
 o = bpy.context.object
 o.data.shape = "RECTANGLE"
 o.data.size, o.data.size_y = 0.3, 6
-o.data.energy = 260
+o.data.energy = 420
 o.data.specular_factor = 0.0  # no light-shaped streak on the polished floor
 
 for sx in (-3.2, 3.4):
@@ -408,21 +382,30 @@ for sx in (-3.2, 3.4):
 bpy.ops.object.camera_add()
 cam = bpy.context.object
 sc.camera = cam
-cam.data.lens = 30
+cam.data.lens = 42
 cam.data.dof.use_dof = True
 cam.data.dof.aperture_fstop = 5.6
 look = bpy.data.objects.new("Look", None)
 sc.collection.objects.link(look)
-look.location = (PEDS[1] - 0.2, -0.2, 0.95)
+look.location = (0.0, -0.5, 1.17)
 cam.data.dof.focus_object = look
 tr = cam.constraints.new("TRACK_TO")
 tr.target = look
 tr.track_axis = "TRACK_NEGATIVE_Z"
 tr.up_axis = "UP_Y"
-cam.location = (-0.3, -1.95, 1.55)
-cam.keyframe_insert("location", frame=1)
-cam.location = (-0.34, -1.58, 1.45)
-cam.keyframe_insert("location", frame=90)
+for fr, pos, tgt, lens in ((1, (0.36, -1.02, 1.42), (0.0, -0.5, 1.17), 42), (40, (0.3, -0.93, 1.38), (0.0, -0.5, 1.17), 42),
+                           (64, (-0.18, -1.78, 1.56), (-0.32, -0.15, 0.88), 30), (90, (-0.22, -1.62, 1.52), (-0.32, -0.15, 0.88), 30)):
+    cam.location = pos
+    cam.keyframe_insert("location", frame=fr)
+    look.location = tgt
+    look.keyframe_insert("location", frame=fr)
+    cam.data.lens = lens
+    cam.data.keyframe_insert("lens", frame=fr)
+for ob in (cam, look, cam.data):
+    for fc in ob.animation_data.action.fcurves:
+        for kp in fc.keyframe_points:
+            kp.interpolation = "BEZIER"
+            kp.easing = "EASE_IN_OUT"
 
 sc.frame_start, sc.frame_end = F0, F1
 sc.render.filepath = OUT

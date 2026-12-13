@@ -126,18 +126,19 @@ def show(o, frames):
 
 
 # ---------- materials ----------
-FLOOR = mat("Floor", "#0D1120", 0.24, 0.0, coat=0.5)
+FLOOR = mat("Floor", "#18204A", 0.22, 0.0, coat=0.5)
 PED = mat("Pedestal", "#8D949E", 0.3, 1.0)
-HUB = mat("Hub", "#0E121C", 0.3, 0.3, coat=0.6)
+HUB = mat("Hub", "#1B2350", 0.28, 0.4, coat=0.7)
 RACK = mat("Rack", "#7FE7FF", 0.3, 0, "#7FE7FF", 2.0)
 GATE_LIGHT = mat("GateLight", "#34E07A", 0.3, 0, "#34E07A", 4.0)
 TOKEN = mat("Token", "#9FF0FF", 0.3, 0, "#9FF0FF", 10.0)
 CYAN = mat("TapIn", "#7FE7FF", 0.3, 0, "#7FE7FF", 1.3)
 VIOLET = mat("TapOut", "#B8A6F0", 0.3, 0, "#B8A6F0", 1.3)
-WHITE = mat("Journey", "#EEF2F8", 0.35, 0, "#EEF2F8", 0.7)
+WHITE = mat("Journey", "#EEF2F8", 0.35, 0, "#EEF2F8", 0.25)
 GREY = mat("Excess", "#5A6478", 0.5, 0.0, "#5A6478", 0.35)
 INK = mat("Ink", "#0A0D16", 0.4)
-CHARGE = mat("Charge", "#EEF2F8", 0.3, 0, "#CFF6FF", 1.0)
+TAP_MATS = [TOKEN, mat("TapPurple", "#A98CFF", 0.3, 0, "#A98CFF", 9.0), mat("TapRed", "#FF5A55", 0.3, 0, "#FF5A55", 8.0)]
+CHARGE = mat("Charge", "#EEF2F8", 0.3, 0, "#CFF6FF", 0.5)
 EDGE = mat("CapEdge", "#CFF6FF", 0.3, 0, "#CFF6FF", 5.0)
 GLASS = mat("CapGlass", "#7FE7FF", 0.1, 0, "#7FE7FF", 0.25)
 GLASS.blend_method = "BLEND"
@@ -152,15 +153,15 @@ WN, WL = world.node_tree.nodes, world.node_tree.links
 tc, sep, ramp = WN.new("ShaderNodeTexCoord"), WN.new("ShaderNodeSeparateXYZ"), WN.new("ShaderNodeValToRGB")
 WL.new(tc.outputs["Generated"], sep.inputs[0])
 WL.new(sep.outputs["Z"], ramp.inputs["Fac"])
-ramp.color_ramp.elements[0].color = (*srgb("#04060B"), 1)
-ramp.color_ramp.elements[1].color = (*srgb("#141C38"), 1)
+ramp.color_ramp.elements[0].color = (*srgb("#0A0E2A"), 1)
+ramp.color_ramp.elements[1].color = (*srgb("#2C3C82"), 1)
 WL.new(ramp.outputs["Color"], WN["Background"].inputs["Color"])
-WN["Background"].inputs["Strength"].default_value = 1.0
+WN["Background"].inputs["Strength"].default_value = 1.3
 
 bpy.ops.mesh.primitive_plane_add(size=120, location=(0, 10, 0))
 bpy.context.object.data.materials.append(FLOOR)
 
-for loc, e, col, size in (((4, -6, 7), 900, "#EAF0FF", 8), ((-7, 2, 5), 500, "#8FA8FF", 8), ((2, 14, 6), 900, "#B8A6F0", 8)):
+for loc, e, col, size in (((4, -6, 7), 1300, "#EAF0FF", 8), ((-7, 2, 5), 900, "#7FB8FF", 8), ((2, 14, 6), 1500, "#A98CFF", 8)):
     bpy.ops.object.light_add(type="AREA", location=loc)
     l = bpy.context.object
     l.data.size = size
@@ -210,7 +211,7 @@ if SHOT == "night":
         g = GATES[rnd.randrange(len(GATES))][0]
         bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=1, location=(0, 0, 0))
         tk = bpy.context.object
-        tk.data.materials.append(TOKEN)
+        tk.data.materials.append(TAP_MATS[i % 3])
         bpy.ops.object.shade_smooth()
         period = rnd.uniform(46, 78)
         off = rnd.uniform(0, period)

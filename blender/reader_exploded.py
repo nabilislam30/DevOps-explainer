@@ -148,39 +148,14 @@ for key, o in layers.items():
             kp.easing = "EASE_IN_OUT"
     o.rotation_euler = (0, 0, math.radians(-18))
 
-# Adam's phone: comes down over the reader, screen up, his debit card in the wallet
+# Adam's iPhone (shared model): comes down over the reader, screen up, his card in the wallet
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from iphone import make_iphone
 PHONE_Z = 0.53
-PBODY = mat("PhoneBody", srgb("#4A1220"), 0.35, 0.6)
-phone = rbox("Phone", (0, 0, 0), (0.072, 0.15, 0.0085), PBODY, 0.0)
-pbv = phone.modifiers.new("Round", "BEVEL")
-pbv.width, pbv.segments, pbv.limit_method = 0.011, 8, "ANGLE"
-SCR = bpy.data.materials.new("PhoneScreen")
-SCR.use_nodes = True
-SN, SL = SCR.node_tree.nodes, SCR.node_tree.links
-for n in list(SN):
-    SN.remove(n)
-s_out, s_em, s_mix, s_tex, s_map, s_uv = (SN.new(t) for t in ("ShaderNodeOutputMaterial", "ShaderNodeEmission", "ShaderNodeMixRGB", "ShaderNodeTexImage", "ShaderNodeMapping", "ShaderNodeTexCoord"))
-s_tex.image = bpy.data.images.load(os.path.join(HERE, "assets", "debit_card_face.png"))
-s_tex.extension = "CLIP"
-s_map.inputs["Scale"].default_value = (1.12, 3.9, 1)
-s_map.inputs["Location"].default_value = (-0.06, -2.15, 0)
-SL.new(s_uv.outputs["UV"], s_map.inputs["Vector"])
-SL.new(s_map.outputs["Vector"], s_tex.inputs["Vector"])
-s_mix.inputs["Color1"].default_value = (0.004, 0.004, 0.006, 1)
-SL.new(s_tex.outputs["Alpha"], s_mix.inputs["Fac"])
-SL.new(s_tex.outputs["Color"], s_mix.inputs["Color2"])
-SL.new(s_mix.outputs["Color"], s_em.inputs["Color"])
-s_em.inputs["Strength"].default_value = 1.5
-SL.new(s_em.outputs[0], s_out.inputs["Surface"])
-bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0.0046))
-scr = bpy.context.object
-scr.scale = (0.066, 0.143, 1)
-bpy.ops.object.transform_apply(scale=True)
-scr.data.materials.append(SCR)
-scr.parent = phone
-phone.rotation_euler = (math.radians(10), 0, math.radians(-18))
+phone = make_iphone(sc, os.path.join(HERE, "assets", "wallet_hold.png"))
+phone.rotation_euler = (math.radians(-40), 0, math.radians(25))  # screen turned to camera, readable
 phone.location = (0, 0.02, 1.05)
 phone.keyframe_insert("location", frame=70)
 phone.location = (0, 0.02, PHONE_Z)
@@ -231,11 +206,11 @@ WN, WL = world.node_tree.nodes, world.node_tree.links
 tc, sep, ramp = WN.new("ShaderNodeTexCoord"), WN.new("ShaderNodeSeparateXYZ"), WN.new("ShaderNodeValToRGB")
 WL.new(tc.outputs["Generated"], sep.inputs[0])
 WL.new(sep.outputs["Z"], ramp.inputs["Fac"])
-ramp.color_ramp.elements[0].color = (*srgb("#05070D"), 1)
-ramp.color_ramp.elements[1].color = (*srgb("#1A2246"), 1)
+ramp.color_ramp.elements[0].color = (*srgb("#1A1342"), 1)
+ramp.color_ramp.elements[1].color = (*srgb("#22397A"), 1)
 WL.new(ramp.outputs["Color"], WN["Background"].inputs["Color"])
-WN["Background"].inputs["Strength"].default_value = 0.7
-for loc, e, col in (((0.5, -0.6, 0.8), 38, "#FFF2E4"), ((-0.6, 0.4, 0.6), 46, "#9FB4FF"), ((0, 0, 1.2), 14, "#FFFFFF")):
+WN["Background"].inputs["Strength"].default_value = 1.0
+for loc, e, col in (((0.5, -0.6, 0.8), 55, "#FFF2E4"), ((-0.6, 0.4, 0.6), 70, "#A98CFF"), ((0, 0, 1.2), 22, "#FFFFFF")):
     bpy.ops.object.light_add(type="AREA", location=loc)
     l = bpy.context.object
     l.data.size = 0.6
