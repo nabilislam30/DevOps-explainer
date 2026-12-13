@@ -7,3 +7,4 @@ dist
 out
 public/renders/frames/
 public/renders/*.done
+public/renders/*.v3
