@@ -47,21 +47,21 @@ const S = {
 export const TUBE_FRAMES = S.follow[1];
 
 const SCRIPT: [keyof typeof S, string][] = [
-  ["hook", "Adam spent everything in Turkey. His bank account is on zero. He lands at Heathrow."],
-  ["tap", "He taps his phone on the Elizabeth line gate. And it opens. No money, but the gate still opens. So what did it actually check?"],
-  ["explode", "The gate has about half a second to decide. And it doesn't ask his bank."],
-  ["check", "First, it talks to the chip in his phone. It checks the chip is real, not a copy. Then it checks a list that's kept inside the gate. It's a list of cards that owe TfL money. That's called a deny list. Adam's not on it. Not yet."],
-  ["bank", "So why not just ask the bank? Because the bank is too slow. At rush hour, thousands of people go through these gates. At half a second each, the queue keeps moving. If every gate waited for a bank, the whole station would back up. So the gate decides by itself, and sorts out the money later."],
+  ["hook", "It's the day before payday, and Adam's got 37p in his bank account. He's just flown back from Istanbul and needs to get home from Heathrow."],
+  ["tap", "He taps his phone on the barrier at Heathrow Terminals 2 and 3 to get the Elizabeth line. The journey costs way more than 37p. But the barrier opens."],
+  ["explode", "That's because the barrier doesn't check how much money you've got. It has a split second to let you through, and asking your bank would take too long."],
+  ["check", "So it checks two things by itself. One, that the card on his phone is real and not a copy. Two, that the card isn't on TfL's deny list, which is a list of cards that owe TfL money. Adam's card passes both, so the barrier opens."],
+  ["bank", "It has to work like this. Asking a bank takes longer than a split second. At rush hour, thousands of people go through these barriers, and if every one of them waited for a bank, the queue would go back up the escalator. So the barrier lets you through now, and TfL sorts the money out later."],
   ["platform", "Adam takes the Elizabeth line to Ealing Broadway."],
-  ["journey", "He changes to the Central line. Then he taps out at Shepherd's Bush. Now TfL knows where he started, and where he finished. But it still hasn't charged him a penny."],
-  ["night", "That happens overnight. Every tap, from every gate in London, goes back to TfL. The travel day ends at half four in the morning. Then TfL matches each tap in with its tap out. That gives it every journey. It adds up the day. If the total is more than the daily cap, you only pay the cap. Then it sends your bank one charge for the whole day. Doing it all in one go, later on, is called batch processing."],
-  ["declined", "But Adam's bank says no."],
-  ["broadcast", "So his card goes on the deny list. And that list is sent to every gate in London."],
-  ["refused", "The next morning, Adam taps in at Shepherd's Bush. And the gate stays shut."],
-  ["end", "The gate never checked his money. It checked his record."],
-  ["outro", "Next time, why Instagram never loads in Shanghai."],
+  ["journey", "Then he changes to the Central line and taps out at Shepherd's Bush. TfL now knows where he started and where he finished, but it still hasn't charged him anything."],
+  ["night", "The charging happens overnight. Every tap from every barrier in London gets sent back to TfL. The travel day ends at half four in the morning. Then TfL matches each tap in with its tap out to work out every journey, and adds up the day. If it comes to more than the daily cap, you only pay the cap. Your bank gets one charge for the whole day. Doing it all in one go like this is called batch processing."],
+  ["declined", "When TfL tries to take the money, Adam's bank declines it. He's still only got 37p."],
+  ["broadcast", "So his card goes on the deny list, and that list is sent to every barrier in London."],
+  ["refused", "The next morning, Adam taps in at Shepherd's Bush. This time the barrier stays shut."],
+  ["end", "The barrier never checked his bank balance. It only checked whether his card owed TfL money."],
+  ["outro", "Next time, why Instagram won't load in Shanghai."],
 ];
-const KEYS = new Set("zero heathrow opens check second bank chip real copy list deny slow queue itself later shepherd's bush penny overnight tfl journey cap charge batch processing no gate shut money record shanghai".split(" "));
+const KEYS = new Set("37p payday heathrow opens money split second bank real copy deny list both later shepherd's bush anything overnight tfl journey cap charge batch processing declines shut balance owed shanghai".split(" "));
 const CHUNKS = chunkScript(S, SCRIPT, 5);
 
 // ---------- footage helpers ----------
@@ -120,7 +120,7 @@ const Hook: React.FC = () => {
           <div style={{ position: "absolute", left: 150, right: 150, top: 1640, textAlign: "center", ...slam(f, 84, 1.3) }}>
             <span style={{ display: "inline-flex", alignItems: "baseline", gap: 16, padding: "12px 24px", borderRadius: 16, background: "rgba(8,12,30,0.85)", border: "1.5px solid rgba(255,255,255,0.25)", fontFamily: DISPLAY }}>
               <span style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 2, color: "#C8D1E6" }}>AVAILABLE</span>
-              <span style={{ fontSize: 64, fontWeight: 700, color: RED }}>£0.00</span>
+              <span style={{ fontSize: 64, fontWeight: 700, color: RED }}>£0.37</span>
             </span>
           </div>
         ) : null}
