@@ -8,6 +8,7 @@ import { FORTNITE_FRAMES, FortniteEpisode } from "./episodes/fortnite/FortniteEp
 import { TUBE_FRAMES, TubeEpisode } from "./episodes/tube/TubeEpisode";
 import { TubeThumbLinkedIn, TubeThumbSocial } from "./episodes/tube/TubeThumbs";
 import { CHINA_FRAMES, ChinaEpisode } from "./episodes/china/ChinaEpisode";
+import { CHINA_CINE_FRAMES, ChinaCinematic } from "./episodes/china/ChinaCinematic";
 import { KitTest } from "./episodes/city3d/KitTest";
 import { MAPS_FRAMES, MapsEpisode3D } from "./episodes/maps3d/MapsEpisode";
 import { MapsThumbLinkedIn, MapsThumbSocial } from "./episodes/maps3d/MapsThumbs";
@@ -147,6 +148,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="CaseFile008-Tube-InstagramTikTok" component={TubeEpisode} width={1080} height={1920} fps={30} durationInFrames={TUBE_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
       <Composition id="CaseFile010-GreatFirewall-LinkedIn" component={ChinaEpisode} width={1080} height={1920} fps={30} durationInFrames={CHINA_FRAMES} defaultProps={{ handle: BRAND.handle }} />
       <Composition id="CaseFile010-GreatFirewall-InstagramTikTok" component={ChinaEpisode} width={1080} height={1920} fps={30} durationInFrames={CHINA_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
+      <Composition id="CaseFile010-GreatFirewall-Cinematic-LinkedIn" component={ChinaCinematic} width={1080} height={1920} fps={30} durationInFrames={CHINA_CINE_FRAMES} defaultProps={{ handle: BRAND.handle }} />
+      <Composition id="CaseFile010-GreatFirewall-Cinematic-InstagramTikTok" component={ChinaCinematic} width={1080} height={1920} fps={30} durationInFrames={CHINA_CINE_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
       <Folder name="StyleTests">
         <Composition id="StyleTest-CityKit" component={KitTest} width={1080} height={1920} fps={30} durationInFrames={2} />
         <Composition id="StyleTest-Maps3D" component={MapsTraffic3D} width={1080} height={1920} fps={30} durationInFrames={MAPS3D_FRAMES} />
