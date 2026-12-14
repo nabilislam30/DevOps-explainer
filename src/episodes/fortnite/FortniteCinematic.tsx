@@ -79,10 +79,22 @@ const CHUNKS = chunkScript(S, SCRIPT, 5);
 const CutClip: React.FC<{ src: string; from: number; len: number }> = ({ src, from, len }) => {
   const f = useCurrentFrame();
   const broll = src.startsWith("broll/");
-  const z = broll ? interpolate(f, [0, len], [1.0, 1.05], CL) : 1;
+  const z = broll ? interpolate(f, [0, len], [1.0, 1.05], CL) : 1.02;
+  // camera shake while the database is jammed (outage shot, source frames 300-630), strongest on the alarm pulses
+  const sf = from + f;
+  const jam = src.includes("outage") && sf > 300 && sf < 630 ? 1 + 1.6 * Math.max(0, 1 - ((sf - 300) % 25) / 8) : 0;
+  const sx = jam ? Math.sin(sf * 12.9898) * 5 * jam : 0;
+  const sy = jam ? Math.cos(sf * 78.233) * 5 * jam : 0;
+  const v = { width: "100%", height: "100%", objectFit: "cover" } as const;
   return (
-    <AbsoluteFill style={{ transform: `scale(${z})` }}>
-      <OffthreadVideo src={staticFile(src)} startFrom={from} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+    <AbsoluteFill style={{ transform: `translate(${sx}px, ${sy}px) scale(${z})` }}>
+      <OffthreadVideo src={staticFile(src)} startFrom={from} muted style={v} />
+      {broll ? null : (
+        // bloom: a blurred, brightened copy of the 3D shot added on top, so every light glows
+        <AbsoluteFill style={{ mixBlendMode: "screen", opacity: 0.55, filter: "blur(16px) brightness(1.35) saturate(1.25)" }}>
+          <OffthreadVideo src={staticFile(src)} startFrom={from} muted style={v} />
+        </AbsoluteFill>
+      )}
     </AbsoluteFill>
   );
 };
