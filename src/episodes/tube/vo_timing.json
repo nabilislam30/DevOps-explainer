@@ -1,0 +1,1383 @@
+{
+"S": {
+"hook": [
+0,
+396
+],
+"tap": [
+388,
+647
+],
+"explode": [
+639,
+960
+],
+"check": [
+952,
+1338
+],
+"open": [
+1330,
+1403
+],
+"bank": [
+1395,
+1939
+],
+"platform": [
+1931,
+2061
+],
+"journey": [
+2053,
+2249
+],
+"night": [
+2241,
+2981
+],
+"declined": [
+2973,
+3179
+],
+"broadcast": [
+3171,
+3373
+],
+"refused": [
+3365,
+3535
+],
+"end": [
+3527,
+3750
+],
+"outro": [
+3742,
+3870
+],
+"follow": [
+3862,
+3967
+]
+},
+"maps": {
+"hook": [
+[
+0,
+0
+],
+[
+396,
+396
+]
+],
+"tap": [
+[
+0,
+0
+],
+[
+12,
+12
+],
+[
+117,
+12
+],
+[
+162,
+57
+],
+[
+259,
+202
+]
+],
+"explode": [
+[
+0,
+0
+],
+[
+321,
+321
+]
+],
+"check": [
+[
+0,
+0
+],
+[
+12,
+12
+],
+[
+143,
+126
+],
+[
+358,
+362
+],
+[
+386,
+423
+]
+],
+"bank": [
+[
+0,
+0
+],
+[
+12,
+12
+],
+[
+434,
+450
+],
+[
+544,
+568
+]
+],
+"platform": [
+[
+0,
+0
+],
+[
+12,
+12
+],
+[
+130,
+190
+]
+],
+"journey": [
+[
+0,
+0
+],
+[
+12,
+12
+],
+[
+196,
+372
+]
+],
+"night": [
+[
+0,
+0
+],
+[
+12,
+12
+],
+[
+241,
+226
+],
+[
+351,
+330
+],
+[
+419,
+470
+],
+[
+478,
+640
+],
+[
+558,
+744
+],
+[
+670,
+856
+],
+[
+728,
+856
+],
+[
+740,
+868
+]
+],
+"declined": [
+[
+0,
+0
+],
+[
+12,
+12
+],
+[
+126,
+126
+],
+[
+194,
+126
+],
+[
+206,
+138
+]
+],
+"broadcast": [
+[
+0,
+0
+],
+[
+12,
+12
+],
+[
+39,
+12
+],
+[
+119,
+92
+],
+[
+202,
+208
+]
+],
+"refused": [
+[
+0,
+0
+],
+[
+12,
+12
+],
+[
+45,
+62
+],
+[
+90,
+62
+],
+[
+141,
+113
+],
+[
+170,
+168
+]
+],
+"end": [
+[
+0,
+0
+],
+[
+223,
+223
+]
+]
+},
+"lens": {
+"hook": 396,
+"tap": 202,
+"explode": 321,
+"check": 423,
+"open": 73,
+"bank": 568,
+"platform": 190,
+"journey": 372,
+"night": 868,
+"declined": 138,
+"broadcast": 208,
+"refused": 168,
+"end": 223,
+"outro": 128
+},
+"chunks": [
+{
+"from": 13,
+"words": [
+"Adam",
+"just",
+"landed",
+"at"
+],
+"to": 41
+},
+{
+"from": 41,
+"words": [
+"Heathrow",
+"after",
+"a",
+"week"
+],
+"to": 82
+},
+{
+"from": 82,
+"words": [
+"in",
+"Istanbul."
+],
+"to": 119
+},
+{
+"from": 119,
+"words": [
+"While",
+"he",
+"was",
+"away,"
+],
+"to": 159
+},
+{
+"from": 159,
+"words": [
+"rent",
+"money",
+"was",
+"taken"
+],
+"to": 181
+},
+{
+"from": 181,
+"words": [
+"out",
+"from",
+"his",
+"bank"
+],
+"to": 208
+},
+{
+"from": 208,
+"words": [
+"account,"
+],
+"to": 224
+},
+{
+"from": 224,
+"words": [
+"only",
+"leaving",
+"him",
+"with"
+],
+"to": 267
+},
+{
+"from": 267,
+"words": [
+"37p",
+"until",
+"next",
+"Friday"
+],
+"to": 336
+},
+{
+"from": 336,
+"words": [
+"when",
+"his",
+"paycheck",
+"will"
+],
+"to": 376
+},
+{
+"from": 376,
+"words": [
+"arrive."
+],
+"to": 398
+},
+{
+"from": 398,
+"words": [
+"He",
+"heads",
+"down",
+"to"
+],
+"to": 416
+},
+{
+"from": 416,
+"words": [
+"the",
+"station",
+"at",
+"Terminal"
+],
+"to": 446
+},
+{
+"from": 446,
+"words": [
+"2",
+"&",
+"3",
+"so"
+],
+"to": 476
+},
+{
+"from": 476,
+"words": [
+"that",
+"he",
+"can",
+"catch"
+],
+"to": 502
+},
+{
+"from": 502,
+"words": [
+"the",
+"Elizabeth",
+"line",
+"home."
+],
+"to": 539
+},
+{
+"from": 539,
+"words": [
+"He",
+"tapped",
+"his",
+"phone"
+],
+"to": 568
+},
+{
+"from": 568,
+"words": [
+"at",
+"the",
+"barrier\u2026",
+"and"
+],
+"to": 606
+},
+{
+"from": 606,
+"words": [
+"it",
+"just",
+"opened"
+],
+"to": 649
+},
+{
+"from": 649,
+"words": [
+"which",
+"is",
+"weird,"
+],
+"to": 671
+},
+{
+"from": 671,
+"words": [
+"because",
+"Adam",
+"doesn't",
+"have"
+],
+"to": 710
+},
+{
+"from": 710,
+"words": [
+"enough",
+"funds",
+"to",
+"cover"
+],
+"to": 739
+},
+{
+"from": 739,
+"words": [
+"his",
+"journey,"
+],
+"to": 759
+},
+{
+"from": 759,
+"words": [
+"but",
+"the",
+"barrier",
+"doesn't"
+],
+"to": 793
+},
+{
+"from": 793,
+"words": [
+"know",
+"that."
+],
+"to": 812
+},
+{
+"from": 812,
+"words": [
+"There's",
+"only",
+"a",
+"split"
+],
+"to": 848
+},
+{
+"from": 848,
+"words": [
+"second",
+"to",
+"decide,"
+],
+"to": 880
+},
+{
+"from": 880,
+"words": [
+"and",
+"checking",
+"with",
+"a"
+],
+"to": 913
+},
+{
+"from": 913,
+"words": [
+"bank",
+"would",
+"take",
+"too"
+],
+"to": 936
+},
+{
+"from": 936,
+"words": [
+"long."
+],
+"to": 960
+},
+{
+"from": 960,
+"words": [
+"Instead,"
+],
+"to": 975
+},
+{
+"from": 975,
+"words": [
+"it",
+"runs",
+"two",
+"quick"
+],
+"to": 1002
+},
+{
+"from": 1002,
+"words": [
+"checks",
+"on",
+"its",
+"own:"
+],
+"to": 1041
+},
+{
+"from": 1041,
+"words": [
+"One,"
+],
+"to": 1059
+},
+{
+"from": 1059,
+"words": [
+"that",
+"the",
+"card",
+"on"
+],
+"to": 1081
+},
+{
+"from": 1081,
+"words": [
+"his",
+"phone",
+"is",
+"genuine,"
+],
+"to": 1118
+},
+{
+"from": 1118,
+"words": [
+"not",
+"a",
+"copy."
+],
+"to": 1138
+},
+{
+"from": 1138,
+"words": [
+"Two,"
+],
+"to": 1151
+},
+{
+"from": 1151,
+"words": [
+"that",
+"it",
+"isn't",
+"on"
+],
+"to": 1193
+},
+{
+"from": 1193,
+"words": [
+"TfL's",
+"deny",
+"list",
+"of"
+],
+"to": 1238
+},
+{
+"from": 1238,
+"words": [
+"cards",
+"with",
+"unpaid",
+"fares."
+],
+"to": 1292
+},
+{
+"from": 1292,
+"words": [
+"Adam",
+"passes",
+"both."
+],
+"to": 1367
+},
+{
+"from": 1404,
+"words": [
+"It",
+"has",
+"to",
+"work"
+],
+"to": 1421
+},
+{
+"from": 1421,
+"words": [
+"this",
+"way."
+],
+"to": 1455
+},
+{
+"from": 1455,
+"words": [
+"Imagine",
+"during",
+"rush",
+"hour"
+],
+"to": 1485
+},
+{
+"from": 1485,
+"words": [
+"where",
+"thousands",
+"of",
+"people"
+],
+"to": 1532
+},
+{
+"from": 1532,
+"words": [
+"pour",
+"through",
+"these",
+"gates."
+],
+"to": 1581
+},
+{
+"from": 1581,
+"words": [
+"It's",
+"bad",
+"enough",
+"trying"
+],
+"to": 1612
+},
+{
+"from": 1612,
+"words": [
+"to",
+"squeeze",
+"inside",
+"a"
+],
+"to": 1646
+},
+{
+"from": 1646,
+"words": [
+"train",
+"to",
+"go",
+"home"
+],
+"to": 1672
+},
+{
+"from": 1672,
+"words": [
+"or",
+"work",
+"but",
+"if"
+],
+"to": 1705
+},
+{
+"from": 1705,
+"words": [
+"each",
+"of",
+"them",
+"had"
+],
+"to": 1729
+},
+{
+"from": 1729,
+"words": [
+"to",
+"wait",
+"for",
+"their"
+],
+"to": 1757
+},
+{
+"from": 1757,
+"words": [
+"bank",
+"to",
+"answer,"
+],
+"to": 1782
+},
+{
+"from": 1782,
+"words": [
+"it",
+"will",
+"be",
+"a"
+],
+"to": 1808
+},
+{
+"from": 1808,
+"words": [
+"total",
+"nightmare."
+],
+"to": 1829
+},
+{
+"from": 1829,
+"words": [
+"So",
+"you",
+"get",
+"in"
+],
+"to": 1859
+},
+{
+"from": 1859,
+"words": [
+"first,"
+],
+"to": 1869
+},
+{
+"from": 1869,
+"words": [
+"and",
+"the",
+"money",
+"gets"
+],
+"to": 1900
+},
+{
+"from": 1900,
+"words": [
+"sorted",
+"later."
+],
+"to": 1945
+},
+{
+"from": 1945,
+"words": [
+"Adam",
+"goes",
+"to",
+"Ealing"
+],
+"to": 1975
+},
+{
+"from": 1975,
+"words": [
+"Broadway,"
+],
+"to": 1998
+},
+{
+"from": 1998,
+"words": [
+"changes",
+"onto",
+"the",
+"Central"
+],
+"to": 2030
+},
+{
+"from": 2030,
+"words": [
+"line"
+],
+"to": 2063
+},
+{
+"from": 2063,
+"words": [
+"and",
+"taps",
+"out",
+"at"
+],
+"to": 2086
+},
+{
+"from": 2086,
+"words": [
+"Shepherd's",
+"Bush."
+],
+"to": 2119
+},
+{
+"from": 2119,
+"words": [
+"TfL",
+"now",
+"knows",
+"exactly"
+],
+"to": 2154
+},
+{
+"from": 2154,
+"words": [
+"where",
+"he",
+"went,"
+],
+"to": 2175
+},
+{
+"from": 2175,
+"words": [
+"but",
+"it",
+"hasn't",
+"taken"
+],
+"to": 2206
+},
+{
+"from": 2206,
+"words": [
+"a",
+"penny",
+"yet."
+],
+"to": 2252
+},
+{
+"from": 2252,
+"words": [
+"This",
+"happens",
+"overnight."
+],
+"to": 2294
+},
+{
+"from": 2294,
+"words": [
+"Taps",
+"from",
+"all",
+"over"
+],
+"to": 2326
+},
+{
+"from": 2326,
+"words": [
+"London",
+"are",
+"sent",
+"back"
+],
+"to": 2366
+},
+{
+"from": 2366,
+"words": [
+"to",
+"TfL,"
+],
+"to": 2388
+},
+{
+"from": 2388,
+"words": [
+"and",
+"at",
+"4:30am",
+"in"
+],
+"to": 2438
+},
+{
+"from": 2438,
+"words": [
+"the",
+"morning",
+"the",
+"travel"
+],
+"to": 2475
+},
+{
+"from": 2475,
+"words": [
+"day",
+"closes."
+],
+"to": 2510
+},
+{
+"from": 2510,
+"words": [
+"Every",
+"time",
+"you",
+"tap"
+],
+"to": 2542
+},
+{
+"from": 2542,
+"words": [
+"in",
+"and",
+"tap",
+"out,"
+],
+"to": 2574
+},
+{
+"from": 2574,
+"words": [
+"they",
+"are",
+"paired",
+"together"
+],
+"to": 2616
+},
+{
+"from": 2616,
+"words": [
+"and",
+"the",
+"total",
+"amount"
+],
+"to": 2654
+},
+{
+"from": 2654,
+"words": [
+"is",
+"added",
+"up",
+"and"
+],
+"to": 2690
+},
+{
+"from": 2690,
+"words": [
+"your",
+"bank",
+"will",
+"get"
+],
+"to": 2715
+},
+{
+"from": 2715,
+"words": [
+"a",
+"single",
+"charge",
+"for"
+],
+"to": 2748
+},
+{
+"from": 2748,
+"words": [
+"the",
+"whole",
+"day",
+"which"
+],
+"to": 2781
+},
+{
+"from": 2781,
+"words": [
+"is",
+"called",
+"batch",
+"processing"
+],
+"to": 2830
+},
+{
+"from": 2830,
+"words": [
+"because",
+"it",
+"handles",
+"the"
+],
+"to": 2877
+},
+{
+"from": 2877,
+"words": [
+"cost",
+"in",
+"one",
+"go"
+],
+"to": 2912
+},
+{
+"from": 2912,
+"words": [
+"rather",
+"than",
+"doing",
+"it"
+],
+"to": 2948
+},
+{
+"from": 2948,
+"words": [
+"separately."
+],
+"to": 2986
+},
+{
+"from": 2986,
+"words": [
+"When",
+"TfL",
+"tries",
+"to"
+],
+"to": 3011
+},
+{
+"from": 3011,
+"words": [
+"collect,"
+],
+"to": 3041
+},
+{
+"from": 3041,
+"words": [
+"Adam's",
+"bank",
+"will",
+"say"
+],
+"to": 3067
+},
+{
+"from": 3067,
+"words": [
+"no."
+],
+"to": 3083
+},
+{
+"from": 3083,
+"words": [
+"Why?"
+],
+"to": 3100
+},
+{
+"from": 3100,
+"words": [
+"Because",
+"he",
+"still",
+"has"
+],
+"to": 3124
+},
+{
+"from": 3124,
+"words": [
+"37p",
+"in",
+"his",
+"bank"
+],
+"to": 3161
+},
+{
+"from": 3161,
+"words": [
+"account."
+],
+"to": 3182
+},
+{
+"from": 3182,
+"words": [
+"His",
+"card",
+"will",
+"go"
+],
+"to": 3211
+},
+{
+"from": 3211,
+"words": [
+"straight",
+"onto",
+"the",
+"deny"
+],
+"to": 3256
+},
+{
+"from": 3256,
+"words": [
+"list,"
+],
+"to": 3266
+},
+{
+"from": 3266,
+"words": [
+"which",
+"is",
+"then",
+"sent"
+],
+"to": 3299
+},
+{
+"from": 3299,
+"words": [
+"out",
+"to",
+"every",
+"station"
+],
+"to": 3337
+},
+{
+"from": 3337,
+"words": [
+"in",
+"London."
+],
+"to": 3377
+},
+{
+"from": 3377,
+"words": [
+"Next",
+"morning,"
+],
+"to": 3394
+},
+{
+"from": 3394,
+"words": [
+"he",
+"tries",
+"to",
+"tap"
+],
+"to": 3431
+},
+{
+"from": 3431,
+"words": [
+"in",
+"at",
+"Shepherd's",
+"Bush,"
+],
+"to": 3469
+},
+{
+"from": 3469,
+"words": [
+"and",
+"the",
+"barrier",
+"stays"
+],
+"to": 3506
+},
+{
+"from": 3506,
+"words": [
+"shut."
+],
+"to": 3537
+},
+{
+"from": 3537,
+"words": [
+"The",
+"gate",
+"never",
+"knew"
+],
+"to": 3561
+},
+{
+"from": 3561,
+"words": [
+"how",
+"much",
+"money",
+"Adam"
+],
+"to": 3593
+},
+{
+"from": 3593,
+"words": [
+"had."
+],
+"to": 3618
+},
+{
+"from": 3618,
+"words": [
+"All",
+"it",
+"knew",
+"was"
+],
+"to": 3647
+},
+{
+"from": 3647,
+"words": [
+"that",
+"he",
+"didn't",
+"pay"
+],
+"to": 3675
+},
+{
+"from": 3675,
+"words": [
+"for",
+"yesterday's",
+"journey."
+],
+"to": 3735
+}
+]
+}

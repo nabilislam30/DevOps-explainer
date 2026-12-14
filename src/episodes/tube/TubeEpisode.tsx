@@ -9,9 +9,10 @@ import { PaletteContext, PALETTES } from "../../palettes";
 import { DISPLAY, MONO } from "../../theme";
 import { slam } from "../worldcup/fx";
 import { proj, UK_PATHS } from "../worldcup/ukmap";
-import { chunkScript, CL, Fade, H, Leader, Roundel, TFL, Timer, TopCaptions, W } from "../shared/reel";
+import { Chunk, CL, Fade, H, Leader, Roundel, TFL, Timer, TopCaptions, W } from "../shared/reel";
 import GLOBE from "../../../public/renders/globe_flight.json";
 import READER from "../../../public/renders/reader_exploded.json";
+import TIMING from "./vo_timing.json";
 import LEDGER from "../../../public/renders/ledger_night.json";
 import LEDGER_B from "../../../public/renders/ledger_broadcast.json";
 
@@ -27,44 +28,22 @@ const RED = "#FF4D4D";
 const CYAN = "#7FE7FF";
 const ease = Easing.bezier(0.45, 0, 0.2, 1);
 
-const S = {
-  hook: [0, 240],
-  tap: [232, 434],
-  explode: [426, 624],
-  check: [616, 1039],
-  open: [1031, 1104],
-  bank: [1096, 1664],
-  platform: [1656, 1846],
-  journey: [1838, 2210],
-  night: [2202, 3070],
-  declined: [3062, 3200],
-  broadcast: [3192, 3400],
-  refused: [3392, 3560],
-  end: [3552, 3730],
-  outro: [3722, 3850],
-  follow: [3840, 3945],
-} as const;
+// scene windows, per-scene time maps and word-timed captions, all fitted to Nabil's voice-over (vo_timing.json)
+const S = TIMING.S as unknown as Record<string, [number, number]>;
+const SL = TIMING.lens as Record<string, number>; // each scene's own (animation) length
 export const TUBE_FRAMES = S.follow[1];
 
-const SCRIPT: [keyof typeof S, string][] = [
-  ["hook", "It's the day before payday, and Adam's down to 37p. He's just flown back from Istanbul and needs to get home from Heathrow."],
-  ["tap", "He heads down to the station at Terminals 2 and 3 to catch the Elizabeth line. The fare's way more than he's got. He taps his phone anyway, and the gate opens."],
-  ["explode", "That's because it never looks at your balance. There's only a split second to decide, and checking with a bank would take too long."],
-  ["check", "Instead, it runs two quick checks on its own: that the card on his phone is genuine, not a copy, and that it isn't on TfL's deny list of cards with unpaid fares. Adam passes both."],
-  ["bank", "It has to work this way. At rush hour, thousands of people pour through these gates. If each of them had to wait for their bank to answer, the queue would stretch back up the escalator. So you get in first, and the money gets sorted later."],
-  ["platform", "Adam rides to Ealing Broadway,"],
-  ["journey", "changes onto the Central line and taps out at Shepherd's Bush. TfL now knows exactly where he went, but it hasn't taken a penny yet."],
-  ["night", "That happens overnight. Taps from all over London are sent back to TfL, and at half four in the morning the travel day closes. Each tap in is paired with its tap out to price every journey, and the total is added up. Go over the daily cap, and you only pay the cap. Then your bank gets a single charge for the whole day. Handling it all in one go like this is called batch processing."],
-  ["declined", "When TfL tries to collect, Adam's bank says no. He's still on 37p."],
-  ["broadcast", "His card goes straight onto the deny list, which is then sent out to every station in London."],
-  ["refused", "Next morning, he tries to tap in at Shepherd's Bush, and the barrier stays shut."],
-  ["end", "The gate never knew how much money Adam had. All it knew was that he hadn't paid for yesterday."],
-  ["outro", "Next time, why Instagram won't load in Shanghai."],
-];
-const KEYS = new Set("37p payday heathrow opens balance split second genuine copy deny unpaid escalator later penny overnight tfl journey cap charge batch processing no shut yesterday shanghai".split(" "));
-const CHUNKS = chunkScript(S, SCRIPT, 5);
+const KEYS = new Set("37p heathrow istanbul payday opened weird barrier split second bank genuine copy deny unpaid both nightmare later penny overnight tfl closes paired single charge batch processing collect no shut yesterday".split(" "));
+const CHUNKS = TIMING.chunks as unknown as Chunk[];
 
 // ---------- footage helpers ----------
+// plays a scene on its own clock, mapped onto the voice-over (piecewise linear; holds instead of slow motion)
+const Remap: React.FC<{ map?: [number, number][]; children: React.ReactNode }> = ({ map, children }) => {
+  const f = useCurrentFrame();
+  if (!map) return <>{children}</>;
+  const src = interpolate(f, map.map((m) => m[0]), map.map((m) => m[1]), CL);
+  return <Freeze frame={Math.round(src)}>{children}</Freeze>;
+};
 const Clip: React.FC<{ name: string; from?: number; rate?: number; freezeAt?: number; scale?: number; dim?: number; shift?: number }> = ({ name, from = 0, rate = 1, freezeAt, scale = 1, dim = 0, shift = 0 }) => {
   const f = useCurrentFrame();
   const v = <OffthreadVideo src={staticFile(`renders/${name}.mp4`)} startFrom={from} playbackRate={rate} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
@@ -103,9 +82,9 @@ type G = { from: [number, number, boolean]; to: [number, number, boolean]; plane
 const Hook: React.FC = () => {
   const f = useCurrentFrame();
   const g = at(GLOBE, f) as unknown as G;
-  const cardOut = interpolate(f, [168, 188], [0, 1], { ...CL, easing: Easing.in(Easing.cubic) });
+  const cardOut = interpolate(f, [SL.hook - 30, SL.hook - 8], [0, 1], { ...CL, easing: Easing.in(Easing.cubic) });
   return (
-    <Fade len={S.hook[1] - S.hook[0]} first>
+    <Fade len={SL.hook} first>
       <Clip name="globe_flight" freezeAt={209} />
       <Vignette />
       <Leader x={g.from[0] * W} y={g.from[1] * H} dx={120} dy={130} title="ISTANBUL" sub="Adam's flight home" o={interpolate(f, [66, 78, 112, 122], [0, 1, 1, 0], CL)} />
@@ -145,7 +124,7 @@ const Pill: React.FC<{ text: React.ReactNode; color: string; at: number; top?: n
 const Tap: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <Fade len={S.tap[1] - S.tap[0]}>
+    <Fade len={SL.tap}>
       <Clip name="gate_open" rate={TAP_RATE} freezeAt={148} />
       <TopShade />
       <StationTag ring={TFL.purple} name="Heathrow Terminals 2 & 3" line="ELIZABETH LINE" />
@@ -166,7 +145,7 @@ const Explode: React.FC = () => {
   const P = (k: keyof RAnchor) => ({ x: r[k][0] * W, y: r[k][1] * H + RS });
   const lab = (a: number) => interpolate(f, [a, a + 10], [0, 1], CL);
   return (
-    <Fade len={S.explode[1] - S.explode[0]}>
+    <Fade len={SL.explode}>
       <Clip name="reader_exploded" rate={READER_RATE} shift={RS} />
       <Leader {...P("top")} dx={-230} dy={-90} title="TOP COVER" sub="the disc you tap" size={1.25} o={lab(70)} />
       <Leader {...P("coil")} dx={250} dy={40} title="ANTENNA" sub="copper coil" color="#FF9A5C" size={1.25} o={lab(88)} />
@@ -189,7 +168,7 @@ const Check: React.FC = () => {
   const scan = Math.floor(interpolate(f, [176, 350], [0, DENY.length], CL));
   const mem = { x: P("board").x + 70, y: P("board").y + 40 };
   return (
-    <Fade len={S.check[1] - S.check[0]}>
+    <Fade len={SL.check}>
       {/* reader_check.mp4: reader frames 100-236, then the seamless 40-frame ring cycle repeated (camera is still) */}
       <Clip name="reader_check" rate={CHECK_RATE} shift={RS} />
       <Leader {...P("phone")} dx={-200} dy={150} title={genuine ? "✓ GENUINE CHIP" : "CHECK 1 · IS THE CHIP REAL?"} sub={genuine ? "not a copy" : "a random number in, a signed answer out"} color={genuine ? GREEN : CYAN} size={1.25} o={interpolate(f, [8, 18, 146, 156], [0, 1, 1, 0], CL)} />
@@ -212,7 +191,7 @@ const Check: React.FC = () => {
 const Open: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <Fade len={S.open[1] - S.open[0]}>
+    <Fade len={SL.open}>
       <Clip name="gate_open" from={38} rate={0.3} />
       <TopShade />
       <div style={{ position: "absolute", left: 0, right: 0, top: 560, textAlign: "center", ...slam(f, 6, 2) }}>
@@ -234,7 +213,7 @@ const Bank: React.FC = () => {
   const hop = (i: number) => interpolate(f, [40 + i * 60, 90 + i * 60], [0, 1], { ...CL, easing: ease });
   const ys = [580, 740, 900, 1040];
   return (
-    <Fade len={S.bank[1] - S.bank[0]}>
+    <Fade len={SL.bank}>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, #1B2A6B 0%, #0B1030 55%, #05070E 100%)" }} />
       <svg width={W} height={H} style={{ position: "absolute", inset: 0, opacity: 0.18 }} viewBox="-120 160 1300 1700">
         {UK_PATHS.map((d, i) => (
@@ -283,7 +262,7 @@ const Bank: React.FC = () => {
           <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 118, color: GREEN, lineHeight: 1 }}>THE GATE</div>
         </div>
       ) : null}
-      <Timer seconds={shown} label={rewind ? "SINCE TAP · DECIDED AT THE GATE" : "IF IT WAITED FOR THE BANK"} color={rewind ? GREEN : shown > 0.5 ? RED : "#FFFFFF"} note={!rewind && shown > 0.5 ? "OVER HALF A SECOND · QUEUE BUILDS" : undefined} />
+      <Timer seconds={shown} label={rewind ? "SINCE TAP · DECIDED AT THE GATE" : "IF IT WAITED FOR THE BANK"} color={rewind ? GREEN : shown > 0.5 ? RED : "#FFFFFF"} note={!rewind && shown > 0.5 ? "QUEUE BUILDS" : undefined} />
     </Fade>
   );
 };
@@ -292,7 +271,7 @@ const Bank: React.FC = () => {
 const Platform: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <Fade len={S.platform[1] - S.platform[0]}>
+    <Fade len={SL.platform}>
       <Clip name="platform" rate={0.82} freezeAt={181} />
       <Vignette />
       <StationTag ring={TFL.purple} name="Heathrow Terminals 2 & 3" line="ELIZABETH LINE · PLATFORM" o={interpolate(f, [6, 18], [0, 1], CL)} />
@@ -317,7 +296,7 @@ const Journey: React.FC = () => {
   const out = f >= 250;
   const x = 300;
   return (
-    <Fade len={S.journey[1] - S.journey[0]}>
+    <Fade len={SL.journey}>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 40% 45%, #16224F 0%, #0A0F26 60%, #05070E 100%)" }} />
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
         <line x1={x} y1={Y0} x2={x} y2={Y0 + DY * (LINE_E.length - 1)} stroke={TFL.purple} strokeWidth={22} strokeLinecap="round" />
@@ -397,7 +376,7 @@ const Night: React.FC = () => {
   const win = (a: number, b: number) => interpolate(f, [a, a + 8, b - 8, b], [0, 1, 1, 0], CL);
   const closed = f >= 226;
   return (
-    <Fade len={S.night[1] - S.night[0]}>
+    <Fade len={SL.night}>
       <Clip name="ledger_night" freezeAt={LEDGER_END} />
       <Leader {...P("field")} dx={-200} dy={-150} title="EVERY GATE IN LONDON" sub="sending its taps" color={GREEN} size={1.25} o={win(40, 132)} />
       <Leader {...P("hub")} dx={190} dy={-170} title="TfL" sub="back office" color={CYAN} size={1.25} o={win(134, 186)} />
@@ -424,7 +403,7 @@ const Declined: React.FC = () => {
   const f = useCurrentFrame();
   const k = interpolate(f, [0, 40], [0, 1], { ...CL, easing: ease });
   return (
-    <Fade len={S.declined[1] - S.declined[0]}>
+    <Fade len={SL.declined}>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, #2A1030 0%, #0B0820 60%, #05070E 100%)" }} />
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
         <path d="M 230 1180 C 330 760, 730 760, 830 1130" fill="none" stroke={f > 45 ? RED : "#8FB4FF"} strokeWidth={6} strokeDasharray="1200" strokeDashoffset={1200 * (1 - k)} />
@@ -450,7 +429,7 @@ const Broadcast: React.FC = () => {
   const n = at(LEDGER_B, f) as unknown as LB;
   const P = (k: keyof LB) => ({ x: n[k][0] * W, y: n[k][1] * H });
   return (
-    <Fade len={S.broadcast[1] - S.broadcast[0]}>
+    <Fade len={SL.broadcast}>
       <Clip name="ledger_broadcast" freezeAt={209} />
       <Leader {...P("adam")} dx={-220} dy={170} title="•••• 2210 · ADAM" sub="added to the deny list" color={RED} size={1.25} o={interpolate(f, [12, 22, 70, 80], [0, 1, 1, 0], CL)} />
       <Leader {...P("field")} dx={-180} dy={-170} title="EVERY GATE IN LONDON" sub="gets the new list" color={RED} size={1.25} o={interpolate(f, [130, 142], [0, 1], CL)} />
@@ -463,7 +442,7 @@ const Refused: React.FC = () => {
   const f = useCurrentFrame();
   const c = Math.round(37 / TAP_RATE);
   return (
-    <Fade len={S.refused[1] - S.refused[0]}>
+    <Fade len={SL.refused}>
       <Clip name="gate_shut" rate={TAP_RATE} freezeAt={148} />
       <TopShade />
       <StationTag ring={TFL.red} name="Shepherd's Bush" line="CENTRAL LINE · NEXT MORNING" />
@@ -477,21 +456,21 @@ const Refused: React.FC = () => {
 const End: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <Fade len={S.end[1] - S.end[0]}>
+    <Fade len={SL.end}>
       <Clip name="gate_shut" from={89} freezeAt={0} dim={0.55} />
       <TopShade />
       <div style={{ position: "absolute", left: 50, right: 50, top: 600, textAlign: "center", textTransform: "uppercase" }}>
-        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 84, color: "#FFFFFF", lineHeight: 1.05, ...slam(f, 10, 1.4) }}>it never checked</div>
-        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 84, color: "#B9C2D6", lineHeight: 1.05, ...slam(f, 16, 1.4) }}>his money.</div>
-        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 84, color: "#FFFFFF", lineHeight: 1.05, marginTop: 30, ...slam(f, 70, 1.4) }}>it checked</div>
-        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 110, color: RED, lineHeight: 1.05, ...slam(f, 76, 2) }}>his record.</div>
+        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 84, color: "#FFFFFF", lineHeight: 1.05, ...slam(f, 10, 1.4) }}>it never knew</div>
+        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 84, color: "#B9C2D6", lineHeight: 1.05, ...slam(f, 16, 1.4) }}>his balance.</div>
+        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 84, color: "#FFFFFF", lineHeight: 1.05, marginTop: 30, ...slam(f, 70, 1.4) }}>only that he</div>
+        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 110, color: RED, lineHeight: 1.05, ...slam(f, 76, 2) }}>hadn't paid.</div>
       </div>
     </Fade>
   );
 };
 
 const Outro: React.FC = () => (
-  <Fade len={S.outro[1] - S.outro[0]}>
+  <Fade len={SL.outro}>
     <CaseClosed accent={TFL.purple} next={<>Why Instagram <span style={{ color: "#B8A6F0" }}>never loads in Shanghai</span></>} disclaimer="Not affiliated with or endorsed by Transport for London. The roundel is a registered trade mark of TfL." />
   </Fade>
 );
@@ -518,15 +497,18 @@ export const TubeEpisode: React.FC<{ handle?: string }> = ({ handle = BRAND.hand
     <AbsoluteFill style={{ backgroundColor: "#05070E" }}>
       {SCENES.map(([name, Scene]) => (
         <Sequence key={name} name={name} from={S[name][0]} durationInFrames={S[name][1] - S[name][0]} premountFor={30}>
-          <Scene />
+          <Remap map={(TIMING.maps as unknown as Record<string, [number, number][]>)[name]}>
+            <Scene />
+          </Remap>
         </Sequence>
       ))}
-      <Sequence name="follow" from={S.follow[0]} durationInFrames={S.follow[1] - S.follow[0]}>
+      <Sequence name="follow" from={S.follow[0]} durationInFrames={SL.follow}>
         <FollowCard handle={handle} />
       </Sequence>
       <TopCaptions chunks={CHUNKS} keys={KEYS} top={300} />
       <Hud caseNo="008" topic="THE TUBE" accent={TFL.purple} />
-      <Audio name="Music bed" src={staticFile("audio/music.wav")} volume={(fr) => interpolate(fr, [0, 6, TUBE_FRAMES - 45, TUBE_FRAMES], [0, 0.28, 0.28, 0], CL)} />
+      <Audio name="Voice-over" src={staticFile("audio/tube_vo.wav")} />
+      <Audio name="Music bed" src={staticFile("audio/music.wav")} volume={(fr) => interpolate(fr, [0, 6, TUBE_FRAMES - 45, TUBE_FRAMES], [0, 0.11, 0.11, 0], CL)} />
     </AbsoluteFill>
   </PaletteContext.Provider>
 );
