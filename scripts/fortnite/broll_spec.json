@@ -2,7 +2,7 @@
   "note": "Fortnite trailer B-roll, reframed to 9:16. src paths point at the user's local screen recordings (never committed). region = the trailer picture inside the recording; shots = [t0, t1, cx0, cx1] relative to the clip start.",
   "clips": [
     {"name": "v_chase", "src": "/root/.claude/uploads/74de4879-0445-52f8-9efd-5776d5f9af68/1d0a4691-clip1-chase-481d219d.mp4",
-     "region": [22, 242, 1326, 563], "t0": 0.0, "t1": 9.0,
+     "region": [22, 242, 1326, 562], "t0": 0.0, "t1": 9.0,
      "shots": [[0.0, 0.3, 0.55, 0.55], [0.3, 1.97, 0.52, 0.46], [1.97, 4.23, 0.5, 0.5], [4.23, 5.45, 0.42, 0.62],
                [5.45, 7.17, 0.55, 0.55], [7.17, 8.03, 0.42, 0.6], [8.03, 9.0, 0.45, 0.45]]},
     {"name": "v_drive", "src": "/root/.claude/uploads/74de4879-0445-52f8-9efd-5776d5f9af68/1d0a4691-clip1-chase-481d219d.mp4",
