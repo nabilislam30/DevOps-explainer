@@ -1,0 +1,23 @@
+{
+  "note": "Fortnite trailer B-roll, reframed to 9:16. src paths point at the user's local screen recordings (never committed). region = the trailer picture inside the recording; shots = [t0, t1, cx0, cx1] relative to the clip start.",
+  "clips": [
+    {"name": "v_chase", "src": "/root/.claude/uploads/74de4879-0445-52f8-9efd-5776d5f9af68/1d0a4691-clip1-chase-481d219d.mp4",
+     "region": [22, 242, 1326, 563], "t0": 0.0, "t1": 9.0,
+     "shots": [[0.0, 0.3, 0.55, 0.55], [0.3, 1.97, 0.52, 0.46], [1.97, 4.23, 0.5, 0.5], [4.23, 5.45, 0.42, 0.62],
+               [5.45, 7.17, 0.55, 0.55], [7.17, 8.03, 0.42, 0.6], [8.03, 9.0, 0.45, 0.45]]},
+    {"name": "v_drive", "src": "/root/.claude/uploads/74de4879-0445-52f8-9efd-5776d5f9af68/1d0a4691-clip1-chase-481d219d.mp4",
+     "region": [22, 149, 1326, 746], "t0": 9.07, "t1": 10.0, "shots": [[0.0, 1.0, 0.66, 0.7]]},
+    {"name": "v_ltm", "src": "/root/.claude/uploads/74de4879-0445-52f8-9efd-5776d5f9af68/41ec7862-clip2-limited-time-mode-fa54fc2a.mp4",
+     "region": [22, 149, 1326, 746], "t0": 0.0, "t1": 1.45, "shots": [[0.0, 0.6, 0.45, 0.45], [0.6, 1.45, 0.4, 0.46]]},
+    {"name": "v_ltm2", "src": "/root/.claude/uploads/74de4879-0445-52f8-9efd-5776d5f9af68/41ec7862-clip2-limited-time-mode-fa54fc2a.mp4",
+     "region": [22, 149, 1326, 746], "t0": 8.3, "t1": 10.0, "shots": [[0.0, 1.7, 0.6, 0.6]]},
+    {"name": "v_thor", "src": "/root/.claude/uploads/74de4879-0445-52f8-9efd-5776d5f9af68/a405323d-clip4-thor-25b468fd.mp4",
+     "region": [22, 149, 1326, 746], "t0": 0.0, "t1": 6.0,
+     "shots": [[0.0, 0.23, 0.5, 0.5], [0.23, 1.13, 0.5, 0.46], [1.13, 2.0, 0.42, 0.48], [2.0, 3.0, 0.36, 0.5],
+               [3.0, 4.0, 0.47, 0.47], [4.0, 5.0, 0.44, 0.44], [5.0, 5.45, 0.3, 0.3], [5.45, 6.0, 0.72, 0.72]]},
+    {"name": "v_cyclops", "src": "/root/.claude/uploads/74de4879-0445-52f8-9efd-5776d5f9af68/bcdea4e5-clip5-cyclops-17094f1e.mp4",
+     "region": [22, 149, 1326, 746], "t0": 0.0, "t1": 5.0,
+     "shots": [[0.0, 0.63, 0.4, 0.4], [0.63, 1.4, 0.45, 0.45], [1.4, 2.45, 0.4, 0.4], [2.45, 3.63, 0.4, 0.5],
+               [3.63, 4.77, 0.45, 0.47], [4.77, 5.0, 0.45, 0.45]]}
+  ]
+}
