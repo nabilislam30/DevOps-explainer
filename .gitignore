@@ -9,3 +9,7 @@ public/renders/frames/
 public/renders/*.done
 public/renders/*.v3
 __pycache__/
+
+# third-party footage (e.g. official trailers) is never committed: the repo is public
+public/broll/
+videos/case-files/*Fortnite*trailer*
