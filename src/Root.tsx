@@ -6,6 +6,7 @@ import { MAPS3D_FRAMES, MapsTraffic3D } from "./episodes/maps3d/MapsTraffic3D";
 import { GTA6_FRAMES, Gta6OnlineEpisode } from "./episodes/gta6/Gta6OnlineEpisode";
 import { FORTNITE_FRAMES, FortniteEpisode } from "./episodes/fortnite/FortniteEpisode";
 import { TUBE_FRAMES, TubeEpisode } from "./episodes/tube/TubeEpisode";
+import { TubeThumbLinkedIn, TubeThumbSocial } from "./episodes/tube/TubeThumbs";
 import { CHINA_FRAMES, ChinaEpisode } from "./episodes/china/ChinaEpisode";
 import { KitTest } from "./episodes/city3d/KitTest";
 import { MAPS_FRAMES, MapsEpisode3D } from "./episodes/maps3d/MapsEpisode";
@@ -136,6 +137,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="CaseFile003-GoogleMaps-InstagramTikTok" component={MapsEpisode3D} width={1080} height={1920} fps={30} durationInFrames={MAPS_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
       <Still id="CaseFile003-GoogleMaps-Thumbnail-LinkedIn" component={MapsThumbLinkedIn} width={1080} height={1920} />
       <Still id="CaseFile003-GoogleMaps-Thumbnail-Social" component={MapsThumbSocial} width={1080} height={1920} />
+      <Still id="CaseFile008-Tube-Thumbnail-LinkedIn" component={TubeThumbLinkedIn} width={1080} height={1920} />
+      <Still id="CaseFile008-Tube-Thumbnail-Social" component={TubeThumbSocial} width={1080} height={1920} />
       <Composition id="CaseFile006-GTA6Online-LinkedIn" component={Gta6OnlineEpisode} width={1080} height={1920} fps={30} durationInFrames={GTA6_FRAMES} defaultProps={{ handle: BRAND.handle }} />
       <Composition id="CaseFile006-GTA6Online-InstagramTikTok" component={Gta6OnlineEpisode} width={1080} height={1920} fps={30} durationInFrames={GTA6_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
       <Composition id="CaseFile009-Fortnite-LinkedIn" component={FortniteEpisode} width={1080} height={1920} fps={30} durationInFrames={FORTNITE_FRAMES} defaultProps={{ handle: BRAND.handle }} />
