@@ -48,7 +48,7 @@ export const chunkScript = <K extends string>(S: Record<K, readonly [number, num
   });
   return out;
 };
-export const TopCaptions: React.FC<{ chunks: Chunk[]; keys: Set<string>; accent?: string; top?: number }> = ({ chunks, keys, accent = "#8FB4FF", top = 250 }) => {
+export const TopCaptions: React.FC<{ chunks: Chunk[]; keys: Set<string>; accent?: string; top?: number; plate?: boolean }> = ({ chunks, keys, accent = "#8FB4FF", top = 250, plate = false }) => {
   const f = useCurrentFrame();
   const c = chunks.find((k) => f >= k.from && f < k.to);
   if (!c) return null;
@@ -60,7 +60,8 @@ export const TopCaptions: React.FC<{ chunks: Chunk[]; keys: Set<string>; accent?
   };
   return (
     <div style={{ position: "absolute", top, left: 70, right: 70, textAlign: "center", transform: `translateY(${rise}px)`, opacity: o }}>
-      <span style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 58, lineHeight: 1.3, color: "#B9C2D6", textShadow: "0 3px 18px rgba(0,0,0,0.7)" }}>
+      <span style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 58, lineHeight: plate ? 1.5 : 1.3, color: plate ? "#DDE4F2" : "#B9C2D6", textShadow: "0 3px 18px rgba(0,0,0,0.7)",
+        ...(plate ? { background: "rgba(4,7,16,0.62)", padding: "6px 20px", borderRadius: 16, boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" } : {}) }}>
         {c.words.map((w, i) =>
           isKey(w) ? (
             <span key={i} style={{ color: "#FFFFFF", fontWeight: 700, padding: "0 10px", margin: "0 2px", borderRadius: 8, border: `2.5px solid ${accent}`, background: "rgba(20,40,110,0.45)", boxShadow: `0 0 18px ${accent}55` }}>
