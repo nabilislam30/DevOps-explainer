@@ -9,6 +9,7 @@ Animated system-design explainers (Remotion + Blender). Recurring character: Ada
 ## Content
 - Every fact must be fact-checked, with sources noted in the episode file.
 - Scripts must sound human, not AI: no rhetorical Q&A, no stacked fragments, no repeated words or phrases.
+- Every voice-over script goes through the li-human skill (linkedin-agent plugin): run `humanize.py` then `detect.py`, rewrite flagged lines by hand, and only hand over a script that scores PASS (70+, no check below 55). Never add made-up numbers or names to raise the score; any detail added must be fact-checked. Show the user the cleaned script with its score, and say these are local heuristics, not GPTZero or similar.
 - Captions are burned into the video, word for word from the user's script (not subheadings), so it reads without audio. Where a word was mispronounced in the voice-over, show the intended word.
 
 ## Look
