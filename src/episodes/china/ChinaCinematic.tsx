@@ -55,17 +55,17 @@ const S = {
 // (CNN Money, 29 Sep 2014; Engadget, 28 Sep 2014); Google services blocked from late May/June 2014 (PCWorld; eWeek).
 // First-packet detection of fully encrypted traffic: Wu et al., USENIX Security 2023.
 // Facebook blocked in mainland China since July 2009. Shadowsocks is one of the fully encrypted proxies that paper tested.
-// Script passed li-human (humanize.py + detect.py): 71.9 PASS.
+// v3 script rewritten for reading aloud (user feedback: v2 did not flow). li-human: clean, 64.0 REVIEW on sentence-length variation.
 const SCRIPT: [keyof typeof S, string][] = [
-  ["hook", "Adam's in Shanghai for work. He's standing on the Bund and wants to post the Pudong skyline on Instagram, but the app sits there spinning."],
-  ["spin", "There's no error message and nothing to say what's wrong. The feed never loads."],
-  ["wall", "Let me slow his request right down so you can see what happened."],
-  ["dns", "Before anything else, his phone has to look up the address for instagram.com in the internet's phonebook, which is called DNS. That lookup has to cross the border out of China, where a machine spots it going past and fires back a fake answer that arrives before the real one. Phones believe whichever reply comes first. This trick is known as DNS injection."],
-  ["sni", "Suppose his phone gets the right address anyway. Instagram's traffic is encrypted, so you can picture it as a sealed envelope, but the name instagram.com is still written on the outside where the firewall can read it. That label is the SNI, short for server name indication."],
-  ["rst", "If the name is on the blocked list, the firewall steps in. It sends a message to each side pretending to be the other one, saying I'm hanging up. Adam's phone shows \"connection reset\", which is why engineers call this a TCP reset."],
-  ["fet", "Some tools, like Shadowsocks, try to hide by scrambling their traffic into what seems like random noise, leaving nothing to read. In 2023, researchers showed the firewall inspects the very first packet. Data that resembles nothing at all is exactly what gives it away."],
-  ["recap", "Nobody switched the internet off. Adam's phone was either handed a fake address or had its envelope read and the line cut, all before the page had a chance to load."],
-  ["end", "That's the Great Firewall. Instagram has been stuck behind it since 2014, and Facebook has been there since 2009."],
+  ["hook", "Adam's on a work trip in Shanghai. He takes a photo of the skyline, opens Instagram to post it, and the app keeps spinning."],
+  ["spin", "He doesn't get an error message. The feed just never loads."],
+  ["wall", "His phone has run into the Great Firewall of China, and the firewall has more than one way of stopping him."],
+  ["dns", "First, his phone needs to find Instagram's address. It asks DNS, the internet's phonebook. That question has to leave China, and on the way out the firewall spots it and sends back a fake address. The fake one gets there first, so his phone believes it. That's DNS injection."],
+  ["sni", "Now say his phone gets the real address anyway. Instagram is encrypted, so the firewall can't see his photo. But the website's name goes out in plain text at the start of the connection. Think of a sealed envelope with the address written on the front. That name is called the SNI, and the firewall reads it."],
+  ["rst", "If the name is on its blocked list, the firewall cuts in. It sends a fake message to Adam's phone and to Instagram, pretending to be the other side. The message tells both of them to hang up. All Adam sees is connection reset, and engineers call this a TCP reset."],
+  ["fet", "Some apps try to get around this by making their traffic look like random noise, so there's nothing to read. In 2023, researchers found the firewall checks the first message of each connection. If it looks completely random, that alone can get it blocked."],
+  ["recap", "So nobody switched the internet off. Adam's phone was either given a fake address, or its connection was read and cut, all before the page could load."],
+  ["end", "That's the Great Firewall. Instagram has been blocked behind it since 2014, and Facebook since 2009."],
 ];
 const KEYS = new Set("shanghai spins error warning loads request dns phonebook border fake first injection envelope encrypted outside name sni read hanging reset tcp noise packet nothing away lied hung off firewall".split(" "));
 const CHUNKS = chunkScript(S, SCRIPT, 5);
