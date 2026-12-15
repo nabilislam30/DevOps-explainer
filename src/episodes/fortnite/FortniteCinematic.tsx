@@ -29,7 +29,7 @@ const VIOLET = "#8B7CFF";
 const RED = "#FF5A4F";
 
 // true once the label-free 3D renders (fortnite_<shot>_nl.mp4) are in public/renders/fortnite
-const LABEL_FREE = false;
+const LABEL_FREE = true;
 const B = (n: string) => `broll/fortnite/vertical/${n}.mp4`;
 const R = (n: string) => `renders/fortnite/fortnite_${n}${LABEL_FREE ? "_nl" : ""}.mp4`;
 
