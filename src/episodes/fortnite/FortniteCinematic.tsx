@@ -1,3 +1,7 @@
+// TODO (do in the voice-over pass, agreed with the user):
+// 1. Captions: add a soft dark backing so they stay readable over bright trailer footage.
+// 2. 3D labels: re-render the four Blender shots (fortnite_modes.py on the Mac) with labels
+//    ~2.5x larger and kept clear of the caption band; about 4.5 h of GPU time.
 import React from "react";
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
