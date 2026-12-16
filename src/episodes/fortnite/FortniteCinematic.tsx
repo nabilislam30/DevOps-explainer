@@ -32,22 +32,34 @@ const RED = "#FF5A4F";
 const LABEL_FREE = true;
 const B = (n: string) => `broll/fortnite/vertical/${n}.mp4`;
 const R = (n: string) => `renders/fortnite/fortnite_${n}${LABEL_FREE ? "_nl" : ""}.mp4`;
+// the second batch of 3D shots (rendered without labels from the start): home, europe, night, surge, pullback
+const N = (n: string) => `renders/fortnite/fortnite_${n}.mp4`;
+// Adam's home shot: the TV screen's corners in the Blender camera (SCREEN x .2112-.7146, y .4422-.6003 from the
+// bottom), the source frame the TV wakes, and a still of Adam alone used to lay him back over the TV picture.
+// Head: "Lee Perry-Smith" scan by Infinite-Realities, CC BY 3.0 (three.js examples). Europe map: Natural Earth 1:50m.
+const TV = { left: 228, top: 767, width: 544, height: 304 };
+const HOME_TV_ON = 110;
+const HOME_MATTE = "renders/fortnite/fortnite_home_matte.png";
 
 // a cut: source, first source frame, length on the timeline (0 = fill the rest of the section), playback rate
 type Cut = [src: string, from: number, len: number, rate?: number];
 const SECTIONS: { key: keyof typeof VO_START; cuts: Cut[] }[] = [
+  // Adam at home (console wakes on "switch on", TV on "load up Fortnite"), the drop, then the Europe map: Adam and
+  // 99 strangers light up, link to one data centre, and the same moment goes out to all of them
   { key: "hook", cuts: [
-    [B("v_thor"), 0, 27], [B("v_chase"), 165, 30], [B("v_cyclops"), 42, 30], [B("v_thor"), 90, 27], [B("v_thor"), 120, 36],
-    [B("v_chase"), 0, 126], [B("v_ltm"), 0, 43], [B("v_cyclops"), 74, 50],
-    [B("v_drive"), 0, 28], [B("v_chase"), 215, 55], [B("v_ltm2"), 0, 51], [B("v_thor"), 0, 20],
-    [B("v_chase"), 164, 52], [B("v_cyclops"), 19, 23], [B("v_chase"), 128, 0]] },
-  { key: "aws", cuts: [[B("v_cyclops"), 109, 41], [B("v_thor"), 150, 30], [R("fleet"), 0, 428, 0.7], [B("v_chase"), 59, 0]] },
+    [N("home"), 0, 150], [B("v_drive"), 0, 28], [B("v_chase"), 165, 30], [B("v_cyclops"), 42, 30], [B("v_thor"), 90, 27],
+    [B("v_ltm"), 0, 35], [N("europe"), 0, 0]] },
+  // the dive down to the data centre ("not on Adam's console ... miles away"), then the hall
+  { key: "aws", cuts: [[N("europe"), 344, 136], [R("fleet"), 0, 330, 0.7], [B("v_ltm2"), 0, 45], [R("fleet"), 231, 0, 0.7]] },
   { key: "server", cuts: [[R("server"), 0, 300], [B("v_chase"), 241, 29], [B("v_cyclops"), 0, 19], [R("server"), 408, 0]] },
-  { key: "scale", cuts: [[B("v_ltm2"), 0, 51], [B("v_chase"), 0, 66], [B("v_thor"), 120, 32], [B("v_cyclops"), 116, 34], [R("scale"), 0, 0, 0.927]] },
-  { key: "outage", cuts: [
-    [R("outage"), 0, 357, 0.84], [B("v_chase"), 100, 28], [B("v_cyclops"), 60, 20], [B("v_thor"), 40, 36],
-    [R("outage"), 300, 330], [B("v_thor"), 90, 30], [B("v_ltm"), 0, 43], [B("v_cyclops"), 130, 14], [R("outage"), 630, 0, 0.57]] },
-  { key: "end", cuts: [[B("v_thor"), 120, 60], [B("v_chase"), 164, 52], [B("v_cyclops"), 42, 31], [B("v_thor"), 0, 34], [B("v_drive"), 0, 28], [B("v_chase"), 0, 60], [B("v_ltm"), 0, 43], [B("v_ltm2"), 0, 0]] },
+  // the crowd, the city at 4am then Friday night, racks all on (10x, a fortune), racks switching on, the city going to bed
+  { key: "scale", cuts: [
+    [B("v_chase"), 0, 66], [B("v_cyclops"), 116, 34], [B("v_thor"), 150, 30], [B("v_chase"), 200, 70],
+    [N("night"), 0, 182], [R("scale"), 300, 360, 0.83], [R("scale"), 150, 100], [N("night"), 210, 0]] },
+  // the Super Bowl flood with six red trouble flashes, then the jammed database and the fix
+  { key: "outage", cuts: [[N("surge"), 0, 390], [B("v_thor"), 40, 36], [R("outage"), 236, 428, 0.92], [R("outage"), 630, 0, 0.56]] },
+  // feet on the ground, out from Adam's match to the whole hall, back to Adam on his sofa
+  { key: "end", cuts: [[B("v_cyclops"), 19, 23], [B("v_chase"), 128, 37], [N("pullback"), 0, 200, 1.5], [N("home"), 140, 0]] },
 ];
 // each section's picture starts 6 frames before its voice; the last one runs to the end of the voice track
 const placed = SECTIONS.map((s, i) => {
@@ -76,8 +88,30 @@ const wf = (sec: string, word: string, nth = 0) => {
 const KEYS = new Set("friday fortnite console battle bus 99 europe amazon centre aws server 100 decides 4am quiet queues 10 fortune autoscaling 2018 3.4 million six database lobbies 40 seconds split thousands".split(" "));
 
 // one cut: trailer cuts get a slow push-in; the 3D shots play as rendered, with bloom
+// Adam at home: the render, trailer footage on the TV from the moment it wakes, then Adam laid back over the picture
+const HomeClip: React.FC<{ from: number; len: number }> = ({ from, len }) => {
+  const f = useCurrentFrame();
+  const on = interpolate(from + f, [HOME_TV_ON, HOME_TV_ON + 3, HOME_TV_ON + 9], [0, 1.5, 1], CL);
+  const z = interpolate(f, [0, len], [1.0, 1.04], CL);
+  const v = { width: "100%", height: "100%", objectFit: "cover" } as const;
+  const home = staticFile(N("home"));
+  const matte = `url(${staticFile(HOME_MATTE)})`;
+  return (
+    <AbsoluteFill style={{ transform: `scale(${z})` }}>
+      <OffthreadVideo src={home} startFrom={from} muted style={v} />
+      <div style={{ position: "absolute", ...TV, overflow: "hidden", opacity: Math.min(1, on), filter: `brightness(${Math.max(1, on)})`, boxShadow: "0 0 70px rgba(120,170,255,0.35)" }}>
+        <OffthreadVideo src={staticFile(from < 100 ? B("v_thor") : B("v_chase"))} startFrom={from < 100 ? 0 : 20} muted style={v} />
+      </div>
+      <AbsoluteFill style={{ maskImage: matte, WebkitMaskImage: matte, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }}>
+        <OffthreadVideo src={home} startFrom={from} muted style={v} />
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
 const CutClip: React.FC<{ src: string; from: number; len: number; rate: number }> = ({ src, from, len, rate }) => {
   const f = useCurrentFrame();
+  if (src.includes("fortnite_home")) return <HomeClip from={from} len={len} />;
   const broll = src.startsWith("broll/");
   const z = broll ? interpolate(f, [0, len], [1.0, 1.05], CL) : 1.02;
   // camera shake while the database is jammed (outage shot, source frames 300-630), strongest on the alarm pulses
@@ -141,6 +175,7 @@ const Callout: React.FC<{ title: string; sub: string; len: number; color?: strin
 type Label = { at: number; title: string; sub: string; until: number; color?: string };
 const L = (at: number, title: string, sub: string, until: number, color = CYAN): Label => ({ at: at - 3, title, sub, until, color });
 const CALLOUTS: Label[] = [
+  L(wf("hook", "99"), "99 STRANGERS", "scattered across Europe", wf("hook", "where") - 10),
   L(wf("aws", "amazon"), "AMAZON DATA CENTRE", "rows of rented servers", wf("aws", "epic") - 10),
   L(wf("aws", "aws"), "AWS", "runs almost all of Fortnite", wf("aws", "covering") + 30),
   L(wf("server", "100"), "100 PLAYERS · 1 SERVER", "every player's moves, every second", wf("server", "so") - 4),
@@ -150,9 +185,9 @@ const CALLOUTS: Label[] = [
   L(wf("scale", "10"), "NEARLY 10× THE SERVERS", "busiest hours vs quietest, in one region", wf("scale", "instead") - 8),
   L(wf("scale", "autoscaling"), "AUTOSCALING", "servers on as queues build, off at bedtime", SEC.scale[1] - 2),
   L(wf("outage", "3.4"), "3.4 MILLION PLAYERS", "Super Bowl weekend, February 2018", wf("outage", "six") - 6),
-  L(wf("outage", "six"), "TROUBLE 6 TIMES", "in one weekend", SEC.outage[0] + 357 - 2),
+  L(wf("outage", "six"), "TROUBLE 6 TIMES", "in one weekend", wf("outage", "matches") - 4),
   L(wf("outage", "database"), "MATCHMAKING DATABASE", "sorts players into lobbies", wf("outage", "40") - 8, RED),
-  L(wf("outage", "40"), "40+ SECONDS", "for a single update", SEC.outage[0] + 687 - 2, RED),
+  L(wf("outage", "40"), "40+ SECONDS", "for a single update", wf("outage", "afterwards") - 6, RED),
   L(wf("outage", "split"), "THE FIX", "split into smaller pieces", SEC.outage[1] - 2),
 ];
 
@@ -180,7 +215,8 @@ const SFX: [string, number, number][] = [
   ["whoosh", SEC.aws[0] - 4, 0.2],
   ["whoosh", SEC.server[0] - 4, 0.2],
   ["whoosh", SEC.scale[0] - 4, 0.18],
-  ["glitch", SEC.outage[0] + 441, 0.26],
+  ["glitch", SEC.outage[0] + 300, 0.22], // first red trouble flash in the surge
+  ["glitch", SEC.outage[0] + 390 + 36 + 70, 0.26], // the database jams (outage source frame 300)
   ["denied", wf("outage", "40") - 2, 0.26],
   ["whoosh", SEC.end[0] - 4, 0.2],
 ];
@@ -215,7 +251,7 @@ export const FortniteCinematic: React.FC<{ handle?: string }> = ({ handle = BRAN
                 Follow for <span style={{ color: VIOLET }}>the next case file</span>
               </>
             }
-            disclaimer="Not affiliated with or endorsed by Epic Games or Amazon. Fortnite is a trademark of Epic Games, Inc. Trailer footage: Fortnite official launch trailer, Epic Games. Marvel characters belong to Marvel. AWS is a trademark of Amazon.com, Inc."
+            disclaimer="Not affiliated with or endorsed by Epic Games or Amazon. Fortnite is a trademark of Epic Games, Inc. Trailer footage: Fortnite official launch trailer, Epic Games. Marvel characters belong to Marvel. AWS is a trademark of Amazon.com, Inc. Head scan: Lee Perry-Smith by Infinite-Realities (CC BY 3.0). Map data: Natural Earth."
           />
         </Fade>
       </Sequence>
