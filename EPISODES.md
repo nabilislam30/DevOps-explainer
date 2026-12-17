@@ -28,7 +28,8 @@
   open it; don't ask again). The user uploads the photos in Higgsfield themselves; find them
   with show_medias and use their media ids as references. Quote credits before generating.
 - Needs from the user: about 5 photos (face front, face side, full body standing) in the
-  outfit the avatar should wear. Style (3D animated-film or 2D TV cartoon) still to be chosen.
+  outfit the avatar should wear. Style: the user wants BOTH a 3D animated-film version and a
+  2D TV-cartoon version (17 Dec). Do this only after China #010 is delivered.
 - Outfit (user's choice, 17 Dec): brown hoodie, loose blue
   jeans, grey cap with the Arabic letter و (waw, isolated form) centred on the front, plus
   the user's thin metal double-bridge glasses and full dark beard. Render the و from a proper
