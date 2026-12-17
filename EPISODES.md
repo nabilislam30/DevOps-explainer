@@ -26,6 +26,10 @@
 - Needs from the user: about 5 photos (face front, face side, full body standing) in the
   outfit the avatar should wear. Style choice (flat cartoon vs realistic video avatar)
   still to be confirmed.
+- Style confirmed: flat cartoon. Outfit (user's choice, 17 Dec): brown hoodie, loose blue
+  jeans, grey cap with the Arabic letter و (waw, isolated form) centred on the front, plus
+  his thin metal double-bridge glasses and full dark beard. Render the و from a proper
+  Arabic font and check the glyph is correct and the right way round.
 - Do not copy another creator's character. The avatar is the user's own likeness only.
 - 17 Dec: the user sent 4 photos in chat (face from the front, side and three-quarter, one
   smiling without a cap). Chat uploads don't carry over, so ask for them again in the new
