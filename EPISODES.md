@@ -20,19 +20,21 @@
 ## Talking avatar of the user (Terraform, Kubernetes and later)
 - The user wants their own avatar on screen, talking about the topic: avatar standing on
   one side, a clean animated diagram on the other, captions underneath.
-- Proposed: a flat 2D cartoon of the user drawn as vector art from their photos, with mouth
-  shapes lip-synced to their voice-over (Rhubarb Lip Sync, open source), blinks, and a few
-  poses (pointing, arms folded) switched on key words. Built and animated in Remotion.
+- REJECTED (17 Dec, "absolutely hate it"): a hand-drawn flat vector avatar coded as SVG.
+  Do not hand-draw the avatar in code again. The user wants either a 3D animated-film look
+  or a proper 2D TV-cartoon look, made with an image model from their photos (Higgsfield),
+  then animated to talk with a lip-sync model (check the model and price first).
+- Photo upload: the container can't upload to Higgsfield (host blocked, user declined to
+  open it; don't ask again). The user uploads the photos in Higgsfield themselves; find them
+  with show_medias and use their media ids as references. Quote credits before generating.
 - Needs from the user: about 5 photos (face front, face side, full body standing) in the
   outfit the avatar should wear. Style choice (flat cartoon vs realistic video avatar)
   still to be confirmed.
-- Style confirmed: flat cartoon. Outfit (user's choice, 17 Dec): brown hoodie, loose blue
+- Outfit (user's choice, 17 Dec): brown hoodie, loose blue
   jeans, grey cap with the Arabic letter و (waw, isolated form) centred on the front, plus
   his thin metal double-bridge glasses and full dark beard. Render the و from a proper
   Arabic font and check the glyph is correct and the right way round.
 - Do not copy another creator's character. The avatar is the user's own likeness only.
-- First draft (17 Dec) is drawn by `scripts/avatar/avatar_svg.py <path to NotoNaskhArabic 700 woff2>`
-  (font from npm `@fontsource/noto-naskh-arabic@5.1.0`). It writes avatar.svg and a preview page.
 - 17 Dec: the user sent 4 photos in chat (face from the front, side and three-quarter, one
   smiling without a cap). Chat uploads don't carry over, so ask for them again in the new
   session, plus one full-body photo standing if they have one. Never commit the photos:
