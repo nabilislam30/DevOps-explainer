@@ -30,6 +30,12 @@
 - Needs from the user: about 5 photos (face front, face side, full body standing) in the
   outfit the avatar should wear. Style: the user wants BOTH a 3D animated-film version and a
   2D TV-cartoon version (17 Dec). Do this only after China #010 is delivered.
+- 2D style references the user liked (Pinterest screenshots, 17 Dec; other people's work,
+  so describe the style in words, never upload or copy them):
+  (a) clean comic line art, bold black outlines, flat colours, soft blush, big glasses, plain
+  backdrop; (b) black-ink look, solid black hair mass, white face, minimal lines, round
+  glasses; (c) clean vector avatar, smooth shading, neat beard, smiling. Their yellow and
+  coral backdrops break the palette rule: use the line style with our own colours.
 - Outfit (user's choice, 17 Dec): brown hoodie, loose blue
   jeans, grey cap with the Arabic letter و (waw, isolated form) centred on the front, plus
   the user's thin metal double-bridge glasses and full dark beard. Render the و from a proper
