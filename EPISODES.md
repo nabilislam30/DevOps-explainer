@@ -17,6 +17,17 @@
 - **WHOOP.** How it learns your normal baseline and flags when something is off.
 - **Tesla FSD.** What the car works out on board versus what goes to the cloud.
 
+## Talking avatar of the user (Terraform, Kubernetes and later)
+- The user wants their own avatar on screen, talking about the topic: avatar standing on
+  one side, a clean animated diagram on the other, captions underneath.
+- Proposed: a flat 2D cartoon of the user drawn as vector art from their photos, with mouth
+  shapes lip-synced to their voice-over (Rhubarb Lip Sync, open source), blinks, and a few
+  poses (pointing, arms folded) switched on key words. Built and animated in Remotion.
+- Needs from the user: about 5 photos (face front, face side, full body standing) in the
+  outfit the avatar should wear. Style choice (flat cartoon vs realistic video avatar)
+  still to be confirmed.
+- Do not copy another creator's character. The avatar is the user's own likeness only.
+
 ## Reference images (AirTag and WHOOP)
 Both need a large board of reference images before any animation is built.
 - Pinterest is blocked in the cloud container. Do not fetch it through the user's Mac
