@@ -27,6 +27,10 @@
   outfit the avatar should wear. Style choice (flat cartoon vs realistic video avatar)
   still to be confirmed.
 - Do not copy another creator's character. The avatar is the user's own likeness only.
+- 17 Dec: the user sent 4 photos in chat (face from the front, side and three-quarter, one
+  smiling without a cap). Chat uploads don't carry over, so ask for them again in the new
+  session, plus one full-body photo standing if they have one. Never commit the photos:
+  the repo is public and other people appear in them. Only the finished cartoon goes in.
 
 ## Reference images (AirTag and WHOOP)
 Both need a large board of reference images before any animation is built.
