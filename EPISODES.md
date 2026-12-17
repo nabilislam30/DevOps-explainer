@@ -28,11 +28,10 @@
   open it; don't ask again). The user uploads the photos in Higgsfield themselves; find them
   with show_medias and use their media ids as references. Quote credits before generating.
 - Needs from the user: about 5 photos (face front, face side, full body standing) in the
-  outfit the avatar should wear. Style choice (flat cartoon vs realistic video avatar)
-  still to be confirmed.
+  outfit the avatar should wear. Style (3D animated-film or 2D TV cartoon) still to be chosen.
 - Outfit (user's choice, 17 Dec): brown hoodie, loose blue
   jeans, grey cap with the Arabic letter و (waw, isolated form) centred on the front, plus
-  his thin metal double-bridge glasses and full dark beard. Render the و from a proper
+  the user's thin metal double-bridge glasses and full dark beard. Render the و from a proper
   Arabic font and check the glyph is correct and the right way round.
 - Do not copy another creator's character. The avatar is the user's own likeness only.
 - 17 Dec: the user sent 4 photos in chat (face from the front, side and three-quarter, one
