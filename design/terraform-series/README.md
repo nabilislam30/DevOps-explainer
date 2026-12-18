@@ -10,3 +10,7 @@ explainer frame (`x`):
 `series.html` draws all nine frames. To re-render, put these woff2 files from npm `@fontsource/*` in `fonts/`:
 barlow-condensed (500, 700), inter (400, 600, 700), ibm-plex-mono (400, 600), josefin-sans (300, 700).
 The Terraform mark is the Simple Icons geometry, used nominatively with a disclaimer on every cover.
+
+## Pixel-art direction (18 Dec 2026)
+
+`px_p1` (key art) and `px_p2` (explainer): a 16-bit planet where each resource block builds one pixel building, with plan colours (+ green, ~ orange, - red). `pixel.html` draws both; it needs `press-start-2p-latin-400-normal.woff2` from npm `@fontsource/press-start-2p` in `fonts/`.

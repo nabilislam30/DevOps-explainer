@@ -1,0 +1,99 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Pix; src: url('fonts/press-start-2p-latin-400-normal.woff2'); }
+body { margin: 0; background: #000; }
+.f { width: 1080px; height: 1920px; position: relative; overflow: hidden; background: #0B0620; }
+canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; image-rendering: pixelated; }
+.t { position: absolute; font-family: Pix; color: #EDE7FF; white-space: pre; }
+.box { position: absolute; background: #0E0828; border: 8px solid #EDE7FF; box-shadow: 0 0 0 8px #2B1B6B, 8px 8px 0 8px #050212; padding: 34px 36px; }
+</style></head><body>
+
+<div class="f" id="p1">
+  <canvas id="c1" width="270" height="480"></canvas>
+  <div class="t" style="top:520px;width:100%;text-align:center;font-size:80px;letter-spacing:4px;color:#EDE7FF;text-shadow:8px 8px 0 #7B42BC, 16px 16px 0 #2B1B6B">TERRAFORM</div>
+  <div class="t" style="top:680px;width:100%;text-align:center;font-size:36px;letter-spacing:10px;color:#7FE8FF">DEEP DIVE</div>
+  <div class="t" style="top:380px;width:100%;text-align:center;font-size:24px;letter-spacing:6px;color:#A98BEB">SERIES 01</div>
+  <div class="box" style="left:150px;right:150px;top:1640px;padding:26px 30px;text-align:center"><span class="t" style="position:static;font-size:30px;color:#7FE8FF">&gt; terraform apply<span style="color:#EDE7FF">_</span></span></div>
+  <div class="t" style="bottom:40px;width:100%;text-align:center;font-family:sans-serif;font-size:18px;opacity:.55;color:#EDE7FF">Terraform is a trademark of HashiCorp, Inc. Not affiliated.</div>
+</div>
+
+<div class="f" id="p2">
+  <canvas id="c2" width="135" height="240"></canvas>
+  <div class="box" style="left:56px;right:56px;top:170px;"><div class="t" style="position:static;font-size:34px;line-height:1.5;white-space:normal;text-align:center">Every resource block builds <span style="color:#7FE8FF">one piece</span> of the world.</div></div>
+  <div class="t" style="top:470px;right:70px;font-size:26px;line-height:1.6;text-align:right">PLAN <span style="color:#6BE38A">+1</span> <span style="color:#FF8A4C">~0</span> <span style="color:#FF5C5C">-0</span></div>
+  <div class="box" style="left:56px;right:56px;top:1330px;padding:32px 30px;"><div class="t" style="position:static;font-size:25px;line-height:1.75"><span style="color:#6BE38A">+</span> resource "aws_instance" "web_2" {
+<span style="color:#6BE38A">+</span>   instance_type = "t3.micro"
+<span style="color:#6BE38A">+</span>   subnet_id     = aws_subnet.a.id
+<span style="color:#6BE38A">+</span> }
+
+  <span style="color:#A98BEB">Plan: 1 to add, 0 to change,
+        0 to destroy.</span></div></div>
+</div>
+
+<script>
+let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const B = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+const P = new Uint8Array(512); for (let i = 0; i < 256; i++) P[i] = i; for (let i = 255; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [P[i], P[j]] = [P[j], P[i]]; } for (let i = 0; i < 256; i++) P[i + 256] = P[i];
+const fd = (t) => t * t * (3 - 2 * t), hh = (x, y, z) => P[P[P[x & 255] + (y & 255)] + (z & 255)] / 255;
+const vn = (x, y, z) => { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), u = fd(x - X), v = fd(y - Y), w = fd(z - Z), l = (a, b, t) => a + (b - a) * t;
+  return l(l(l(hh(X, Y, Z), hh(X + 1, Y, Z), u), l(hh(X, Y + 1, Z), hh(X + 1, Y + 1, Z), u), v), l(l(hh(X, Y, Z + 1), hh(X + 1, Y, Z + 1), u), l(hh(X, Y + 1, Z + 1), hh(X + 1, Y + 1, Z + 1), u), v), w); };
+const fbm = (x, y, z) => { let a = 0, m = 0.5, f = 1; for (let i = 0; i < 5; i++) { a += m * vn(x * f, y * f, z * f); m *= 0.5; f *= 2.1; } return a; };
+const SEA = ["#120A33", "#1E1458", "#2C2386", "#3F3DB8", "#5B63E0", "#8FA8FF"];
+const LAND = ["#1A0E3D", "#2B1B6B", "#4A2EA0", "#7B42BC", "#A98BEB", "#D8CCFF"];
+function px(c, x, y, col) { c.fillStyle = col; c.fillRect(x, y, 1, 1); }
+function rect(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
+function sky(c, top = "#090418", bot = "#1A0E3D") {
+  const lerp = (a, b, t) => "#" + [0, 2, 4].map((i) => Math.round(parseInt(a.substr(1 + i, 2), 16) * (1 - t) + parseInt(b.substr(1 + i, 2), 16) * t).toString(16).padStart(2, "0")).join("");
+  for (let y = 0; y < 480; y++) { const t = Math.floor((y / 480) * 6) / 6; rect(c, 0, y, 270, 1, lerp(top, bot, t)); }
+  for (let i = 0; i < 170; i++) { const x = Math.floor(rnd() * 270), y = Math.floor(rnd() * 420), b = rnd(); px(c, x, y, b > 0.85 ? "#FFFFFF" : b > 0.5 ? "#C9B8FF" : "#6B5BB0");
+    if (b > 0.96) { px(c, x - 1, y, "#8F7FD8"); px(c, x + 1, y, "#8F7FD8"); px(c, x, y - 1, "#8F7FD8"); px(c, x, y + 1, "#8F7FD8"); } }
+}
+function planet(c, cx, cy, R, lx = -0.55, ly = -0.65) {
+  const L = Math.hypot(lx, ly, 0.5);
+  for (let y = Math.max(0, cy - R - 4); y < Math.min(480, cy + R + 4); y++) for (let x = Math.max(0, cx - R - 4); x < Math.min(270, cx + R + 4); x++) {
+    const nx = (x + 0.5 - cx) / R, ny = (y + 0.5 - cy) / R, r2 = nx * nx + ny * ny;
+    if (r2 > 1) { const rr = Math.sqrt(r2); if (rr < 1.012 + 3 / R && ((x + y) % 2 === 0 || rr < 1.01)) px(c, x, y, rr < 1.008 ? "#8FA8FF" : "#4F4BC8"); continue; }
+    const nz = Math.sqrt(1 - r2), h = fbm(nx * 2.4 + 3, ny * 2.4, nz * 2.4), lam = Math.max(0, (nx * lx + ny * ly + nz * 0.5) / L);
+    const ramp = h > 0.52 ? LAND : SEA, lit = Math.min(0.999, 0.12 + lam * 0.95 + (1 - nz) * 0.15), d = (B[y % 4][x % 4] / 16 - 0.5) * 0.9;
+    let i = Math.floor(lit * (ramp.length - 1) + d + 0.5); i = Math.max(0, Math.min(ramp.length - 1, i));
+    let col = ramp[i];
+    const cl = fbm(nx * 4 + 10, ny * 7, nz * 4); if (cl > 0.6 && lam > 0.2 && (x + y) % (cl > 0.66 ? 1 : 2) === 0) col = lam > 0.6 ? "#EDE7FF" : "#B9AEF0";
+    px(c, x, y, col);
+  }
+}
+// pixel sprites for resources, drawn with a dark outline
+function tower(c, x, by, h, lit = true) { rect(c, x - 1, by - h - 1, 9, h + 1, "#090418"); rect(c, x, by - h, 7, h, "#4A2EA0"); rect(c, x + 5, by - h, 2, h, "#2B1B6B"); for (let yy = by - h + 2; yy < by - 2; yy += 3) for (let xx = x + 1; xx < x + 5; xx += 2) if (lit && rnd() < 0.7) px(c, xx, yy, "#7FE8FF"); rect(c, x + 3, by - h - 4, 1, 3, "#A98BEB"); }
+function silo(c, x, by) { rect(c, x - 1, by - 13, 12, 13, "#090418"); rect(c, x, by - 12, 10, 12, "#5B63E0"); rect(c, x + 7, by - 12, 3, 12, "#3F3DB8"); rect(c, x + 1, by - 14, 8, 2, "#8FA8FF"); }
+function gate(c, x, by) { rect(c, x - 1, by - 11, 18, 11, "#090418"); rect(c, x, by - 10, 4, 10, "#7B42BC"); rect(c, x + 12, by - 10, 4, 10, "#7B42BC"); rect(c, x, by - 10, 16, 3, "#A98BEB"); }
+function ghost(c, x, by, h) { for (let yy = by - h; yy < by; yy++) { if (yy % 2 === 0) { px(c, x, yy, "#6BE38A"); px(c, x + 6, yy, "#6BE38A"); } } for (let xx = x; xx <= x + 6; xx++) if (xx % 2 === 0) px(c, xx, by - h, "#6BE38A"); }
+function plus(c, x, y) { rect(c, x, y + 2, 5, 1, "#6BE38A"); rect(c, x + 2, y, 1, 5, "#6BE38A"); }
+function satellite(c, x, y) { rect(c, x - 6, y - 1, 4, 3, "#5B63E0"); rect(c, x + 3, y - 1, 4, 3, "#5B63E0"); rect(c, x - 1, y - 2, 3, 5, "#D8CCFF"); px(c, x, y + 3, "#7FE8FF"); }
+
+// ---- frame 1: key art ----
+(() => { const c = document.getElementById("c1").getContext("2d"); sky(c); const cx = 135, cy = 640, R = 330; planet(c, cx, cy, R);
+  const hz = (x) => Math.round(cy - Math.sqrt(R * R - (x - cx) ** 2));
+  tower(c, 96, hz(99) + 1, 18); tower(c, 108, hz(111) + 1, 26); silo(c, 121, hz(126) + 1); gate(c, 148, hz(156) + 1); tower(c, 170, hz(173) + 1, 14);
+  const gx = 188, gy = hz(191) + 1; ghost(c, gx, gy, 20); plus(c, gx + 1, gy - 28);
+  satellite(c, 214, 236); for (let i = 0; i < 40; i++) { const t = i / 40, x = Math.round(214 + (gx + 3 - 214) * t), y = Math.round(240 + (gy - 22 - 240) * t); if (i % 2 === 0) px(c, x, y, "#7FE8FF"); }
+})();
+
+// ---- frame 2: explainer, side view of the build site (drawn at 8x so the buildings read clearly) ----
+(() => { const c = document.getElementById("c2").getContext("2d");
+  const lerpSky = () => { for (let y = 0; y < 240; y++) rect(c, 0, y, 135, 1, y < 80 ? "#090418" : y < 120 ? "#120A2C" : "#1A0E3D"); for (let i = 0; i < 70; i++) { const b = rnd(); px(c, Math.floor(rnd() * 135), Math.floor(rnd() * 140), b > 0.8 ? "#FFFFFF" : b > 0.45 ? "#C9B8FF" : "#6B5BB0"); } };
+  lerpSky();
+  const G = 150;
+  for (let y = G; y < 240; y++) rect(c, 0, y, 135, 1, y < G + 2 ? "#7B42BC" : y < G + 6 ? "#4A2EA0" : (y % 5 === 0 ? "#2B1B6B" : "#1A0E3D"));
+  for (let x = 6; x < 130; x++) if (x % 3 === 0) px(c, x, G - 1, "#7FE8FF");
+  [6, 129].forEach((x) => { for (let y = G - 58; y < G; y++) if (y % 3 === 0) px(c, x, y, "#7FE8FF"); });
+  rect(c, 9, G + 1, 52, 1, "#5B63E0"); rect(c, 70, G + 1, 56, 1, "#8FA8FF");
+  tower(c, 14, G, 30); tower(c, 27, G, 22); silo(c, 80, G); gate(c, 100, G);
+  const gx = 44, gy = G; ghost(c, gx, gy, 26); plus(c, gx + 1, gy - 34);
+  satellite(c, 66, 74); for (let i = 0; i < 40; i++) { const t = i / 40, x = Math.round(66 + (gx + 3 - 66) * t), y = Math.round(78 + (gy - 36 - 78) * t); if (i % 2 === 0) px(c, x, y, "#7FE8FF"); }
+  for (let y = gy + 4; y < 166; y++) if (y % 3 === 0) px(c, gx + 3, y, "#6BE38A");
+  const lab = (x, y, s, col) => { const d = document.createElement("div"); d.className = "t"; d.style.cssText = `left:${x * 8}px;top:${y * 8}px;font-size:22px;color:${col}`; d.textContent = s; document.getElementById("p2").appendChild(d); };
+  lab(8, G - 66, "aws_vpc.main", "#7FE8FF"); lab(9, G + 8, "subnet.a", "#8FA8FF"); lab(70, G + 8, "subnet.b", "#8FA8FF");
+  lab(10, G - 40, "web_1", "#C9B8FF"); lab(37, G - 44, "web_2", "#6BE38A"); lab(77, G - 22, "s3", "#C9B8FF"); lab(100, G - 20, "lb", "#C9B8FF");
+})();
+</script>
+</body></html>
