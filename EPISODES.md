@@ -3,7 +3,7 @@
 ## Done
 001 PlayStation · 002 Live streaming · 003 Google Maps · 004 Roblox · 005 Apple Pay ·
 006 Street View · 007 Air traffic control (NATS) · 008 London Tube · 009 Fortnite ·
-010 Great Firewall (due Friday 18 Dec, waiting on the user's voice-over)
+010 Great Firewall (delivered 18 Dec, conversational voice-over)
 
 ## Dropped
 - GTA 6 Online. Do not render or post it. Its code stays in `src/episodes/gta6`.
