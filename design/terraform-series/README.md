@@ -26,3 +26,27 @@ Dropped: the pixel planet / retro space look (looked odd and unprofessional) and
 ## Seven retro styles (18 Dec 2026, vidIQ image generation)
 
 `styles7/style1..7.jpg`: 1980s computer manual, Swiss/Bauhaus, engineering blueprint, risograph print, 1950s newspaper comic, claymation miniature, 1940s film noir. All show the same moment (rename forces replacement of aws_db_instance.orders). AI style frames: terminal text is approximate; the chosen style gets rebuilt with exact text.
+
+## The 16 clips and their lead style (from the first trailer, commit 5ae6ed8)
+
+Rule: incidents lead with the 1950s comic strip, mechanisms lead with the 1980s manual. Season 2's four clip titles
+were never written out in the trailer; they are inferred from its season page and its word list.
+
+| # | Season | Clip | Lead style |
+|---|---|---|---|
+| 01 | The Basics | Why IaC? | Comic |
+| 02 | The Basics | Declarative + idempotent | 1980s manual |
+| 03 | The Basics | HCL anatomy | 1980s manual |
+| 04 | Inside the Engine | State (inferred) | 1980s manual |
+| 05 | Inside the Engine | Providers (inferred) | 1980s manual |
+| 06 | Inside the Engine | The dependency graph (inferred) | 1980s manual |
+| 07 | Inside the Engine | The plan, and why one field can replace a database (inferred) | Comic |
+| 08 | Teams & Scale | Remote state + locking | Comic |
+| 09 | Teams & Scale | Modules | 1980s manual |
+| 10 | Teams & Scale | count vs for_each | Comic |
+| 11 | Teams & Scale | Environments | 1980s manual |
+| 12 | Production Reality | Drift + import + moved | Comic |
+| 13 | Production Reality | Secrets in state | Comic |
+| 14 | Production Reality | Policy as code | 1980s manual |
+| 15 | Production Reality | CI/CD | 1980s manual |
+| 16 | Production Reality | OpenTofu | Comic |
