@@ -22,3 +22,7 @@ The same episode ("Terraform wants to destroy your database") in all three looks
 ## Decision (18 Dec 2026)
 
 Dropped: the pixel planet / retro space look (looked odd and unprofessional) and the neon grid (looked like GTA 6). Kept: the 1950s control console with the retro-futurist city. The Blender build for it is on the Mac at ~/Downloads/tf-sample-console/tf_console.py.
+
+## Seven retro styles (18 Dec 2026, vidIQ image generation)
+
+`styles7/style1..7.jpg`: 1980s computer manual, Swiss/Bauhaus, engineering blueprint, risograph print, 1950s newspaper comic, claymation miniature, 1940s film noir. All show the same moment (rename forces replacement of aws_db_instance.orders). AI style frames: terminal text is approximate; the chosen style gets rebuilt with exact text.
