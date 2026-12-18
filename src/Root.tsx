@@ -8,6 +8,7 @@ import { FORTNITE_FRAMES, FortniteEpisode } from "./episodes/fortnite/FortniteEp
 import { TUBE_FRAMES, TubeEpisode } from "./episodes/tube/TubeEpisode";
 import { TubeThumbLinkedIn, TubeThumbSocial } from "./episodes/tube/TubeThumbs";
 import { FortniteThumbSocial } from "./episodes/fortnite/FortniteThumbs";
+import { ChinaThumbSocial } from "./episodes/china/ChinaThumbs";
 import { CHINA_FRAMES, ChinaEpisode } from "./episodes/china/ChinaEpisode";
 import { CHINA_CINE_FRAMES, ChinaCinematic } from "./episodes/china/ChinaCinematic";
 import { FORTNITE_CINE_FRAMES, FortniteCinematic } from "./episodes/fortnite/FortniteCinematic";
@@ -143,6 +144,7 @@ export const RemotionRoot: React.FC = () => {
       <Still id="CaseFile008-Tube-Thumbnail-LinkedIn" component={TubeThumbLinkedIn} width={1080} height={1920} />
       <Still id="CaseFile008-Tube-Thumbnail-Social" component={TubeThumbSocial} width={1080} height={1920} />
       <Still id="CaseFile009-Fortnite-Thumbnail-Social" component={FortniteThumbSocial} width={1080} height={1920} />
+      <Still id="CaseFile010-GreatFirewall-Thumbnail-Social" component={ChinaThumbSocial} width={1080} height={1920} />
       <Composition id="CaseFile006-GTA6Online-LinkedIn" component={Gta6OnlineEpisode} width={1080} height={1920} fps={30} durationInFrames={GTA6_FRAMES} defaultProps={{ handle: BRAND.handle }} />
       <Composition id="CaseFile006-GTA6Online-InstagramTikTok" component={Gta6OnlineEpisode} width={1080} height={1920} fps={30} durationInFrames={GTA6_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
       <Composition id="CaseFile009-Fortnite-LinkedIn" component={FortniteEpisode} width={1080} height={1920} fps={30} durationInFrames={FORTNITE_FRAMES} defaultProps={{ handle: BRAND.handle }} />
