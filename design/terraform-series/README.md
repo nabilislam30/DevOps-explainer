@@ -18,3 +18,7 @@ The Terraform mark is the Simple Icons geometry, used nominatively with a discla
 ## Terminal and database test (18 Dec 2026)
 
 The same episode ("Terraform wants to destroy your database") in all three looks: `int_pa` 1950s poster with a control console (CRT, dials, lamps, guarded APPLY button, ticker tape), `int_pb` neon grid with a glowing terminal, `int_pc` pixel planet with the dialog-box terminal. `integrate.html` draws them.
+
+## Decision (18 Dec 2026)
+
+Dropped: the pixel planet / retro space look (looked odd and unprofessional) and the neon grid (looked like GTA 6). Kept: the 1950s control console with the retro-futurist city. The Blender build for it is on the Mac at ~/Downloads/tf-sample-console/tf_console.py.
