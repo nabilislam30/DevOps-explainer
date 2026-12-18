@@ -14,3 +14,7 @@ The Terraform mark is the Simple Icons geometry, used nominatively with a discla
 ## Pixel-art direction (18 Dec 2026)
 
 `px_p1` (key art) and `px_p2` (explainer): a 16-bit planet where each resource block builds one pixel building, with plan colours (+ green, ~ orange, - red). `pixel.html` draws both; it needs `press-start-2p-latin-400-normal.woff2` from npm `@fontsource/press-start-2p` in `fonts/`.
+
+## Terminal and database test (18 Dec 2026)
+
+The same episode ("Terraform wants to destroy your database") in all three looks: `int_pa` 1950s poster with a control console (CRT, dials, lamps, guarded APPLY button, ticker tape), `int_pb` neon grid with a glowing terminal, `int_pc` pixel planet with the dialog-box terminal. `integrate.html` draws them.

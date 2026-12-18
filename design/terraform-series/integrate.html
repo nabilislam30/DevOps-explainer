@@ -1,0 +1,178 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Josefin; src: url('fonts/josefin-sans-latin-300-normal.woff2'); font-weight: 300; }
+@font-face { font-family: Josefin; src: url('fonts/josefin-sans-latin-700-normal.woff2'); font-weight: 700; }
+@font-face { font-family: Inter; src: url('fonts/inter-latin-600-normal.woff2'); font-weight: 600; }
+@font-face { font-family: Plex; src: url('fonts/ibm-plex-mono-latin-400-normal.woff2'); font-weight: 400; }
+@font-face { font-family: Plex; src: url('fonts/ibm-plex-mono-latin-600-normal.woff2'); font-weight: 600; }
+@font-face { font-family: VT; src: url('fonts/vt323-latin-400-normal.woff2'); }
+@font-face { font-family: Pix; src: url('fonts/press-start-2p-latin-400-normal.woff2'); }
+@font-face { font-family: Orbitron; src: url('fonts/orbitron-latin-700-normal.woff2'); font-weight: 700; }
+@font-face { font-family: Barlow; src: url('fonts/barlow-condensed-latin-700-normal.woff2'); font-weight: 700; }
+body { margin: 0; background: #000; }
+.f { width: 1080px; height: 1920px; position: relative; overflow: hidden; }
+.f > svg, .f > canvas { position: absolute; left: 0; top: 0; }
+.t { position: absolute; white-space: pre; }
+</style></head><body>
+
+<!-- ============ A · 1950s POSTER + CONTROL CONSOLE ============ -->
+<div class="f" id="pa" style="background: linear-gradient(180deg, #1D4A48 0%, #3E7A72 30%, #9FB8A9 48%, #D8D5C3 54%);">
+  <svg id="sa" width="1080" height="1920"></svg>
+  <div class="t" style="top:92px;left:80px;font-family:Josefin;font-weight:300;font-size:44px;letter-spacing:22px;color:#F1ECE2">TERRAFORM</div>
+  <div class="t" style="top:170px;left:70px;right:70px;white-space:normal;padding:24px 30px;border-radius:14px;background:rgba(21,52,50,.9);font-family:Inter;font-weight:600;font-size:44px;line-height:1.25;color:#F1ECE2;text-align:center">Rename one field and Terraform plans to <span style="color:#F08A5D">destroy your database.</span></div>
+  <div class="t" id="crt" style="left:136px;top:1196px;font-family:VT;font-size:40px;line-height:1.08;color:#86F7B5;text-shadow:0 0 8px rgba(110,240,170,.7)">$ terraform plan
+
+# aws_db_instance.orders
+  must be replaced
+<span style="color:#FF7A55;text-shadow:0 0 8px rgba(255,110,80,.8)">-/+</span> identifier
+    orders-db -> orders-prod
+    <span style="color:#FF7A55;text-shadow:0 0 8px rgba(255,110,80,.8)"># forces replacement</span></div>
+</div>
+
+<!-- ============ B · NEON GRID ============ -->
+<div class="f" id="pb" style="background: linear-gradient(180deg, #05071A 0%, #0C0E36 40%, #1B1458 54.5%, #06081C 54.6%, #04061A 100%);">
+  <svg id="sb" width="1080" height="1920"></svg>
+  <div class="t" style="top:170px;left:70px;right:70px;white-space:normal;padding:26px 30px;border-radius:20px;background:rgba(4,6,24,.85);border:2px solid rgba(94,230,255,.55);box-shadow:0 0 40px rgba(60,200,255,.3);font-family:Inter;font-weight:600;font-size:44px;line-height:1.25;color:#EAF6FF;text-align:center">Rename one field and Terraform plans to <span style="color:#FF5C5C;text-shadow:0 0 14px rgba(255,92,92,.8)">destroy your database.</span></div>
+  <div class="t" style="left:70px;right:70px;top:1330px;height:470px;border-radius:22px;background:rgba(3,5,20,.92);border:2px solid rgba(94,230,255,.6);box-shadow:0 0 50px rgba(60,200,255,.35), inset 0 0 40px rgba(60,120,255,.12)">
+    <div style="height:56px;border-bottom:1.5px solid rgba(94,230,255,.35);display:flex;align-items:center;gap:14px;padding-left:24px"><span style="width:16px;height:16px;border-radius:8px;background:#FF5C5C"></span><span style="width:16px;height:16px;border-radius:8px;background:#FF8A4C"></span><span style="width:16px;height:16px;border-radius:8px;background:#6BE38A"></span><span style="font-family:Orbitron;font-weight:700;font-size:20px;letter-spacing:6px;color:#7FB8FF;margin-left:18px">TERMINAL</span></div>
+    <div style="padding:24px 30px;font-family:Plex;font-size:28px;line-height:1.55;color:#CFE6FF;white-space:pre;text-shadow:0 0 6px rgba(120,200,255,.35)"><span style="color:#5EE6FF">$ terraform plan</span>
+
+  # aws_db_instance.orders must be replaced
+<span style="color:#FF5C5C">-/+</span> resource "aws_db_instance" "orders" {
+      <span style="color:#FF8A4C">~</span> identifier = "orders-db" -> "orders-prod"
+    }
+Plan: <span style="color:#6BE38A">1 to add</span>, 0 to change, <span style="color:#FF5C5C">1 to destroy</span>.<span style="display:inline-block;width:16px;height:30px;background:#5EE6FF;vertical-align:-5px;margin-left:8px;box-shadow:0 0 10px #5EE6FF"></span></div>
+  </div>
+</div>
+
+<!-- ============ C · PIXEL PLANET ============ -->
+<div class="f" id="pc" style="background:#090418;">
+  <canvas id="cc" width="135" height="240" style="width:1080px;height:1920px;image-rendering:pixelated"></canvas>
+  <div class="t" style="left:56px;right:56px;top:170px;white-space:normal;background:#0E0828;border:8px solid #EDE7FF;box-shadow:0 0 0 8px #2B1B6B, 8px 8px 0 8px #050212;padding:30px 34px;font-family:Pix;font-size:30px;line-height:1.6;color:#EDE7FF;text-align:center">Rename one field and Terraform plans to <span style="color:#FF5C5C">destroy your database.</span></div>
+  <div class="t" style="top:470px;right:70px;font-family:Pix;font-size:26px;color:#EDE7FF">PLAN <span style="color:#6BE38A">+1</span> <span style="color:#FF8A4C">~0</span> <span style="color:#FF5C5C">-1</span></div>
+  <div class="t" style="left:56px;right:56px;top:1340px;white-space:pre;background:#0E0828;border:8px solid #EDE7FF;box-shadow:0 0 0 8px #2B1B6B, 8px 8px 0 8px #050212;padding:26px 32px;font-family:VT;font-size:42px;line-height:1.12;color:#EDE7FF"><span style="color:#7FE8FF">&gt; terraform plan</span>
+
+  # aws_db_instance.orders must be replaced
+<span style="color:#FF5C5C">-/+</span> identifier = "orders-db"
+          <span style="color:#FF8A4C">-></span> "orders-prod"
+    <span style="color:#FF5C5C"># forces replacement</span>
+
+<span style="color:#A98BEB">Plan: 1 to add, 0 to change, 1 to destroy.</span></div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const el = (p, tag, a = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text !== undefined) e.textContent = text; p.appendChild(e); return e; };
+let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const grain = (svg, op, id, blend = "multiply") => { const d = el(svg, "defs"); const f = el(d, "filter", { id }); el(f, "feTurbulence", { type: "fractalNoise", baseFrequency: 0.8, numOctaves: 3, seed: 3 }); el(f, "feColorMatrix", { type: "saturate", values: 0 }); el(svg, "rect", { width: 1080, height: 1920, filter: `url(#${id})`, opacity: op, style: `mix-blend-mode:${blend}` }); };
+
+// ================= A · poster + console =================
+(() => { const s = document.getElementById("sa"), OR = "#D2643A", RUST = "#A8462A", CR = "#F1ECE2", TE = "#2F6B66", TD = "#1F4E4C", INK = "#1C2B2E";
+  for (let i = 0; i < 40; i++) el(s, "circle", { cx: rnd() * 1080, cy: 330 + rnd() * 260, r: 0.8 + rnd() * 1.8, fill: CR, opacity: 0.6 });
+  el(s, "circle", { cx: 860, cy: 440, r: 120, fill: OR }); el(s, "path", { d: "M 860 320 A 120 120 0 0 1 860 560 A 95 120 0 0 0 860 320 Z", fill: RUST, opacity: 0.5 });
+  [[820, 410, 18], [895, 470, 12], [840, 500, 8]].forEach(([x, y, r]) => el(s, "circle", { cx: x, cy: y, r, fill: "#B9532F" }));
+  // background towers
+  [[40, 700, 90], [150, 640, 70], [600, 660, 80], [700, 560, 60], [960, 620, 110]].forEach(([x, y, w]) => el(s, "rect", { x, y, width: w, height: 1040 - y, fill: "#6E9E95" }));
+  el(s, "polygon", { points: "230,1040 230,700 250,700 250,600 262,600 268,460 274,600 286,600 286,700 306,700 306,1040", fill: TE });
+  // the database: a domed drum labelled ORDERS-DB, under a wrecking ball
+  const dbx = 470, dby = 1040;
+  el(s, "rect", { x: dbx - 120, y: dby - 260, width: 240, height: 260, fill: CR });
+  [0, 1, 2].forEach((i) => el(s, "rect", { x: dbx - 120, y: dby - 230 + i * 70, width: 240, height: 16, fill: OR }));
+  el(s, "path", { d: `M ${dbx - 120} ${dby - 260} A 120 70 0 0 1 ${dbx + 120} ${dby - 260} Z`, fill: "#E0D7C6" });
+  el(s, "path", { d: `M ${dbx + 40} ${dby - 300} L ${dbx + 10} ${dby - 230} L ${dbx + 50} ${dby - 170} L ${dbx + 20} ${dby - 100}`, fill: "none", stroke: INK, "stroke-width": 5 });
+  el(s, "text", { x: dbx, y: dby - 30, fill: INK, "font-family": "Barlow", "font-weight": 700, "font-size": 30, "letter-spacing": 4, "text-anchor": "middle" }, "ORDERS-DB");
+  // crane and wrecking ball
+  el(s, "rect", { x: 760, y: 640, width: 26, height: 400, fill: INK });
+  for (let y = 650; y < 1030; y += 34) el(s, "path", { d: `M 760 ${y} L 786 ${y + 34} M 786 ${y} L 760 ${y + 34}`, stroke: "#3B4A4E", "stroke-width": 3 });
+  el(s, "polygon", { points: "786,640 786,664 560,700 560,690", fill: INK });
+  el(s, "line", { x1: 570, y1: 700, x2: 625, y2: 830, stroke: INK, "stroke-width": 4 });
+  el(s, "circle", { cx: 632, cy: 856, r: 34, fill: INK }); el(s, "circle", { cx: 622, cy: 846, r: 10, fill: "#4A5A5E" });
+  [[600, 880], [585, 900], [612, 905]].forEach(([x, y]) => el(s, "path", { d: `M ${x} ${y} l -26 10`, stroke: OR, "stroke-width": 4 }));
+  // the replacement, drawn as a dashed blueprint
+  el(s, "rect", { x: 830, y: dby - 260, width: 200, height: 260, fill: "rgba(241,236,226,.12)", stroke: CR, "stroke-width": 4, "stroke-dasharray": "14 10" });
+  el(s, "path", { d: `M 830 ${dby - 260} A 100 60 0 0 1 1030 ${dby - 260}`, fill: "none", stroke: CR, "stroke-width": 4, "stroke-dasharray": "14 10" });
+  el(s, "text", { x: 930, y: dby - 345, fill: CR, "font-family": "VT", "font-size": 38, "text-anchor": "middle" }, "+ orders-prod");
+  el(s, "text", { x: dbx, y: dby - 360, fill: CR, "font-family": "VT", "font-size": 38, "text-anchor": "middle" }, "- orders-db");
+  el(s, "rect", { x: 0, y: 1040, width: 1080, height: 880, fill: TD });
+  // ---- the console ----
+  el(s, "path", { d: "M 60 1110 Q 60 1080 90 1080 L 990 1080 Q 1020 1080 1020 1110 L 1050 1860 Q 1050 1890 1020 1890 L 60 1890 Q 30 1890 30 1860 Z", fill: "#E6DFCF", stroke: "#B9B1A0", "stroke-width": 4 });
+  el(s, "rect", { x: 70, y: 1110, width: 940, height: 14, rx: 7, fill: "#C9C2B2" });
+  el(s, "rect", { x: 80, y: 1140, width: 920, height: 720, rx: 30, fill: TE });
+  for (let i = 0; i < 14; i++) el(s, "circle", { cx: 100 + i * 68, cy: 1158, r: 5, fill: "#9AA7A2" });
+  // CRT
+  el(s, "rect", { x: 104, y: 1168, width: 610, height: 430, rx: 46, fill: "#B9B1A0" });
+  el(s, "rect", { x: 118, y: 1180, width: 582, height: 406, rx: 40, fill: "#06130C" });
+  el(s, "rect", { x: 118, y: 1180, width: 582, height: 406, rx: 40, fill: "url(#scan)", opacity: 0.5 });
+  const d = el(s, "defs"); const pt = el(d, "pattern", { id: "scan", width: 4, height: 4, patternUnits: "userSpaceOnUse" }); el(pt, "rect", { width: 4, height: 1, fill: "#000" });
+  // dials and lamps
+  [["ADD", 1, "#6BE38A", true], ["CHANGE", 0, "#FF8A4C", false], ["DESTROY", 1, "#FF5C5C", true]].forEach(([lab, v, c, on], i) => {
+    const x = 860, y = 1230 + i * 128;
+    el(s, "circle", { cx: x - 70, cy: y, r: 18, fill: on ? c : "#4A5552", stroke: "#B9B1A0", "stroke-width": 5, style: on ? `filter: drop-shadow(0 0 10px ${c})` : "" });
+    el(s, "circle", { cx: x + 40, cy: y, r: 50, fill: CR, stroke: "#B9B1A0", "stroke-width": 6 });
+    for (let k = 0; k <= 4; k++) { const a = Math.PI * (1.15 - k * 0.325), r1 = 38, r2 = 46; el(s, "line", { x1: x + 40 + r1 * Math.cos(a), y1: y - r1 * Math.sin(a) + 10, x2: x + 40 + r2 * Math.cos(a), y2: y - r2 * Math.sin(a) + 10, stroke: INK, "stroke-width": 2 }); }
+    const a = Math.PI * (1.15 - (v ? 2 : 0) * 0.325); el(s, "line", { x1: x + 40, y1: y + 10, x2: x + 40 + 34 * Math.cos(a), y2: y + 10 - 34 * Math.sin(a), stroke: c === "#FF8A4C" ? INK : c, "stroke-width": 5, "stroke-linecap": "round" });
+    el(s, "circle", { cx: x + 40, cy: y + 10, r: 6, fill: INK });
+    el(s, "text", { x: x + 40, y: y + 74, fill: CR, "font-family": "Barlow", "font-weight": 700, "font-size": 24, "letter-spacing": 4, "text-anchor": "middle" }, `${lab} ${v}`);
+  });
+  // toggle switches
+  for (let i = 0; i < 6; i++) { const x = 140 + i * 74, y = 1680; el(s, "rect", { x: x - 18, y: y - 26, width: 36, height: 52, rx: 8, fill: "#C9C2B2" }); el(s, "line", { x1: x, y1: y, x2: x + (i % 2 ? 10 : -10), y2: y - 34, stroke: "#E8E8E8", "stroke-width": 8, "stroke-linecap": "round" }); }
+  el(s, "text", { x: 140, y: 1760, fill: CR, "font-family": "Barlow", "font-weight": 700, "font-size": 22, "letter-spacing": 5 }, "STATE · LOCK · REFRESH");
+  // the guarded APPLY button
+  el(s, "circle", { cx: 840, cy: 1700, r: 74, fill: "#B9B1A0" }); el(s, "circle", { cx: 840, cy: 1700, r: 58, fill: "#C8342B", style: "filter: drop-shadow(0 6px 0 #7E1F19)" });
+  el(s, "text", { x: 840, y: 1712, fill: CR, "font-family": "Barlow", "font-weight": 700, "font-size": 32, "letter-spacing": 3, "text-anchor": "middle" }, "APPLY");
+  el(s, "path", { d: "M 760 1640 L 920 1640 L 905 1610 L 775 1610 Z", fill: "rgba(241,236,226,.35)", stroke: CR, "stroke-width": 3 });
+  // ticker tape from a slot
+  el(s, "rect", { x: 520, y: 1626, width: 200, height: 14, rx: 7, fill: INK });
+  el(s, "path", { d: "M 530 1632 L 710 1632 L 720 1760 Q 690 1830 560 1820 L 545 1760 Z", fill: CR, stroke: "#B9B1A0", "stroke-width": 2 });
+  ["PLAN:", "1 TO ADD", "0 TO CHANGE", "1 TO DESTROY"].forEach((l, i) => el(s, "text", { x: 560, y: 1668 + i * 34, fill: i === 3 ? "#C8342B" : INK, "font-family": "VT", "font-size": 30 }, l));
+  el(s, "text", { x: 540, y: 1855, fill: "#9AA7A2", "font-family": "Josefin", "font-weight": 700, "font-size": 22, "letter-spacing": 8, "text-anchor": "middle" }, "TERRAFORM CONSOLE");
+  grain(s, 0.16, "ga");
+})();
+
+// ================= B · neon grid =================
+(() => { const s = document.getElementById("sb"), C = "#5EE6FF", R = "#FF5C5C", G = "#6BE38A";
+  for (let i = 0; i < 160; i++) el(s, "circle", { cx: rnd() * 1080, cy: rnd() * 1000, r: rnd() * 1.6 + 0.4, fill: "#DDEBFF", opacity: 0.3 + rnd() * 0.6 });
+  el(s, "rect", { x: 0, y: 1046, width: 1080, height: 4, fill: "#7DEBFF", style: "filter: drop-shadow(0 0 10px #5EE6FF)" });
+  const g = el(s, "g", { stroke: "#3FD8FF", "stroke-width": 2.5, style: "filter: drop-shadow(0 0 5px rgba(63,216,255,.8))" });
+  for (let i = -18; i <= 18; i++) el(g, "line", { x1: 540, y1: 1048, x2: 540 + i * 150, y2: 1920 });
+  for (let k = 1; k <= 12; k++) { const y = 1048 + 872 * Math.pow(k / 12, 2.1); el(g, "line", { x1: 0, y1: y, x2: 1080, y2: y, opacity: 0.3 + 0.7 * (k / 12) }); }
+  // old database: red neon discs, sliced and drifting apart
+  const disc = (cx, y, rx, ry, col, op = {}) => { el(s, "path", { d: `M ${cx - rx} ${y} L ${cx - rx} ${y + 70} A ${rx} ${ry} 0 0 0 ${cx + rx} ${y + 70} L ${cx + rx} ${y} `, fill: "rgba(255,92,92,.06)", stroke: col, "stroke-width": 4, ...op }); el(s, "ellipse", { cx, cy: y, rx, ry, fill: "rgba(4,6,26,.7)", stroke: col, "stroke-width": 4, ...op }); };
+  const glowR = { style: "filter: drop-shadow(0 0 10px #FF5C5C)" }, glowG = { style: "filter: drop-shadow(0 0 10px #6BE38A)", "stroke-dasharray": "16 10" };
+  disc(300, 980, 150, 40, R, glowR); disc(318, 880, 150, 40, R, { ...glowR, opacity: 0.75 }); disc(270, 770, 150, 40, R, { ...glowR, opacity: 0.45 });
+  for (let i = 0; i < 18; i++) el(s, "rect", { x: 150 + rnd() * 300, y: 680 + rnd() * 120, width: 20 + rnd() * 60, height: 4, fill: R, opacity: 0.6 });
+  disc(780, 980, 150, 40, G, glowG); disc(780, 880, 150, 40, G, glowG); disc(780, 780, 150, 40, G, glowG);
+  el(s, "text", { x: 300, y: 690, fill: R, "font-family": "Orbitron", "font-weight": 700, "font-size": 30, "text-anchor": "middle", style: "filter: drop-shadow(0 0 8px #FF5C5C)" }, "− orders-db");
+  el(s, "text", { x: 780, y: 700, fill: G, "font-family": "Orbitron", "font-weight": 700, "font-size": 30, "text-anchor": "middle", style: "filter: drop-shadow(0 0 8px #6BE38A)" }, "+ orders-prod");
+  el(s, "path", { d: "M 480 900 L 600 900", stroke: C, "stroke-width": 5, "marker-end": "url(#nar)", style: "filter: drop-shadow(0 0 8px #5EE6FF)" });
+  const m = el(el(s, "defs"), "marker", { id: "nar", viewBox: "0 0 10 10", refX: 6, refY: 5, markerWidth: 5, markerHeight: 5, orient: "auto" }); el(m, "path", { d: "M0 0 L10 5 L0 10 z", fill: C });
+  el(s, "text", { x: 540, y: 870, fill: C, "font-family": "Orbitron", "font-weight": 700, "font-size": 26, "text-anchor": "middle" }, "-/+");
+})();
+
+// ================= C · pixel planet =================
+(() => { const c = document.getElementById("cc").getContext("2d");
+  const px = (x, y, col) => { c.fillStyle = col; c.fillRect(x, y, 1, 1); }, rect = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  for (let y = 0; y < 240; y++) rect(0, y, 135, 1, y < 80 ? "#090418" : y < 120 ? "#120A2C" : "#1A0E3D");
+  for (let i = 0; i < 70; i++) { const b = rnd(); px(Math.floor(rnd() * 135), Math.floor(rnd() * 140), b > 0.8 ? "#FFFFFF" : b > 0.45 ? "#C9B8FF" : "#6B5BB0"); }
+  const G = 150; for (let y = G; y < 240; y++) rect(0, y, 135, 1, y < G + 2 ? "#7B42BC" : y < G + 6 ? "#4A2EA0" : (y % 5 === 0 ? "#2B1B6B" : "#1A0E3D"));
+  // old vault: stacked discs, tinted red, cracking with debris
+  const vault = (x, by, body, top, side) => { for (let k = 0; k < 3; k++) { const y = by - 9 - k * 9; rect(x, y, 26, 8, body); rect(x + 20, y, 6, 8, side); rect(x + 1, y - 1, 24, 2, top); rect(x - 1, y, 1, 8, "#090418"); rect(x + 26, y, 1, 8, "#090418"); } };
+  vault(16, G, "#8E2F3A", "#FF5C5C", "#5E1E28");
+  for (let i = 0; i < 18; i++) px(14 + Math.floor(rnd() * 34), G - 36 - Math.floor(rnd() * 26), rnd() < 0.5 ? "#FF5C5C" : "#8E2F3A");
+  for (let y = G - 26; y < G - 4; y++) px(28 + (y % 3), y, "#090418");
+  // minus sign above the old vault, plus above the new one
+  rect(23, G - 46, 9, 2, "#FF5C5C");
+  for (let k = 0; k < 3; k++) { const y = G - 9 - k * 9; for (let xx = 80; xx <= 106; xx++) if (xx % 2 === 0) { px(xx, y, "#6BE38A"); px(xx, y + 8, "#6BE38A"); } for (let yy = y; yy <= y + 8; yy++) if (yy % 2 === 0) { px(80, yy, "#6BE38A"); px(106, yy, "#6BE38A"); } }
+  rect(89, G - 44, 9, 2, "#6BE38A"); rect(93, G - 48, 2, 10, "#6BE38A");
+  // satellite and beam to the new vault
+  rect(104, 66, 4, 3, "#5B63E0"); rect(113, 66, 4, 3, "#5B63E0"); rect(108, 65, 4, 5, "#D8CCFF");
+  for (let i = 0; i < 40; i++) { const t = i / 40, x = Math.round(110 + (93 - 110) * t), y = Math.round(71 + (G - 52 - 71) * t); if (i % 2 === 0) px(x, y, "#7FE8FF"); }
+  // a lone tower and gate for context
+  rect(60, G - 22, 7, 22, "#4A2EA0"); rect(65, G - 22, 2, 22, "#2B1B6B"); for (let yy = G - 20; yy < G - 2; yy += 3) { px(61, yy, "#7FE8FF"); px(63, yy, "#7FE8FF"); }
+  rect(116, G - 10, 4, 10, "#7B42BC"); rect(128, G - 10, 4, 10, "#7B42BC"); rect(116, G - 10, 16, 3, "#A98BEB");
+  const lab = (x, y, s, col) => { const d = document.createElement("div"); d.className = "t"; d.style.cssText = `left:${x * 8}px;top:${y * 8}px;font-family:Pix;font-size:20px;color:${col}`; d.textContent = s; document.getElementById("pc").appendChild(d); };
+  lab(8, G + 8, "orders-db", "#FF5C5C"); lab(76, G + 8, "orders-prod", "#6BE38A");
+})();
+</script>
+</body></html>
