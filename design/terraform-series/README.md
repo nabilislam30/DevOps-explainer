@@ -1,0 +1,12 @@
+# Terraform Deep Dive: series look (exploration, 18 Dec 2026)
+
+Three directions on the "building worlds" theme, each with series key art (`k`), an episode cover (`e`) and an
+explainer frame (`x`):
+
+1. Terraforming: a planet half barren, half alive; resources orbit as satellites (`tf_k1`, `tf_e1`, `tf_x1`).
+2. From the ashes: destroy turns the skyline to ash, apply rebuilds it as glowing wireframe (`tf_k2`, `tf_e2`, `tf_x2`).
+3. Mission programme: a retro space agency, with an embroidered series patch and mission briefings (`tf_k3`, `tf_e3`, `tf_x3`).
+
+`series.html` draws all nine frames. To re-render, put these woff2 files from npm `@fontsource/*` in `fonts/`:
+barlow-condensed (500, 700), inter (400, 600, 700), ibm-plex-mono (400, 600), josefin-sans (300, 700).
+The Terraform mark is the Simple Icons geometry, used nominatively with a disclaimer on every cover.

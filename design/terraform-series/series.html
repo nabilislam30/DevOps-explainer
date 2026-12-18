@@ -1,0 +1,315 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Barlow; src: url('fonts/barlow-condensed-latin-500-normal.woff2'); font-weight: 500; }
+@font-face { font-family: Barlow; src: url('fonts/barlow-condensed-latin-700-normal.woff2'); font-weight: 700; }
+@font-face { font-family: Inter; src: url('fonts/inter-latin-400-normal.woff2'); font-weight: 400; }
+@font-face { font-family: Inter; src: url('fonts/inter-latin-600-normal.woff2'); font-weight: 600; }
+@font-face { font-family: Inter; src: url('fonts/inter-latin-700-normal.woff2'); font-weight: 700; }
+@font-face { font-family: Plex; src: url('fonts/ibm-plex-mono-latin-400-normal.woff2'); font-weight: 400; }
+@font-face { font-family: Plex; src: url('fonts/ibm-plex-mono-latin-600-normal.woff2'); font-weight: 600; }
+@font-face { font-family: Josefin; src: url('fonts/josefin-sans-latin-300-normal.woff2'); font-weight: 300; }
+@font-face { font-family: Josefin; src: url('fonts/josefin-sans-latin-700-normal.woff2'); font-weight: 700; }
+body { margin: 0; background: #000; }
+.f { width: 1080px; height: 1920px; position: relative; overflow: hidden; }
+.f > canvas, .f > svg { position: absolute; left: 0; top: 0; }
+.t { position: absolute; }
+.mono { font-family: Plex; }
+.cap { position: absolute; left: 70px; right: 70px; top: 200px; padding: 26px 34px; border-radius: 22px; font-family: Inter; font-weight: 600; font-size: 50px; line-height: 1.22; text-align: center; }
+.term { position: absolute; font-family: Plex; font-size: 27px; line-height: 1.5; white-space: pre; border-radius: 22px; padding: 30px 34px; }
+.hdr { position: absolute; top: 120px; left: 70px; right: 70px; display: flex; align-items: center; justify-content: space-between; }
+.hdr .l { display: flex; align-items: center; gap: 16px; font-family: Barlow; font-weight: 700; font-size: 34px; letter-spacing: 8px; }
+.disc { position: absolute; bottom: 46px; left: 0; right: 0; text-align: center; font-family: Inter; font-size: 18px; opacity: .55; }
+</style></head><body>
+
+<!-- ================= DIRECTION 1 · TERRAFORMING (a planet coming to life) ================= -->
+<div class="f" id="k1" style="background: radial-gradient(ellipse at 50% 60%, #0B1430 0%, #050813 60%, #020309 100%);">
+  <canvas id="k1s" width="1080" height="1920"></canvas>
+  <canvas id="k1p" width="1080" height="1920"></canvas>
+  <svg id="k1o" width="1080" height="1920"></svg>
+  <div class="hdr" style="color:#DCE6F5"><div class="l"><span class="logo" data-c="#DCE6F5"></span>DEEP DIVE</div><div class="mono" style="font-size:26px;letter-spacing:4px;opacity:.8">SERIES 01</div></div>
+  <div class="t" style="top:430px;width:100%;text-align:center;font-family:Josefin;font-weight:300;font-size:118px;letter-spacing:24px;color:#F2F5FA;padding-left:24px;box-sizing:border-box">TERRAFORM</div>
+  <div class="t" style="top:610px;width:100%;text-align:center;font-family:Barlow;font-weight:500;font-size:38px;letter-spacing:14px;color:#7FE3E0">BUILDING WORLDS FROM CODE</div>
+  <div class="t mono" style="top:1700px;width:100%;text-align:center;font-size:28px;color:#C9D3E3;letter-spacing:3px">$ terraform apply<span style="display:inline-block;width:16px;height:30px;background:#7FE3E0;margin-left:10px;vertical-align:-5px"></span></div>
+  <div class="disc" style="color:#C9D3E3">Terraform is a trademark of HashiCorp, Inc. Not affiliated.</div>
+</div>
+
+<div class="f" id="e1" style="background: radial-gradient(ellipse at 50% 30%, #0B1430 0%, #050813 70%);">
+  <canvas id="e1s" width="1080" height="1920"></canvas>
+  <canvas id="e1p" width="1080" height="1920"></canvas>
+  <svg id="e1o" width="1080" height="1920"></svg>
+  <div class="hdr" style="color:#DCE6F5"><div class="l"><span class="logo" data-c="#DCE6F5"></span>TERRAFORM DEEP DIVE</div><div class="mono" style="font-size:26px;color:#FF8A57;letter-spacing:4px">DRIFT</div></div>
+  <div class="t" style="top:470px;left:80px;right:80px;font-family:Inter;font-weight:700;font-size:96px;line-height:1.05;color:#F2F5FA">Someone changed <span style="color:#FF8A57">prod</span> by hand.</div>
+  <div class="disc" style="color:#C9D3E3">Terraform is a trademark of HashiCorp, Inc. Not affiliated.</div>
+</div>
+
+<div class="f" id="x1" style="background: linear-gradient(180deg, #050813 0%, #0B1430 55%, #3A1A12 56%, #1A0D09 100%);">
+  <canvas id="x1s" width="1080" height="1920"></canvas>
+  <svg id="x1o" width="1080" height="1920"></svg>
+  <div class="cap" style="background:rgba(5,8,19,.82);border:1.5px solid rgba(127,227,224,.4);color:#F2F5FA">Terraform compares the code with what's <span style="color:#7FE3E0">really out there.</span></div>
+  <div class="term" style="left:70px;right:70px;top:1330px;background:rgba(3,6,14,.9);border:1.5px solid rgba(127,227,224,.35);color:#C9D3E3"><span style="color:#7FE3E0">$ terraform plan</span>
+
+<span style="color:#FF8A57">Note: Objects have changed outside of Terraform</span>
+
+  # aws_instance.dome_b has changed
+  <span style="color:#FF8A57">~</span> instance_type = "t3.micro" <span style="color:#FF8A57">-></span> "t3.large"</div>
+</div>
+
+<!-- ================= DIRECTION 2 · FROM THE ASHES (destroy, then rebuild from the same file) ================= -->
+<div class="f" id="k2" style="background: radial-gradient(ellipse at 50% 85%, #3A1408 0%, #160A07 45%, #0A0707 100%);">
+  <svg id="k2o" width="1080" height="1920"></svg>
+  <canvas id="k2e" width="1080" height="1920"></canvas>
+  <div class="hdr" style="color:#D9CFC8"><div class="l"><span class="logo" data-c="#D9CFC8"></span>DEEP DIVE</div><div class="mono" style="font-size:26px;letter-spacing:4px;opacity:.8">SERIES 01</div></div>
+  <div class="t" style="top:430px;width:100%;text-align:center;font-family:Barlow;font-weight:700;font-size:210px;letter-spacing:10px;line-height:1;background:linear-gradient(90deg,#8C8580 0%,#B9B0A8 42%,#FF7A3A 58%,#FF5326 100%);-webkit-background-clip:text;color:transparent">TERRAFORM</div>
+  <div class="t" style="top:660px;width:100%;text-align:center;font-family:Barlow;font-weight:500;font-size:40px;letter-spacing:12px;color:#E9DED6">BURN IT DOWN · <span style="color:#FF7A3A">BUILD IT BACK</span></div>
+  <div class="t mono" style="top:1700px;width:100%;text-align:center;font-size:28px;color:#D9CFC8;letter-spacing:2px">same code · same infrastructure</div>
+  <div class="disc" style="color:#D9CFC8">Terraform is a trademark of HashiCorp, Inc. Not affiliated.</div>
+</div>
+
+<div class="f" id="e2" style="background: radial-gradient(ellipse at 50% 70%, #2E1208 0%, #120907 55%, #080606 100%);">
+  <svg id="e2o" width="1080" height="1920"></svg>
+  <canvas id="e2e" width="1080" height="1920"></canvas>
+  <div class="hdr" style="color:#D9CFC8"><div class="l"><span class="logo" data-c="#D9CFC8"></span>TERRAFORM DEEP DIVE</div><div class="mono" style="font-size:26px;color:#FF7A3A;letter-spacing:4px">-/+ REPLACE</div></div>
+  <div class="t" style="top:470px;left:80px;right:80px;font-family:Inter;font-weight:700;font-size:92px;line-height:1.06;color:#F1E9E3">Terraform wants to <span style="color:#FF6A2B">destroy</span> your database.</div>
+  <div class="disc" style="color:#D9CFC8">Terraform is a trademark of HashiCorp, Inc. Not affiliated.</div>
+</div>
+
+<div class="f" id="x2" style="background: radial-gradient(ellipse at 50% 45%, #22100A 0%, #0D0807 70%);">
+  <svg id="x2o" width="1080" height="1920"></svg>
+  <canvas id="x2e" width="1080" height="1920"></canvas>
+  <div class="cap" style="background:rgba(13,8,7,.85);border:1.5px solid rgba(255,106,43,.45);color:#F1E9E3">Rename one field and the old database is <span style="color:#FF6A2B">destroyed first.</span></div>
+  <div class="term" style="left:70px;right:70px;top:1300px;background:rgba(10,7,6,.92);border:1.5px solid rgba(255,106,43,.35);color:#D9CFC8;font-size:26px">  # aws_db_instance.orders must be replaced
+<span style="color:#FF6A2B">-/+</span> resource "aws_db_instance" "orders" {
+      <span style="color:#FF6A2B">~</span> identifier = "orders-db" <span style="color:#FF6A2B">-></span> "orders-prod"
+        <span style="color:#FF6A2B"># forces replacement</span>
+    }
+
+Plan: 1 to add, 0 to change, <span style="color:#FF6A2B">1 to destroy.</span></div>
+</div>
+
+<!-- ================= DIRECTION 3 · MISSION PROGRAMME (a retro space agency) ================= -->
+<div class="f" id="k3" style="background:#17223D;">
+  <canvas id="k3f" width="1080" height="1920"></canvas>
+  <canvas id="k3p" width="1080" height="1920"></canvas>
+  <svg id="k3o" width="1080" height="1920"></svg>
+  <div class="t" style="top:300px;width:100%;text-align:center;font-family:Barlow;font-weight:500;font-size:34px;letter-spacing:16px;color:#E9E4D8;opacity:.85">MISSION PROGRAMME</div>
+  <div class="t" style="top:1430px;width:100%;text-align:center;font-family:Josefin;font-weight:300;font-size:56px;letter-spacing:14px;color:#F1ECE2">TERRAFORM</div>
+  <div class="t" style="top:1510px;width:100%;text-align:center;font-family:Barlow;font-weight:700;font-size:34px;letter-spacing:12px;color:#E26A3B">DEEP DIVE</div>
+  <div class="disc" style="color:#E9E4D8">Terraform is a trademark of HashiCorp, Inc. Not affiliated.</div>
+</div>
+
+<div class="f" id="e3" style="background:#ECE8DF;">
+  <svg id="e3o" width="1080" height="1920"></svg>
+  <div class="t" style="top:470px;left:80px;right:80px;font-family:Inter;font-weight:700;font-size:84px;line-height:1.06;color:#1D2B4F">Two engineers ran apply at the <span style="color:#E05A2B">same time.</span></div>
+  <div class="disc" style="color:#1D2B4F">Terraform is a trademark of HashiCorp, Inc. Not affiliated.</div>
+</div>
+
+<div class="f" id="x3" style="background:#ECE8DF;">
+  <svg id="x3o" width="1080" height="1920"></svg>
+  <div class="cap" style="background:#1D2B4F;color:#F1ECE2;border-radius:6px">Terraform builds in stages, like a <span style="color:#FF8A57">launch sequence.</span></div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const el = (p, tag, a = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text !== undefined) e.textContent = text; p.appendChild(e); return e; };
+let seed = 21; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const $ = (id) => document.getElementById(id);
+// the official Terraform mark (Simple Icons geometry), one colour
+const LOGO = "M1.44 0v7.575l6.561 3.79V3.787zm21.12 4.227l-6.561 3.791v7.574l6.56-3.787zM8.72 4.23v7.575l6.561 3.787V8.018zm0 8.405v7.575L15.28 24v-7.578z";
+document.querySelectorAll(".logo").forEach((s) => { s.innerHTML = `<svg width="40" height="40" viewBox="0 0 24 24"><path d="${LOGO}" fill="${s.dataset.c}"/></svg>`; s.style.display = "inline-flex"; });
+const grain = (svg, op, id) => { const d = el(svg, "defs"); const f = el(d, "filter", { id }); el(f, "feTurbulence", { type: "fractalNoise", baseFrequency: 0.85, numOctaves: 3, seed: 4 }); el(f, "feColorMatrix", { type: "saturate", values: 0 }); el(svg, "rect", { width: 1080, height: 1920, filter: `url(#${id})`, opacity: op, style: "mix-blend-mode:overlay" }); };
+
+// ---- 3D value noise for planets ----
+const P = new Uint8Array(512); for (let i = 0; i < 256; i++) P[i] = i; for (let i = 255; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [P[i], P[j]] = [P[j], P[i]]; } for (let i = 0; i < 256; i++) P[i + 256] = P[i];
+const fade = (t) => t * t * (3 - 2 * t);
+const h3 = (x, y, z) => P[P[P[x & 255] + (y & 255)] + (z & 255)] / 255;
+const vnoise = (x, y, z) => { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), fx = fade(x - X), fy = fade(y - Y), fz = fade(z - Z);
+  const l = (a, b, t) => a + (b - a) * t;
+  return l(l(l(h3(X, Y, Z), h3(X + 1, Y, Z), fx), l(h3(X, Y + 1, Z), h3(X + 1, Y + 1, Z), fx), fy), l(l(h3(X, Y, Z + 1), h3(X + 1, Y, Z + 1), fx), l(h3(X, Y + 1, Z + 1), h3(X + 1, Y + 1, Z + 1), fx), fy), fz); };
+const fbm = (x, y, z, o = 5) => { let a = 0, amp = 0.5, f = 1; for (let i = 0; i < o; i++) { a += amp * vnoise(x * f, y * f, z * f); amp *= 0.5; f *= 2.03; } return a; };
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+// a planet, half barren and half terraformed; `front` sets how far the living side has spread
+function planet(cv, cx, cy, R, front = 0.15, light = [0.75, -0.45, 0.5]) {
+  const ctx = cv.getContext("2d"), img = ctx.getImageData(cx - R - 60, cy - R - 60, 2 * R + 120, 2 * R + 120), d = img.data, Wd = img.width;
+  const L = Math.hypot(...light), lx = light[0] / L, ly = light[1] / L, lz = light[2] / L;
+  const RUST = [[70, 26, 16], [142, 59, 34], [196, 96, 47], [217, 139, 90]].map((c) => c);
+  const SEA0 = hex("#0B3A4C"), SEA1 = hex("#13707C"), LAND0 = hex("#24624A"), LAND1 = hex("#5C9A72"), CLOUD = [236, 242, 246];
+  for (let j = 0; j < img.height; j++) for (let i = 0; i < Wd; i++) {
+    const px = cx - R - 60 + i, py = cy - R - 60 + j, nx = (px - cx) / R, ny = (py - cy) / R, r2 = nx * nx + ny * ny, k = (j * Wd + i) * 4;
+    if (r2 > 1) { // atmosphere glow on the living side
+      const rr = Math.sqrt(r2); if (rr < 1.11) { const s = Math.max(0, (nx * 0.8 - ny * 0.3) + 0.25); const g = Math.pow(1 - (rr - 1) / 0.11, 2.2) * Math.min(1, s * 1.3) * 0.9; d[k] = 110; d[k + 1] = 225; d[k + 2] = 230; d[k + 3] = Math.max(d[k + 3], g * 200); }
+      continue; }
+    const nz = Math.sqrt(1 - r2), hgt = fbm(nx * 2.2 + 5, ny * 2.2, nz * 2.2, 6), cr = fbm(nx * 7, ny * 7 + 3, nz * 7, 3);
+    const live = (nx * 0.85 - ny * 0.25 + nz * 0.2) + (fbm(nx * 3, ny * 3, nz * 3 + 9, 4) - 0.5) * 0.7 - front;
+    let col;
+    if (live > 0) { const sea = hgt < 0.5; col = sea ? mix(SEA0, SEA1, Math.min(1, (hgt - 0.3) * 4)) : mix(LAND0, LAND1, Math.min(1, (hgt - 0.5) * 4));
+      if (live < 0.06) col = mix(col, [150, 120, 90], 1 - live / 0.06);
+      const cl = fbm(nx * 3.5 + 20, ny * 6, nz * 3.5, 5); if (cl > 0.56) col = mix(col, CLOUD, Math.min(0.9, (cl - 0.56) * 5)); }
+    else { const t = Math.min(0.999, Math.max(0, (hgt - 0.25) * 1.9)), seg = t * 3, a = Math.floor(seg); col = mix(RUST[a], RUST[a + 1], seg - a); if (cr < 0.33) col = mix(col, [60, 24, 14], (0.33 - cr) * 2.5); }
+    const lam = Math.max(0, nx * lx + ny * ly + nz * lz), sh = 0.08 + 0.92 * Math.pow(lam, 0.9), rim = Math.pow(1 - nz, 3) * 0.25;
+    d[k] = Math.min(255, col[0] * sh + rim * 60); d[k + 1] = Math.min(255, col[1] * sh + rim * 140); d[k + 2] = Math.min(255, col[2] * sh + rim * 150); d[k + 3] = 255;
+    if (live > 0 && lam < 0.06 && fbm(nx * 30, ny * 30, nz * 30, 2) > 0.66) { d[k] = 160; d[k + 1] = 240; d[k + 2] = 235; } // city lights on the night side
+  }
+  ctx.putImageData(img, cx - R - 60, cy - R - 60);
+}
+function stars(cv, n, top = 0, bottom = 1920) { const c = cv.getContext("2d"); for (let i = 0; i < n; i++) { const r = rnd() < 0.08 ? 1.8 : 0.5 + rnd() * 1.1; c.fillStyle = `rgba(220,232,255,${0.25 + rnd() * 0.7})`; c.beginPath(); c.arc(rnd() * 1080, top + rnd() * (bottom - top), r, 0, 7); c.fill(); } }
+function embers(cv, n, area) { const c = cv.getContext("2d"); c.globalCompositeOperation = "lighter"; for (let i = 0; i < n; i++) { const x = area[0] + rnd() * (area[2] - area[0]), y = area[1] + Math.pow(rnd(), 0.7) * (area[3] - area[1]), r = 1 + rnd() * 3.2, g = c.createRadialGradient(x, y, 0, x, y, r * 4); const hot = rnd(); g.addColorStop(0, hot > 0.5 ? "rgba(255,150,90,0.95)" : "rgba(255,90,40,0.9)"); g.addColorStop(1, "rgba(255,60,20,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 4, 0, 7); c.fill(); } }
+
+// ================= 1 · TERRAFORMING =================
+stars($("k1s"), 420); planet($("k1p"), 540, 1170, 440, 0.12);
+(() => { const s = $("k1o");
+  el(s, "ellipse", { cx: 540, cy: 1170, rx: 500, ry: 110, fill: "none", stroke: "#7FE3E0", "stroke-width": 2, opacity: 0.55, transform: "rotate(-14 540 1170)", "stroke-dasharray": "2 10" });
+  el(s, "path", { d: "M 0 0", id: "front-mask" });
+  // the near half of the orbit in front of the planet, with resources as satellites
+  el(s, "path", { d: "M 40 1170 A 500 110 0 0 0 1040 1170", transform: "rotate(-14 540 1170)", fill: "none", stroke: "#7FE3E0", "stroke-width": 3, opacity: 0.9 });
+  [[0.2, "vpc"], [0.4, "subnet"], [0.6, "instance"], [0.8, "bucket"]].forEach(([t, lab]) => { const a = Math.PI * (1 - t), x = 540 + 500 * Math.cos(a), y = 1170 + 110 * Math.sin(a), rot = -14 * Math.PI / 180, X = 540 + (x - 540) * Math.cos(rot) - (y - 1170) * Math.sin(rot), Y = 1170 + (x - 540) * Math.sin(rot) + (y - 1170) * Math.cos(rot);
+    el(s, "rect", { x: X - 9, y: Y - 9, width: 18, height: 18, fill: "#050813", stroke: "#7FE3E0", "stroke-width": 3, transform: `rotate(45 ${X} ${Y})` });
+    el(s, "text", { x: X, y: Y + 46, fill: "#BFEFEF", "font-family": "Plex", "font-size": 24, "text-anchor": "middle" }, lab); });
+  grain(s, 0.25, "gk1"); })();
+
+stars($("e1s"), 300, 0, 1400);
+planet($("e1p"), 540, 2700, 1350, 0.05, [0.6, -0.7, 0.4]);
+(() => { const s = $("e1o");
+  // domes on the horizon: the coded position (dashed) and where it really is now (solid, drifted)
+  const hz = (x) => 2700 - Math.sqrt(1350 * 1350 - (x - 540) ** 2);
+  const dome = (x, r, o) => { const y = hz(x); el(s, "path", { d: `M ${x - r} ${y + 6} A ${r} ${r * 0.9} 0 0 1 ${x + r} ${y + 6} Z`, ...o }); return y; };
+  dome(250, 70, { fill: "#0E2230", stroke: "#7FE3E0", "stroke-width": 3 });
+  el(s, "rect", { x: 380, y: hz(395) - 170, width: 30, height: 176, fill: "#0E2230", stroke: "#7FE3E0", "stroke-width": 3 });
+  el(s, "circle", { cx: 395, cy: hz(395) - 186, r: 16, fill: "#7FE3E0" });
+  const yS = dome(600, 90, { fill: "none", stroke: "#7FE3E0", "stroke-width": 4, "stroke-dasharray": "14 10", opacity: 0.9 });
+  const yR = dome(790, 90, { fill: "#2A1410", stroke: "#FF8A57", "stroke-width": 5 });
+  el(s, "path", { d: `M 640 ${yS - 130} C 690 ${yS - 175}, 730 ${yR - 175}, 770 ${yR - 125}`, fill: "none", stroke: "#FF8A57", "stroke-width": 4, "marker-end": "url(#arr1)" });
+  const m = el(el(s, "defs"), "marker", { id: "arr1", viewBox: "0 0 10 10", refX: 6, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" }); el(m, "path", { d: "M0 0 L10 5 L0 10 z", fill: "#FF8A57" });
+  el(s, "text", { x: 600, y: yS + 70, fill: "#7FE3E0", "font-family": "Plex", "font-size": 26, "text-anchor": "middle" }, "IN THE CODE");
+  el(s, "text", { x: 800, y: yR + 70, fill: "#FF8A57", "font-family": "Plex", "font-size": 26, "text-anchor": "middle" }, "IN REALITY");
+  el(s, "text", { x: 705, y: yS - 200, fill: "#FF8A57", "font-family": "Barlow", "font-weight": 700, "font-size": 40, "letter-spacing": 8, "text-anchor": "middle" }, "DRIFT");
+  grain(s, 0.25, "ge1"); })();
+
+stars($("x1s"), 220, 0, 1040);
+(() => { const s = $("x1o"), C = "#7FE3E0", O = "#FF8A57", G = 1060;
+  el(s, "path", { d: `M 0 ${G} Q 540 ${G - 40} 1080 ${G} L 1080 1920 L 0 1920 Z`, fill: "#2A1410" });
+  for (let i = 0; i < 26; i++) el(s, "ellipse", { cx: rnd() * 1080, cy: G + 40 + rnd() * 200, rx: 10 + rnd() * 40, ry: 3 + rnd() * 8, fill: "#1A0C08", opacity: 0.8 });
+  // the colony: a network ring, two habitat domes (instances), a comms mast (load balancer), a silo (bucket)
+  el(s, "ellipse", { cx: 540, cy: G + 10, rx: 430, ry: 46, fill: "none", stroke: C, "stroke-width": 3, "stroke-dasharray": "3 9" });
+  const lab = (x, y, t, c = C) => { el(s, "line", { x1: x, y1: y, x2: x, y2: y - 60, stroke: c, "stroke-width": 2 }); el(s, "text", { x, y: y - 72, fill: c, "font-family": "Plex", "font-size": 25, "text-anchor": "middle" }, t); };
+  el(s, "path", { d: `M 160 ${G} A 100 90 0 0 1 360 ${G} Z`, fill: "#0E2230", stroke: C, "stroke-width": 4 }); lab(260, G - 100, "aws_instance.dome_a");
+  el(s, "path", { d: `M 640 ${G} A 100 90 0 0 1 840 ${G} Z`, fill: "#2A1410", stroke: O, "stroke-width": 5 }); lab(740, G - 100, "aws_instance.dome_b", O);
+  el(s, "path", { d: `M 560 ${G} A 100 90 0 0 1 760 ${G} Z`, fill: "none", stroke: C, "stroke-width": 3, "stroke-dasharray": "12 10", opacity: 0.7 });
+  el(s, "rect", { x: 440, y: G - 260, width: 28, height: 260, fill: "#0E2230", stroke: C, "stroke-width": 3 }); el(s, "circle", { cx: 454, cy: G - 276, r: 16, fill: C }); lab(454, G - 300, "aws_lb.mast");
+  el(s, "rect", { x: 900, y: G - 160, width: 80, height: 160, rx: 10, fill: "#0E2230", stroke: C, "stroke-width": 3 }); el(s, "ellipse", { cx: 940, cy: G - 160, rx: 40, ry: 12, fill: "#0E2230", stroke: C, "stroke-width": 3 }); lab(940, G - 175, "aws_s3_bucket");
+  el(s, "text", { x: 540, y: G + 150, fill: C, "font-family": "Plex", "font-size": 24, "text-anchor": "middle", opacity: 0.85 }, "aws_vpc.colony · 10.0.0.0/16");
+  grain(s, 0.25, "gx1"); })();
+
+// ================= 2 · FROM THE ASHES =================
+function skyline(s, y0, ashSide, splitX, glow = "#FF6A2B") {
+  const defs = el(s, "defs"), cp = el(defs, "clipPath", { id: "L" + y0 }); el(cp, "rect", { x: 0, y: 0, width: splitX, height: 1920 });
+  const cr = el(defs, "clipPath", { id: "R" + y0 }); el(cr, "rect", { x: splitX, y: 0, width: 1080 - splitX, height: 1920 });
+  const B = []; let x = 40; while (x < 1040) { const w = 60 + rnd() * 90, h = 160 + rnd() * 420 * (1 - Math.abs(x - 540) / 900); B.push([x, w, h]); x += w + 10 + rnd() * 16; }
+  const gA = el(s, "g", { "clip-path": `url(#L${y0})` }), gR = el(s, "g", { "clip-path": `url(#R${y0})` });
+  B.forEach(([x, w, h]) => {
+    // ash side: broken tops, grey
+    const bt = 20 + rnd() * 60; el(gA, "path", { d: `M ${x} ${y0} L ${x} ${y0 - h + bt} L ${x + w * 0.3} ${y0 - h + bt * 0.2} L ${x + w * 0.55} ${y0 - h + bt * 1.1} L ${x + w * 0.8} ${y0 - h} L ${x + w} ${y0 - h + bt * 0.6} L ${x + w} ${y0} Z`, fill: "#2B2725", stroke: "#57504C", "stroke-width": 2 });
+    for (let yy = y0 - h + bt + 30; yy < y0 - 20; yy += 34) for (let xx = x + 12; xx < x + w - 14; xx += 22) if (rnd() < 0.18) el(gA, "rect", { x: xx, y: yy, width: 8, height: 12, fill: "#FF6A2B", opacity: 0.35 + rnd() * 0.4 });
+    // rebuilt side: glowing wireframe
+    el(gR, "rect", { x, y: y0 - h, width: w, height: h, fill: "rgba(255,106,43,0.06)", stroke: glow, "stroke-width": 3, style: `filter: drop-shadow(0 0 8px ${glow})` });
+    for (let yy = y0 - h + 34; yy < y0; yy += 34) el(gR, "line", { x1: x, y1: yy, x2: x + w, y2: yy, stroke: glow, "stroke-width": 1.2, opacity: 0.55 });
+    for (let xx = x + w / 3; xx < x + w; xx += w / 3) el(gR, "line", { x1: xx, y1: y0 - h, x2: xx, y2: y0, stroke: glow, "stroke-width": 1.2, opacity: 0.4 });
+  });
+  el(s, "line", { x1: splitX, y1: y0 - 640, x2: splitX, y2: y0 + 10, stroke: "#FFB08A", "stroke-width": 2, opacity: 0.7, "stroke-dasharray": "4 8" });
+  el(s, "rect", { x: 0, y: y0, width: 1080, height: 1920 - y0, fill: "#0B0807" });
+  el(s, "line", { x1: 0, y1: y0, x2: 1080, y2: y0, stroke: "#FF6A2B", "stroke-width": 3, opacity: 0.8 });
+}
+(() => { const s = $("k2o"); skyline(s, 1450, true, 540);
+  el(s, "text", { x: 270, y: 1520, fill: "#8C8580", "font-family": "Plex", "font-size": 26, "text-anchor": "middle", "letter-spacing": 4 }, "terraform destroy");
+  el(s, "text", { x: 810, y: 1520, fill: "#FF7A3A", "font-family": "Plex", "font-size": 26, "text-anchor": "middle", "letter-spacing": 4 }, "terraform apply");
+  grain(s, 0.3, "gk2"); embers($("k2e"), 170, [0, 700, 1080, 1460]); })();
+
+(() => { const s = $("e2o"), O = "#FF6A2B";
+  // a database: the top discs breaking into embers, the base still standing
+  const cx = 540, cy = 1240;
+  const disc = (y, o) => { el(s, "path", { d: `M ${cx - 220} ${y} L ${cx - 220} ${y + 70} A 220 56 0 0 0 ${cx + 220} ${y + 70} L ${cx + 220} ${y} Z`, ...o }); el(s, "ellipse", { cx, cy: y, rx: 220, ry: 56, ...o }); };
+  disc(cy + 120, { fill: "#2B2725", stroke: "#57504C", "stroke-width": 3 });
+  disc(cy, { fill: "#2B2725", stroke: "#57504C", "stroke-width": 3 });
+  // the top disc, cracked into shards drifting upward
+  for (let i = 0; i < 26; i++) { const a = rnd() * Math.PI * 2, r = rnd() * 200, x = cx + Math.cos(a) * r, y = cy - 140 - rnd() * 260, w = 18 + rnd() * 40; el(s, "polygon", { points: `${x},${y} ${x + w},${y + w * 0.2} ${x + w * 0.6},${y + w * 0.6}`, fill: rnd() < 0.5 ? "#3A3330" : "#4A2016", stroke: O, "stroke-width": 1.2, opacity: 0.4 + rnd() * 0.6, transform: `rotate(${rnd() * 360} ${x} ${y})` }); }
+  el(s, "path", { d: `M ${cx - 90} ${cy - 20} L ${cx - 40} ${cy + 30} L ${cx - 60} ${cy + 80} L ${cx + 10} ${cy + 120}`, fill: "none", stroke: O, "stroke-width": 4, style: "filter: drop-shadow(0 0 8px #FF6A2B)" });
+  el(s, "text", { x: 540, y: 1580, fill: "#FF7A3A", "font-family": "Plex", "font-size": 30, "text-anchor": "middle" }, "# forces replacement");
+  grain(s, 0.3, "ge2"); embers($("e2e"), 150, [200, 760, 880, 1300]); })();
+
+(() => { const s = $("x2o"), O = "#FF6A2B";
+  const db = (cx, cy, mode) => { const st = mode === "ash" ? { fill: "#2B2725", stroke: "#57504C", "stroke-width": 3 } : { fill: "rgba(255,106,43,0.07)", stroke: O, "stroke-width": 4, style: "filter: drop-shadow(0 0 10px #FF6A2B)" };
+    [80, 0, -80].forEach((o) => { el(s, "path", { d: `M ${cx - 140} ${cy + o} L ${cx - 140} ${cy + o + 50} A 140 36 0 0 0 ${cx + 140} ${cy + o + 50} L ${cx + 140} ${cy + o} Z`, ...st }); el(s, "ellipse", { cx, cy: cy + o, rx: 140, ry: 36, ...st }); }); };
+  db(270, 820, "ash"); db(810, 820, "new");
+  el(s, "text", { x: 270, y: 1060, fill: "#8C8580", "font-family": "Plex", "font-size": 28, "text-anchor": "middle" }, "orders-db");
+  el(s, "text", { x: 810, y: 1060, fill: "#FF7A3A", "font-family": "Plex", "font-size": 28, "text-anchor": "middle" }, "orders-prod");
+  el(s, "text", { x: 270, y: 610, fill: "#8C8580", "font-family": "Barlow", "font-weight": 700, "font-size": 64, "text-anchor": "middle" }, "−  DESTROY");
+  el(s, "text", { x: 810, y: 610, fill: "#FF7A3A", "font-family": "Barlow", "font-weight": 700, "font-size": 64, "text-anchor": "middle" }, "+  CREATE");
+  el(s, "path", { d: "M 450 830 L 610 830", stroke: O, "stroke-width": 5, "marker-end": "url(#arr2)" });
+  const m = el(el(s, "defs"), "marker", { id: "arr2", viewBox: "0 0 10 10", refX: 6, refY: 5, markerWidth: 5, markerHeight: 5, orient: "auto" }); el(m, "path", { d: "M0 0 L10 5 L0 10 z", fill: O });
+  el(s, "text", { x: 530, y: 800, fill: "#D9CFC8", "font-family": "Plex", "font-size": 22, "text-anchor": "middle" }, "then");
+  grain(s, 0.3, "gx2"); embers($("x2e"), 90, [130, 640, 420, 1000]); })();
+
+// ================= 3 · MISSION PROGRAMME =================
+(() => { // woven fabric behind the patch
+  const c = $("k3f").getContext("2d"); c.fillStyle = "#17223D"; c.fillRect(0, 0, 1080, 1920);
+  for (let y = 0; y < 1920; y += 3) { c.fillStyle = `rgba(255,255,255,${0.015 + rnd() * 0.02})`; c.fillRect(0, y, 1080, 1); }
+  for (let x = 0; x < 1080; x += 3) { c.fillStyle = `rgba(0,0,0,${0.03 + rnd() * 0.04})`; c.fillRect(x, 0, 1, 1920); } })();
+(() => { const cv = $("k3p"), c = cv.getContext("2d"), cx = 540, cy = 900, R = 400;
+  c.save(); c.shadowColor = "rgba(0,0,0,.55)"; c.shadowBlur = 50; c.shadowOffsetY = 24; c.fillStyle = "#C9542A"; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.fill(); c.restore();
+  c.fillStyle = "#0B1430"; c.beginPath(); c.arc(cx, cy, R - 70, 0, 7); c.fill();
+  c.save(); c.beginPath(); c.arc(cx, cy, R - 70, 0, 7); c.clip(); for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(235,240,250,${0.3 + rnd() * 0.6})`; c.beginPath(); c.arc(cx - R + rnd() * 2 * R, cy - R + rnd() * 2 * R, 0.8 + rnd() * 1.6, 0, 7); c.fill(); } c.restore();
+  planet(cv, cx + 30, cy + 70, 170, 0.1, [0.8, -0.4, 0.45]);
+  // twill texture on the border, stitched edges
+  c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 7); c.arc(cx, cy, R - 70, 0, 7, true); c.clip();
+  for (let a = 0; a < 2000; a++) { const t = rnd() * Math.PI * 2, r = R - 70 + rnd() * 70; c.strokeStyle = `rgba(0,0,0,${0.05 + rnd() * 0.08})`; c.beginPath(); c.moveTo(cx + Math.cos(t) * r, cy + Math.sin(t) * r); c.lineTo(cx + Math.cos(t + 0.02) * (r + 6), cy + Math.sin(t + 0.02) * (r + 6)); c.stroke(); } c.restore();
+  c.strokeStyle = "#F1ECE2"; c.lineWidth = 3; c.setLineDash([9, 7]); c.beginPath(); c.arc(cx, cy, R - 12, 0, 7); c.stroke(); c.beginPath(); c.arc(cx, cy, R - 60, 0, 7); c.stroke(); c.setLineDash([]); })();
+(() => { const s = $("k3o"), cx = 540, cy = 900, R = 400, d = el(s, "defs");
+  el(d, "path", { id: "arcT", d: `M ${cx - (R - 36)} ${cy} A ${R - 36} ${R - 36} 0 0 1 ${cx + (R - 36)} ${cy}` });
+  el(d, "path", { id: "arcB", d: `M ${cx - (R - 36)} ${cy} A ${R - 36} ${R - 36} 0 0 0 ${cx + (R - 36)} ${cy}` });
+  const tt = el(s, "text", { fill: "#F1ECE2", "font-family": "Barlow", "font-weight": 700, "font-size": 50, "letter-spacing": 10, "text-anchor": "middle", "dominant-baseline": "middle" }); el(tt, "textPath", { href: "#arcT", startOffset: "50%" }, "TERRAFORM · DEEP DIVE");
+  const tb = el(s, "text", { fill: "#F1ECE2", "font-family": "Barlow", "font-weight": 700, "font-size": 40, "letter-spacing": 10, "text-anchor": "middle", "dominant-baseline": "middle" }); el(tb, "textPath", { href: "#arcB", startOffset: "50%" }, "4 SEASONS · 16 MISSIONS");
+  // orbit and a small lander with its trail
+  el(s, "ellipse", { cx: cx + 30, cy: cy + 70, rx: 225, ry: 58, fill: "none", stroke: "#F1ECE2", "stroke-width": 3, opacity: 0.8, transform: `rotate(-18 ${cx + 30} ${cy + 70})`, "stroke-dasharray": "2 9" });
+  el(s, "path", { d: `M ${cx - 230} ${cy - 120} C ${cx - 170} ${cy - 70}, ${cx - 120} ${cy - 40}, ${cx - 90} ${cy - 10}`, fill: "none", stroke: "#E26A3B", "stroke-width": 4 });
+  el(s, "polygon", { points: `${cx - 244},${cy - 142} ${cx - 220},${cy - 116} ${cx - 258},${cy - 110}`, fill: "#F1ECE2" });
+  grain(s, 0.2, "gk3"); })();
+
+(() => { const s = $("e3o"), N = "#1D2B4F", O = "#E05A2B";
+  el(s, "rect", { x: 0, y: 0, width: 1080, height: 300, fill: N });
+  el(s, "text", { x: 80, y: 170, fill: "#F1ECE2", "font-family": "Barlow", "font-weight": 700, "font-size": 40, "letter-spacing": 10 }, "MISSION BRIEFING");
+  el(s, "text", { x: 80, y: 230, fill: "#FF8A57", "font-family": "Barlow", "font-weight": 500, "font-size": 34, "letter-spacing": 8 }, "STATE LOCKING");
+  el(s, "path", { d: `M960 128 l-12.6 -7.2 v14.4 z`, fill: "none" });
+  el(s, "g", { transform: "translate(940 140) scale(2.6)" }).innerHTML = `<path d="${LOGO}" fill="#F1ECE2" transform="translate(-12 -12)"/>`;
+  // the station's docking port is the state file; one capsule docked (lock held), one held back (refused)
+  const y = 1260;
+  el(s, "rect", { x: 380, y: y - 120, width: 320, height: 240, rx: 18, fill: "#F7F4EE", stroke: N, "stroke-width": 5 });
+  el(s, "text", { x: 540, y: y + 92, fill: N, "font-family": "Plex", "font-weight": 600, "font-size": 28, "text-anchor": "middle" }, "terraform.tfstate");
+  el(s, "rect", { x: 500, y: y - 30, width: 80, height: 62, rx: 10, fill: N }); el(s, "path", { d: `M 515 ${y - 30} V ${y - 54} a 25 25 0 0 1 50 0 V ${y - 30}`, fill: "none", stroke: N, "stroke-width": 9 });
+  el(s, "rect", { x: 100, y: y - 60, width: 280, height: 120, rx: 60, fill: N }); el(s, "text", { x: 240, y: y + 10, fill: "#F1ECE2", "font-family": "Plex", "font-size": 26, "text-anchor": "middle" }, "APPLY #1");
+  el(s, "text", { x: 230, y: y + 112, fill: N, "font-family": "Barlow", "font-weight": 700, "font-size": 30, "letter-spacing": 3, "text-anchor": "middle" }, "DOCKED"); el(s, "text", { x: 230, y: y + 150, fill: N, "font-family": "Barlow", "font-weight": 700, "font-size": 30, "letter-spacing": 3, "text-anchor": "middle" }, "LOCK HELD");
+  el(s, "rect", { x: 780, y: y - 300, width: 220, height: 110, rx: 55, fill: "none", stroke: O, "stroke-width": 5, "stroke-dasharray": "14 9" }); el(s, "text", { x: 890, y: y - 235, fill: O, "font-family": "Plex", "font-size": 26, "text-anchor": "middle" }, "APPLY #2");
+  el(s, "path", { d: `M 820 ${y - 180} C 780 ${y - 120}, 740 ${y - 100}, 712 ${y - 80}`, fill: "none", stroke: O, "stroke-width": 4, "stroke-dasharray": "8 8" });
+  el(s, "line", { x1: 730, y1: y - 120, x2: 770, y2: y - 70, stroke: O, "stroke-width": 7 }); el(s, "line", { x1: 770, y1: y - 120, x2: 730, y2: y - 70, stroke: O, "stroke-width": 7 });
+  el(s, "text", { x: 890, y: y - 330, fill: O, "font-family": "Barlow", "font-weight": 700, "font-size": 34, "letter-spacing": 5, "text-anchor": "middle" }, "REFUSED");
+  // revision box
+  el(s, "rect", { x: 80, y: 1560, width: 920, height: 120, fill: "none", stroke: N, "stroke-width": 3 });
+  el(s, "line", { x1: 400, y1: 1560, x2: 400, y2: 1680, stroke: N, "stroke-width": 2 }); el(s, "line", { x1: 720, y1: 1560, x2: 720, y2: 1680, stroke: N, "stroke-width": 2 });
+  [["SERIES", "DEEP DIVE"], ["SUBJECT", "STATE LOCK"], ["STATUS", "REFUSED"]].forEach(([k, v], i) => { el(s, "text", { x: 100 + i * 320, y: 1600, fill: N, "font-family": "Plex", "font-size": 20, opacity: 0.7 }, k); el(s, "text", { x: 100 + i * 320, y: 1650, fill: i === 2 ? O : N, "font-family": "Barlow", "font-weight": 700, "font-size": 40, "letter-spacing": 4 }, v); });
+  grain(s, 0.22, "ge3"); })();
+
+(() => { const s = $("x3o"), N = "#1D2B4F", O = "#E05A2B";
+  // countdown: each stage can only start when the one below it is done; things on one row build together
+  const rows = [["T-3", ["aws_vpc.main", "aws_s3_bucket.assets"]], ["T-2", ["aws_subnet.public", "aws_security_group.web"]], ["T-1", ["aws_instance.web"]], ["T-0", ["APPLY COMPLETE"]]];
+  const y0 = 1460;
+  el(s, "line", { x1: 150, y1: 470, x2: 150, y2: y0 + 20, stroke: N, "stroke-width": 4 });
+  rows.forEach(([t, items], i) => { const y = y0 - i * 300;
+    el(s, "circle", { cx: 150, cy: y, r: 22, fill: i === 3 ? O : N });
+    el(s, "text", { x: 100, y: y + 12, fill: N, "font-family": "Barlow", "font-weight": 700, "font-size": 34, "text-anchor": "end" }, t);
+    items.forEach((it, k) => { const x = 220 + k * 400; el(s, "rect", { x, y: y - 50, width: 370, height: 100, rx: 8, fill: i === 3 ? O : "#F7F4EE", stroke: N, "stroke-width": 3 });
+      el(s, "text", { x: x + 185, y: y + 10, fill: i === 3 ? "#F1ECE2" : N, "font-family": i === 3 ? "Barlow" : "Plex", "font-weight": i === 3 ? 700 : 600, "font-size": i === 3 ? 38 : 25, "letter-spacing": i === 3 ? 6 : 0, "text-anchor": "middle" }, it); });
+    if (items.length > 1) el(s, "text", { x: 805, y: y + 90, fill: O, "font-family": "Plex", "font-size": 22, "text-anchor": "middle" }, "built at the same time"); });
+  el(s, "text", { x: 540, y: 1640, fill: N, "font-family": "Plex", "font-size": 24, "text-anchor": "middle", opacity: 0.8 }, "order comes from the references in your code");
+  grain(s, 0.22, "gx3"); })();
+</script>
+</body></html>
