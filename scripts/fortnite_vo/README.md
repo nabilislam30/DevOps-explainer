@@ -17,6 +17,7 @@ Run these from a working folder that holds the recordings, not from the repo.
 Then re-time the episode as `src/episodes/fortnite/FortniteCinematic.tsx` does: each section window starts at
 `VO_START - 6`, labels land on `wf(section, word)`, and captions use `TopCaptions ... top={200} plate`.
 
-China #010 status: `src/episodes/china/ChinaCinematic.tsx` has the final v4 script (li-human 97.3) in `SCRIPT`, in the
-sections hook, spin, wall, dns, sni, rst, fet, recap and end. Its 7 Blender shots are done. Only the voice-over pass,
-the re-time, the render and the checks are left. Captions follow the recording word for word.
+China #010 (done 18 Dec 2026): `china_asr.py`, `china_sections.py` and `china_build_vo.py` are the versions used
+for the conversational re-record (sections hook, spin, wall, dns, sni, rst, fet, recap, end; no pickup take). Run them
+from a working folder holding `main_dc.wav` (48 kHz float, 40 Hz high-pass) and `main16.wav` (16 kHz mono).
+`src/episodes/china/ChinaCinematic.tsx` maps ranges of the Blender shots onto spoken words, so the picture follows the voice.

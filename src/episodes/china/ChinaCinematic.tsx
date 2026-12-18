@@ -6,79 +6,100 @@ import { FollowCard } from "../../components/FollowCard";
 import { Hud } from "../../components/Hud";
 import { BRAND } from "../../brand";
 import { PaletteContext, PALETTES } from "../../palettes";
-import { chunkScript, CL, Fade, TopCaptions } from "../shared/reel";
+import { CL, Fade, TopCaptions } from "../shared/reel";
+import { VO_CHUNKS, VO_END, VO_START, VO_WORDS } from "./vo";
 
 // CASE FILE #010 · The Great Firewall, cinematic cut.
-// Seven Blender shots (Cycles, rendered on the Mac mini): the hook in a Shanghai hotel room, the wall on the
-// night-side globe, then the line world for DNS injection, SNI, forged TCP resets and fully encrypted traffic,
-// and the recap with the title. Shots cross-dissolve over OV frames; captions are the script word for word.
-// Sources: GFWatch (USENIX Security 2021); Hoang et al., GFWeb (USENIX Security 2024: a censored SNI gets
-// RST/ACKs injected to both client and server); Clayton, Murdoch & Watson (PET 2006); Wu et al., "How the Great
-// Firewall of China Detects and Blocks Fully Encrypted Traffic" (USENIX Security 2023).
+// Seven Blender shots (Cycles, rendered on the Mac mini): Adam's phone on the Bund, the wall on the night-side globe,
+// then the line world for DNS injection, SNI, forged TCP resets and fully encrypted traffic, and the title.
+// Voice: the user's conversational re-record (17 Dec 2026), cleaned by the voice-over pass in scripts/fortnite_vo
+// (silences, breaths and mouth noise cut, polished, -16 LUFS) -> public/audio/china_vo.wav and ./vo.ts.
+// Captions follow the recording word for word; mis-hearings and slips show the intended word (SNI, 2023, firewall).
+//
+// Sources for what the voice-over says:
+// - DNS injection, a forged answer that beats the real one: GFWatch (Hoang et al., USENIX Security 2021).
+// - SNI sent in plain text when a TLS connection is set up, and read by the firewall: GFWeb (Hoang et al., USENIX
+//   Security 2024; a censored SNI gets RST/ACKs injected to both client and server).
+// - Forged TCP resets, documented at the University of Cambridge in 2006: Clayton, Murdoch & Watson, "Ignoring the
+//   Great Firewall of China" (PET 2006).
+// - Fully encrypted traffic flagged from its first data, 2023: Wu et al., "How the Great Firewall of China Detects and
+//   Blocks Fully Encrypted Traffic" (USENIX Security 2023).
+// - Instagram blocked in mainland China since September 2014: CNN Money (29 Sep 2014); Engadget (28 Sep 2014).
 
 const p = PALETTES.floodlightBlue;
 const RED = "#FF4D4D";
 const VIOLET = "#B8A6F0";
-const OV = 10;
+const DISSOLVE = 10;
 
-// shot clips in order, with their lengths in frames
-const SHOTS: [string, number][] = [
-  ["china_hook", 300],
-  ["china_wall", 240],
-  ["china_dns", 600],
-  ["china_sni", 480],
-  ["china_rst", 450],
-  ["china_fet", 480],
-  ["china_end", 420],
+// the frame a word is spoken on (nth time in its section)
+const wf = (sec: keyof typeof VO_WORDS, word: string, nth = 0) => {
+  const hits = VO_WORDS[sec].filter(([w]) => w.toLowerCase().replace(/[^a-z0-9.']/g, "").replace(/\.$/, "") === word);
+  return hits[Math.min(nth, hits.length - 1)][1];
+};
+
+// a cut: Blender shot, source frames [from, to), and the timeline frame it hands over on (omitted: end of section).
+// Each cut plays its source range stretched or squeezed to fit, so the picture lands on the words.
+type Cut = [shot: string, from: number, to: number, until?: number];
+const SECTIONS: { key: keyof typeof VO_START; cuts: Cut[] }[] = [
+  // phone up on the Bund, Instagram opening, then the endless spinner
+  { key: "hook", cuts: [["china_hook", 0, 175]] },
+  { key: "spin", cuts: [["china_hook", 175, 300]] },
+  // the night-side globe as China's wall lights up
+  { key: "wall", cuts: [["china_wall", 0, 240]] },
+  // the phone and its question, Instagram opening, the question crossing the border, the fake answer fired back
+  { key: "dns", cuts: [
+    ["china_dns", 0, 80, wf("dns", "when") - 2],
+    ["china_hook", 150, 210, wf("dns", "his", 1) - 2],
+    ["china_dns", 80, 196, wf("dns", "send")],
+    ["china_dns", 196, 330]] },
+  // the envelope with instagram.com on the front, then the firewall reading the name
+  { key: "sni", cuts: [
+    ["china_sni", 0, 60, wf("sni", "even") - 2],
+    ["china_sni", 60, 240, wf("sni", "firewall") - 4],
+    ["china_sni", 240, 330, wf("sni", "connect")],
+    ["china_sni", 330, 440]] },
+  // fake packets, then "connection reset" on the phone
+  { key: "rst", cuts: [["china_rst", 0, 170, wf("rst", "forcing") + 8], ["china_rst", 170, 400]] },
+  // the disguised packet, caught on its first message
+  { key: "fet", cuts: [["china_fet", 0, 212, wf("fet", "identify")], ["china_fet", 212, 380]] },
+  // the recap walks back through each trick, then the line world rolls into the title
+  { key: "recap", cuts: [
+    ["china_hook", 200, 290, wf("recap", "his") - 4],
+    ["china_dns", 190, 270, wf("recap", "or") - 2],
+    ["china_sni", 270, 370, wf("recap", "or", 1) - 2],
+    ["china_rst", 140, 320, wf("recap", "and") - 2],
+    ["china_end", 0, 150]] },
+  // the baked title lands on "Great Firewall"
+  { key: "end", cuts: [["china_end", 150, 268, wf("end", "great")], ["china_end", 268, 420]] },
 ];
-const STARTS = SHOTS.reduce<number[]>((acc, [, len], i) => [...acc, i === 0 ? 0 : acc[i - 1] + SHOTS[i - 1][1] - OV], []);
-const at = (shot: number, f: number) => STARTS[shot] + f;
-const SHOTS_END = STARTS[6] + SHOTS[6][1];
-const OUTRO: [number, number] = [SHOTS_END - OV, SHOTS_END - OV + 130];
-const FOLLOW: [number, number] = [OUTRO[1] - OV, OUTRO[1] - OV + 105];
+
+// each section's picture starts 6 frames before its voice; the last one runs to the end of the voice track
+const placed = SECTIONS.map((s, i) => {
+  const at = i === 0 ? 0 : VO_START[s.key] - 6;
+  const end = i + 1 < SECTIONS.length ? VO_START[SECTIONS[i + 1].key] - 6 : VO_END;
+  let t = at;
+  const cuts = s.cuts.map(([shot, from, to, until], k) => {
+    const e = k === s.cuts.length - 1 || until === undefined ? end : until;
+    const c = { shot, from, len: e - t, rate: (to - from) / (e - t), at: t };
+    t = e;
+    return c;
+  });
+  return { key: s.key, at, len: end - at, cuts };
+});
+const CUTS = placed.flatMap((s) => s.cuts);
+const OUTRO: [number, number] = [VO_END, VO_END + 130];
+const FOLLOW: [number, number] = [OUTRO[1] - 10, OUTRO[1] + 95];
 export const CHINA_CINE_FRAMES = FOLLOW[1];
 
-// caption windows (absolute frames), matched to what each shot shows
-const S = {
-  hook: [at(0, 10), at(0, 170)],
-  spin: [at(0, 175), at(0, 296)],
-  wall: [at(1, 6), at(1, 232)],
-  dns: [at(2, 10), at(2, 590)],
-  sni: [at(3, 10), at(3, 470)],
-  rst: [at(4, 10), at(4, 440)],
-  fet: [at(5, 10), at(5, 470)],
-  recap: [at(6, 10), at(6, 262)],
-  end: [at(6, 272), at(6, 410)],
-} as const;
+const KEYS = new Set("adam shanghai instagram firewall china four dns injection phone book fake address sni encrypted name tcp reset packets 2006 cambridge 2023 identify broken 2014 sophisticated".split(" "));
 
-// Voice-over script (humanised Dec 2026). Extra sources: Instagram blocked in mainland China from 28-29 Sep 2014
-// (CNN Money, 29 Sep 2014; Engadget, 28 Sep 2014); Google services blocked from late May/June 2014 (PCWorld; eWeek).
-// First-packet detection of fully encrypted traffic: Wu et al., USENIX Security 2023.
-// Facebook blocked in mainland China since July 2009. Shadowsocks is one of the fully encrypted proxies that paper tested.
-// v4 script (spoken, 4 numbered tricks, viewer-facing). li-human: 97.3 PASS.
-// TCP reset injection documented by Clayton, Murdoch & Watson (University of Cambridge), 'Ignoring the Great Firewall of China', 2006.
-// China internet users above 1 billion: CNNIC statistical report (about 1.1 billion, 2024). Roaming SIMs can bypass the firewall, hence 'on any Chinese network'.
-const SCRIPT: [keyof typeof S, string][] = [
-  ["hook", "This is Adam. He's in Shanghai for work, standing on the Bund, and he opens Instagram to post a photo of the skyline."],
-  ["spin", "It just spins. There's no error message, and the feed never loads."],
-  ["wall", "He's hit the Great Firewall of China. On any Chinese network, your phone would hit it too, so I'll walk you through 4 of the tricks it uses to stop you."],
-  ["dns", "Trick 1 is a fake address. Your phone asks DNS, the internet's phonebook, for Instagram's address, and as your question leaves China, the firewall fires back a fake answer. It arrives first. Your phone believes it, and you never even notice. That's DNS injection."],
-  ["sni", "Trick 2 reads your envelope. Instagram is encrypted, so nobody can see your photos or your messages, but the site's name still goes out in plain text, like an address written on the front. It's called the SNI. The firewall reads it."],
-  ["rst", "Trick 3 cuts you off. If that name's on the blocked list, the firewall sends a fake message to your phone and to Instagram, telling both of them to hang up. All you see is connection reset. A team at Cambridge caught it doing this TCP reset back in 2006."],
-  ["fet", "Trick 4 catches apps that try to hide. Some disguise your traffic as random noise, hoping you'll slip through. In 2023, researchers found the firewall checks the first message of every connection, and if it looks too random, that alone can get you blocked."],
-  ["recap", "So nobody switched your internet off. Your phone was either handed a fake address, or your connection was read and cut, all before the page could even load."],
-  ["end", "That's the Great Firewall. More than 1 billion people in China go online behind it, and Instagram has been blocked there since 2014."],
-];
-const KEYS = new Set("shanghai spins error warning loads request dns phonebook border fake first injection envelope encrypted outside name sni read hanging reset tcp noise packet nothing away lied hung off firewall".split(" "));
-const CHUNKS = chunkScript(S, SCRIPT, 5);
-
-// a shot: fades in over the previous one's tail (except the first), plays straight through
-const Shot: React.FC<{ name: string; len: number; first?: boolean }> = ({ name, len, first }) => {
+// one cut; a new shot dissolves in over the tail of the one before, a continuing shot just carries on
+const Clip: React.FC<{ shot: string; from: number; rate: number; fade: boolean }> = ({ shot, from, rate, fade }) => {
   const f = useCurrentFrame();
-  const o = first ? 1 : interpolate(f, [0, OV], [0, 1], CL);
+  const o = fade ? interpolate(f, [0, DISSOLVE], [0, 1], CL) : 1;
   return (
     <AbsoluteFill style={{ opacity: o }}>
-      <OffthreadVideo src={staticFile(`renders/china/${name}.mp4`)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      <OffthreadVideo src={staticFile(`renders/china/${shot}.mp4`)} startFrom={from} playbackRate={rate} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
     </AbsoluteFill>
   );
 };
@@ -102,29 +123,34 @@ const Finish: React.FC = () => {
   );
 };
 
+const SEC = Object.fromEntries(placed.map((s) => [s.key, s.at])) as Record<string, number>;
 const SFX: [string, number, number][] = [
-  ["whoosh", at(1, -4), 0.22],
-  ["whoosh", at(2, -4), 0.22],
-  ["glitch", at(2, 196), 0.3], // the fake answer fires from the border
-  ["whoosh", at(3, -4), 0.2],
-  ["lock", at(3, 298), 0.32], // the firewall reads the name
-  ["whoosh", at(4, -4), 0.2],
-  ["denied", at(4, 170), 0.35], // connection reset
-  ["whoosh", at(5, -4), 0.2],
-  ["lock", at(5, 212), 0.32], // first packet caught
-  ["whoosh", at(6, -4), 0.2],
-  ["riser", at(6, 200), 0.25],
-  ["boom", at(6, 268), 0.35], // the title
+  ["whoosh", SEC.wall - 4, 0.22],
+  ["whoosh", SEC.dns - 4, 0.22],
+  ["glitch", wf("dns", "send"), 0.3], // the fake answer fires from the border
+  ["whoosh", SEC.sni - 4, 0.2],
+  ["lock", wf("sni", "read"), 0.32], // the firewall reads the name
+  ["whoosh", SEC.rst - 4, 0.2],
+  ["denied", wf("rst", "forcing") + 8, 0.35], // connection reset
+  ["whoosh", SEC.fet - 4, 0.2],
+  ["lock", wf("fet", "identify"), 0.32], // first data caught
+  ["whoosh", SEC.recap - 4, 0.18],
+  ["riser", wf("end", "great") - 70, 0.25],
+  ["boom", wf("end", "great"), 0.35], // the title
 ];
 
 export const ChinaCinematic: React.FC<{ handle?: string }> = ({ handle = BRAND.handle }) => (
   <PaletteContext.Provider value={p}>
     <AbsoluteFill style={{ backgroundColor: "#04060C" }}>
-      {SHOTS.map(([name, len], i) => (
-        <Sequence key={name} name={name} from={STARTS[i]} durationInFrames={len} premountFor={30}>
-          <Shot name={name} len={len} first={i === 0} />
-        </Sequence>
-      ))}
+      {CUTS.map((c, i) => {
+        const fade = i > 0 && CUTS[i - 1].shot !== c.shot;
+        const from = fade ? c.at - DISSOLVE : c.at;
+        return (
+          <Sequence key={i} name={`${c.shot} ${c.from}`} from={from} durationInFrames={c.len + (fade ? DISSOLVE : 0)} premountFor={30}>
+            <Clip shot={c.shot} from={Math.max(0, Math.round(c.from - (fade ? DISSOLVE * c.rate : 0)))} rate={c.rate} fade={fade} />
+          </Sequence>
+        );
+      })}
       <Finish />
       <Sequence name="outro" from={OUTRO[0]} durationInFrames={OUTRO[1] - OUTRO[0]}>
         <Fade len={OUTRO[1] - OUTRO[0]}>
@@ -143,14 +169,20 @@ export const ChinaCinematic: React.FC<{ handle?: string }> = ({ handle = BRAND.h
       <Sequence name="follow" from={FOLLOW[0]} durationInFrames={FOLLOW[1] - FOLLOW[0]}>
         <FollowCard handle={handle} />
       </Sequence>
-      <TopCaptions chunks={CHUNKS} keys={KEYS} top={200} accent={RED} />
+      <TopCaptions chunks={VO_CHUNKS} keys={KEYS} top={200} accent={RED} plate />
       <Hud caseNo="010" topic="THE GREAT FIREWALL" accent={RED} />
+      <Audio name="Voice" src={staticFile("audio/china_vo.wav")} />
       {SFX.map(([name, from, vol], i) => (
         <Sequence key={i} from={Math.max(0, from)} durationInFrames={90}>
           <Audio src={staticFile(`audio/${name}.wav`)} volume={vol} />
         </Sequence>
       ))}
-      <Audio name="Music bed" src={staticFile("audio/music.wav")} volume={(fr) => interpolate(fr, [0, 6, CHINA_CINE_FRAMES - 45, CHINA_CINE_FRAMES], [0, 0.28, 0.28, 0], CL)} />
+      <Audio
+        name="Music bed"
+        src={staticFile("audio/music.wav")}
+        loop
+        volume={(fr) => interpolate(fr, [0, 6, 14, VO_END - 10, VO_END + 20, CHINA_CINE_FRAMES - 45, CHINA_CINE_FRAMES], [0, 0.26, 0.12, 0.12, 0.3, 0.3, 0], CL)}
+      />
     </AbsoluteFill>
   </PaletteContext.Provider>
 );
