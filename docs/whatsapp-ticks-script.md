@@ -44,3 +44,16 @@ Next time you see those ticks, you'll know each one is a receipt, and together t
   WhatsApp or Meta."
 - Timings are estimated at the China voice-over's pace (`scripts/whatsapp/est_timing.py`) until the recording arrives;
   then Whisper word timings replace `src/episodes/whatsapp/vo.ts` and everything re-times itself.
+
+- Group chats: the second tick appears once every participant has the message, and the ticks turn blue once every participant has read it; Message info shows who has received and read it: WhatsApp Help Center, "About check marks". The family group, replies and emoji are an illustrative scenario. Emoji graphics: Twemoji, CC BY 4.0.
+
+## Next version requested: Adam's first car (not built yet)
+
+User's brief (20 Dec): replace the birthday with Adam buying his first car at a dealership, a BMW or Audi that
+must clearly look like one. He messages the family group chat that he got his first car, with photos sent in the chat.
+To do in a fresh session:
+- Rewrite the voice-over around the car (keep the tick mechanics: 1 grey = server, 2 grey = every member has it,
+  blue = every member has read it; someone in the group is offline so the queue still matters). Run li-human, keep sources.
+- Car photos: real, openly licensed photos (Wikimedia Commons, credited) of one specific BMW or Audi model, sent as
+  image bubbles; optionally a dealership first-person plate (vidIQ has 6 credits left, so 12 are needed per image).
+- Reuse everything else: keyboard typing, family group, Message info, emoji rain, server hall, tunnel, big ticks.

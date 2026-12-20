@@ -21,7 +21,7 @@ import { CaseClosed } from "../../components/CaseClosed";
 import { FollowCard } from "../../components/FollowCard";
 import { BRAND } from "../../brand";
 import { PaletteContext, PALETTES } from "../../palettes";
-import { ChatScreen, LockScreen, TickGlyph, matrix3d, Pt, Quad, quadAspect, shrink, UI_SANS, Warp, Bubble } from "./waui";
+import { ChatScreen, InfoScreen, LockScreen, Rich, TickGlyph, matrix3d, Pt, Quad, quadAspect, shrink, UI_SANS, Warp, Bubble } from "./waui";
 import { BigTick, Burst, CodeRain, DrawTick, LensStreak, LightLeak, Rays, Ripples, Tunnel } from "./fx";
 import { VO_CHUNKS, VO_END, VO_START, VO_WORDS } from "./vo";
 import HALL_APPROACH from "./hall_approach.json";
@@ -73,7 +73,6 @@ const homog = (w: number, h: number, q: Quad) => {
   };
 };
 const screenH = (q: Quad) => Math.round(1080 * quadAspect(q));
-const tickOn = (q: Quad): Pt => homog(1080, screenH(q), q)(975, screenH(q) - 296);
 const noteIcon = (q: Quad): Pt => homog(1080, screenH(q), q)(146, 1278);
 
 // ---- hall shots ----
@@ -405,11 +404,11 @@ const HallShot: React.FC<{ hall: string; start: number; rate: number; blur?: num
 };
 
 // ---- screens (as functions of absolute frame) ----
-const TYPED = "Happy birthday!";
+const TYPED = "Happy birthday Sis! 🎂";
 // Typing on the keyboard: "Happy b", tap the "birthday" suggestion, switch to symbols for "!", send.
 type KEv = [number, string];
 const typingEvents = (a: number, b: number): KEv[] =>
-  ([[0, "H"], [0.08, "a"], [0.15, "p"], [0.21, "p"], [0.28, "y"], [0.36, " "], [0.44, "b"], [0.55, "SUG"], [0.67, "123"], [0.77, "!"], [0.93, "SEND"]] as [number, string][]).map(([u, k]) => [Math.round(a + u * (b - a)), k]);
+  ([[0, "H"], [0.06, "a"], [0.11, "p"], [0.15, "p"], [0.2, "y"], [0.25, " "], [0.31, "b"], [0.39, "SUG"], [0.47, "S"], [0.52, "i"], [0.57, "s"], [0.65, "123"], [0.72, "!"], [0.8, "EMO"], [0.93, "SEND"]] as [number, string][]).map(([u, k]) => [Math.round(a + u * (b - a)), k]);
 const typeState = (F: number, evs: KEv[]) => {
   let typed = "";
   let layer: "abc" | "123" = "abc";
@@ -429,6 +428,9 @@ const typeState = (F: number, evs: KEv[]) => {
     } else if (k === "123") {
       layer = "123";
       if (down) pressed = "123";
+    } else if (k === "EMO") {
+      typed += " 🎂";
+      if (down) pressed = "emoji";
     } else if (k === "SUG") {
       typed = typed.replace(/\S*$/, "") + "birthday ";
       lastSug = true;
@@ -441,13 +443,50 @@ const typeState = (F: number, evs: KEv[]) => {
     }
   }
   const word = typed.split(" ").pop() ?? "";
-  const sug: string[] = typed === "" ? ["I", "The", "I'm"] : typed.endsWith("!") ? ["I", "Love", "Hope"] : /birthday $/.test(typed) ? ["to", "my", "and"] : word === "" ? ["birthday", "New", "to"] : !typed.includes(" ") ? [`"${word}"`, "Happy", "Hey"] : [`"${word}"`, "birthday", "be"];
+  const sug: string[] = typed === "" ? ["I", "The", "I'm"] : typed.endsWith("!") ? ["I", "Love", "Hope"] : /birthday $/.test(typed) ? ["Sis", "to", "my"] : /birthday S/.test(typed) ? [`"${word}"`, "Sister", "So"] : word === "" ? ["birthday", "New", "to"] : !typed.includes(" ") ? [`"${word}"`, "Happy", "Hey"] : [`"${word}"`, "birthday", "be"];
   if (sugPressed !== undefined) sug.splice(0, 3, '"b"', "birthday", "be"); // the tapped suggestion stays lit
   const shift = typed === "" || (typed.length === 1 && F < evs[0][0] + 5);
   const sendAt = evs[evs.length - 1][0];
   return { typed, layer, pressed, sugPressed, sug, shift, sent, sendPress: Math.max(0, 1 - Math.abs(F - sendAt - 2) / 4) };
 };
-const sentBubble = (ticks: 0 | 1 | 2 | 3, appear = 1, pulse = 0): Bubble => ({ text: "Happy birthday!", out: true, time: "23:59", ticks, appear, pulse });
+const sentBubble = (ticks: 0 | 1 | 2 | 3, appear = 1, pulse = 0, react?: number): Bubble => ({ text: TYPED, out: true, time: "23:59", ticks, appear, pulse, react: react ? "❤️" : undefined, reactPop: react });
+// The family group around Adam's message: Mum typing, Mum's reply and heart, Dad's cakes, later Sis.
+const MUM_C = "#53BDEB";
+const DAD_C = "#3DDC84";
+const SIS_C = "#B49CFF";
+const family = (F: number, t: { typing: number; mum: number; dad: number; sis?: number }, ticks: 0 | 1 | 2 | 3, pulse = 0, adamAppear = 1) => {
+  const mum = r01(F, t.mum, t.mum + 10);
+  const dad = r01(F, t.dad, t.dad + 10);
+  const sis = t.sis ? r01(F, t.sis, t.sis + 10) : 0;
+  const react = r01(F, t.mum + 10, t.mum + 20);
+  const typing = F >= t.typing && F < t.mum;
+  const b: Bubble[] = [sentBubble(ticks, adamAppear, pulse, react)];
+  if (typing) b.push({ text: "", out: false, time: "", typing: F, appear: r01(F, t.typing, t.typing + 8) });
+  if (mum > 0) b.push({ text: "Happy birthday darling!! ❤️🎉", out: false, time: "00:00", from: "Mum", color: MUM_C, appear: mum });
+  if (dad > 0) b.push({ text: "🎂🎂🎂", out: false, time: "00:00", from: "Dad", color: DAD_C, appear: dad });
+  if (sis > 0) b.push({ text: "Thank you all 🥰❤️", out: false, time: "07:06", from: "Sis", color: SIS_C, appear: sis });
+  const shift = 40 * react + (typing ? 114 : 0) + 172 * Math.min(1, mum) + 172 * Math.min(1, dad) + 172 * Math.min(1, sis);
+  return { b, shift };
+};
+const GROUP = { name: "Family 🏡", sub: "Mum, Dad, Sis, You" };
+// Emoji floating up off a phone.
+const EmojiRain: React.FC<{ F: number; at: number; o: Pt; set: string[]; n?: number }> = ({ F, at, o, set, n = 16 }) => {
+  const l = F - at;
+  if (l < 0 || l > 60) return null;
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => {
+        const d = (i * 2.3) % 12;
+        const t = (l - d) / 48;
+        if (t <= 0 || t >= 1) return null;
+        const x = o[0] + Math.sin(i * 1.7) * 220 * t + Math.sin(t * 8 + i) * 30;
+        const y = o[1] - 900 * t * (0.6 + ((i * 37) % 10) / 25);
+        const sz = 60 + ((i * 53) % 50);
+        return <div key={i} style={{ position: "absolute", left: x - sz / 2, top: y - sz / 2, width: sz, height: sz, fontSize: sz * 0.85, opacity: t < 0.15 ? t / 0.15 : 1 - (t - 0.15) / 0.85, transform: `scale(${t < 0.12 ? 0.4 + (t / 0.12) * 0.8 : 1.2 - t * 0.3}) rotate(${Math.sin(t * 6 + i) * 18}deg)` }}><Rich text={set[i % set.length]} /></div>;
+      })}
+    </>
+  );
+};
 const adamTicks = (F: number): 0 | 1 | 2 | 3 => (F < T_TICK2 ? 1 : F < T_BLUE ? 2 : 3);
 
 // ---- key moments (absolute frames) ----
@@ -461,7 +500,9 @@ const T_BLUE = wf("blue", "turn");
 
 const HookPov: React.FC = () => {
   const f = useCurrentFrame();
-  const tk = tickOn(Q.night);
+  const shH = screenH(Q.night);
+  const fh = family(9999, { typing: -99, mum: -60, dad: -40 }, 1);
+  const tk = homog(1080, shH, Q.night)(975, shH - 296 - fh.shift);
   const land = wf("hook", "tick") + 4;
   const reveal = r01(f, land - 18, land + 6);
   return (
@@ -477,7 +518,7 @@ const HookPov: React.FC = () => {
         <Bokeh />
         <PhoneGlow q={Q.night} a={0.8} />
         <Warp quad={Q.night} sweep={interpolate(f, [90, 140], [0, 1], CL)}>
-          <ChatScreen time="23:59" name="Sis" bubbles={[sentBubble(1)]} />
+          <ChatScreen time="00:01" {...GROUP} bubbles={fh.b} />
         </Warp>
       </Camera>
       <TopShade a={0.5} />
@@ -512,8 +553,10 @@ const SendPov: React.FC<{ from: number }> = ({ from }) => {
   const appear = r01(F, sendAt + 1, sendAt + 13);
   const ticks: 0 | 1 = F < T_TICK1 ? 0 : 1;
   const kbShow = 1 - r01(F, T_TICK1 + 6, T_TICK1 + 22, INOUT);
-  const tk = tickOn(Q.night);
   const sh = screenH(Q.night);
+  const NT = { typing: T_TICK1 + 2, mum: wf("send", "midnight") + 2, dad: T_PUNCH - 6 };
+  const fam = family(F, NT, ticks, F >= T_TICK1 ? Math.max(0, 1 - (F - T_TICK1) / 10) * 0.5 : 0, appear);
+  const tk = homog(1080, sh, Q.night)(975, sh - 296 - fam.shift);
   const kf = homog(1080, sh, Q.night)(540, sh - 600);
   const zEnd = S.server - from;
   const bigAt = wf("send", "grey") - 14;
@@ -525,6 +568,8 @@ const SendPov: React.FC<{ from: number }> = ({ from }) => {
         over={(m) => (
           <>
             <Ring p={m(tk)} t={r01(F, T_TICK1, T_TICK1 + 14) * 1.5} color={GREY} />
+            <EmojiRain F={F} at={NT.mum} o={m([560, 1000])} set={["❤️", "🎉", "🥳", "❤️"]} />
+            <EmojiRain F={F} at={NT.dad} o={m([520, 1050])} set={["🎂", "🎈", "🎂"]} n={10} />
             <BigTick f={F} at={bigAt} n={1} to={m(tk)} hold={6} />
             <Callout p={m(tk)} c={[clampX(m(tk)[0] + 120), m(tk)[1] - 230]} t={r01(F, bigAt + 34, bigAt + 52) * (1 - r01(F, S.server - 16, S.server - 8))} title="1 GREY TICK" sub="not delivered yet" color={GREY} />
           </>
@@ -536,18 +581,50 @@ const SendPov: React.FC<{ from: number }> = ({ from }) => {
         <Warp quad={Q.night} sweep={interpolate(F, [T_SEND + 4, T_SEND + 40], [0, 1], CL)}>
           <ChatScreen
             time="23:59"
-            name="Sis"
+            {...GROUP}
             typed={st.typed}
             caret={!st.sent && Math.floor(F / 8) % 2 === 0}
             sendPress={st.sendPress}
             kb={{ show: kbShow, layer: st.layer, shift: st.shift, pressed: st.pressed, sug: st.sug, sugPressed: st.sugPressed }}
-            bubbles={appear > 0 ? [sentBubble(ticks, appear, F >= T_TICK1 ? Math.max(0, 1 - (F - T_TICK1) / 10) * 0.5 : 0)] : []}
+            bubbles={appear > 0 ? fam.b : []}
           />
         </Warp>
       </Camera>
       <MidnightClock F={F} a={S.send + 2} b={wf("send", "midnight") + 4} hideAt={T_PUNCH - 2} />
       <TopShade a={0.5} />
       <AbsoluteFill style={{ background: "#E8FFF2", opacity: interpolate(F, [S.server - 7, S.server], [0, 0.9], CL) }} />
+    </AbsoluteFill>
+  );
+};
+
+const InfoPov: React.FC<{ from: number }> = ({ from }) => {
+  const l = useCurrentFrame();
+  const F = l + from;
+  const off = wf("queue", "off");
+  const sh = screenH(Q.night);
+  const sisRow = homog(1080, sh, Q.night)(540, 560 + 10 + 3 * 164 - 82);
+  return (
+    <AbsoluteFill>
+      <Camera keys={[[0, 1.35, 545, 900], [off - from - 6, 1.2, 545, 960], [off - from + 14, 1.75, sisRow[0], sisRow[1]]]} amp={1} over={(m) => (
+        <>
+          <Ring p={m(sisRow)} t={r01(F, off, off + 14) * 1.5} color={SIS_C} />
+          <Callout p={m(sisRow)} c={[clampX(m(sisRow)[0] + 160), m(sisRow)[1] - 260]} t={r01(F, off + 2, off + 18)} title="SIS · PHONE OFF" sub="the 2nd tick waits for her" color={SIS_C} />
+        </>
+      )}>
+        <Plate src="whatsapp/glass_night.jpg" dof={DOF.night} />
+        <Bokeh />
+        <PhoneGlow q={Q.night} a={0.8} />
+        <Warp quad={Q.night} sweep={interpolate(l, [0, 30], [0, 1], CL)}>
+          <div style={{ position: "absolute", inset: 0, transform: `translateX(${(1 - r01(l, 0, 10)) * 1080}px)` }}>
+            <InfoScreen time="00:01" text={TYPED} ticks={1} rows={[
+              { name: "Mum", status: "read", time: "00:00", appear: r01(F, from + 8, from + 18) },
+              { name: "Dad", status: "read", time: "00:01", appear: r01(F, from + 16, from + 26) },
+              { name: "Sis", status: "waiting", time: "—", appear: r01(F, off - 8, off + 2) },
+            ]} />
+          </div>
+        </Warp>
+      </Camera>
+      <TopShade a={0.5} />
     </AbsoluteFill>
   );
 };
@@ -603,7 +680,7 @@ const ServerDiagram: React.FC<{ from: number }> = ({ from }) => (
           <Token kind="receipt" p={bez(rack, ph, 80, back)} o={back > 0 && back < 1 ? 1 : 0} />
           <Ring p={rack} t={r01(F, wf("server", "whatsapp's"), wf("server", "whatsapp's") + 16) * 1.5} />
           <Chip x={top[0] - 20} y={top[1] - 70} t={r01(F, wf("server", "whatsapp's") - 4, wf("server", "whatsapp's") + 8)} title="WhatsApp server" logo big anchorRight={false} />
-          <FloatPhone which="adam" {...ADAM_XY} t={r01(l, 0, 10)} label="ADAM'S PHONE" sub={ticks ? "1 grey tick" : "sending…"} screen={<ChatScreen time="23:59" name="Sis" bubbles={[sentBubble(ticks, 1, back >= 1 ? Math.max(0, 1 - (F - wf("server", "phone") - 10) / 12) : 0)]} />} />
+          <FloatPhone which="adam" {...ADAM_XY} t={r01(l, 0, 10)} label="ADAM'S PHONE" sub={ticks ? "1 grey tick" : "sending…"} screen={<ChatScreen time="23:59" {...GROUP} bubbles={[sentBubble(ticks, 1, back >= 1 ? Math.max(0, 1 - (F - wf("server", "phone") - 10) / 12) : 0)]} />} />
           <Chip x={ADAM_XY.x + 250} y={ADAM_XY.y - 60} t={r01(F, wf("server", "safely") - 6, wf("server", "safely") + 6)} title="✓ SERVER GOT IT" color={GREY} />
         </>
       );
@@ -631,7 +708,7 @@ const QueueDiagram: React.FC<{ from: number }> = ({ from }) => (
             return <Token kind="msg" p={tp} o={1 - r01(F, wf("queue", "keeps") + 8, wf("queue", "keeps") + 13)} scale={1 - 0.3 * into} />;
           })()}
           <QueueCard p={side} t={r01(F, wf("queue", "keeps") - 2, wf("queue", "keeps") + 14)} count={1} del={0} hl={Math.max(0, 1 - Math.abs(F - wf("queue", "queue") - 6) / 14)} lock={Math.max(0, 1 - Math.abs(F - wf("queue", "encrypted") - 6) / 14)} />
-          <FloatPhone which="adam" {...ADAM_XY} t={1} label="ADAM'S PHONE" sub="1 grey tick" screen={<ChatScreen time="23:59" name="Sis" bubbles={[sentBubble(1)]} />} />
+          <FloatPhone which="adam" {...ADAM_XY} t={1} label="ADAM'S PHONE" sub="1 grey tick" screen={<ChatScreen time="23:59" {...GROUP} bubbles={[sentBubble(1)]} />} />
           <FloatPhone which="sis" {...SIS_XY} seed={2} t={r01(l, 0, 12)} label="HER PHONE" sub="switched off" screen={<div style={{ position: "absolute", inset: 0, background: "#020203" }} />} />
         </>
       );
@@ -743,7 +820,7 @@ const HandoverDiagram: React.FC<{ from: number }> = ({ from }) => (
           <Ring p={ps} t={r01(F, wf("receipt", "waiting"), wf("receipt", "waiting") + 14) * 1.5} />
           <LensStreak p={[an("top")[0], an("top")[1] + 2]} o={0.8} />
           <Ripples c={[SIS_XY.x + 118, SIS_XY.y + 235]} l={F - wf("receipt", "waiting") - 4} s={0.62} color="#3DDC84" />
-          <FloatPhone which="adam" {...ADAM_XY} t={1} label="ADAM'S PHONE" sub="1 grey tick" screen={<ChatScreen time="07:00" name="Sis" bubbles={[sentBubble(1)]} />} />
+          <FloatPhone which="adam" {...ADAM_XY} t={1} label="ADAM'S PHONE" sub="1 grey tick" screen={<ChatScreen time="07:00" {...GROUP} bubbles={[sentBubble(1)]} />} />
           <FloatPhone which="sis" {...SIS_XY} seed={2} t={1} label="HER PHONE" sub="back online" screen={<LockScreen time="07:00" date="Monday 21 December" wake={1} note={1} />} />
         </>
       );
@@ -767,7 +844,7 @@ const Tick2Diagram: React.FC<{ from: number }> = ({ from }) => (
           <Path a={rack} b={ps} t={1} bend={-70} o={0.5} />
           <Token kind="receipt" p={bez(rack, pa, 80, go)} o={go > 0 && go < 1 ? 1 : 0} label="receipt" />
           <QueueCard p={side} t={1 - r01(F, wf("tick2", "copy") + 16, wf("tick2", "copy") + 30)} count={0} del={del} hl={0} lock={0} />
-          <FloatPhone which="adam" {...ADAM_XY} t={1} label="ADAM'S PHONE" sub={F >= T_TICK2 ? "2 grey ticks" : "1 grey tick"} screen={<ChatScreen time="07:00" name="Sis" bubbles={[sentBubble(adamTicks(F), 1, F >= T_TICK2 ? Math.max(0, 1 - (F - T_TICK2) / 12) : 0)]} />} />
+          <FloatPhone which="adam" {...ADAM_XY} t={1} label="ADAM'S PHONE" sub={F >= T_TICK2 ? "2 grey ticks" : "1 grey tick"} screen={<ChatScreen time="07:00" {...GROUP} bubbles={[sentBubble(adamTicks(F), 1, F >= T_TICK2 ? Math.max(0, 1 - (F - T_TICK2) / 12) : 0)]} />} />
           <FloatPhone which="sis" {...SIS_XY} seed={2} t={1} label="HER PHONE" sub="delivered" screen={<LockScreen time="07:00" date="Monday 21 December" wake={1} note={1} />} />
           <Chip x={ADAM_XY.x + 250} y={ADAM_XY.y - 60} t={r01(F, T_TICK2 + 2, T_TICK2 + 12)} title="✓✓ DELIVERED" color={GREY} />
           <LensStreak p={[an("top")[0], an("top")[1] + 2]} o={0.85} />
@@ -792,7 +869,12 @@ const HerChatPov: React.FC<{ from: number }> = ({ from }) => {
         <PhoneGlow q={Q.bed} a={1} color="#7FA8FF" />
         <Warp quad={Q.bed}>
           <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - open) * 300}px)`, opacity: open }}>
-            <ChatScreen time="07:06" name="Adam" bubbles={[{ text: "Happy birthday!", out: false, time: "23:59" }]} />
+            <ChatScreen time="07:06" {...GROUP} sub="Adam, Mum, Dad, You" bubbles={[
+              { text: "", out: false, time: "", divider: "3 UNREAD MESSAGES", appear: r01(F, from + 2, from + 10) },
+              { text: TYPED, out: false, time: "23:59", from: "Adam", color: "#3DDC84", appear: r01(F, from + 8, from + 18), react: "❤️", reactPop: r01(F, wf("blue", "sends") - 4, wf("blue", "sends") + 8) },
+              { text: "Happy birthday darling!! ❤️🎉", out: false, time: "00:00", from: "Mum", color: MUM_C, appear: r01(F, from + 16, from + 26) },
+              { text: "🎂🎂🎂", out: false, time: "00:00", from: "Dad", color: DAD_C, appear: r01(F, from + 24, from + 34) },
+            ]} />
           </div>
           <div style={{ position: "absolute", inset: 0, opacity: 1 - open }}>
             <LockScreen time="07:00" date="Monday 21 December" wake={1} note={1} />
@@ -808,14 +890,17 @@ const HerChatPov: React.FC<{ from: number }> = ({ from }) => {
 const MorningPov: React.FC<{ from: number }> = ({ from }) => {
   const l = useCurrentFrame();
   const F = l + from;
-  const tk = tickOn(Q.morning);
   const TB = Math.max(T_BLUE, from + 32);
+  const shM = screenH(Q.morning);
+  const famM = family(F, { typing: TB + 2, mum: -60, dad: -40, sis: TB + 14 }, F >= TB ? 3 : 2, F >= TB ? Math.max(0, 1 - (F - TB) / 14) : 0);
+  const tk = homog(1080, shM, Q.morning)(975, shM - 296 - famM.shift);
   return (
     <AbsoluteFill>
       <Camera keys={[[0, 1.05, 540, 1120], [TB - from - 8, 1.12, 540, 1140], [TB - from + 14, 1.55, tk[0] - 60, tk[1] - 80]]} amp={0.9} over={(m) => (
         <>
           <Ring p={m(tk)} t={r01(F, TB, TB + 14) * 1.5} color={BLUE} />
           <BigTick f={F} at={TB - 30} n={3} to={m(tk)} hold={0} />
+          <EmojiRain F={F} at={TB + 14} o={m([540, 1150])} set={["❤️", "🥰", "🎉", "❤️"]} n={18} />
           <Callout p={m(tk)} c={[clampX(m(tk)[0] + 110), m(tk)[1] - 230]} t={r01(F, TB + 4, TB + 20)} title="2 BLUE TICKS" sub="she's read it" color={BLUE} />
           <Tunnel t={l / 22} o={interpolate(l, [0, 7, 18], [1, 1, 0], CL)} color="#53BDEB" />
         </>
@@ -824,7 +909,7 @@ const MorningPov: React.FC<{ from: number }> = ({ from }) => {
         <AbsoluteFill style={{ background: `linear-gradient(200deg, rgba(220,235,250,${0.1 + 0.05 * Math.sin(F * 0.05)}) 0%, transparent 40%)`, mixBlendMode: "screen" }} />
         <PhoneGlow q={Q.morning} a={0.6} />
         <Warp quad={Q.morning}>
-          <ChatScreen time="07:06" name="Sis" bubbles={[sentBubble(F >= TB ? 3 : 2, 1, F >= TB ? Math.max(0, 1 - (F - TB) / 14) : 0)]} />
+          <ChatScreen time="07:06" {...GROUP} bubbles={famM.b} />
         </Warp>
       </Camera>
       <TopShade a={0.5} />
@@ -850,7 +935,7 @@ const FlashbackPov: React.FC<{ from: number }> = ({ from }) => {
         <Bokeh />
         <PhoneGlow q={Q.night} a={0.7} />
         <Warp quad={Q.night}>
-          <ChatScreen time="23:59" name="Sis" wifi={wifi} typed={st.typed} caret={!st.sent && Math.floor(F / 8) % 2 === 0} sendPress={st.sendPress} kb={{ show: 1 - r01(F, press + 16, press + 30, INOUT), layer: st.layer, shift: st.shift, pressed: st.pressed, sug: st.sug, sugPressed: st.sugPressed }} bubbles={sent > 0 ? [sentBubble(0, sent)] : []} />
+          <ChatScreen time="23:59" {...GROUP} wifi={wifi} typed={st.typed} caret={!st.sent && Math.floor(F / 8) % 2 === 0} sendPress={st.sendPress} kb={{ show: 1 - r01(F, press + 16, press + 30, INOUT), layer: st.layer, shift: st.shift, pressed: st.pressed, sug: st.sug, sugPressed: st.sugPressed }} bubbles={sent > 0 ? [sentBubble(0, sent)] : []} />
         </Warp>
         {gl
           ? [0, 1, 2, 3, 4, 5].map((i) => {
@@ -907,7 +992,7 @@ const DupDiagram: React.FC<{ from: number }> = ({ from }) => (
             ))}
           </div>
           <Path a={[rack[0], rack[1] + 40]} b={ps} t={r01(F, wf("dup", "sister") - 4, wf("dup", "got") + 4)} bend={-60} />
-          <FloatPhone which="sis" {...SIS_XY} seed={2} t={r01(F, wf("dup", "sister") - 8, wf("dup", "sister") + 4)} label="HER PHONE" sub={one > 0 ? "just one message" : ""} screen={<ChatScreen time="07:06" name="Adam" bubbles={[{ text: "Happy birthday!", out: false, time: "23:59", appear: one }]} />} />
+          <FloatPhone which="sis" {...SIS_XY} seed={2} t={r01(F, wf("dup", "sister") - 8, wf("dup", "sister") + 4)} label="HER PHONE" sub={one > 0 ? "just one message" : ""} screen={<ChatScreen time="07:06" {...GROUP} bubbles={[{ text: TYPED, out: false, time: "23:59", from: "Adam", color: "#3DDC84", appear: one }]} />} />
           <Chip x={130} y={1520} t={r01(F, wf("dup", "twice") - 2, wf("dup", "twice") + 10) * (1 - r01(F, wf("dup", "one"), wf("dup", "one") + 8))} title="SENT TWICE" sub="same ID on both" color="#E8EEF2" />
         </>
       );
@@ -1011,7 +1096,8 @@ const CUTS = {
   hookHall: [T_HOOK_CUT, S.send],
   send: [S.send, S.server],
   server: [S.server, S.queue],
-  queue: [S.queue, wf("queue", "whatsapp")],
+  info: [S.queue, wf("queue", "so")],
+  queue: [wf("queue", "so"), wf("queue", "whatsapp")],
   policy: [wf("queue", "whatsapp"), S.wake],
   bed: [S.wake, wf("receipt", "the")],
   handover: [wf("receipt", "the"), S.tick2],
@@ -1041,6 +1127,10 @@ const SFX: [string, number, number][] = [
   ["tick", T_TICK1, 0.4],
   ["tick", wf("server", "phone") + 10, 0.45],
   ["whoosh", S.queue - 4, 0.3],
+  ["whoosh", wf("queue", "so") - 4, 0.3],
+  ["notify", wf("send", "midnight") + 2, 0.35],
+  ["ding", T_PUNCH - 6, 0.25],
+  ["notify", Math.max(T_BLUE, CUTS.morning[0] + 32) + 14, 0.35],
   ["lock", wf("queue", "encrypted"), 0.4],
   ["whoosh", CUTS.policy[0] - 4, 0.3],
   ["riser", S.wake - 10, 0.25],
@@ -1074,6 +1164,7 @@ export const WhatsAppEpisode: React.FC<{ handle?: string }> = ({ handle = BRAND.
     </Shot>
     <Shot name="send at 23:59" from={CUTS.send[0]} to={CUTS.send[1]}><SendPov from={CUTS.send[0]} /></Shot>
     <Shot name="server answers: 1 tick" from={CUTS.server[0]} to={CUTS.server[1]} fx="none"><ServerDiagram from={CUTS.server[0]} /></Shot>
+    <Shot seed={30} name="who has read it" from={CUTS.info[0]} to={CUTS.info[1]}><InfoPov from={CUTS.info[0]} /></Shot>
     <Shot seed={4} name="queue for her" from={CUTS.queue[0]} to={CUTS.queue[1]}><QueueDiagram from={CUTS.queue[0]} /></Shot>
     <Shot seed={7} name="30 days" from={CUTS.policy[0]} to={CUTS.policy[1]}><PolicyCard from={CUTS.policy[0]} /></Shot>
     <Shot seed={10} name="7am: phone on" from={CUTS.bed[0]} to={CUTS.bed[1]}><BedPov from={CUTS.bed[0]} /></Shot>
@@ -1091,7 +1182,7 @@ export const WhatsAppEpisode: React.FC<{ handle?: string }> = ({ handle = BRAND.
         accent={GREEN}
         label="CASE FILE #011"
         next={<>Follow for <span style={{ color: GREEN }}>the next case file</span></>}
-        disclaimer="Not affiliated with or endorsed by WhatsApp or Meta. WhatsApp and its logo belong to Meta Platforms, Inc. Phone scenes are illustrations."
+        disclaimer="Not affiliated with or endorsed by WhatsApp or Meta. WhatsApp and its logo belong to Meta Platforms, Inc. Phone scenes are illustrations. Emoji: Twemoji, CC BY 4.0."
       />
       </PaletteContext.Provider>
     </Sequence>

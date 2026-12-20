@@ -150,10 +150,18 @@ export const Keyboard: React.FC<{ kb: KB }> = ({ kb }) => {
   );
 };
 
-export type Bubble = { text: string; out: boolean; time: string; ticks?: 0 | 1 | 2 | 3; appear?: number; pulse?: number };
+// Emoji drawn as Twemoji graphics (CC BY 4.0), inline in text.
+const EMO: Record<string, string> = { "🎂": "1f382", "❤️": "2764", "🎉": "1f389", "🥰": "1f970", "🏡": "1f3e1", "🥳": "1f973", "🎈": "1f388", "😂": "1f602" };
+export const Rich: React.FC<{ text: string; size?: number }> = ({ text, size = 1.15 }) => {
+  const parts = text.split(/(🎂|❤️|🎉|🥰|🏡|🥳|🎈|😂)/u).filter(Boolean);
+  return <>{parts.map((p, i) => (EMO[p] ? <Img key={i} src={staticFile(`whatsapp/emoji/${EMO[p]}.svg`)} style={{ width: `${size}em`, height: `${size}em`, verticalAlign: "-0.2em", margin: "0 0.04em" }} /> : <React.Fragment key={i}>{p}</React.Fragment>))}</>;
+};
+const pop = (a: number) => (a >= 1 ? 1 : 0.55 + 0.45 * a + Math.sin(Math.min(1, a) * Math.PI) * 0.16);
+
+export type Bubble = { text: string; out: boolean; time: string; ticks?: 0 | 1 | 2 | 3; appear?: number; pulse?: number; from?: string; color?: string; react?: string; reactPop?: number; typing?: number; divider?: string };
 
 // A chat screen. Messages stack from the bottom, above the input bar, like the real app.
-export const ChatScreen: React.FC<{ time: string; name: string; bubbles: Bubble[]; typed?: string; caret?: boolean; wifi?: number; sendPress?: number; kb?: KB }> = ({ time, name, bubbles, typed = "", caret, wifi = 1, sendPress = 0, kb }) => {
+export const ChatScreen: React.FC<{ time: string; name: string; bubbles: Bubble[]; typed?: string; caret?: boolean; wifi?: number; sendPress?: number; kb?: KB; sub?: string }> = ({ time, name, bubbles, typed = "", caret, wifi = 1, sendPress = 0, kb, sub = "tap here for contact info" }) => {
   const lift = kb ? KB_H * kb.show - (kb.show > 0 ? 40 * kb.show : 0) : 0;
   return (
   <div style={{ position: "absolute", inset: 0, background: "#0B141A", fontFamily: UI_SANS }}>
@@ -161,10 +169,10 @@ export const ChatScreen: React.FC<{ time: string; name: string; bubbles: Bubble[
     <StatusBar time={time} wifi={wifi} />
     <div style={{ position: "absolute", top: 140, left: 0, right: 0, height: 190, background: "rgba(18,24,28,0.97)", display: "flex", alignItems: "center", padding: "0 40px", gap: 22, borderBottom: "1px solid #1d272e" }}>
       <span style={{ color: "#E9EDEF", fontSize: 70, fontWeight: 300 }}>‹</span>
-      <div style={{ width: 118, height: 118, borderRadius: 59, background: "linear-gradient(140deg, #4C6A7E, #2C3E4C)", color: "#E9EDEF", fontSize: 54, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>{name[0]}</div>
+      <div style={{ width: 118, height: 118, borderRadius: 59, background: "linear-gradient(140deg, #4C6A7E, #2C3E4C)", color: "#E9EDEF", fontSize: 54, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>{name.startsWith("Family") ? <Rich text="🏡" size={1.1} /> : name[0]}</div>
       <div>
-        <div style={{ color: "#E9EDEF", fontSize: 52, fontWeight: 600 }}>{name}</div>
-        <div style={{ color: "#8696A0", fontSize: 36, marginTop: 4 }}>tap here for contact info</div>
+        <div style={{ color: "#E9EDEF", fontSize: 52, fontWeight: 600 }}><Rich text={name} /></div>
+        <div style={{ color: "#8696A0", fontSize: 36, marginTop: 4 }}>{sub}</div>
       </div>
     </div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 360, bottom: 250 + lift, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 16, padding: "0 44px" }}>
@@ -172,9 +180,19 @@ export const ChatScreen: React.FC<{ time: string; name: string; bubbles: Bubble[
       {bubbles.map((b, i) => {
         const a = b.appear ?? 1;
         if (a <= 0) return null;
+        if (b.divider) return <div key={i} style={{ alignSelf: "center", background: "#1D3A43", color: "#9ADCF0", fontSize: 34, fontWeight: 600, padding: "10px 30px", borderRadius: 18, opacity: a, transform: `scale(${pop(a)})` }}>{b.divider}</div>;
+        if (b.typing !== undefined) {
+          return (
+            <div key={i} style={{ alignSelf: "flex-start", background: "#202C33", padding: "30px 40px", borderRadius: "10px 36px 36px 36px", display: "flex", gap: 14, opacity: Math.min(1, a * 2), transform: `scale(${pop(a)})`, transformOrigin: "left bottom" }}>
+              {[0, 1, 2].map((d) => <div key={d} style={{ width: 22, height: 22, borderRadius: 11, background: "#8696A0", transform: `translateY(${Math.sin(b.typing! * 0.35 - d * 0.9) * 9}px)`, opacity: 0.6 + 0.4 * Math.sin(b.typing! * 0.35 - d * 0.9) }} />)}
+            </div>
+          );
+        }
         return (
-          <div key={i} style={{ alignSelf: b.out ? "flex-end" : "flex-start", background: b.out ? "#005C4B" : "#202C33", color: "#E9EDEF", fontSize: 58, padding: "26px 34px 22px 38px", borderRadius: b.out ? "36px 10px 36px 36px" : "10px 36px 36px 36px", opacity: Math.min(1, a * 1.6), transform: `translateY(${(1 - a) * 90}px) scale(${0.92 + 0.08 * a})`, transformOrigin: b.out ? "right bottom" : "left bottom" }}>
-            {b.text}
+          <div key={i} style={{ position: "relative", alignSelf: b.out ? "flex-end" : "flex-start", maxWidth: 900, background: b.out ? "#005C4B" : "#202C33", color: "#E9EDEF", fontSize: 58, padding: b.from ? "18px 34px 22px 38px" : "26px 34px 22px 38px", marginBottom: b.react ? 40 : 0, borderRadius: b.out ? "36px 10px 36px 36px" : "10px 36px 36px 36px", opacity: Math.min(1, a * 1.6), transform: `translateY(${(1 - Math.min(1, a)) * 90}px) scale(${pop(a)})`, transformOrigin: b.out ? "right bottom" : "left bottom" }}>
+            {b.from ? <div style={{ color: b.color ?? "#53BDEB", fontSize: 38, fontWeight: 600, marginBottom: 4 }}>{b.from}</div> : null}
+            {b.react && (b.reactPop ?? 0) > 0 ? <div style={{ position: "absolute", left: b.out ? 30 : undefined, right: b.out ? undefined : 30, bottom: -46, background: "#202C33", border: "4px solid #0B141A", borderRadius: 34, padding: "4px 14px", fontSize: 44, transform: `scale(${pop(b.reactPop!) * 1.05})` }}><Rich text={b.react} /></div> : null}
+            <Rich text={b.text} />
             <span style={{ display: "inline-flex", alignItems: "center", gap: 10, marginLeft: 28, color: "rgba(233,237,239,0.6)", fontSize: 32, verticalAlign: -4 }}>
               {b.time}
               {b.out && b.ticks !== undefined ? (
@@ -190,7 +208,7 @@ export const ChatScreen: React.FC<{ time: string; name: string; bubbles: Bubble[
     <div style={{ position: "absolute", bottom: lift, left: 0, right: 0, height: 230, background: "#12181C", display: "flex", alignItems: "flex-start", padding: "32px 40px 0", gap: 30 }}>
       <span style={{ color: "#E9EDEF", fontSize: 64, lineHeight: "100px", fontWeight: 300 }}>+</span>
       <div style={{ flex: 1, minHeight: 104, borderRadius: 52, background: "#1F2C33", display: "flex", alignItems: "center", padding: "0 34px", color: "#E9EDEF", fontSize: 50 }}>
-        {typed}
+        <Rich text={typed} />
         {caret ? <span style={{ width: 4, height: 56, background: "#25D366", marginLeft: 4 }} /> : null}
       </div>
       <div style={{ width: 104, height: 104, borderRadius: 52, background: typed || sendPress ? "#25D366" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${1 - sendPress * 0.18})`, boxShadow: sendPress ? `0 0 ${40 * sendPress}px #25D366` : undefined }}>
@@ -230,6 +248,34 @@ export const LockScreen: React.FC<{ time: string; date: string; wake: number; no
         <div style={{ width: 140, height: 140, borderRadius: 70, background: "rgba(40,50,70,0.6)" }} />
       </div>
       <div style={{ position: "absolute", bottom: 22, left: "50%", transform: "translateX(-50%)", width: 380, height: 14, borderRadius: 7, background: "#E9EDEF", opacity: 0.85 }} />
+    </div>
+  </div>
+);
+
+// Message info: who has the message and who has read it.
+export type InfoRow = { name: string; status: "read" | "delivered" | "waiting"; time: string; appear: number };
+export const InfoScreen: React.FC<{ time: string; text: string; ticks: 1 | 2 | 3; rows: InfoRow[] }> = ({ time, text, ticks, rows }) => (
+  <div style={{ position: "absolute", inset: 0, background: "#0B141A", fontFamily: UI_SANS }}>
+    <StatusBar time={time} />
+    <div style={{ position: "absolute", top: 190, width: "100%", textAlign: "center", color: "#E9EDEF", fontSize: 54, fontWeight: 600 }}>Message info</div>
+    <div style={{ position: "absolute", top: 330, right: 44, background: "#005C4B", color: "#E9EDEF", fontSize: 54, padding: "24px 32px 20px 36px", borderRadius: "36px 10px 36px 36px" }}>
+      <Rich text={text} />
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 10, marginLeft: 24, color: "rgba(233,237,239,0.6)", fontSize: 30 }}>23:59<TickGlyph n={ticks} /></span>
+    </div>
+    <div style={{ position: "absolute", top: 560, left: 44, right: 44, background: "#1F2C33", borderRadius: 34, padding: "10px 40px" }}>
+      {rows.map((r, i) => (
+        <div key={i} style={{ display: "flex", alignItems: "center", gap: 26, padding: "34px 0", borderBottom: i < rows.length - 1 ? "1px solid #2C3B44" : undefined, opacity: Math.min(1, r.appear * 1.8), transform: `translateX(${(1 - Math.min(1, r.appear)) * -60}px) scale(${pop(r.appear)})`, transformOrigin: "left center" }}>
+          <div style={{ width: 96, height: 96, borderRadius: 48, background: ["#3E6B5A", "#4C5E8C", "#7A5B8C"][i % 3], color: "#fff", fontSize: 44, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>{r.name[0]}</div>
+          <div style={{ flex: 1 }}>
+            <div style={{ color: "#E9EDEF", fontSize: 48, fontWeight: 600 }}>{r.name}</div>
+            <div style={{ color: r.status === "waiting" ? "#8696A0" : r.status === "read" ? "#53BDEB" : "#AEBAC1", fontSize: 36, marginTop: 4 }}>{r.status === "read" ? "Read" : r.status === "delivered" ? "Delivered" : "Not delivered yet"}</div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, color: "#8696A0", fontSize: 38 }}>
+            {r.time}
+            {r.status === "waiting" ? <TickGlyph n={1} /> : <TickGlyph n={r.status === "read" ? 3 : 2} />}
+          </div>
+        </div>
+      ))}
     </div>
   </div>
 );
