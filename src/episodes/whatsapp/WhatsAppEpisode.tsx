@@ -21,7 +21,8 @@ import { CaseClosed } from "../../components/CaseClosed";
 import { FollowCard } from "../../components/FollowCard";
 import { BRAND } from "../../brand";
 import { PaletteContext, PALETTES } from "../../palettes";
-import { ChatScreen, LockScreen, matrix3d, Pt, Quad, quadAspect, shrink, TickGlyph, UI_SANS, Warp, Bubble } from "./waui";
+import { ChatScreen, LockScreen, TickGlyph, matrix3d, Pt, Quad, quadAspect, shrink, UI_SANS, Warp, Bubble } from "./waui";
+import { BigTick, Burst, CodeRain, DrawTick, LensStreak, LightLeak, Rays, Ripples, Tunnel } from "./fx";
 import { VO_CHUNKS, VO_END, VO_START, VO_WORDS } from "./vo";
 import HALL_APPROACH from "./hall_approach.json";
 import HALL_ORBIT from "./hall_orbit.json";
@@ -111,14 +112,21 @@ const shake = (f: number, amp = 1) => ({
   r: amp * (0.22 * Math.sin(f * 0.053 + 0.7) + 0.1 * Math.sin(f * 0.23)),
 });
 type Map = (p: Pt) => Pt;
-const Camera: React.FC<{ keys: Z[]; amp?: number; children: React.ReactNode; blur?: number; over?: (m: Map) => React.ReactNode }> = ({ keys, amp = 1, children, blur = 0, over }) => {
+const Camera: React.FC<{ keys: Z[]; amp?: number; children: React.ReactNode; blur?: number; over?: (m: Map) => React.ReactNode; buzz?: number }> = ({ keys, amp = 1, children, blur = 0, over, buzz = -999 }) => {
   const f = useCurrentFrame();
   const z = camAt(f, keys);
   const s = Math.max(z[1], 1.035);
   const mg = 18 / s;
   const cx = Math.max(540 / s + mg, Math.min(1080 - 540 / s - mg, z[2]));
   const cy = Math.max(960 / s + mg, Math.min(1920 - 960 / s - mg, z[3]));
-  const k = shake(f, amp);
+  const k = { ...shake(f, amp) };
+  const bz = f - buzz;
+  if (bz >= 0 && bz < 14) {
+    const d = 1 - bz / 14;
+    k.x += Math.sin(f * 2.9) * 9 * d;
+    k.y += Math.cos(f * 3.7) * 5 * d;
+    k.r += Math.sin(f * 3.3) * 0.6 * d;
+  }
   const a = (k.r * Math.PI) / 180;
   const m: Map = (p) => {
     const dx = (p[0] - cx) * s;
@@ -319,19 +327,32 @@ const Captions: React.FC = () => {
 };
 
 // ---- shot wrappers ----
-const Shot: React.FC<{ from: number; to: number; children: React.ReactNode; name?: string; xin?: number }> = ({ from, to, children, name, xin = 6 }) => {
+const Shot: React.FC<{ from: number; to: number; children: React.ReactNode; name?: string; xin?: number; fx?: "whip" | "fade" | "none"; seed?: number }> = ({ from, to, children, name, xin = 8, fx = "whip", seed = 0 }) => {
   const f = useCurrentFrame();
-  const o = interpolate(f, [0, xin], [0, 1], CL);
+  const l = f - from;
+  const o = from === 0 ? 1 : interpolate(l, [0, xin], [0, 1], CL);
+  const w = fx === "whip" && from > 0 ? 1 - r01(l, 0, xin + 3, Easing.out(Easing.cubic)) : 0;
   return (
     <Sequence name={name} from={from} durationInFrames={to - from + xin}>
-      <AbsoluteFill style={{ opacity: from === 0 ? 1 : o }}>{children}</AbsoluteFill>
+      <AbsoluteFill style={{ opacity: fx === "none" ? 1 : o, transform: w ? `translateX(${w * -160}px) scale(${1 + w * 0.07})` : undefined, filter: w ? `blur(${w * 24}px)` : undefined }}>{children}</AbsoluteFill>
+      {fx !== "none" && from > 0 ? <LightLeak l={l} seed={seed} /> : null}
     </Sequence>
   );
 };
 
-const Plate: React.FC<{ src: string; filter?: string }> = ({ src, filter }) => (
-  <Img src={staticFile(src)} style={{ position: "absolute", inset: 0, width: 1080, height: 1920, objectFit: "cover", filter: filter ?? "contrast(1.06) saturate(.92) brightness(.97)" }} />
-);
+const Plate: React.FC<{ src: string; filter?: string; dof?: [number, number, number, number]; blur?: number }> = ({ src, filter, dof, blur = 8 }) => {
+  const fl = filter ?? "contrast(1.06) saturate(.92) brightness(.97)";
+  const st = { position: "absolute", inset: 0, width: 1080, height: 1920, objectFit: "cover" } as const;
+  if (!dof) return <Img src={staticFile(src)} style={{ ...st, filter: fl }} />;
+  const mask = `radial-gradient(ellipse ${dof[2]}px ${dof[3]}px at ${dof[0]}px ${dof[1]}px, #000 58%, transparent 100%)`;
+  return (
+    <>
+      <Img src={staticFile(src)} style={{ ...st, filter: `${fl} blur(${blur}px)`, transform: "scale(1.03)" }} />
+      <Img src={staticFile(src)} style={{ ...st, filter: fl, WebkitMaskImage: mask, maskImage: mask }} />
+    </>
+  );
+};
+const DOF = { night: [545, 1030, 440, 780] as [number, number, number, number], bed: [537, 1040, 400, 720] as [number, number, number, number], morning: [543, 1120, 430, 800] as [number, number, number, number] };
 const TopShade: React.FC<{ a?: number }> = ({ a = 0.55 }) => (
   <AbsoluteFill style={{ background: `linear-gradient(rgba(3,6,10,${a}) 0px, rgba(3,6,10,0) 720px)`, pointerEvents: "none" }} />
 );
@@ -385,15 +406,55 @@ const HallShot: React.FC<{ hall: string; start: number; rate: number; blur?: num
 
 // ---- screens (as functions of absolute frame) ----
 const TYPED = "Happy birthday!";
-const typedAt = (f: number, a: number, b: number) => TYPED.slice(0, Math.round(interpolate(f, [a, b], [0, TYPED.length], CL)));
+// Typing on the keyboard: "Happy b", tap the "birthday" suggestion, switch to symbols for "!", send.
+type KEv = [number, string];
+const typingEvents = (a: number, b: number): KEv[] =>
+  ([[0, "H"], [0.08, "a"], [0.15, "p"], [0.21, "p"], [0.28, "y"], [0.36, " "], [0.44, "b"], [0.55, "SUG"], [0.67, "123"], [0.77, "!"], [0.93, "SEND"]] as [number, string][]).map(([u, k]) => [Math.round(a + u * (b - a)), k]);
+const typeState = (F: number, evs: KEv[]) => {
+  let typed = "";
+  let layer: "abc" | "123" = "abc";
+  let lastSug = false;
+  let pressed: string | undefined;
+  let sugPressed: number | undefined;
+  let sent = false;
+  for (const [at, k] of evs) {
+    if (at > F) break;
+    const down = F < at + 5;
+    pressed = undefined;
+    sugPressed = undefined;
+    if (k === "SEND") {
+      sent = true;
+      typed = "";
+      layer = "abc";
+    } else if (k === "123") {
+      layer = "123";
+      if (down) pressed = "123";
+    } else if (k === "SUG") {
+      typed = typed.replace(/\S*$/, "") + "birthday ";
+      lastSug = true;
+      if (down) sugPressed = 1;
+    } else {
+      if (lastSug && /[!?.,]/.test(k) && typed.endsWith(" ")) typed = typed.slice(0, -1);
+      typed += k;
+      lastSug = false;
+      if (down) pressed = k === " " ? " " : k.toLowerCase();
+    }
+  }
+  const word = typed.split(" ").pop() ?? "";
+  const sug: string[] = typed === "" ? ["I", "The", "I'm"] : typed.endsWith("!") ? ["I", "Love", "Hope"] : /birthday $/.test(typed) ? ["to", "my", "and"] : word === "" ? ["birthday", "New", "to"] : !typed.includes(" ") ? [`"${word}"`, "Happy", "Hey"] : [`"${word}"`, "birthday", "be"];
+  if (sugPressed !== undefined) sug.splice(0, 3, '"b"', "birthday", "be"); // the tapped suggestion stays lit
+  const shift = typed === "" || (typed.length === 1 && F < evs[0][0] + 5);
+  const sendAt = evs[evs.length - 1][0];
+  return { typed, layer, pressed, sugPressed, sug, shift, sent, sendPress: Math.max(0, 1 - Math.abs(F - sendAt - 2) / 4) };
+};
 const sentBubble = (ticks: 0 | 1 | 2 | 3, appear = 1, pulse = 0): Bubble => ({ text: "Happy birthday!", out: true, time: "23:59", ticks, appear, pulse });
 const adamTicks = (F: number): 0 | 1 | 2 | 3 => (F < T_TICK2 ? 1 : F < T_BLUE ? 2 : 3);
 
 // ---- key moments (absolute frames) ----
 const T_HOOK_CUT = wf("hook", "here's");
-const T_TYPE0 = wf("send", "adam");
-const T_SEND = wf("send", "happy");
-const T_TICK1 = wf("send", "so");
+const T_SEND = wf("send", "birthday") + 4;
+const T_TICK1 = wf("send", "lands");
+const EVS_SEND = typingEvents(S.send + 4, T_SEND - 1);
 const T_PUNCH = wf("send", "it", 1);
 const T_TICK2 = wf("tick2", "2") - 6;
 const T_BLUE = wf("blue", "turn");
@@ -401,53 +462,92 @@ const T_BLUE = wf("blue", "turn");
 const HookPov: React.FC = () => {
   const f = useCurrentFrame();
   const tk = tickOn(Q.night);
+  const land = wf("hook", "tick") + 4;
+  const reveal = r01(f, land - 18, land + 6);
   return (
     <AbsoluteFill>
-      <Camera keys={[[0, 2.7, tk[0] - 60, tk[1]], [26, 2.45, tk[0] - 60, tk[1]], [T_HOOK_CUT - 8, 1.18, 560, 1060]]} amp={0.6} over={(m) => <Ring p={m(tk)} t={r01(f, wf("hook", "tick") - 2, wf("hook", "tick") + 14) * 1.5} color={GREY} />}>
-        <Plate src="whatsapp/glass_night.jpg" />
+      <Camera keys={[[0, 2.9, tk[0] - 60, tk[1]], [land - 10, 2.6, tk[0] - 60, tk[1]], [T_HOOK_CUT - 8, 1.16, 560, 1060]]} amp={0.6} over={(m) => (
+        <>
+          <AbsoluteFill style={{ background: "#020407", opacity: 1 - reveal }} />
+          <BigTick f={f} at={6} n={1} to={m(tk)} hold={land - 6 - 30} size={1.15} />
+          <Ring p={m(tk)} t={r01(f, land, land + 14) * 1.5} color={GREY} />
+        </>
+      )}>
+        <Plate src="whatsapp/glass_night.jpg" dof={DOF.night} />
         <Bokeh />
         <PhoneGlow q={Q.night} a={0.8} />
         <Warp quad={Q.night} sweep={interpolate(f, [90, 140], [0, 1], CL)}>
-          <ChatScreen time="23:59" name="Sis" bubbles={[sentBubble(1, 1, Math.max(0, 1 - Math.abs(f - wf("hook", "tick") - 4) / 8) * 0)]} />
+          <ChatScreen time="23:59" name="Sis" bubbles={[sentBubble(1)]} />
         </Warp>
       </Camera>
       <TopShade a={0.5} />
+      <AbsoluteFill style={{ background: "#E8FFF2", opacity: interpolate(f, [T_HOOK_CUT - 5, T_HOOK_CUT], [0, 0.7], CL) }} />
     </AbsoluteFill>
+  );
+};
+
+// Adam's clock racing to midnight.
+const MidnightClock: React.FC<{ F: number; a: number; b: number; hideAt: number }> = ({ F, a, b, hideAt }) => {
+  const o = r01(F, a, a + 8) * (1 - r01(F, hideAt, hideAt + 8));
+  if (o <= 0) return null;
+  const sec = Math.floor(interpolate(F, [a, b], [86400 - 29, 86400], CL)) % 86400;
+  const two = (n: number) => String(n).padStart(2, "0");
+  const hit = F >= b;
+  const fl = hit ? Math.max(0, 1 - (F - b) / 16) : 0;
+  return (
+    <div style={{ position: "absolute", right: 52, top: 560, textAlign: "right", fontFamily: MONO, opacity: o }}>
+      <div style={{ color: hit ? GREEN : "#8FA3B3", fontSize: 22, letterSpacing: 3, fontWeight: 700 }}>{hit ? "MIDNIGHT" : "ADAM'S CLOCK"}</div>
+      <div style={{ color: hit ? GREEN : "#fff", fontSize: 72, fontWeight: 700, textShadow: hit ? `0 0 ${10 + 30 * fl}px ${GREEN}` : "0 2px 14px #000", transform: `scale(${1 + fl * 0.14})`, transformOrigin: "right center" }}>
+        {two(Math.floor(sec / 3600))}:{two(Math.floor((sec % 3600) / 60))}:<span style={{ opacity: 0.8 }}>{two(sec % 60)}</span>
+      </div>
+    </div>
   );
 };
 
 const SendPov: React.FC<{ from: number }> = ({ from }) => {
   const l = useCurrentFrame();
   const F = l + from;
-  const typed = F < T_SEND ? typedAt(F, T_TYPE0 - 6, T_SEND - 6) : "";
-  const appear = r01(F, T_SEND, T_SEND + 12);
+  const st = typeState(F, EVS_SEND);
+  const sendAt = EVS_SEND[EVS_SEND.length - 1][0];
+  const appear = r01(F, sendAt + 1, sendAt + 13);
   const ticks: 0 | 1 = F < T_TICK1 ? 0 : 1;
+  const kbShow = 1 - r01(F, T_TICK1 + 6, T_TICK1 + 22, INOUT);
   const tk = tickOn(Q.night);
-  const mid = wf("send", "midnight");
-  const flip = r01(F, mid - 4, mid + 6);
+  const sh = screenH(Q.night);
+  const kf = homog(1080, sh, Q.night)(540, sh - 600);
+  const zEnd = S.server - from;
+  const bigAt = wf("send", "grey") - 14;
   return (
     <AbsoluteFill>
-      <Camera keys={[[0, 1.0, 560, 1040], [T_PUNCH - from - 4, 1.1, 560, 1040], [T_PUNCH - from + 22, 1.95, tk[0] - 40, tk[1] - 60]]} amp={1} over={(m) => (
-        <>
-          <Ring p={m(tk)} t={r01(F, T_TICK1, T_TICK1 + 14) * 1.5} color={GREY} />
-          <Callout p={m(tk)} c={[clampX(m(tk)[0] + 120), m(tk)[1] - 230]} t={r01(F, wf("send", "grey") - 4, wf("send", "grey") + 16)} title="1 GREY TICK" sub="not delivered yet" color={GREY} />
-        </>
-      )}>
-        <Plate src="whatsapp/glass_night.jpg" />
+      <Camera
+        keys={[[0, 1.3, 560, 1000], [12, 1.9, kf[0], kf[1] - 30], [T_SEND - from - 6, 2.0, kf[0] + 14, kf[1] - 60], [T_SEND - from + 14, 1.12, 560, 1000], [T_PUNCH - from - 4, 1.14, 560, 1020], [T_PUNCH - from + 22, 1.95, tk[0] - 40, tk[1] - 60], [zEnd - 14, 2.05, tk[0] - 60, tk[1] - 50], [zEnd, 5.4, tk[0] - 150, tk[1] - 10]]}
+        amp={1}
+        over={(m) => (
+          <>
+            <Ring p={m(tk)} t={r01(F, T_TICK1, T_TICK1 + 14) * 1.5} color={GREY} />
+            <BigTick f={F} at={bigAt} n={1} to={m(tk)} hold={6} />
+            <Callout p={m(tk)} c={[clampX(m(tk)[0] + 120), m(tk)[1] - 230]} t={r01(F, bigAt + 34, bigAt + 52) * (1 - r01(F, S.server - 16, S.server - 8))} title="1 GREY TICK" sub="not delivered yet" color={GREY} />
+          </>
+        )}
+      >
+        <Plate src="whatsapp/glass_night.jpg" dof={DOF.night} />
         <Bokeh />
         <PhoneGlow q={Q.night} a={0.8} />
         <Warp quad={Q.night} sweep={interpolate(F, [T_SEND + 4, T_SEND + 40], [0, 1], CL)}>
-          <ChatScreen time="23:59" name="Sis" typed={typed} caret={F < T_SEND && Math.floor(F / 8) % 2 === 0} sendPress={r01(F, T_SEND - 4, T_SEND) * (F < T_SEND + 3 ? 1 : 0)} bubbles={appear > 0 ? [sentBubble(ticks, appear, F >= T_TICK1 ? Math.max(0, 1 - (F - T_TICK1) / 10) * 0.5 : 0)] : []} />
+          <ChatScreen
+            time="23:59"
+            name="Sis"
+            typed={st.typed}
+            caret={!st.sent && Math.floor(F / 8) % 2 === 0}
+            sendPress={st.sendPress}
+            kb={{ show: kbShow, layer: st.layer, shift: st.shift, pressed: st.pressed, sug: st.sug, sugPressed: st.sugPressed }}
+            bubbles={appear > 0 ? [sentBubble(ticks, appear, F >= T_TICK1 ? Math.max(0, 1 - (F - T_TICK1) / 10) * 0.5 : 0)] : []}
+          />
         </Warp>
       </Camera>
-      {/* lands right on midnight: a clock flips 23:59 -> 00:00 */}
-      <div style={{ position: "absolute", right: 56, top: 560, opacity: r01(F, wf("send", "lands") - 6, wf("send", "lands") + 4) * (1 - r01(F, T_PUNCH - 6, T_PUNCH + 4)), fontFamily: MONO, textAlign: "right" }}>
-        <div style={{ color: "#8FA3B3", fontSize: 22, letterSpacing: 3, fontWeight: 700 }}>LANDS AT</div>
-        <div style={{ position: "relative", height: 88, width: 230, overflow: "hidden" }}>
-          <div style={{ position: "absolute", right: 0, top: -flip * 88, color: "#fff", fontSize: 76, fontWeight: 700, lineHeight: "88px" }}>23:59<br /><span style={{ color: GREEN }}>00:00</span></div>
-        </div>
-      </div>
+      <MidnightClock F={F} a={S.send + 2} b={wf("send", "midnight") + 4} hideAt={T_PUNCH - 2} />
       <TopShade a={0.5} />
+      <AbsoluteFill style={{ background: "#E8FFF2", opacity: interpolate(F, [S.server - 7, S.server], [0, 0.9], CL) }} />
     </AbsoluteFill>
   );
 };
@@ -467,7 +567,7 @@ const QueueCard: React.FC<{ p: Pt; t: number; count: number; del: number; hl: nu
       <div style={{ height: 150 * (1 - del * del), overflow: "hidden", opacity: 1 - del }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "20px 22px 8px", color: "#EAF0F4", textDecoration: del > 0.05 ? "line-through" : undefined }}>
           <span style={{ width: 50, height: 50, borderRadius: 12, background: "#0E3B28", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${1 + lock * 0.25})`, boxShadow: lock ? `0 0 ${20 * lock}px ${GREEN}` : undefined }}>
-            <svg width={24} height={28} viewBox="0 0 26 30"><rect x={2} y={13} width={22} height={15} rx={4} fill={GREEN} /><path d="M7 13V9a6 6 0 0 1 12 0v4" fill="none" stroke={GREEN} strokeWidth={3.2} /></svg>
+            <svg width={24} height={28} viewBox="0 0 26 30" style={{ overflow: "visible" }}><rect x={2} y={13} width={22} height={15} rx={4} fill={GREEN} /><path d="M7 13V9a6 6 0 0 1 12 0v4" fill="none" stroke={GREEN} strokeWidth={3.2} transform={`translate(0 ${-6 * Math.max(0, Math.min(1, lock * 3 - 1.2))})`} /></svg>
           </span>
           <div>
             <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 32 }}>Happy birthday!</div>
@@ -491,13 +591,15 @@ const ServerDiagram: React.FC<{ from: number }> = ({ from }) => (
       const rack = an("mid");
       const top = an("top");
       const ph = phoneTop("adam", ADAM_XY.x, ADAM_XY.y, ADAM_XY.h);
-      const go = r01(F, from + 4, wf("server", "whatsapp's") + 4, INOUT);
+      const go = r01(F, from + 2, wf("server", "whatsapp's") + 4, INOUT);
       const back = r01(F, wf("server", "telling") - 2, wf("server", "phone") + 10, INOUT);
       const ticks: 0 | 1 = back >= 1 ? 1 : 0;
       return (
         <>
-          <Path a={ph} b={rack} t={r01(F, from, from + 14)} bend={-80} />
-          <Token kind="msg" p={bez(ph, rack, -80, go)} o={go > 0 && go < 1 ? 1 : 0} scale={1.05} />
+          <LensStreak p={[top[0], top[1] + 2]} o={0.9} />
+          <Path a={ph} b={rack} t={r01(F, from + 10, from + 26)} bend={-80} />
+          <Tunnel t={l / 26} o={1 - r01(l, 4, 20)} />
+          <Token kind="msg" p={[540 + (rack[0] - 540) * go, 960 + (rack[1] - 960) * go]} o={go < 1 ? 1 : 0} scale={2.3 - 1.25 * go} />
           <Token kind="receipt" p={bez(rack, ph, 80, back)} o={back > 0 && back < 1 ? 1 : 0} />
           <Ring p={rack} t={r01(F, wf("server", "whatsapp's"), wf("server", "whatsapp's") + 16) * 1.5} />
           <Chip x={top[0] - 20} y={top[1] - 70} t={r01(F, wf("server", "whatsapp's") - 4, wf("server", "whatsapp's") + 8)} title="WhatsApp server" logo big anchorRight={false} />
@@ -521,7 +623,13 @@ const QueueDiagram: React.FC<{ from: number }> = ({ from }) => (
         <>
           <Path a={pa} b={rack} t={1} bend={-80} o={0.55} />
           <Path a={rack} b={ps} t={r01(F, wf("queue", "off") - 4, wf("queue", "off") + 14)} bend={-70} dashed color="#7D90A0" />
-          <Token kind="msg" p={[rack[0], rack[1] + 10]} o={1 - r01(F, wf("queue", "keeps") - 2, wf("queue", "keeps") + 8)} />
+          <LensStreak p={[an("top")[0], an("top")[1] + 2]} o={0.8} />
+          {(() => {
+            const qx = Math.min(1080 - 40 - 470, Math.max(40, side[0] + 40));
+            const into = r01(F, wf("queue", "keeps") - 4, wf("queue", "keeps") + 10, INOUT);
+            const tp: Pt = [rack[0] + (qx + 70 - rack[0]) * into, rack[1] + 10 + (side[1] + 50 - rack[1] - 10) * into - Math.sin(into * Math.PI) * 120];
+            return <Token kind="msg" p={tp} o={1 - r01(F, wf("queue", "keeps") + 8, wf("queue", "keeps") + 13)} scale={1 - 0.3 * into} />;
+          })()}
           <QueueCard p={side} t={r01(F, wf("queue", "keeps") - 2, wf("queue", "keeps") + 14)} count={1} del={0} hl={Math.max(0, 1 - Math.abs(F - wf("queue", "queue") - 6) / 14)} lock={Math.max(0, 1 - Math.abs(F - wf("queue", "encrypted") - 6) / 14)} />
           <FloatPhone which="adam" {...ADAM_XY} t={1} label="ADAM'S PHONE" sub="1 grey tick" screen={<ChatScreen time="23:59" name="Sis" bubbles={[sentBubble(1)]} />} />
           <FloatPhone which="sis" {...SIS_XY} seed={2} t={r01(l, 0, 12)} label="HER PHONE" sub="switched off" screen={<div style={{ position: "absolute", inset: 0, background: "#020203" }} />} />
@@ -544,7 +652,7 @@ const PolicyCard: React.FC<{ from: number }> = ({ from }) => (
       const txt = POLICY.slice(0, shown);
       return (
         <>
-          <div style={{ position: "absolute", left: 70, right: 70, top: 640, padding: "44px 46px", borderRadius: 26, background: "rgba(236,240,244,.96)", boxShadow: "0 40px 80px rgba(0,0,0,.6)", transform: `translateY(${(1 - r01(l, 0, 12)) * 60}px) rotate(-1.2deg)`, opacity: r01(l, 0, 10) }}>
+          <div style={{ position: "absolute", left: 70, right: 70, top: 640, padding: "44px 46px", borderRadius: 26, background: "rgba(236,240,244,.96)", boxShadow: "0 40px 80px rgba(0,0,0,.6)", transform: `perspective(1500px) rotateX(${(1 - r01(l, 0, 18)) * 75}deg) translateY(${(1 - r01(l, 0, 12)) * 60}px) rotate(-1.2deg)`, transformOrigin: "center bottom", opacity: r01(l, 0, 8) }}>
             <div style={{ display: "flex", alignItems: "center", gap: 16, fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 2, color: "#3B4A56" }}>
               <Img src={staticFile("whatsapp/whatsapp.svg")} style={{ width: 46, height: 46 }} />
               WHATSAPP PRIVACY POLICY
@@ -589,19 +697,26 @@ const BedPov: React.FC<{ from: number }> = ({ from }) => {
   const hh = String(Math.floor(clock / 60)).padStart(2, "0");
   const mm = String(clock % 60).padStart(2, "0");
   const ni = noteIcon(Q.bed);
+  const buzzAt = wf("receipt", "notification") + 6;
   return (
     <AbsoluteFill>
-      <Camera keys={[[0, 1.0, 540, 1000], [wf("wake", "she") - from, 1.04, 540, 1020], [wf("receipt", "notification") - from + 30, 1.22, 520, 1060]]} amp={0.8} over={(m) => <Callout p={m(ni)} c={[370, m(ni)[1] - 250]} t={r01(F, wf("receipt", "wakes") - 2, wf("receipt", "wakes") + 16)} title="WHATSAPP" sub="wakes the app" />}>
-        <Plate src="whatsapp/glass_bed.jpg" filter={`contrast(1.06) saturate(${0.7 + 0.22 * lapse}) brightness(${0.42 + 0.55 * lapse})`} />
+      <Camera keys={[[0, 1.0, 540, 1000], [wf("wake", "she") - from, 1.04, 540, 1020], [wf("wake", "on") - from + 4, 1.12, 537, 1040], [wf("receipt", "notification") - from + 30, 1.24, 520, 1060]]} amp={0.8} buzz={buzzAt - from} over={(m) => (
+        <>
+          <Ripples c={m([537, 1040])} l={F - buzzAt} s={1.05} />
+          <Callout p={m(ni)} c={[370, m(ni)[1] - 250]} t={r01(F, wf("receipt", "wakes") - 2, wf("receipt", "wakes") + 16)} title="WHATSAPP" sub="wakes the app" />
+        </>
+      )}>
+        <Plate src="whatsapp/glass_bed.jpg" dof={DOF.bed} filter={`contrast(1.06) saturate(${0.7 + 0.22 * lapse}) brightness(${0.42 + 0.55 * lapse})`} />
         <AbsoluteFill style={{ background: `linear-gradient(170deg, rgba(190,215,240,${0.12 * lapse}) 0%, transparent 45%)`, mixBlendMode: "screen" }} />
-        <PhoneGlow q={Q.bed} a={wake} color="#7FA8FF" />
+        <Rays o={lapse * 0.85} />
+        <PhoneGlow q={Q.bed} a={wake + Math.max(0, 1 - Math.abs(F - wf("wake", "on") - 4) / 8) * 2} color="#7FA8FF" />
         <Warp quad={Q.bed} glow={Math.max(0, 1 - Math.abs(F - wf("wake", "on") - 4) / 6) * 0.25}>
           <LockScreen time="07:00" date="Monday 21 December" wake={wake} note={note} />
         </Warp>
       </Camera>
       <div style={{ position: "absolute", right: 60, top: 560, fontFamily: MONO, textAlign: "right", opacity: 1 - r01(F, wf("wake", "she"), wf("wake", "she") + 10) }}>
-        <div style={{ color: "#C9D6E0", fontSize: 22, letterSpacing: 3, fontWeight: 700 }}>NEXT MORNING</div>
-        <div style={{ color: "#fff", fontSize: 76, fontWeight: 700 }}>{hh}:{mm}</div>
+        <div style={{ color: "#C9D6E0", fontSize: 22, letterSpacing: 3, fontWeight: 700 }}>NEXT MORNING · TIME-LAPSE</div>
+        <div style={{ color: "#fff", fontSize: 96, fontWeight: 700, textShadow: "0 2px 18px #000" }}>{hh}:{mm}</div>
       </div>
       <TopShade a={0.6} />
     </AbsoluteFill>
@@ -626,6 +741,8 @@ const HandoverDiagram: React.FC<{ from: number }> = ({ from }) => (
           <Token kind="msg" p={bez(rack, ps, -70, down)} o={down > 0 && down < 1 ? 1 : 0} />
           <Token kind="receipt" p={bez(ps, rack, 70, up)} o={up > 0 && up < 1 ? 1 : 0} label="receipt" />
           <Ring p={ps} t={r01(F, wf("receipt", "waiting"), wf("receipt", "waiting") + 14) * 1.5} />
+          <LensStreak p={[an("top")[0], an("top")[1] + 2]} o={0.8} />
+          <Ripples c={[SIS_XY.x + 118, SIS_XY.y + 235]} l={F - wf("receipt", "waiting") - 4} s={0.62} color="#3DDC84" />
           <FloatPhone which="adam" {...ADAM_XY} t={1} label="ADAM'S PHONE" sub="1 grey tick" screen={<ChatScreen time="07:00" name="Sis" bubbles={[sentBubble(1)]} />} />
           <FloatPhone which="sis" {...SIS_XY} seed={2} t={1} label="HER PHONE" sub="back online" screen={<LockScreen time="07:00" date="Monday 21 December" wake={1} note={1} />} />
         </>
@@ -653,6 +770,9 @@ const Tick2Diagram: React.FC<{ from: number }> = ({ from }) => (
           <FloatPhone which="adam" {...ADAM_XY} t={1} label="ADAM'S PHONE" sub={F >= T_TICK2 ? "2 grey ticks" : "1 grey tick"} screen={<ChatScreen time="07:00" name="Sis" bubbles={[sentBubble(adamTicks(F), 1, F >= T_TICK2 ? Math.max(0, 1 - (F - T_TICK2) / 12) : 0)]} />} />
           <FloatPhone which="sis" {...SIS_XY} seed={2} t={1} label="HER PHONE" sub="delivered" screen={<LockScreen time="07:00" date="Monday 21 December" wake={1} note={1} />} />
           <Chip x={ADAM_XY.x + 250} y={ADAM_XY.y - 60} t={r01(F, T_TICK2 + 2, T_TICK2 + 12)} title="✓✓ DELIVERED" color={GREY} />
+          <LensStreak p={[an("top")[0], an("top")[1] + 2]} o={0.85} />
+          <Burst p={[Math.min(1080 - 40 - 470, Math.max(40, side[0] + 40)) + 230, side[1] + 70]} t={interpolate(F, [wf("tick2", "deletes"), wf("tick2", "deletes") + 28], [0, 1], CL)} n={40} seed={7} />
+          <BigTick f={F} at={T_TICK2 - 30} n={2} to={[ADAM_XY.x + 205, ADAM_XY.y + 360]} hold={0} size={0.9} />
         </>
       );
     }}
@@ -668,7 +788,7 @@ const HerChatPov: React.FC<{ from: number }> = ({ from }) => {
   return (
     <AbsoluteFill>
       <Camera keys={[[0, 1.18, 520, 1040], [80, 1.1, 530, 1010]]} amp={0.8}>
-        <Plate src="whatsapp/glass_bed.jpg" />
+        <Plate src="whatsapp/glass_bed.jpg" dof={DOF.bed} />
         <PhoneGlow q={Q.bed} a={1} color="#7FA8FF" />
         <Warp quad={Q.bed}>
           <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - open) * 300}px)`, opacity: open }}>
@@ -689,19 +809,22 @@ const MorningPov: React.FC<{ from: number }> = ({ from }) => {
   const l = useCurrentFrame();
   const F = l + from;
   const tk = tickOn(Q.morning);
+  const TB = Math.max(T_BLUE, from + 32);
   return (
     <AbsoluteFill>
-      <Camera keys={[[0, 1.05, 540, 1120], [T_BLUE - from - 4, 1.12, 540, 1140], [T_BLUE - from + 18, 1.55, tk[0] - 60, tk[1] - 80]]} amp={0.9} over={(m) => (
+      <Camera keys={[[0, 1.05, 540, 1120], [TB - from - 8, 1.12, 540, 1140], [TB - from + 14, 1.55, tk[0] - 60, tk[1] - 80]]} amp={0.9} over={(m) => (
         <>
-          <Ring p={m(tk)} t={r01(F, T_BLUE, T_BLUE + 14) * 1.5} color={BLUE} />
-          <Callout p={m(tk)} c={[clampX(m(tk)[0] + 110), m(tk)[1] - 230]} t={r01(F, wf("blue", "blue") - 2, wf("blue", "blue") + 16)} title="2 BLUE TICKS" sub="she's read it" color={BLUE} />
+          <Ring p={m(tk)} t={r01(F, TB, TB + 14) * 1.5} color={BLUE} />
+          <BigTick f={F} at={TB - 30} n={3} to={m(tk)} hold={0} />
+          <Callout p={m(tk)} c={[clampX(m(tk)[0] + 110), m(tk)[1] - 230]} t={r01(F, TB + 4, TB + 20)} title="2 BLUE TICKS" sub="she's read it" color={BLUE} />
+          <Tunnel t={l / 22} o={interpolate(l, [0, 7, 18], [1, 1, 0], CL)} color="#53BDEB" />
         </>
       )}>
-        <Plate src="whatsapp/glass_morning.jpg" />
+        <Plate src="whatsapp/glass_morning.jpg" dof={DOF.morning} />
         <AbsoluteFill style={{ background: `linear-gradient(200deg, rgba(220,235,250,${0.1 + 0.05 * Math.sin(F * 0.05)}) 0%, transparent 40%)`, mixBlendMode: "screen" }} />
         <PhoneGlow q={Q.morning} a={0.6} />
         <Warp quad={Q.morning}>
-          <ChatScreen time="07:06" name="Sis" bubbles={[sentBubble(F >= T_BLUE ? 3 : 2, 1, F >= T_BLUE ? Math.max(0, 1 - (F - T_BLUE) / 14) : 0)]} />
+          <ChatScreen time="07:06" name="Sis" bubbles={[sentBubble(F >= TB ? 3 : 2, 1, F >= TB ? Math.max(0, 1 - (F - TB) / 14) : 0)]} />
         </Warp>
       </Camera>
       <TopShade a={0.5} />
@@ -714,21 +837,31 @@ const FlashbackPov: React.FC<{ from: number }> = ({ from }) => {
   const F = l + from;
   const press = wf("dup", "send");
   const drop = wf("dup", "dropped");
-  const typed = F < press ? typedAt(F, from + 10, press - 6) : "";
+  const evs = typingEvents(from + 8, press + 2);
+  const st = typeState(F, evs);
+  const gl = F >= drop && F < drop + 14;
   const wifi = F < drop ? 1 : 0.15 + 0.85 * (Math.floor(F / 5) % 2 === 0 && F < drop + 20 ? 1 : 0);
   const sent = r01(F, press, press + 12);
   const wi: Pt = homog(1080, screenH(Q.night), Q.night)(890, 64);
   return (
     <AbsoluteFill>
       <Camera keys={[[0, 1.25, 560, 1000], [drop - from + 2, 1.12, 560, 1020], [press - from + 30, 1.05, 560, 1040]]} amp={1.1} over={(m) => <Callout p={m(wi)} c={[430, m(wi)[1] + 250]} t={r01(F, drop, drop + 16)} title="WI-FI DROPPED" sub="mid-send" color="#E8EEF2" />}>
-        <Plate src="whatsapp/glass_night.jpg" filter="contrast(1.08) saturate(.55) brightness(.9) hue-rotate(-8deg)" />
+        <Plate src="whatsapp/glass_night.jpg" dof={DOF.night} filter="contrast(1.08) saturate(.55) brightness(.9) hue-rotate(-8deg)" />
         <Bokeh />
         <PhoneGlow q={Q.night} a={0.7} />
         <Warp quad={Q.night}>
-          <ChatScreen time="23:59" name="Sis" wifi={wifi} typed={typed} caret={F < press && Math.floor(F / 8) % 2 === 0} sendPress={r01(F, press - 4, press) * (F < press + 3 ? 1 : 0)} bubbles={sent > 0 ? [sentBubble(0, sent)] : []} />
+          <ChatScreen time="23:59" name="Sis" wifi={wifi} typed={st.typed} caret={!st.sent && Math.floor(F / 8) % 2 === 0} sendPress={st.sendPress} kb={{ show: 1 - r01(F, press + 16, press + 30, INOUT), layer: st.layer, shift: st.shift, pressed: st.pressed, sug: st.sug, sugPressed: st.sugPressed }} bubbles={sent > 0 ? [sentBubble(0, sent)] : []} />
         </Warp>
+        {gl
+          ? [0, 1, 2, 3, 4, 5].map((i) => {
+              const y = Math.floor((Math.sin(F * 7.1 + i * 3.3) * 0.5 + 0.5) * 1700);
+              const h = 40 + Math.floor((Math.sin(F * 3.7 + i) * 0.5 + 0.5) * 140);
+              return <Img key={i} src={staticFile("whatsapp/glass_night.jpg")} style={{ position: "absolute", inset: 0, width: 1080, height: 1920, clipPath: `inset(${y}px 0 ${1920 - y - h}px 0)`, transform: `translateX(${Math.sin(F * 5.3 + i * 2) * 60}px)`, filter: i % 2 ? "hue-rotate(160deg) saturate(2.4) brightness(1.3)" : "saturate(0) brightness(1.6)", mixBlendMode: "screen", opacity: 0.85 }} />;
+            })
+          : null}
       </Camera>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(10,30,60,.55) 100%)" }} />
+      {gl ? <AbsoluteFill style={{ background: "repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 2px, transparent 2px 6px)", mixBlendMode: "screen" }} /> : null}
       <div style={{ position: "absolute", right: 60, top: 560, fontFamily: MONO, textAlign: "right", opacity: r01(F, from + 4, from + 14) * (1 - r01(F, drop, drop + 10)) }}>
         <div style={{ color: "#C9D6E0", fontSize: 22, letterSpacing: 3, fontWeight: 700 }}>THE NIGHT BEFORE</div>
         <div style={{ color: "#fff", fontSize: 76, fontWeight: 700 }}>23:59</div>
@@ -758,7 +891,8 @@ const DupDiagram: React.FC<{ from: number }> = ({ from }) => (
       return (
         <>
           <Token kind="dup" p={a1 >= 1 ? [rack[0] - 40, rack[1] - 60] : p1} o={a1 > 0 ? 1 - r01(F, wf("dup", "one") - 8, wf("dup", "one")) : 0} id={ID} idGlow={idg} />
-          <Token kind="dup" p={[(a2 >= 1 ? rack[0] + 10 : p2[0]) + shakeX, a2 >= 1 ? rack[1] + 170 : p2[1]]} o={a2 > 0 ? 1 - r01(kill, 0.5, 1) : 0} scale={1 - kill * 0.4} id={ID} idGlow={idg + (F > wf("dup", "id", 1) - 4 && kill < 0.4 ? 0.8 : 0)} grey={r01(kill, 0, 0.5)} />
+          <Token kind="dup" p={[(a2 >= 1 ? rack[0] + 10 : p2[0]) + shakeX, a2 >= 1 ? rack[1] + 170 : p2[1]]} o={a2 > 0 ? 1 - r01(kill, 0.3, 0.42) : 0} scale={1 + kill * 0.15} id={ID} idGlow={idg + (F > wf("dup", "id", 1) - 4 && kill < 0.4 ? 0.8 : 0)} grey={r01(kill, 0, 0.3)} />
+          <Burst p={[rack[0] + 10, rack[1] + 170]} t={interpolate(F, [wf("dup", "thrown") + 4, wf("dup", "thrown") + 34], [0, 1], CL)} n={56} seed={21} colors={["#A9B4BC", "#3DDC84", "#E8EEF2", "#5C6B77"]} />
           {kill > 0.3 && kill < 1 ? (
             <div style={{ position: "absolute", left: rack[0] + 10, top: rack[1] + 170, transform: `translate(-50%,-50%) rotate(-8deg) scale(${1.4 - r01(kill, 0.3, 0.55) * 0.4})`, opacity: r01(kill, 0.3, 0.45), padding: "10px 22px", border: "4px solid #E8EEF2", borderRadius: 10, fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 3, color: "#E8EEF2", background: "rgba(8,13,18,.7)" }}>DUPLICATE · DROPPED</div>
           ) : null}
@@ -795,8 +929,11 @@ const CryptoDiagram: React.FC<{ from: number }> = ({ from }) => (
       const cx = Math.max(300, Math.min(780, rack[0]));
       const cy = Math.max(760, Math.min(1000, rack[1]));
       const chips: [string, string][] = [["END-TO-END ENCRYPTED", "encrypted"], ["ON BY DEFAULT SINCE 2016", "default"], ["SIGNAL PROTOCOL", "signal"]];
+      const snap = r01(F, wf("crypto", "never") - 6, wf("crypto", "never") + 2, Easing.in(Easing.cubic));
       return (
         <>
+          <CodeRain o={0.5 * r01(l, 0, 24)} />
+          <LensStreak p={[an("top")[0], an("top")[1] + 2]} o={0.8} />
           <div style={{ position: "absolute", left: cx - 320, top: cy - 120, width: 640, borderRadius: 24, background: "rgba(10,17,24,.92)", border: `2px solid ${GREEN}88`, boxShadow: `0 0 40px ${GREEN}33, 0 30px 60px rgba(0,0,0,.6)`, overflow: "hidden", opacity: r01(l, 2, 14), transform: `translateY(${(1 - r01(l, 2, 16)) * 50}px)` }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 24px", background: "#13202A", fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 3 }}>
               <span style={{ color: who ? "#fff" : "#C9D6E0", textShadow: who ? `0 0 ${16 * who}px ${GREEN}` : undefined, background: who ? `${GREEN}${Math.round(60 * who).toString(16).padStart(2, "0")}` : undefined, borderRadius: 6, padding: "2px 8px" }}>TO: SIS</span>
@@ -804,7 +941,7 @@ const CryptoDiagram: React.FC<{ from: number }> = ({ from }) => (
             </div>
             <div style={{ padding: "26px 24px 30px", display: "flex", alignItems: "center", gap: 18 }}>
               <span style={{ width: 56, height: 56, borderRadius: 14, background: "#0E3B28", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <svg width={26} height={30} viewBox="0 0 26 30"><rect x={2} y={13} width={22} height={15} rx={4} fill={GREEN} /><path d="M7 13V9a6 6 0 0 1 12 0v4" fill="none" stroke={GREEN} strokeWidth={3.2} /></svg>
+                <svg width={26} height={30} viewBox="0 0 26 30" style={{ overflow: "visible", filter: snap >= 1 ? `drop-shadow(0 0 ${10 * Math.max(0, 1 - (F - wf("crypto", "never") - 2) / 14)}px ${GREEN})` : undefined }}><rect x={2} y={13} width={22} height={15} rx={4} fill={GREEN} /><path d="M7 13V9a6 6 0 0 1 12 0v4" fill="none" stroke={GREEN} strokeWidth={3.2} transform={`translate(0 ${-7 * (1 - snap)})`} /></svg>
               </span>
               <span style={{ fontFamily: scr > 0.5 ? MONO : SANS, fontWeight: 600, fontSize: scr > 0.5 ? 30 : 40, color: scr > 0.5 ? "#7FB89A" : "#EAF0F4", letterSpacing: scr > 0.5 ? 1 : 0, wordBreak: "break-all" }}>{body}</span>
             </div>
@@ -841,9 +978,9 @@ const RecapCard: React.FC<{ from: number }> = ({ from }) => {
         {rows.map(([n, t, s, w], i) => {
           const a = r01(F, wf("recap", w) - 4, wf("recap", w) + 10);
           return (
-            <div key={t} style={{ display: "flex", alignItems: "center", gap: 30, padding: "30px 34px", marginBottom: 26, borderRadius: 24, background: "rgba(10,17,24,.9)", border: `1.5px solid ${n === 3 ? BLUE : "#2C3D4A"}`, opacity: a, transform: `translateX(${(1 - a) * -80}px)`, position: "relative" }}>
-              <div style={{ width: 120, display: "flex", justifyContent: "center", transform: "scale(2.2)" }}>
-                <TickGlyph n={n} />
+            <div key={t} style={{ display: "flex", alignItems: "center", gap: 30, padding: "30px 34px", marginBottom: 26, borderRadius: 24, background: "rgba(10,17,24,.9)", border: `1.5px solid ${n === 3 ? BLUE : "#2C3D4A"}`, opacity: Math.min(1, a * 2), transform: `perspective(1400px) rotateX(${(1 - a) * -88}deg) translateY(${(1 - a) * 40}px)`, transformOrigin: "center top", position: "relative", boxShadow: n === 3 ? `0 0 ${30 * a}px ${BLUE}44` : undefined }}>
+              <div style={{ width: 120, display: "flex", justifyContent: "center" }}>
+                <DrawTick n={n as 1 | 2 | 3} t={r01(F, wf("recap", w) + 2, wf("recap", w) + 18)} w={n === 1 ? 92 : 112} />
               </div>
               <div>
                 <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 2, color: n === 3 ? BLUE : "#fff" }}>{t}</div>
@@ -887,13 +1024,21 @@ const CUTS = {
   recap: [S.recap, OUTRO[0]],
 } as const;
 
+const KEYS_SFX: [string, number, number][] = [...EVS_SEND, ...typingEvents(S.dup + 8, wf("dup", "send") + 2)].filter(([, k]) => k !== "SEND").map(([at]) => ["click", at, 0.14]);
 const SFX: [string, number, number][] = [
+  ...KEYS_SFX,
+  ["riser", S.server - 26, 0.35],
+  ["kick", S.server, 0.45],
+  ["whoosh", S.server + 2, 0.5],
+  ["boom", wf("hook", "tick") + 4, 0.25],
+  ["glitch", wf("dup", "dropped"), 0.45],
+  ["powerdown", wf("dup", "thrown") + 4, 0.3],
+  ["whoosh", CUTS.morning[0], 0.45],
   ["tick", wf("hook", "tick"), 0.35],
   ["whoosh", T_HOOK_CUT - 4, 0.4],
   ["whoosh", S.send - 4, 0.3],
-  ["click", T_SEND - 2, 0.5],
+  ["click", EVS_SEND[EVS_SEND.length - 1][0], 0.5],
   ["tick", T_TICK1, 0.4],
-  ["whoosh", S.server - 4, 0.35],
   ["tick", wf("server", "phone") + 10, 0.45],
   ["whoosh", S.queue - 4, 0.3],
   ["lock", wf("queue", "encrypted"), 0.4],
@@ -922,24 +1067,24 @@ export const WhatsAppEpisode: React.FC<{ handle?: string }> = ({ handle = BRAND.
   <AbsoluteFill style={{ background: "#000" }}>
     <Fonts />
     <Shot name="hook: stuck on one tick" from={CUTS.hookPov[0]} to={CUTS.hookPov[1]}><HookPov /></Shot>
-    <Shot name="hook: behind it" from={CUTS.hookHall[0]} to={CUTS.hookHall[1]}>
+    <Shot seed={1} name="hook: behind it" from={CUTS.hookHall[0]} to={CUTS.hookHall[1]}>
       <HallShot hall="approach" start={0} rate={0.9}>
         {(an, l) => <Chip x={an("top")[0] - 20} y={an("top")[1] - 70} t={r01(l + CUTS.hookHall[0], wf("hook", "behind") - 4, wf("hook", "behind") + 8)} title="WhatsApp server" logo big />}
       </HallShot>
     </Shot>
     <Shot name="send at 23:59" from={CUTS.send[0]} to={CUTS.send[1]}><SendPov from={CUTS.send[0]} /></Shot>
-    <Shot name="server answers: 1 tick" from={CUTS.server[0]} to={CUTS.server[1]}><ServerDiagram from={CUTS.server[0]} /></Shot>
-    <Shot name="queue for her" from={CUTS.queue[0]} to={CUTS.queue[1]}><QueueDiagram from={CUTS.queue[0]} /></Shot>
-    <Shot name="30 days" from={CUTS.policy[0]} to={CUTS.policy[1]}><PolicyCard from={CUTS.policy[0]} /></Shot>
-    <Shot name="7am: phone on" from={CUTS.bed[0]} to={CUTS.bed[1]}><BedPov from={CUTS.bed[0]} /></Shot>
-    <Shot name="handover + receipt" from={CUTS.handover[0]} to={CUTS.handover[1]}><HandoverDiagram from={CUTS.handover[0]} /></Shot>
-    <Shot name="tick 2, copy deleted" from={CUTS.tick2[0]} to={CUTS.tick2[1]}><Tick2Diagram from={CUTS.tick2[0]} /></Shot>
-    <Shot name="she opens the chat" from={CUTS.herChat[0]} to={CUTS.herChat[1]}><HerChatPov from={CUTS.herChat[0]} /></Shot>
-    <Shot name="blue ticks" from={CUTS.morning[0]} to={CUTS.morning[1]}><MorningPov from={CUTS.morning[0]} /></Shot>
-    <Shot name="flashback: wi-fi drops" from={CUTS.flash[0]} to={CUTS.flash[1]}><FlashbackPov from={CUTS.flash[0]} /></Shot>
-    <Shot name="duplicate dropped" from={CUTS.dup[0]} to={CUTS.dup[1]}><DupDiagram from={CUTS.dup[0]} /></Shot>
-    <Shot name="never read a word" from={CUTS.crypto[0]} to={CUTS.crypto[1]}><CryptoDiagram from={CUTS.crypto[0]} /></Shot>
-    <Shot name="recap" from={CUTS.recap[0]} to={CUTS.recap[1]}><RecapCard from={CUTS.recap[0]} /></Shot>
+    <Shot name="server answers: 1 tick" from={CUTS.server[0]} to={CUTS.server[1]} fx="none"><ServerDiagram from={CUTS.server[0]} /></Shot>
+    <Shot seed={4} name="queue for her" from={CUTS.queue[0]} to={CUTS.queue[1]}><QueueDiagram from={CUTS.queue[0]} /></Shot>
+    <Shot seed={7} name="30 days" from={CUTS.policy[0]} to={CUTS.policy[1]}><PolicyCard from={CUTS.policy[0]} /></Shot>
+    <Shot seed={10} name="7am: phone on" from={CUTS.bed[0]} to={CUTS.bed[1]}><BedPov from={CUTS.bed[0]} /></Shot>
+    <Shot seed={13} name="handover + receipt" from={CUTS.handover[0]} to={CUTS.handover[1]}><HandoverDiagram from={CUTS.handover[0]} /></Shot>
+    <Shot seed={16} name="tick 2, copy deleted" from={CUTS.tick2[0]} to={CUTS.tick2[1]}><Tick2Diagram from={CUTS.tick2[0]} /></Shot>
+    <Shot seed={19} name="she opens the chat" from={CUTS.herChat[0]} to={CUTS.herChat[1]}><HerChatPov from={CUTS.herChat[0]} /></Shot>
+    <Shot name="blue ticks" from={CUTS.morning[0]} to={CUTS.morning[1]} fx="none"><MorningPov from={CUTS.morning[0]} /></Shot>
+    <Shot seed={22} name="flashback: wi-fi drops" from={CUTS.flash[0]} to={CUTS.flash[1]}><FlashbackPov from={CUTS.flash[0]} /></Shot>
+    <Shot seed={25} name="duplicate dropped" from={CUTS.dup[0]} to={CUTS.dup[1]}><DupDiagram from={CUTS.dup[0]} /></Shot>
+    <Shot seed={28} name="never read a word" from={CUTS.crypto[0]} to={CUTS.crypto[1]}><CryptoDiagram from={CUTS.crypto[0]} /></Shot>
+    <Shot seed={31} name="recap" from={CUTS.recap[0]} to={CUTS.recap[1]}><RecapCard from={CUTS.recap[0]} /></Shot>
     <Sequence name="outro" from={OUTRO[0]} durationInFrames={OUTRO[1] - OUTRO[0]}>
       <PaletteContext.Provider value={{ ...PALETTES.midnight, danger: GREEN }}>
       <CaseClosed

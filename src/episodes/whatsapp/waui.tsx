@@ -88,10 +88,74 @@ const StatusBar: React.FC<{ time: string; wifi?: number; light?: boolean }> = ({
   </div>
 );
 
+// ---- the iPhone keyboard (dark), with key pop-ups and a suggestion bar ----
+export type KB = { show: number; layer: "abc" | "123"; shift: boolean; pressed?: string; sug: string[]; sugPressed?: number };
+export const KB_H = 880;
+const ROWS: Record<"abc" | "123", string[]> = { abc: ["qwertyuiop", "asdfghjkl", "zxcvbnm"], "123": ["1234567890", "-/:;()£&@\"", ".,?!'"] };
+export const Keyboard: React.FC<{ kb: KB }> = ({ kb }) => {
+  const W = 1080;
+  const side = 10;
+  const gap = 13;
+  const kw = (W - side * 2 - gap * 9) / 10;
+  const kh = 128;
+  const rg = 26;
+  const top0 = 128;
+  const y = (r: number) => top0 + r * (kh + rg);
+  const keys: { id: string; label: string; x: number; y: number; w: number; fn?: boolean }[] = [];
+  const rows = ROWS[kb.layer];
+  rows[0].split("").forEach((c, i) => keys.push({ id: c, label: c, x: side + i * (kw + gap), y: y(0), w: kw }));
+  rows[1].split("").forEach((c, i) => keys.push({ id: c, label: c, x: side + (kb.layer === "abc" ? (kw + gap) / 2 : 0) + i * (kw + gap), y: y(1), w: kw }));
+  const fnW = kw * 1.35;
+  keys.push({ id: "shift", label: kb.layer === "abc" ? "⇧" : "#+=", x: side, y: y(2), w: fnW, fn: true });
+  keys.push({ id: "back", label: "⌫", x: W - side - fnW, y: y(2), w: fnW, fn: true });
+  if (kb.layer === "abc") {
+    rows[2].split("").forEach((c, i) => keys.push({ id: c, label: c, x: side + 1.5 * (kw + gap) + i * (kw + gap), y: y(2), w: kw }));
+  } else {
+    const pw = (W - 2 * side - 2 * fnW - 6 * gap) / 5;
+    rows[2].split("").forEach((c, i) => keys.push({ id: c, label: c, x: side + fnW + gap + i * (pw + gap), y: y(2), w: pw }));
+  }
+  keys.push({ id: "123", label: kb.layer === "abc" ? "123" : "ABC", x: side, y: y(3), w: kw * 1.3, fn: true });
+  keys.push({ id: "emoji", label: "☺", x: side + kw * 1.3 + gap, y: y(3), w: kw, fn: true });
+  const rw = kw * 2.3;
+  keys.push({ id: " ", label: "space", x: side + kw * 2.3 + gap * 2, y: y(3), w: W - side * 2 - kw * 2.3 - gap * 3 - rw, fn: false });
+  keys.push({ id: "return", label: "return", x: W - side - rw, y: y(3), w: rw, fn: true });
+  const up = (c: string) => (kb.shift && kb.layer === "abc" && c.length === 1 ? c.toUpperCase() : c);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: KB_H, background: "#1F1F21", transform: `translateY(${(1 - kb.show) * KB_H}px)`, fontFamily: UI_SANS }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 118, display: "flex", alignItems: "center" }}>
+        {kb.sug.map((t, i) => (
+          <React.Fragment key={i}>
+            {i ? <div style={{ width: 2, height: 56, background: "#48484A" }} /> : null}
+            <div style={{ flex: 1, textAlign: "center", color: "#fff", fontSize: 44, margin: "0 10px", padding: "16px 0", borderRadius: 14, background: kb.sugPressed === i ? "#4A4A4D" : "transparent" }}>{t}</div>
+          </React.Fragment>
+        ))}
+      </div>
+      {keys.map((k) => {
+        const down = kb.pressed === k.id;
+        const letter = k.label.length === 1 && !k.fn;
+        return (
+          <React.Fragment key={k.id + k.x}>
+            <div style={{ position: "absolute", left: k.x, top: k.y, width: k.w, height: kh, borderRadius: 14, background: down ? (letter ? "#7C7C80" : "#6A6A6E") : k.fn ? "#3A3A3C" : "#5B5B5E", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: letter ? 60 : k.id === " " ? 42 : 44, boxShadow: "0 3px 0 rgba(0,0,0,.5)" }}>
+              {letter && down ? "" : up(k.label)}
+            </div>
+            {letter && down ? (
+              <div style={{ position: "absolute", left: k.x + k.w / 2 - kw * 0.78, top: k.y - kh * 1.18, width: kw * 1.56, height: kh * 1.6, borderRadius: 22, background: "#8A8A8E", color: "#fff", display: "flex", alignItems: "flex-start", justifyContent: "center", paddingTop: 18, fontSize: 92, boxShadow: "0 8px 24px rgba(0,0,0,.5)", zIndex: 5 }}>
+                {up(k.label)}
+              </div>
+            ) : null}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+};
+
 export type Bubble = { text: string; out: boolean; time: string; ticks?: 0 | 1 | 2 | 3; appear?: number; pulse?: number };
 
 // A chat screen. Messages stack from the bottom, above the input bar, like the real app.
-export const ChatScreen: React.FC<{ time: string; name: string; bubbles: Bubble[]; typed?: string; caret?: boolean; wifi?: number; sendPress?: number }> = ({ time, name, bubbles, typed = "", caret, wifi = 1, sendPress = 0 }) => (
+export const ChatScreen: React.FC<{ time: string; name: string; bubbles: Bubble[]; typed?: string; caret?: boolean; wifi?: number; sendPress?: number; kb?: KB }> = ({ time, name, bubbles, typed = "", caret, wifi = 1, sendPress = 0, kb }) => {
+  const lift = kb ? KB_H * kb.show - (kb.show > 0 ? 40 * kb.show : 0) : 0;
+  return (
   <div style={{ position: "absolute", inset: 0, background: "#0B141A", fontFamily: UI_SANS }}>
     <div style={{ position: "absolute", inset: 0, background: "radial-gradient(circle at 30% 40%, rgba(255,255,255,0.03), transparent 60%)" }} />
     <StatusBar time={time} wifi={wifi} />
@@ -103,7 +167,7 @@ export const ChatScreen: React.FC<{ time: string; name: string; bubbles: Bubble[
         <div style={{ color: "#8696A0", fontSize: 36, marginTop: 4 }}>tap here for contact info</div>
       </div>
     </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 360, bottom: 250, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 16, padding: "0 44px" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 360, bottom: 250 + lift, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 16, padding: "0 44px" }}>
       <div style={{ alignSelf: "center", background: "#182229", color: "#8696A0", fontSize: 36, fontWeight: 500, padding: "12px 30px", borderRadius: 20, marginBottom: 14 }}>Today</div>
       {bubbles.map((b, i) => {
         const a = b.appear ?? 1;
@@ -123,23 +187,25 @@ export const ChatScreen: React.FC<{ time: string; name: string; bubbles: Bubble[
         );
       })}
     </div>
-    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 230, background: "#12181C", display: "flex", alignItems: "flex-start", padding: "32px 40px 0", gap: 30 }}>
+    <div style={{ position: "absolute", bottom: lift, left: 0, right: 0, height: 230, background: "#12181C", display: "flex", alignItems: "flex-start", padding: "32px 40px 0", gap: 30 }}>
       <span style={{ color: "#E9EDEF", fontSize: 64, lineHeight: "100px", fontWeight: 300 }}>+</span>
       <div style={{ flex: 1, minHeight: 104, borderRadius: 52, background: "#1F2C33", display: "flex", alignItems: "center", padding: "0 34px", color: "#E9EDEF", fontSize: 50 }}>
         {typed}
         {caret ? <span style={{ width: 4, height: 56, background: "#25D366", marginLeft: 4 }} /> : null}
       </div>
-      <div style={{ width: 104, height: 104, borderRadius: 52, background: typed ? "#25D366" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${1 - sendPress * 0.15})` }}>
-        {typed ? (
+      <div style={{ width: 104, height: 104, borderRadius: 52, background: typed || sendPress ? "#25D366" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${1 - sendPress * 0.18})`, boxShadow: sendPress ? `0 0 ${40 * sendPress}px #25D366` : undefined }}>
+        {typed || sendPress ? (
           <svg width={50} height={50} viewBox="0 0 24 24"><path d="M3 11.5 21 3l-6.5 18-3.2-7.3z" fill="#0B141A" /></svg>
         ) : (
           <svg width={46} height={60} viewBox="0 0 22 30"><rect x={6} y={2} width={10} height={17} rx={5} fill="none" stroke="#E9EDEF" strokeWidth={2.3} /><path d="M2 14a9 9 0 0 0 18 0M11 23v5" fill="none" stroke="#E9EDEF" strokeWidth={2.3} strokeLinecap="round" /></svg>
         )}
       </div>
     </div>
-    <div style={{ position: "absolute", bottom: 22, left: "50%", transform: "translateX(-50%)", width: 380, height: 14, borderRadius: 7, background: "#E9EDEF", opacity: 0.85 }} />
+    {kb ? <Keyboard kb={kb} /> : null}
+    <div style={{ position: "absolute", bottom: 22, left: "50%", transform: "translateX(-50%)", width: 380, height: 14, borderRadius: 7, background: "#E9EDEF", opacity: 0.85, zIndex: 6 }} />
   </div>
-);
+  );
+};
 
 // The lock screen: `wake` 0..1 fades the screen up from black, `note` 0..1 drops the WhatsApp notification in.
 export const LockScreen: React.FC<{ time: string; date: string; wake: number; note: number }> = ({ time, date, wake, note }) => (
