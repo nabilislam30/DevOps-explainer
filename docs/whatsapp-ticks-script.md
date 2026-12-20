@@ -33,3 +33,14 @@ Next time you see those ticks, you'll know each one is a receipt, and together t
 - End-to-end encryption by default since April 2016, Signal Protocol: WhatsApp announcement, April 2016
 - One ID per message so a resend is recognised: general idempotency practice in messaging systems; WhatsApp does not document its internal mechanism publicly
 - The birthday, 11:59 and 7am are an illustrative scenario.
+
+## On-screen material (episode build)
+
+- Privacy-policy card quotes: "If a message cannot be delivered immediately (for example, if the recipient is offline),
+  we keep it in encrypted form on our servers for up to 30 days as we try to deliver it." (WhatsApp Privacy Policy,
+  "Undelivered Messages").
+- The message ID on screen (7F3A·91C2) and the "seen IDs" list are illustrations, not WhatsApp's real ID format.
+- Official WhatsApp logo from Wikimedia Commons, nominative use; closing card: "Not affiliated with or endorsed by
+  WhatsApp or Meta."
+- Timings are estimated at the China voice-over's pace (`scripts/whatsapp/est_timing.py`) until the recording arrives;
+  then Whisper word timings replace `src/episodes/whatsapp/vo.ts` and everything re-times itself.

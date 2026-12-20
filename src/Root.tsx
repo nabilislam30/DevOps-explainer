@@ -13,6 +13,7 @@ import { CHINA_FRAMES, ChinaEpisode } from "./episodes/china/ChinaEpisode";
 import { CHINA_CINE_FRAMES, ChinaCinematic } from "./episodes/china/ChinaCinematic";
 import { FORTNITE_CINE_FRAMES, FortniteCinematic } from "./episodes/fortnite/FortniteCinematic";
 import { WA_PREVIEW_FRAMES, WaTicksPreview } from "./episodes/whatsapp/WaTicksPreview";
+import { WA_FRAMES, WhatsAppEpisode } from "./episodes/whatsapp/WhatsAppEpisode";
 import { KitTest } from "./episodes/city3d/KitTest";
 import { MAPS_FRAMES, MapsEpisode3D } from "./episodes/maps3d/MapsEpisode";
 import { MapsThumbLinkedIn, MapsThumbSocial } from "./episodes/maps3d/MapsThumbs";
@@ -156,6 +157,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="CaseFile010-GreatFirewall-InstagramTikTok" component={ChinaEpisode} width={1080} height={1920} fps={30} durationInFrames={CHINA_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
       <Composition id="CaseFile010-GreatFirewall-Cinematic-LinkedIn" component={ChinaCinematic} width={1080} height={1920} fps={30} durationInFrames={CHINA_CINE_FRAMES} defaultProps={{ handle: BRAND.handle }} />
       <Composition id="CaseFile010-GreatFirewall-Cinematic-InstagramTikTok" component={ChinaCinematic} width={1080} height={1920} fps={30} durationInFrames={CHINA_CINE_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
+      <Composition id="CaseFile011-WhatsAppTicks-InstagramTikTok" component={WhatsAppEpisode} width={1080} height={1920} fps={30} durationInFrames={WA_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
       <Composition id="CaseFile009-Fortnite-Cinematic-InstagramTikTok" component={FortniteCinematic} width={1080} height={1920} fps={30} durationInFrames={FORTNITE_CINE_FRAMES} defaultProps={{ handle: BRAND.socialHandle }} />
       <Folder name="StyleTests">
         <Composition id="StyleTest-WhatsAppTicks" component={WaTicksPreview} width={1080} height={1920} fps={30} durationInFrames={WA_PREVIEW_FRAMES} />

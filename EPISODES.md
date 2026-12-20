@@ -10,6 +10,10 @@
   Street View keeps #006, so there is no longer a number clash.
 
 ## Next up (numbered when posted)
+- **WhatsApp ticks (in build, end card says #011).** What one grey, two grey and two blue ticks mean:
+  the server's private queue, delivery receipts, duplicate IDs, end-to-end encryption. Reference-reel style:
+  first-person phone shots with live WhatsApp-style screens, cut with a moving Blender server hall.
+  Code: `src/episodes/whatsapp/`, script and sources: `docs/whatsapp-ticks-script.md`. Waiting on the voice-over.
 - **Apple AirTag.** How a tag with no GPS or mobile signal still gets found. It sends out
   a Bluetooth signal, nearby Apple devices in the Find My network pick it up and send its
   location to iCloud, encrypted, and the owner sees it on a map (Apple's own description).
