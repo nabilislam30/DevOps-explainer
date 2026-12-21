@@ -33,6 +33,40 @@ The server never saw the car. WhatsApp has encrypted chats end to end by default
 
 So next time you're stuck on one grey tick, you'll know exactly where your message is.
 
+## Script v4 (the user's own script, 21 Dec) - for the ElevenLabs voice-over
+
+The user's wording, with three edits: numbers as digits (read the same aloud), the rhetorical "So what's going on?
+Well," removed (house rule: no rhetorical Q&A), and the read-receipts line corrected. In a group chat, read receipts
+can't be turned off (WhatsApp Help Center, "How to check read receipts"), so "provided read receipts are enabled"
+was not accurate for the family group. One sentence pair merged for rhythm.
+
+li-human: 46.5 FLAGGED as written; **71.5 PASS** after the edits (burstiness 60.9, specificity 61.1, slop 100,
+fingerprint 100, voice 70.7). Local heuristics, not GPTZero or similar.
+
+Adam's just bought his first car, a BMW M4. Before he even leaves the dealership, he takes a few pictures and sends them to the family WhatsApp group.
+
+"Just got my first car!"
+
+His mum and dad reply straight away. But 4 hours later, he notices something strange. His photos are still showing 1 grey tick.
+
+1 grey tick means WhatsApp has received the message. But in a group chat, you won't see 2 grey ticks until everyone has received it.
+
+And it turns out Adam's sister is on a plane, with flight mode switched on.
+
+Since she's offline, WhatsApp keeps an encrypted copy of the message until she reconnects, and it can hold undelivered messages for up to 30 days.
+
+A few hours later, she lands, turns off flight mode, and all the messages she's missed start coming through.
+
+Her phone lets WhatsApp know they've arrived, and Adam finally sees 2 grey ticks.
+
+Once everyone in the group has read it, those ticks turn blue. In a group chat, read receipts can't be switched off.
+
+But here's the interesting part. WhatsApp can deliver those pictures without actually seeing what's in them. That's because your messages and photos are protected by end-to-end encryption.
+
+So next time you're wondering why a WhatsApp message is stuck on 1 grey tick, it might be something as simple as someone being offline.
+
+Your message hasn't disappeared. It's just waiting to be delivered.
+
 ## Dealership scene (v3)
 
 Four original first-person frames in the same cel-shaded style as the car pictures, generated with Canva's image
