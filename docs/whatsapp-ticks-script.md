@@ -49,7 +49,7 @@ Next time you see those ticks, you'll know each one is a receipt, and together t
 
 ## Next version requested: Adam's first car (not built yet)
 
-User's brief (20 Dec): replace the birthday with Adam buying his first car at a dealership, a BMW or Audi that
+User's brief (20 Dec): replace the birthday with Adam buying his first car at a dealership. Decided 21 Dec: a BMW. It
 must clearly look like one. He messages the family group chat that he got his first car, with photos sent in the chat.
 To do in a fresh session:
 - Rewrite the voice-over around the car (keep the tick mechanics: 1 grey = server, 2 grey = every member has it,
