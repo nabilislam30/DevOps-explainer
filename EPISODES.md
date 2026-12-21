@@ -18,7 +18,10 @@
   a Bluetooth signal, nearby Apple devices in the Find My network pick it up and send its
   location to iCloud, encrypted, and the owner sees it on a map (Apple's own description).
   Full fact-check when the script is written.
-- **WHOOP.** How it learns your normal baseline and flags when something is off.
+- **WHOOP (draft rendered 21 Dec).** How it learns your normal baseline and flags when something is off.
+  Glossy rim-lit alert-swarm look (our own Blender objects, Cycles on the Mac mini; clips on the `whoop-renders`
+  branch, copied into `public/whoop/`). Code: `src/episodes/whoop/`, script and sources: `docs/whoop-script.md`.
+  Waiting on the voice-over; whoop.com was blocked here, so re-read the cited WHOOP pages before posting.
 - **Tesla FSD.** What the car works out on board versus what goes to the cloud.
 
 ## Talking avatar of the user (Terraform, Kubernetes and later)
