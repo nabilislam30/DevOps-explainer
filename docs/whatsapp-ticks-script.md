@@ -52,6 +52,16 @@ ground and a cumulus sky. It is cropped three ways for the chat: public/whatsapp
 m4_wheel.jpg. The BMW roundel appears only as it is on the car. vidIQ credits ran out after this one image, so there is
 no second angle yet. The earlier Wikimedia Commons photos (Alexander Migl, CC BY-SA 4.0) are no longer used.
 
+## Landing map (fixed 21 Dec after review)
+
+The first landing card (a cartoon plane on a falling arc over an abstract "runway") read as a crash. It is replaced by a
+real map: OpenStreetMap tiles (© OpenStreetMap contributors, ODbL), cached in public/whatsapp/map/ and credited on
+screen and on the closing card. The plane flies level and turns onto the final approach for London Heathrow runway
+27L, then lands on the runway as drawn in the OSM data. The runway centreline (51.46476 N) and its ends were measured
+from those tiles. The measured lengths (about 3.9 km for 09L/27R and 3.7 km for 09R/27L) match Heathrow's published
+3,902 m and 3,660 m to within about 1%. Westbound landings use 27L/27R. The flight itself, LHR and 18:40 are part of the
+illustrative scenario. The map is desaturated and tinted blue, so there is no yellow or pink.
+
 ## On-screen material (episode build)
 
 - Privacy-policy card quotes: "If a message cannot be delivered immediately (for example, if the recipient is offline),
@@ -60,8 +70,8 @@ no second angle yet. The earlier Wikimedia Commons photos (Alexander Migl, CC BY
 - The message ID on screen (7F3A·91C2) and the "seen IDs" list are illustrations, labelled as such on screen.
 - Official WhatsApp logo from Wikimedia Commons, nominative use. Closing card: "Not affiliated with or endorsed by
   WhatsApp, Meta or BMW. WhatsApp and its logo belong to Meta Platforms, Inc.; BMW is a trademark of BMW AG. Car pictures
-  are original AI-generated illustrations. Showroom and phone scenes are illustrations. Emoji:
-  Twemoji, CC BY 4.0."
+  are original AI-generated illustrations. Showroom and phone scenes are illustrations. Map data ©
+  OpenStreetMap contributors. Emoji: Twemoji, CC BY 4.0."
 - Showroom plate: vidIQ image generation (green screen keyed in public/whatsapp/glass_dealer.jpg), prompted with no
   logos or signage. Emoji: Twemoji graphics (CC BY 4.0), no yellow-faced emoji used.
 - Timings are estimated (`scripts/whatsapp/est_timing.py`) until the voice-over arrives; then Whisper word timings

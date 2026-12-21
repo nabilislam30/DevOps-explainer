@@ -18,6 +18,8 @@
 // Car pictures (BMW M4, G82): one original cel-shaded illustration made for this episode with vidIQ image generation
 //   (not traced from any reference artwork), cropped into the full car, grille and wheel. The BMW roundel appears only
 //   as it is on the real car. Not affiliated with BMW (closing card).
+// Landing map: OpenStreetMap tiles (© OpenStreetMap contributors, ODbL), credited on screen; Heathrow runway 27L
+//   position measured from that map data.
 // Phone plates: vidIQ image generation (green screens, the showroom plate has no logos); server and phones: Blender.
 import React from "react";
 import { Audio } from "@remotion/media";
@@ -33,6 +35,7 @@ import HALL_APPROACH from "./hall_approach.json";
 import HALL_ORBIT from "./hall_orbit.json";
 import HALL_TOP from "./hall_top.json";
 import HALL_BAYS from "./hall_bays.json";
+import MAP from "./map.json";
 
 const GREEN = "#3DDC84";
 const BLUE = "#53BDEB";
@@ -846,63 +849,146 @@ const PolicyCard: React.FC<{ from: number }> = ({ from }) => (
   </HallShot>
 );
 
-// 4 hours later: her flight comes in to land.
-const CLOUDS: [number, number, number, number][] = [[160, 520, 420, 0.5], [820, 700, 520, 0.35], [420, 980, 600, 0.45], [940, 1240, 380, 0.3], [120, 1380, 520, 0.4], [640, 380, 300, 0.25]];
-const FlightCard: React.FC<{ from: number; to: number }> = ({ from, to }) => {
+// 4 hours later: her flight lands at London Heathrow, on a real map (OpenStreetMap, credited on screen).
+type MapLayer = { z: number; x0: number; y0: number; w: number; h: number };
+const MAPL = MAP as unknown as Record<string, MapLayer>;
+const merc = (lat: number, lon: number, z: number): Pt => {
+  const n = 256 * 2 ** z;
+  const s = Math.sin((lat * Math.PI) / 180);
+  return [((lon + 180) / 360) * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n];
+};
+// Runway 09R/27L, measured from the OSM map: centreline 51.46476 N, from 0.48752 W to 0.43413 W (about 3.7 km).
+const RWY = { lat: 51.46476, west: -0.48752, east: -0.43413 };
+const TOUCH = -0.4405; // about 450 m past the 27L threshold
+const STOP = -0.457;
+// The approach: in from the north-east over south-west London, a gentle turn onto the final approach for 27L.
+const chaikin = (p: [number, number][], n: number): [number, number][] => {
+  let q = p;
+  for (let k = 0; k < n; k++) {
+    const r: [number, number][] = [q[0]];
+    for (let i = 0; i < q.length - 1; i++) {
+      const [a, b] = [q[i], q[i + 1]];
+      r.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+    }
+    r.push(q[q.length - 1]);
+    q = r;
+  }
+  return q;
+};
+const APP = chaikin([[51.512, -0.312], [51.497, -0.336], [51.478, -0.356], [RWY.lat, -0.372], [RWY.lat, -0.405], [RWY.lat, TOUCH]], 4);
+// cumulative length in metres-ish (mercator units at z 20) so the plane moves at a steady speed
+const APP_W = APP.map(([la, lo]) => merc(la, lo, 20));
+const APP_L = APP_W.reduce<number[]>((acc, p, i) => [...acc, i ? acc[i - 1] + Math.hypot(p[0] - APP_W[i - 1][0], p[1] - APP_W[i - 1][1]) : 0], []);
+const along = (u: number): { ll: [number, number]; i: number } => {
+  const d = Math.max(0, Math.min(1, u)) * APP_L[APP_L.length - 1];
+  let i = 1;
+  while (i < APP_L.length - 1 && APP_L[i] < d) i++;
+  const t = (d - APP_L[i - 1]) / (APP_L[i] - APP_L[i - 1] || 1);
+  return { ll: [APP[i - 1][0] + (APP[i][0] - APP[i - 1][0]) * t, APP[i - 1][1] + (APP[i][1] - APP[i - 1][1]) * t], i };
+};
+
+// A top-down airliner, nose pointing up.
+const Airliner: React.FC<{ fill: string; accent: string }> = ({ fill, accent }) => (
+  <svg width={140} height={140} viewBox="-70 -70 140 140" style={{ overflow: "visible" }}>
+    <path d="M0 -62 C5 -62 7 -54 7 -44 L7 -12 L62 12 L62 20 L7 10 L6 40 L22 52 L22 58 L0 53 L-22 58 L-22 52 L-6 40 L-7 10 L-62 20 L-62 12 L-7 -12 L-7 -44 C-7 -54 -5 -62 0 -62 Z" fill={fill} />
+    <rect x={-30} y={4} width={9} height={18} rx={4} fill={accent} />
+    <rect x={21} y={4} width={9} height={18} rx={4} fill={accent} />
+    <path d="M-4 -50 L4 -50 L3 -44 L-3 -44 Z" fill={accent} opacity={0.8} />
+  </svg>
+);
+
+const LandingMap: React.FC<{ from: number; to: number }> = ({ from, to }) => {
   const l = useCurrentFrame();
   const F = l + from;
-  const land = wf("wake", "lands");
-  const p = r01(F, from, land + 4, Easing.inOut(Easing.quad));
-  const touch = F - land - 4;
+  const land = wf("wake", "lands") + 3;
+  const u = interpolate(F, [from - 4, land], [0.08, 1], { ...CL, easing: Easing.inOut(Easing.sin) });
+  const roll = r01(F, land, land + 46, Easing.out(Easing.cubic));
+  const alt = 1 - u;
+  const pos: [number, number] = F < land ? along(u).ll : [RWY.lat, TOUCH + (STOP - TOUCH) * roll];
+  const ahead: [number, number] = F < land ? along(u + 0.01).ll : [RWY.lat, STOP - 0.01];
+  // camera: starts wide over south-west London, closes in on the plane as it lands
+  const Z = interpolate(F, [from, land - 6, to], [12.75, 14.3, 14.7], { ...CL, easing: INOUT });
+  const lead = 0.45 * (1 - r01(F, land - 20, land + 10));
+  const cLL: [number, number] = [pos[0] + (RWY.lat - pos[0]) * lead, pos[1] + (TOUCH - 0.004 - pos[1]) * lead];
+  const C = merc(cLL[0], cLL[1], Z);
+  const P = (lat: number, lon: number): Pt => {
+    const w = merc(lat, lon, Z);
+    return [w[0] - C[0] + 540, w[1] - C[1] + 1010];
+  };
+  const mpp = (156543.03 * Math.cos((RWY.lat * Math.PI) / 180)) / 2 ** Z; // metres per pixel
+  const pp = P(...pos);
+  const pa = P(...ahead);
+  const hdg = (Math.atan2(pa[1] - pp[1], pa[0] - pp[0]) * 180) / Math.PI + 90;
+  const rw = P(RWY.lat, RWY.west);
+  const re = P(RWY.lat, RWY.east);
+  const rwW = Math.max(10, 45 / mpp);
+  // the trail behind the plane and the route still to fly
+  const flown = APP.filter((_, i) => i <= along(u).i).map((q) => P(...q));
+  const trail = [...flown, pp].map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ");
+  const rest = APP.slice(along(u).i).map((q) => P(...q));
   const clock = Math.round(interpolate(F, [from + 2, wf("wake", "later") + 6], [14 * 60 + 32, 18 * 60 + 40], CL));
   const hh = String(Math.floor(clock / 60)).padStart(2, "0");
   const mm = String(clock % 60).padStart(2, "0");
-  // the plane's path: an arc across the sky down to the runway
-  const A: Pt = [-140, 640];
-  const B: Pt = [700, 1330];
-  const pos = bez(A, B, -260, p);
-  const ahead = bez(A, B, -260, Math.min(1, p + 0.02));
-  const ang = (Math.atan2(ahead[1] - pos[1], ahead[0] - pos[0]) * 180) / Math.PI;
-  const shake = touch >= 0 && touch < 10 ? Math.sin(touch * 3) * 8 * (1 - touch / 10) : 0;
-  const pts: string[] = [];
-  for (let i = 0; i <= 40; i++) {
-    const q = bez(A, B, -260, (i / 40) * p);
-    pts.push(`${q[0].toFixed(1)},${q[1].toFixed(1)}`);
-  }
+  const touch = F - land;
+  const sc = 0.95 + 0.35 * alt;
   return (
-    <AbsoluteFill style={{ background: "linear-gradient(180deg, #050A16 0%, #0E1E3C 45%, #24406A 75%, #3A5C86 100%)", overflow: "hidden", transform: `translateY(${shake}px)` }}>
-      {CLOUDS.map(([x, y, w, o], i) => (
-        <div key={i} style={{ position: "absolute", left: x - w / 2 - l * (2 + i * 0.8), top: y - w * 0.18, width: w, height: w * 0.36, borderRadius: "50%", background: "radial-gradient(closest-side, rgba(205,220,245,.85), rgba(160,185,220,.25) 60%, transparent)", opacity: Math.min(1, o * 1.8), filter: "blur(4px)" }} />
-      ))}
-      {/* city lights and the runway */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1420, bottom: 0, background: "linear-gradient(#0A1424, #04080F)" }} />
-      {Array.from({ length: 14 }, (_, i) => {
-        const z = ((i * 70 + l * (6 + 14 * r01(F, land - 10, land + 4))) % 980) / 980;
-        const y = 1440 + z * z * 480;
-        const sp = 40 + z * 520;
-        return (
-          <React.Fragment key={i}>
-            <div style={{ position: "absolute", left: 540 - sp - 6, top: y, width: 12 + z * 10, height: 12 + z * 10, borderRadius: "50%", background: "#CFE6FF", boxShadow: "0 0 18px #9FD8FF", opacity: 0.4 + z * 0.6 }} />
-            <div style={{ position: "absolute", left: 540 + sp - 6, top: y, width: 12 + z * 10, height: 12 + z * 10, borderRadius: "50%", background: "#CFE6FF", boxShadow: "0 0 18px #9FD8FF", opacity: 0.4 + z * 0.6 }} />
-          </React.Fragment>
-        );
-      })}
-      <Bokeh />
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <polyline points={pts.join(" ")} fill="none" stroke="#9FD8FF" strokeWidth={4} strokeDasharray="4 14" strokeLinecap="round" opacity={0.7} />
+    <AbsoluteFill style={{ background: "#060B14", overflow: "hidden" }}>
+      {/* the map, desaturated and tinted to the episode's night palette */}
+      <AbsoluteFill style={{ filter: "grayscale(1) invert(1) contrast(1.15) brightness(1.25)" }}>
+        {(["z13", "z15"] as const).map((k) => {
+          const L = MAPL[k];
+          const s = 2 ** (Z - L.z);
+          const o = k === "z15" ? r01(Z, 13.5, 13.95) : 1;
+          return o > 0 ? <Img key={k} src={staticFile(`whatsapp/map/${k}.jpg`)} style={{ position: "absolute", left: L.x0 * 256 * s - C[0] + 540, top: L.y0 * 256 * s - C[1] + 1010, width: L.w * s, height: L.h * s, opacity: o, maxWidth: "none" }} /> : null;
+        })}
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: "#2F6DB5", mixBlendMode: "color", opacity: 0.7 }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 60% at 50% 52%, transparent 50%, rgba(3,6,12,.6) 100%)" }} />
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+        {/* runway 27L: surface, edge lights, centreline, approach lights chasing toward the threshold */}
+        <rect x={rw[0]} y={rw[1] - rwW / 2} width={re[0] - rw[0]} height={rwW} fill="rgba(200,220,245,.16)" stroke="rgba(210,230,255,.55)" strokeWidth={1.5} />
+        <line x1={rw[0] + 10} y1={rw[1]} x2={re[0] - 10} y2={re[1]} stroke="rgba(235,245,255,.7)" strokeWidth={Math.max(1.5, 1 / mpp)} strokeDasharray={`${30 / mpp} ${20 / mpp}`} />
+        {Array.from({ length: 40 }, (_, i) => {
+          const x = rw[0] + ((re[0] - rw[0]) * i) / 39;
+          return [-1, 1].map((sg) => <circle key={`${i}${sg}`} cx={x} cy={rw[1] + (sg * rwW) / 2} r={2.2} fill="#DCEBFF" opacity={0.85} />);
+        })}
+        {Array.from({ length: 14 }, (_, i) => {
+          const d = (i + 1) * 60; // metres east of the threshold
+          const q = P(RWY.lat, RWY.east + d / (111320 * Math.cos((RWY.lat * Math.PI) / 180)));
+          const chase = (F * 0.9 + i) % 14 < 1.4 ? 1 : 0.35;
+          return <circle key={i} cx={q[0]} cy={q[1]} r={3.4} fill="#FFFFFF" opacity={chase} style={{ filter: chase > 0.5 ? "drop-shadow(0 0 6px #fff)" : undefined }} />;
+        })}
+        <polyline points={rest.map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ")} fill="none" stroke="#9FD8FF" strokeWidth={3} strokeDasharray="2 12" strokeLinecap="round" opacity={0.55 * (1 - roll)} />
+        <polyline points={trail} fill="none" stroke={SIS_C} strokeWidth={5} strokeLinecap="round" opacity={0.85} style={{ filter: `drop-shadow(0 0 8px ${SIS_C})` }} />
       </svg>
-      <div style={{ position: "absolute", left: pos[0] - 90, top: pos[1] - 90, width: 180, height: 180, fontSize: 180, transform: `rotate(${ang + 45}deg) scale(${1.25 - 0.35 * p})`, filter: "drop-shadow(0 18px 24px rgba(0,0,0,.6))" }}>
-        <Rich text="✈️" size={1} />
-        <div style={{ position: "absolute", inset: -60, background: "radial-gradient(closest-side, rgba(160,210,255,.35), transparent)", zIndex: -1 }} />
+      {/* runway label */}
+      <div style={{ position: "absolute", left: Math.min(1040, Math.max(40 + 520, re[0])), top: rw[1] + rwW / 2 + 26, transform: "translateX(-100%)", opacity: r01(F, from + 10, from + 24), fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 3, color: "#DCEBFF", whiteSpace: "nowrap", textShadow: "0 2px 8px #000", padding: "8px 16px", borderRadius: 10, background: "rgba(8,13,18,.75)", border: "1.5px solid rgba(220,235,255,.35)" }}>
+        LONDON HEATHROW · RUNWAY 27L
+      </div>
+      {/* the plane's shadow, then the plane */}
+      <div style={{ position: "absolute", left: pp[0] + alt * 70, top: pp[1] + alt * 95, transform: `translate(-50%,-50%) rotate(${hdg}deg) scale(${sc * 0.92})`, opacity: 0.45 - 0.15 * alt, filter: `blur(${1 + alt * 3}px)` }}>
+        <Airliner fill="#000" accent="#000" />
+      </div>
+      {alt > 0.02 ? <div style={{ position: "absolute", left: pa[0], top: pa[1], width: 160, height: 160, transform: "translate(-50%,-50%)", background: "radial-gradient(closest-side, rgba(235,245,255,.55), transparent)" }} /> : null}
+      {[-1, 1].map((sg) => {
+        const k = r01(touch, 0, 16);
+        if (touch < 0 || k >= 1) return null;
+        const back: Pt = [pp[0] + 40 + k * 50, pp[1] + sg * 16];
+        return <div key={sg} style={{ position: "absolute", left: back[0], top: back[1], width: 30 + k * 60, height: 30 + k * 60, borderRadius: "50%", transform: "translate(-50%,-50%)", background: "radial-gradient(closest-side, rgba(225,232,240,.8), transparent)", opacity: 1 - k }} />;
+      })}
+      <div style={{ position: "absolute", left: pp[0], top: pp[1], transform: `translate(-50%,-50%) rotate(${hdg}deg) scale(${sc})`, filter: "drop-shadow(0 6px 10px rgba(0,0,0,.5))" }}>
+        <Airliner fill="#EEF3F8" accent="#5C7FA8" />
       </div>
       {touch >= 0 ? (
-        <div style={{ position: "absolute", left: 540, top: 1060, transform: `translate(-50%,-50%) rotate(-5deg) scale(${1.5 - 0.5 * r01(touch, 0, 8)})`, opacity: r01(touch, 0, 6), padding: "14px 34px", border: `5px solid ${SIS_C}`, borderRadius: 14, fontFamily: MONO, fontWeight: 700, fontSize: 54, letterSpacing: 6, color: "#fff", background: "rgba(8,13,18,.6)", boxShadow: `0 0 40px ${SIS_C}66` }}>LANDED</div>
+        <div style={{ position: "absolute", left: 540, top: 1330, transform: `translate(-50%,-50%) rotate(-5deg) scale(${1.5 - 0.5 * r01(touch, 0, 8)})`, opacity: r01(touch, 0, 6), padding: "14px 34px", border: `5px solid ${SIS_C}`, borderRadius: 14, fontFamily: MONO, fontWeight: 700, fontSize: 50, letterSpacing: 6, color: "#fff", background: "rgba(8,13,18,.7)", boxShadow: `0 0 40px ${SIS_C}66`, whiteSpace: "nowrap" }}>LANDED · LHR</div>
       ) : null}
-      <div style={{ position: "absolute", right: 60, top: 560, fontFamily: MONO, textAlign: "right" }}>
-        <div style={{ color: "#C9D6E0", fontSize: 22, letterSpacing: 3, fontWeight: 700 }}>{F >= wf("wake", "later") ? "4 HOURS LATER" : "SIS · IN THE AIR"}</div>
+      <div style={{ position: "absolute", right: 60, top: 520, fontFamily: MONO, textAlign: "right" }}>
+        <div style={{ color: "#C9D6E0", fontSize: 22, letterSpacing: 3, fontWeight: 700, textShadow: "0 2px 10px #000" }}>{F >= wf("wake", "later") ? "4 HOURS LATER" : "SIS · INBOUND"}</div>
         <div style={{ color: "#fff", fontSize: 96, fontWeight: 700, textShadow: "0 2px 18px #000" }}>{hh}:{mm}</div>
       </div>
-      <AbsoluteFill style={{ background: "#E8F2FF", opacity: interpolate(l, [to - from - 5, to - from], [0, 0.6], CL) }} />
+      <div style={{ position: "absolute", left: 40, bottom: 40, fontFamily: MONO, fontSize: 20, color: "#8FA3B3", letterSpacing: 1 }}>Map data © OpenStreetMap contributors</div>
+      <TopShade a={0.5} />
+      <AbsoluteFill style={{ background: "#E8F2FF", opacity: interpolate(l, [to - from - 5, to - from], [0, 0.5], CL) }} />
     </AbsoluteFill>
   );
 };
@@ -1298,8 +1384,8 @@ const CUTS = {
   info: [S.info, S.queue],
   queue: [S.queue, wf("queue", "whatsapp")],
   policy: [wf("queue", "whatsapp"), S.wake],
-  flight: [S.wake, wf("wake", "she", 1)],
-  flightOff: [wf("wake", "she", 1), S.receipt],
+  flight: [S.wake, wf("wake", "switches") + 2],
+  flightOff: [wf("wake", "switches") + 2, S.receipt],
   handover: [S.receipt, S.tick2],
   tick2: [S.tick2, S.blue],
   herView: [S.blue, wf("blue", "and")],
@@ -1379,7 +1465,7 @@ export const WhatsAppEpisode: React.FC<{ handle?: string }> = ({ handle = BRAND.
     <Shot seed={30} name="message info" from={CUTS.info[0]} to={CUTS.info[1]}><InfoPov from={CUTS.info[0]} /></Shot>
     <Shot seed={4} name="queue for her" from={CUTS.queue[0]} to={CUTS.queue[1]}><QueueDiagram from={CUTS.queue[0]} /></Shot>
     <Shot seed={7} name="30 days" from={CUTS.policy[0]} to={CUTS.policy[1]}><PolicyCard from={CUTS.policy[0]} /></Shot>
-    <Shot seed={10} name="4 hours later: landed" from={CUTS.flight[0]} to={CUTS.flight[1]}><FlightCard from={CUTS.flight[0]} to={CUTS.flight[1]} /></Shot>
+    <Shot seed={10} name="4 hours later: landed" from={CUTS.flight[0]} to={CUTS.flight[1]}><LandingMap from={CUTS.flight[0]} to={CUTS.flight[1]} /></Shot>
     <Shot seed={12} name="flight mode off" from={CUTS.flightOff[0]} to={CUTS.flightOff[1]}><FlightModeOff from={CUTS.flightOff[0]} /></Shot>
     <Shot seed={13} name="handover + receipt" from={CUTS.handover[0]} to={CUTS.handover[1]}><HandoverDiagram from={CUTS.handover[0]} /></Shot>
     <Shot seed={16} name="tick 2, copies deleted" from={CUTS.tick2[0]} to={CUTS.tick2[1]}><Tick2Diagram from={CUTS.tick2[0]} /></Shot>
@@ -1395,7 +1481,7 @@ export const WhatsAppEpisode: React.FC<{ handle?: string }> = ({ handle = BRAND.
         accent={GREEN}
         label="CASE FILE #011"
         next={<>Follow for <span style={{ color: GREEN }}>the next case file</span></>}
-        disclaimer="Not affiliated with or endorsed by WhatsApp, Meta or BMW. WhatsApp and its logo belong to Meta Platforms, Inc.; BMW is a trademark of BMW AG. Car pictures are original AI-generated illustrations. Showroom and phone scenes are illustrations. Emoji: Twemoji, CC BY 4.0."
+        disclaimer="Not affiliated with or endorsed by WhatsApp, Meta or BMW. WhatsApp and its logo belong to Meta Platforms, Inc.; BMW is a trademark of BMW AG. Car pictures are original AI-generated illustrations. Showroom and phone scenes are illustrations. Map data © OpenStreetMap contributors. Emoji: Twemoji, CC BY 4.0."
       />
       </PaletteContext.Provider>
     </Sequence>
