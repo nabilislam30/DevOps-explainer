@@ -684,10 +684,10 @@ elif CLIP == "ppg":
             return (x, 18.6 + math.cos(a) * rr, -3.0 + math.sin(a) * rr), (ph + 0.04 * f, ph, ph * 0.5 + 0.03 * f), (0.42,) * 3
         bake(o, fn)
     # sensor pod sitting on the skin
-    pod = to_mesh(poly_curve("pod", rounded_poly([(-3.2, -0.7), (3.2, -0.7), (3.2, 0.7), (-3.2, 0.7)], 0.6), 4, 0.25))
+    pod = to_mesh(poly_curve("pod", rounded_poly([(-3.2, -0.7), (3.2, -0.7), (3.2, 0.7), (-3.2, 0.7)], 0.6), 1.6, 0.25))
     pod.data.materials.append(M_BODY)
     pod.rotation_euler = Euler((math.radians(90), 0, 0))
-    pod.location = (0, 20, 2.75)
+    pod.location = (0, 18.9, 2.75)
     # LED beams in (green) and the light coming back to the photodiodes (dimmer, dips on each beat)
     def beam(name, x0, x1, power):
         bm = bpy.data.materials.new(name)
@@ -709,8 +709,8 @@ elif CLIP == "ppg":
         c = poly_curve(name, [(x0, 2.0), (x1, -1.9)], closed=False, tube=0.16)
         c.location = (0, 0, 0)
         ob = to_mesh(c)
-        ob.rotation_euler = Euler((0, 0, 0))
-        ob.location = (0, 17.4, 0)
+        ob.rotation_euler = Euler((math.radians(90), 0, 0))
+        ob.location = (0, 17.2, 0.55)
         ob.data.materials.append(bm)
         return em
     ems_in = [beam("in1", -1.4, -0.4, 14), beam("in2", -0.7, 0.0, 14), beam("in3", 0.0, 0.4, 14)]
@@ -720,9 +720,9 @@ elif CLIP == "ppg":
             em.inputs["Strength"].default_value = 7 - 4.5 * beat(f)
             em.inputs["Strength"].keyframe_insert("default_value", frame=f)
     for x in (-1.4, -0.7, 0.0, 0.9, 1.6):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.16, location=(x, 19.3, 2.05), segments=16, ring_count=8)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.16, location=(x, 17.15, 2.0), segments=16, ring_count=8)
         d = bpy.context.active_object
-        d.data.materials.append(beam("dot" + str(x), 0, 0, 30).id_data if False else M_INSET)
+        d.data.materials.append(M_INSET)
     gl = bpy.data.lights.new("g", "POINT")
     gl.color = GREEN
     gl.energy = 260
