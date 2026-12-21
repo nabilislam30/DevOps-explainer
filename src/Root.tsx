@@ -20,6 +20,7 @@ import { MAPS_FRAMES, MapsEpisode3D } from "./episodes/maps3d/MapsEpisode";
 import { MapsThumbLinkedIn, MapsThumbSocial } from "./episodes/maps3d/MapsThumbs";
 import { TerraformTrailer, TF_TRAILER_FRAMES } from "./episodes/terraform-trailer/TerraformTrailer";
 import { TerraformBlend, TF_BLEND_FRAMES } from "./episodes/terraform-blend/TerraformBlend";
+import { TerraformRefCut, TF_REFCUT_FRAMES } from "./episodes/terraform-blend/TerraformRefCut";
 import { PS_FRAMES, sceneLength } from "./episodes/playstation/timing";
 import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
 import { StreetViewEpisode } from "./episodes/streetview/StreetViewEpisode";
@@ -98,6 +99,25 @@ export const RemotionRoot: React.FC = () => {
           fps={30}
           durationInFrames={TF_BLEND_FRAMES}
           defaultProps={{ handle: BRAND.socialHandle }}
+        />
+        {/* Drafts from the two chosen style frames: A = camera edit, B = page edit */}
+        <Composition
+          id="TerraformRefCut-A-Camera-InstagramTikTok"
+          component={TerraformRefCut}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={TF_REFCUT_FRAMES}
+          defaultProps={{ variant: "camera" as const, handle: BRAND.socialHandle }}
+        />
+        <Composition
+          id="TerraformRefCut-B-Page-InstagramTikTok"
+          component={TerraformRefCut}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={TF_REFCUT_FRAMES}
+          defaultProps={{ variant: "page" as const, handle: BRAND.socialHandle }}
         />
       </Folder>
 

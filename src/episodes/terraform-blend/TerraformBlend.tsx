@@ -459,7 +459,7 @@ const ComicEnding: React.FC = () => {
 
 // ---------------- end card ----------------
 
-const EndCard: React.FC<{ handle: string }> = ({ handle }) => {
+export const EndCard: React.FC<{ handle: string }> = ({ handle }) => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill
