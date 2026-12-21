@@ -68,10 +68,6 @@ const Q = {
   dealer: [[325, 496], [758.5, 496], [764.5, 1404.5], [325, 1404.5]] as Quad,
   dphone: [[403.5, 775], [668.5, 775], [666.5, 1369], [401, 1369]] as Quad,
 };
-const PHONE = {
-  adam: { img: "whatsapp/phone_adam_clean.png", w: 615, h: 1215, q: [[32.7, 12.7], [556.4, 29.8], [605.2, 1160.7], [73.0, 1203.9]] as Quad },
-  sis: { img: "whatsapp/phone_sis.png", w: 611, h: 1215, q: [[58.6, 29.8], [582.3, 12.7], [542.0, 1203.9], [9.8, 1160.7]] as Quad },
-};
 // map a point on the 1080-wide screen into the frame
 const homog = (w: number, h: number, q: Quad) => {
   const m = matrix3d(w, h, q).replace("matrix3d(", "").replace(")", "").split(",").map(Number);
@@ -243,29 +239,43 @@ const Token: React.FC<{ kind: Tok; p: Pt; o?: number; scale?: number; label?: st
   );
 };
 
-// A phone cut-out (Blender render) floating in the hall, with a live screen.
+// One phone model for everyone in the hall shots, drawn here so every corner is truly rounded: a metal frame, a black
+// bezel, the live screen (drawn at 1080 px wide and scaled in), a camera island, soft glass sheen, slight 3D tilt.
+const PHONE_AR = 0.495; // width / height
 const FloatPhone: React.FC<{ which: "adam" | "sis"; x: number; y: number; h: number; screen: React.ReactNode; t: number; seed?: number; label?: string; sub?: string }> = ({ which, x, y, h, screen, t, seed = 0, label, sub }) => {
   const f = useCurrentFrame();
-  const P = PHONE[which];
-  const k = h / P.h;
-  const bob = Math.sin(f * 0.05 + seed) * 8;
-  // the display sits inside a black bezel: inset the glass outline by about 4% across and 2% down
-  const g = P.q.map(([a, b]) => [a * k, b * k]) as Quad;
-  const bil = (u: number, v: number): Pt => [
-    (1 - u) * (1 - v) * g[0][0] + u * (1 - v) * g[1][0] + u * v * g[2][0] + (1 - u) * v * g[3][0],
-    (1 - u) * (1 - v) * g[0][1] + u * (1 - v) * g[1][1] + u * v * g[2][1] + (1 - u) * v * g[3][1],
-  ];
-  const ix = 0.045;
-  const iy = 0.022;
-  const q: Quad = [bil(ix, iy), bil(1 - ix, iy), bil(1 - ix, 1 - iy), bil(ix, 1 - iy)];
   if (t <= 0) return null;
+  const w = h * PHONE_AR;
+  const bob = Math.sin(f * 0.05 + seed) * 8;
+  const r = w * 0.16;
+  const fr = w * 0.022; // metal frame
+  const bz = w * 0.04; // frame + black bezel
+  const sw = w - 2 * bz;
+  const k = sw / 1080;
+  const ch = (h - 2 * bz) / k;
+  const tilt = (which === "adam" ? 7 : -7) + Math.sin(f * 0.023 + seed) * 2.5;
+  const metal = which === "adam" ? ["#4A5260", "#1B1F25", "#0E1115", "#3A414C"] : ["#6A7686", "#2A313B", "#161B22", "#55606F"];
   return (
-    <div style={{ position: "absolute", left: x, top: y + bob + (1 - t) * 80, width: P.w * k, height: h, opacity: t, transform: `rotate(${Math.sin(f * 0.031 + seed) * 1.2}deg)` }}>
-      <div style={{ position: "absolute", left: -0.25 * P.w * k, top: -0.12 * h, width: 1.5 * P.w * k, height: 1.24 * h, background: "radial-gradient(closest-side, rgba(150,190,240,.16), transparent)" }} />
-      <Img src={staticFile(P.img)} style={{ position: "absolute", inset: 0, width: P.w * k, height: h, filter: "drop-shadow(0 26px 30px rgba(0,0,0,.75))" }} />
-      <Warp quad={q} glass={1} radius={150}>{screen}</Warp>
-      {/* the phone's own glass reflection, back on top of the display */}
-      <Img src={staticFile(P.img)} style={{ position: "absolute", inset: 0, width: P.w * k, height: h, mixBlendMode: "screen", opacity: 0.45 }} />
+    <div style={{ position: "absolute", left: x, top: y + bob + (1 - t) * 80, width: w, height: h, opacity: t, transform: `perspective(1800px) rotateY(${tilt}deg) rotate(${Math.sin(f * 0.031 + seed) * 1.2}deg)` }}>
+      <div style={{ position: "absolute", left: -0.3 * w, top: -0.14 * h, width: 1.6 * w, height: 1.28 * h, background: "radial-gradient(closest-side, rgba(150,190,240,.14), transparent)" }} />
+      {/* side buttons */}
+      {[[-1, 0.2, 0.05], [-1, 0.28, 0.08], [-1, 0.38, 0.08], [1, 0.3, 0.11]].map(([side, top, len], i) => (
+        <div key={i} style={{ position: "absolute", left: side < 0 ? -w * 0.012 : undefined, right: side > 0 ? -w * 0.012 : undefined, top: h * top, width: w * 0.022, height: h * len, borderRadius: w * 0.012, background: `linear-gradient(90deg, ${metal[1]}, ${metal[0]})` }} />
+      ))}
+      {/* body: frame, bezel */}
+      <div style={{ position: "absolute", inset: 0, borderRadius: r, background: `linear-gradient(145deg, ${metal[0]} 0%, ${metal[1]} 30%, ${metal[2]} 70%, ${metal[3]} 100%)`, boxShadow: "0 34px 60px rgba(0,0,0,.75), 0 0 0 1px rgba(0,0,0,.6)" }} />
+      <div style={{ position: "absolute", inset: fr * 0.35, borderRadius: r - fr * 0.35, boxShadow: "inset 0 0 0 1.2px rgba(255,255,255,.22)" }} />
+      <div style={{ position: "absolute", inset: fr, borderRadius: r - fr, background: "#030405" }} />
+      {/* the screen */}
+      <div style={{ position: "absolute", inset: bz, borderRadius: r - bz, overflow: "hidden", background: "#000" }}>
+        <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: ch, transform: `scale(${k})`, transformOrigin: "0 0" }}>
+          <div style={{ position: "absolute", inset: 0, filter: "brightness(.94)" }}>{screen}</div>
+          <div style={{ position: "absolute", top: 34, left: 540 - 150, width: 300, height: 86, borderRadius: 43, background: "#000", zIndex: 9 }} />
+        </div>
+        {/* glass: a soft diagonal sheen and darker edges, no hard lines */}
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(118deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.05) 28%, rgba(255,255,255,0) 52%)" }} />
+        <div style={{ position: "absolute", inset: 0, borderRadius: r - bz, boxShadow: `inset 0 0 ${w * 0.06}px rgba(0,0,0,.55)` }} />
+      </div>
       {label ? (
         <div style={{ position: "absolute", top: h + 14, left: -60, right: -60, textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 25, letterSpacing: 2, color: "#D3DEE7", textShadow: "0 2px 10px #000" }}>
           {label}
@@ -275,10 +285,7 @@ const FloatPhone: React.FC<{ which: "adam" | "sis"; x: number; y: number; h: num
     </div>
   );
 };
-const phoneTop = (which: "adam" | "sis", x: number, y: number, h: number): Pt => {
-  const P = PHONE[which];
-  return [x + (P.w * h) / P.h / 2, y + h * 0.06];
-};
+const phoneTop = (_which: "adam" | "sis", x: number, y: number, h: number): Pt => [x + (h * PHONE_AR) / 2, y + h * 0.06];
 
 // ---- captions: bold, top-left, word by word; key words boxed ----
 const FLAT: { w: string; at: number }[] = [];
@@ -1060,7 +1067,7 @@ const FlightModeOff: React.FC<{ from: number }> = ({ from }) => (
       const bars = r01(F, (wf("land", "off") + 6) - 6, (wf("land", "off") + 6) + 8);
       const lockIn = r01(F, (wf("land", "off") + 6) + 10, (wf("land", "off") + 6) + 22);
       const h = 1160;
-      const x = 540 - (611 * h) / 1215 / 2;
+      const x = 540 - (h * PHONE_AR) / 2;
       return (
         <>
           <FloatPhone which="sis" x={x} y={420} h={h} seed={2} t={r01(l, 0, 10)} screen={
@@ -1097,7 +1104,7 @@ const HandoverDiagram: React.FC<{ from: number }> = ({ from }) => (
           <QueueCard p={side} t={1 - r01(F, b + 30, b + 44)} shown={6} gone={interpolate(F, [a + 6, b + 6], [0, 6], CL)} del={0} hl={0} lock={0} />
           {[0, 1, 2, 3, 4, 5].map((i) => {
             const t = r01(F, a + ((b - a) * i) / 6 - 10, a + ((b - a) * i) / 6 + 6, INOUT);
-            return t > 0 && t < 1 ? <Token key={i} kind="msg" p={bez(rack, ps, -70, t)} label={i < 3 ? "📷" : i === 3 ? "Just got my…" : i === 4 ? "Mum" : "Dad"} scale={0.8} /> : null;
+            return t > 0 && t < 1 ? <Token key={i} kind="msg" p={bez(rack, ps, -70, t)} label={i < 3 ? "Photo" : i === 3 ? "Just got my…" : i === 4 ? "Mum" : "Dad"} scale={0.8} /> : null;
           })}
           <Token kind="receipt" p={bez(ps, rack, 70, up)} o={up > 0 && up < 1 ? 1 : 0} label="receipt" scale={1.2} />
           <Ring p={ps} t={r01(F, b, b + 14) * 1.5} />
@@ -1119,7 +1126,7 @@ const Tick2Diagram: React.FC<{ from: number }> = ({ from }) => (
       const top = an("top");
       const pa = phoneTop("adam", ADAM_XY.x, ADAM_XY.y, ADAM_XY.h);
       const ps = phoneTop("sis", SIS_XY.x, SIS_XY.y, SIS_XY.h);
-      const go = r01(F, from + 2, T_TICK2, INOUT);
+      const go = r01(F, from + 2, T_TICK2 - 32, INOUT);
       const del = 0;
       const who = wf("tick2", "finally");
       return (
@@ -1159,7 +1166,7 @@ const HerView: React.FC<{ from: number }> = ({ from }) => {
   const at = interpolate(F, [wf("blue", "message") - 2, wf("blue", "message") + 6, wf("blue", "those") - 10, wf("blue", "those") - 2], [0, 1, 1, 2], { ...CL, easing: INOUT });
   const up = r01(F, wf("blue", "message") + 4, wf("blue", "those") + 2, Easing.in(Easing.cubic));
   const h = 1240;
-  const w = (611 * h) / 1215;
+  const w = h * PHONE_AR;
   const x = 540 - w / 2;
   const y = 420 - r01(l, 0, 14, EASE) * 40;
   return (
@@ -1213,7 +1220,6 @@ const AdamBlue: React.FC<{ from: number }> = ({ from }) => {
           <BigTick f={F} at={TB - 30} n={3} to={m(tk)} hold={0} />
           <EmojiRain F={F} at={TB + 16} o={m([540, 1150])} set={["💙", "🚗", "🙌🏽", "❤️"]} n={18} />
           <Tunnel t={l / 22} o={interpolate(l, [0, 7, 18], [1, 1, 0], CL)} color="#53BDEB" />
-          <Chip x={150} y={1640} t={r01(F, wf("blue", "provided") - 2, wf("blue", "provided") + 10)} title="NOTE: IN GROUP CHATS" sub="read receipts can't be turned off" color={BLUE} anchorRight={false} big />
         </>
       )}>
         <Plate src="whatsapp/glass_night.jpg" dof={DOF.night} />

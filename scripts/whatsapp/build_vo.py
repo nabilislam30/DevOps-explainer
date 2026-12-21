@@ -21,7 +21,7 @@ SCRIPT = [
     ("land", "A few hours later, she lands, turns off flight mode,"),
     ("flood", "and all the messages she's missed start coming through."),
     ("tick2", "Her phone lets WhatsApp know they've arrived, and Adam finally sees two grey ticks."),
-    ("blue", "Once everyone has read the message, those ticks turn blue, provided read receipts are enabled."),
+    ("blue", "Once everyone has read the message, those ticks turn blue."),
     ("crypto", "But here's the interesting part. WhatsApp can deliver those pictures without actually seeing what's in them. That's because your messages and photos are protected by end-to-end encryption."),
     ("recap", "So next time you're wondering why a WhatsApp message is stuck on one grey tick, it might be something as simple as someone being offline. Your message hasn't disappeared. It's just waiting to be delivered."),
 ]
@@ -64,6 +64,17 @@ def minus(r, cuts):
             if b - cb >= 0.12: nxt.append([cb, b])
         out = nxt
     return out
+# "and provided read receipts are enabled" is cut (in group chats read receipts can't be turned off): from the first
+# quiet 40 ms after "blue" to the end of "enabled."
+i_blue = next(i for i, w in enumerate(W) if w["w"].strip().lower().startswith("blue") and w["s"] > 60)
+i_en = next(i for i, w in enumerate(W) if w["w"].strip().lower().startswith("enabled"))
+q0 = int((W[i_blue]["s"] + 0.15) / 0.01); cut_a = W[i_blue]["e"]
+for i in range(q0, int((W[i_blue]["e"] + 0.6) / 0.01)):
+    if (fdb[i:i + 4] < floor_db + 15).all(): cut_a = i * 0.01; break
+cut_b = W[i_en]["e"] + 0.08
+print(f"cut 'and provided read receipts are enabled': {cut_a:.2f}-{cut_b:.2f}")
+spans.append((cut_a, cut_b))
+W = W[:i_blue + 1] + W[i_en + 1:]
 R = [s2 for r in R for s2 in minus(r, spans)]
 dropped = [r for r in R if not has_words(*r)]
 R = [r for r in R if has_words(*r)]

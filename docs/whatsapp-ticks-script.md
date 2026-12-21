@@ -42,9 +42,11 @@ receipts are enabled"), so the captions use that script word for word, timed to 
   gaps tightened to 0.10/0.20/0.30 s; polish (high-pass 80, light FFT denoise, de-esser, +1.5 dB presence at 4.5 kHz,
   -1.5 dB at 220 Hz, 2.5:1 compressor, de-click, loudnorm -16 LUFS / -1.5 dBTP). 101.5 s raw -> 80.7 s clean.
   Output: public/audio/whatsapp_vo.wav and src/episodes/whatsapp/vo.ts.
-- Fact note: in group chats read receipts can't be turned off (WhatsApp Help Center, "How to check read receipts"),
-  so when "provided read receipts are enabled" is said, an on-screen note reads "Note: in group chats, read receipts
-  can't be turned off".
+- Fact fix: in group chats read receipts can't be turned off (WhatsApp Help Center, "How to check read receipts"),
+  so "and provided read receipts are enabled" is cut from the recording (from the pause after "blue" to the end of
+  "enabled."); the sentence and its caption now end "those ticks turn blue." 77.3 s clean.
+- Hall phones: one phone model drawn in code for everyone (rounded frame, bezel, camera island, soft glass sheen,
+  slight 3D tilt), replacing the two mismatched Blender cut-outs.
 
 ## Script v4 (the user's own script, 21 Dec) - for the ElevenLabs voice-over
 
