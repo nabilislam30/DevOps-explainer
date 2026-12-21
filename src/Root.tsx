@@ -19,6 +19,7 @@ import { KitTest } from "./episodes/city3d/KitTest";
 import { MAPS_FRAMES, MapsEpisode3D } from "./episodes/maps3d/MapsEpisode";
 import { MapsThumbLinkedIn, MapsThumbSocial } from "./episodes/maps3d/MapsThumbs";
 import { TerraformTrailer, TF_TRAILER_FRAMES } from "./episodes/terraform-trailer/TerraformTrailer";
+import { TerraformBlend, TF_BLEND_FRAMES } from "./episodes/terraform-blend/TerraformBlend";
 import { PS_FRAMES, sceneLength } from "./episodes/playstation/timing";
 import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
 import { StreetViewEpisode } from "./episodes/streetview/StreetViewEpisode";
@@ -86,6 +87,16 @@ export const RemotionRoot: React.FC = () => {
           height={1920}
           fps={30}
           durationInFrames={TF_TRAILER_FRAMES}
+          defaultProps={{ handle: BRAND.socialHandle }}
+        />
+        {/* Draft: the trailer restyled as a 1950s comic strip + 1980s computer manual blend (Instagram/TikTok only) */}
+        <Composition
+          id="TerraformBlend-Draft-InstagramTikTok"
+          component={TerraformBlend}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={TF_BLEND_FRAMES}
           defaultProps={{ handle: BRAND.socialHandle }}
         />
       </Folder>
