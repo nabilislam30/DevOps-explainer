@@ -48,17 +48,24 @@ export const shrink = (q: Quad, k: number): Quad => {
 };
 
 // Draws `children` on a 1080 x (1080 * aspect) screen and warps it into `quad`. `light` adds a glass sweep.
-export const Warp: React.FC<{ quad: Quad; children: React.ReactNode; sweep?: number; glow?: number }> = ({ quad, children, sweep = -1, glow = 0 }) => {
+export const Warp: React.FC<{ quad: Quad; children: React.ReactNode; sweep?: number; glow?: number; glass?: number; radius?: number }> = ({ quad, children, sweep = -1, glow = 0, glass = 0, radius = 130 }) => {
   const h = Math.round(1080 * quadAspect(quad));
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: h, transformOrigin: "0 0", transform: matrix3d(1080, h, quad) }}>
-      <div style={{ position: "absolute", inset: 0, borderRadius: 130, overflow: "hidden", background: "#000" }}>
-        {children}
+      <div style={{ position: "absolute", inset: 0, borderRadius: radius, overflow: "hidden", background: "#000" }}>
+        <div style={{ position: "absolute", inset: 0, filter: glass ? `brightness(${1 - 0.1 * glass}) contrast(${1 + 0.04 * glass})` : undefined }}>{children}</div>
         {sweep >= 0 && sweep <= 1 ? (
           <div style={{ position: "absolute", inset: -200, background: `linear-gradient(115deg, transparent ${sweep * 120 - 30}%, rgba(255,255,255,0.13) ${sweep * 120 - 18}%, transparent ${sweep * 120 - 6}%)` }} />
         ) : null}
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(160deg, rgba(255,255,255,0.05), transparent 30%)" }} />
         {glow > 0 ? <div style={{ position: "absolute", inset: 0, background: `rgba(255,255,255,${glow})` }} /> : null}
+        {glass > 0 ? (
+          <>
+            {/* the screen sits under glass: darker toward the edges, a thin highlight on the rim */}
+            <div style={{ position: "absolute", inset: 0, borderRadius: radius, boxShadow: `inset 0 0 70px rgba(0,0,0,${0.55 * glass}), inset 0 0 0 3px rgba(255,255,255,${0.06 * glass})` }} />
+            <div style={{ position: "absolute", inset: 0, background: `linear-gradient(172deg, rgba(255,255,255,${0.09 * glass}) 0%, rgba(255,255,255,${0.03 * glass}) 32%, transparent 33%)` }} />
+          </>
+        ) : null}
       </div>
     </div>
   );

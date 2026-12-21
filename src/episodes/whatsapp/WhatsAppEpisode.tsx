@@ -28,7 +28,7 @@ import { CaseClosed } from "../../components/CaseClosed";
 import { FollowCard } from "../../components/FollowCard";
 import { BRAND } from "../../brand";
 import { PaletteContext, PALETTES } from "../../palettes";
-import { ChatScreen, ControlCentre, InfoScreen, LockScreen, Note, PhotoViewer, Rich, StatusBar, TickGlyph, matrix3d, Pt, Quad, quadAspect, shrink, UI_SANS, Warp, Bubble, CAR, CAR_PHOTOS, KB_H } from "./waui";
+import { ChatScreen, ControlCentre, InfoScreen, LockScreen, Note, PhotoViewer, Rich, StatusBar, TickGlyph, matrix3d, Pt, Quad, quadAspect, UI_SANS, Warp, Bubble, CAR, CAR_PHOTOS, KB_H } from "./waui";
 import { BigTick, Burst, CodeRain, DrawTick, LensStreak, LightLeak, Ripples, rnd, Tunnel } from "./fx";
 import { VO_CHUNKS, VO_END, VO_START, VO_WORDS } from "./vo";
 import HALL_APPROACH from "./hall_approach.json";
@@ -68,7 +68,7 @@ const Q = {
   dealer: [[325, 496], [758.5, 496], [764.5, 1404.5], [325, 1404.5]] as Quad,
 };
 const PHONE = {
-  adam: { img: "whatsapp/phone_adam.png", w: 615, h: 1215, q: [[32.7, 12.7], [556.4, 29.8], [605.2, 1160.7], [73.0, 1203.9]] as Quad },
+  adam: { img: "whatsapp/phone_adam_clean.png", w: 615, h: 1215, q: [[32.7, 12.7], [556.4, 29.8], [605.2, 1160.7], [73.0, 1203.9]] as Quad },
   sis: { img: "whatsapp/phone_sis.png", w: 611, h: 1215, q: [[58.6, 29.8], [582.3, 12.7], [542.0, 1203.9], [9.8, 1160.7]] as Quad },
 };
 // map a point on the 1080-wide screen into the frame
@@ -248,12 +248,23 @@ const FloatPhone: React.FC<{ which: "adam" | "sis"; x: number; y: number; h: num
   const P = PHONE[which];
   const k = h / P.h;
   const bob = Math.sin(f * 0.05 + seed) * 8;
-  const q = shrink(P.q.map(([a, b]) => [a * k, b * k]) as Quad, 0.985);
+  // the display sits inside a black bezel: inset the glass outline by about 4% across and 2% down
+  const g = P.q.map(([a, b]) => [a * k, b * k]) as Quad;
+  const bil = (u: number, v: number): Pt => [
+    (1 - u) * (1 - v) * g[0][0] + u * (1 - v) * g[1][0] + u * v * g[2][0] + (1 - u) * v * g[3][0],
+    (1 - u) * (1 - v) * g[0][1] + u * (1 - v) * g[1][1] + u * v * g[2][1] + (1 - u) * v * g[3][1],
+  ];
+  const ix = 0.045;
+  const iy = 0.022;
+  const q: Quad = [bil(ix, iy), bil(1 - ix, iy), bil(1 - ix, 1 - iy), bil(ix, 1 - iy)];
   if (t <= 0) return null;
   return (
     <div style={{ position: "absolute", left: x, top: y + bob + (1 - t) * 80, width: P.w * k, height: h, opacity: t, transform: `rotate(${Math.sin(f * 0.031 + seed) * 1.2}deg)` }}>
+      <div style={{ position: "absolute", left: -0.25 * P.w * k, top: -0.12 * h, width: 1.5 * P.w * k, height: 1.24 * h, background: "radial-gradient(closest-side, rgba(150,190,240,.16), transparent)" }} />
       <Img src={staticFile(P.img)} style={{ position: "absolute", inset: 0, width: P.w * k, height: h, filter: "drop-shadow(0 26px 30px rgba(0,0,0,.75))" }} />
-      <Warp quad={q}>{screen}</Warp>
+      <Warp quad={q} glass={1} radius={150}>{screen}</Warp>
+      {/* the phone's own glass reflection, back on top of the display */}
+      <Img src={staticFile(P.img)} style={{ position: "absolute", inset: 0, width: P.w * k, height: h, mixBlendMode: "screen", opacity: 0.45 }} />
       {label ? (
         <div style={{ position: "absolute", top: h + 14, left: -60, right: -60, textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 25, letterSpacing: 2, color: "#D3DEE7", textShadow: "0 2px 10px #000" }}>
           {label}
