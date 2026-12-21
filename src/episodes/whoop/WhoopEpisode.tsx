@@ -449,8 +449,8 @@ export const WhoopEpisode: React.FC<{ handle: string }> = ({ handle }) => (
         <PaletteContext.Provider value={{ ...PALETTES.midnight, danger: TEAL }}>
           <CaseClosed
             accent={TEAL}
-            label="NEXT CASE FILE"
-            next={<>How an AirTag gets found <span style={{ color: TEAL }}>with no GPS</span></>}
+            label="CASE FILE"
+            next={<>Follow for <span style={{ color: TEAL }}>the next case file</span></>}
             disclaimer="Not affiliated with or endorsed by WHOOP, Inc. WHOOP, Recovery, Stress Monitor and Health Monitor are WHOOP's names, used only to describe its features. 3D objects, charts and readings are original illustrations, not real data. Not medical advice."
           />
         </PaletteContext.Provider>

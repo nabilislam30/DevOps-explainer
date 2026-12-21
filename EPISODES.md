@@ -6,6 +6,7 @@
 010 Great Firewall (delivered 18 Dec, conversational voice-over)
 
 ## Dropped
+- Apple AirTag (21 Dec, user: not using it). Its draft script stays in `docs/011-airtag-script.md`.
 - GTA 6 Online. Do not render or post it. Its code stays in `src/episodes/gta6`.
   Street View keeps #006, so there is no longer a number clash.
 
@@ -14,10 +15,6 @@
   the server's private queue, delivery receipts, duplicate IDs, end-to-end encryption. Reference-reel style:
   first-person phone shots with live WhatsApp-style screens, cut with a moving Blender server hall.
   Code: `src/episodes/whatsapp/`, script and sources: `docs/whatsapp-ticks-script.md`. Waiting on the voice-over.
-- **Apple AirTag.** How a tag with no GPS or mobile signal still gets found. It sends out
-  a Bluetooth signal, nearby Apple devices in the Find My network pick it up and send its
-  location to iCloud, encrypted, and the owner sees it on a map (Apple's own description).
-  Full fact-check when the script is written.
 - **WHOOP (draft rendered 21 Dec).** How it learns your normal baseline and flags when something is off.
   Glossy rim-lit alert-swarm look (our own Blender objects, Cycles on the Mac mini; clips on the `whoop-renders`
   branch, copied into `public/whoop/`). Code: `src/episodes/whoop/`, script and sources: `docs/whoop-script.md`.
@@ -53,11 +50,11 @@
   session, plus one full-body photo standing if they have one. Never commit the photos:
   the repo is public and other people appear in them. Only the finished cartoon goes in.
 
-## Reference images (AirTag and WHOOP)
-Both need a large board of reference images before any animation is built.
+## Reference images (WHOOP)
+Needs a large board of reference images before any animation is built.
 - Pinterest is blocked in the cloud container. Do not fetch it through the user's Mac
   to get around that.
 - References set the look only. Nothing from them goes into the video; models and
-  scenes are our own (for example, the AirTag is modelled in Blender).
+  scenes are our own.
 - Source of the images (pins the user saves, Higgsfield reference frames, or both):
   the user's choice, still to be decided.
