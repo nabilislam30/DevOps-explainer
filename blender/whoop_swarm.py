@@ -215,7 +215,14 @@ def proto_heart():
         x = 16 * math.sin(t) ** 3
         y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
         pts.append((x / 13.0, y / 13.0))
-    h = to_mesh(poly_curve("heart", pts, 0.22, 0.16))
+    # extrude only (a curve bevel spikes at the cusp), then a mesh bevel rounds the edges
+    h = to_mesh(poly_curve("heart", pts, 0.3, 0.0))
+    bv = h.modifiers.new("bv", "BEVEL")
+    bv.width = 0.12
+    bv.segments = 6
+    bv.limit_method = "ANGLE"
+    bpy.ops.object.modifier_apply(modifier="bv")
+    bpy.ops.object.shade_smooth()
     h.data.materials.append(M_BODY)
     return join([h], "heart")
 
@@ -251,7 +258,7 @@ def area(name, loc, color, power, size, target=(0, 18, 0)):
 area("rimL", (-14, 42, 6), RIMS[0], 40000, 10, (0, 12, 0))
 area("rimR", (14, 40, -5), RIMS[1], 42000, 10, (0, 12, 0))
 area("rimT", (0, 34, 16), RIMS[0], 9000, 14, (0, 12, 0))
-area("key", (3, -4, 9), (0.75, 0.82, 1.0), 1400, 8, (0, 14, 0))
+area("key", (3, -4, 9), (0.75, 0.82, 1.0), 2600, 8, (0, 14, 0))
 
 # ---------------- animation helpers ----------------
 rng = random.Random({"swarm": 11, "whip": 23, "calm": 5, "heart": 7, "alert": 3}[CLIP])
