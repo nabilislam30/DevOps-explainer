@@ -2,7 +2,7 @@
 
 - `videos/terraform-deep-dive/style-trailers/TerraformTrailer-Comic-InstagramTikTok.mp4`: 1950s comic strip (`ComicTrailer.tsx`).
 - `videos/terraform-deep-dive/style-trailers/TerraformTrailer-Manual80s-InstagramTikTok.mp4`: 1980s computer manual (`ManualTrailer.tsx`).
-- Both: 55 s, 1080x1920, Instagram/TikTok only. Same 14 beats, headlines and timing as the first trailer (`src/episodes/terraform-trailer`); shared data in `trailerData.ts`. Mastered to -16.1 LUFS, -1.8 dBTP; blackdetect clean.
+- Comic: 55 s. 1980s manual: 35 s cinematic cut (3D camera, whip pans, zoom-through, impact frames, letterbox, grain), providers and fork beats dropped. Both 1080x1920, Instagram/TikTok only. Same 14 beats, headlines and timing as the first trailer (`src/episodes/terraform-trailer`); shared data in `trailerData.ts`. Mastered to -16.1 LUFS, -1.8 dBTP; blackdetect clean.
 - Art: the comic hero panels (field, destroy, build) are `styles7/style5.jpg`; the manual destroy shot is `styles7/style1.jpg`. Everything else is type, print texture and simple diagrams made in code.
 
 ## Change from the first trailer
