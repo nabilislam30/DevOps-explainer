@@ -577,7 +577,7 @@ elif CLIP in ("vessel", "ppg"):
     m = bpy.data.materials.new("rbc")
     m.use_nodes = True
     pb = m.node_tree.nodes["Principled BSDF"]
-    pb.inputs["Base Color"].default_value = (0.42, 0.012, 0.012, 1)
+    pb.inputs["Base Color"].default_value = (0.55, 0.01, 0.008, 1)
     pb.inputs["Roughness"].default_value = 0.28
     for k, val in (("Subsurface Weight", 0.25), ("Coat Weight", 0.6)):
         if k in pb.inputs:
@@ -618,7 +618,7 @@ if CLIP == "vessel":
     bpy.ops.mesh.primitive_cylinder_add(radius=7.5, depth=400, vertices=96, location=(0, 190, 0), rotation=(math.radians(90), 0, 0))
     tube = bpy.context.active_object
     bpy.ops.object.shade_smooth()
-    tube.data.materials.append(wall_mat("wall", (0.07, 0.004, 0.005)))
+    tube.data.materials.append(wall_mat("wall", (0.035, 0.0008, 0.0012)))
     for i in range(240):
         o = inst(rbc, f"c{i}")
         y0 = rng.uniform(2, 260)
@@ -633,7 +633,7 @@ if CLIP == "vessel":
             y = (y0 - d) % 260 + 1.0
             return (math.cos(a + 0.004 * f) * rr, y, math.sin(a + 0.004 * f) * rr * 1.2), (ph + 0.05 * f, ph * 1.3 + 0.03 * f, ph * 0.7), (s0,) * 3
         bake(o, fn)
-    for (y, c, e) in [(60, RED, 9000), (140, WHITE, 14000), (230, RED, 20000)]:
+    for (y, c, e) in [(60, RED, 5000), (140, (1.0, 0.25, 0.2), 6000), (230, RED, 12000)]:
         L = bpy.data.lights.new(f"p{y}", "POINT")
         L.color = c
         L.energy = e
@@ -689,7 +689,7 @@ elif CLIP == "ppg":
     pod.rotation_euler = Euler((math.radians(90), 0, 0))
     pod.location = (0, 18.9, 2.75)
     # LED beams in (green) and the light coming back to the photodiodes (dimmer, dips on each beat)
-    def beam(name, x0, x1, power):
+    def beam(name, x0, x1, power, down=True):
         bm = bpy.data.materials.new(name)
         bm.use_nodes = True
         nt = bm.node_tree
@@ -701,23 +701,28 @@ elif CLIP == "ppg":
         em.inputs["Color"].default_value = (*GREEN, 1)
         em.inputs["Strength"].default_value = power
         tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        # soft edges: brighter in the core, fading at grazing angles
+        lw = nt.nodes.new("ShaderNodeLayerWeight")
+        lw.inputs["Blend"].default_value = 0.6
         mix = nt.nodes.new("ShaderNodeMixShader")
-        mix.inputs["Fac"].default_value = 0.35
-        nt.links.new(tr.outputs[0], mix.inputs[1])
-        nt.links.new(em.outputs[0], mix.inputs[2])
+        nt.links.new(lw.outputs["Facing"], mix.inputs["Fac"])
+        nt.links.new(em.outputs[0], mix.inputs[1])
+        nt.links.new(tr.outputs[0], mix.inputs[2])
         nt.links.new(mix.outputs[0], out.inputs["Surface"])
-        c = poly_curve(name, [(x0, 2.0), (x1, -1.9)], closed=False, tube=0.16)
-        c.location = (0, 0, 0)
-        ob = to_mesh(c)
-        ob.rotation_euler = Euler((math.radians(90), 0, 0))
-        ob.location = (0, 17.2, 0.55)
+        top, bot = Vector((x0, 17.2, 2.05)), Vector((x1, 18.0, -2.2))
+        mid = (top + bot) / 2
+        d = bot - top
+        bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=0.06 if down else 0.45, radius2=0.45 if down else 0.06, depth=d.length, location=mid)
+        ob = bpy.context.active_object
+        ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+        bpy.ops.object.shade_smooth()
         ob.data.materials.append(bm)
         return em
-    ems_in = [beam("in1", -1.4, -0.4, 14), beam("in2", -0.7, 0.0, 14), beam("in3", 0.0, 0.4, 14)]
-    ems_out = [beam("out1", 0.8, 1.6, 6), beam("out2", 1.2, 2.4, 6)]
+    ems_in = [beam("in1", -1.4, -0.9, 2.6), beam("in2", -0.7, -0.3, 2.6), beam("in3", 0.0, 0.3, 2.6)]
+    ems_out = [beam("out1", 0.9, 0.5, 1.6, down=False), beam("out2", 1.6, 1.1, 1.6, down=False)]
     for em in ems_out:
         for f in range(0, LEN + 2):
-            em.inputs["Strength"].default_value = 7 - 4.5 * beat(f)
+            em.inputs["Strength"].default_value = 2.0 - 1.4 * beat(f)
             em.inputs["Strength"].keyframe_insert("default_value", frame=f)
     for x in (-1.4, -0.7, 0.0, 0.9, 1.6):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.16, location=(x, 17.15, 2.0), segments=16, ring_count=8)
