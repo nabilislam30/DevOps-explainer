@@ -387,6 +387,12 @@ const Finish: React.FC = () => {
   );
 };
 
+// the last calm shot keeps drifting under the closing card and dims away behind it
+const OutroBg: React.FC = () => {
+  const l = useCurrentFrame();
+  return <AbsoluteFill style={{ background: "#0B0C0E", opacity: interpolate(l, [0, 40], [0.35, 0.92], CL) }} />;
+};
+
 const SFX: [string, number, number][] = [
   ["whoosh", CUT.calm1[0] - 4, 0.35],
   ["whoosh", CUT.heart[0] - 4, 0.3],
@@ -440,12 +446,13 @@ export const WhoopEpisode: React.FC<{ handle: string }> = ({ handle }) => (
       <HealthCard from={0} flag={wf("red", "exclamation") - wf("red", "health")} />
     </Sequence>
     {/* close: today sits outside his normal */}
-    <Clip src="whoop_calm" from={CUT.close[0]} to={CUT.close[1]} start={10} rate={0.64} push={[1.0, 1.1]} dim={0.25} />
+    <Clip src="whoop_calm" from={CUT.close[0]} to={OUTRO[1]} start={0} rate={0.48} push={[1.0, 1.1]} dim={0.25} />
     <Sequence from={CUT.close[0]} durationInFrames={CUT.close[1] - CUT.close[0] + 6}>
       <BandChart from={4} x={72} y={1120} w={860} h={300} band={8} today={0.86} todayAt={wf("close", "today") - CUT.close[0]} title="Resting heart rate vs his normal" note="ILLUSTRATION" />
     </Sequence>
     <Sequence from={OUTRO[0]} durationInFrames={OUTRO[1] - OUTRO[0]} name="outro">
-      <AbsoluteFill style={{ background: "#0B0C0E" }}>
+      <OutroBg />
+      <AbsoluteFill>
         <PaletteContext.Provider value={{ ...PALETTES.midnight, danger: TEAL }}>
           <CaseClosed
             accent={TEAL}
