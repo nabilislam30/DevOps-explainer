@@ -33,6 +33,19 @@ The server never saw the car. WhatsApp has encrypted chats end to end by default
 
 So next time you're stuck on one grey tick, you'll know exactly where your message is.
 
+## Final voice-over (recorded 21 Dec) - what's in the video
+
+The user recorded their own script as originally written (including "So what's going on? Well," and "provided read
+receipts are enabled"), so the captions use that script word for word, timed to the recording.
+- Pass: `scripts/whatsapp/asr.py` (Whisper small.en word timings), then `scripts/whatsapp/build_vo.py`: VAD regions,
+  lip-smack/inhale edge trims, breath detector (quiet, hissy, outside words) cutting 5 breaths, 2 more muted in place,
+  gaps tightened to 0.10/0.20/0.30 s; polish (high-pass 80, light FFT denoise, de-esser, +1.5 dB presence at 4.5 kHz,
+  -1.5 dB at 220 Hz, 2.5:1 compressor, de-click, loudnorm -16 LUFS / -1.5 dBTP). 101.5 s raw -> 80.7 s clean.
+  Output: public/audio/whatsapp_vo.wav and src/episodes/whatsapp/vo.ts.
+- Fact note: in group chats read receipts can't be turned off (WhatsApp Help Center, "How to check read receipts"),
+  so when "provided read receipts are enabled" is said, an on-screen note reads "Note: in group chats, read receipts
+  can't be turned off".
+
 ## Script v4 (the user's own script, 21 Dec) - for the ElevenLabs voice-over
 
 The user's wording, with three edits: numbers as digits (read the same aloud), the rhetorical "So what's going on?

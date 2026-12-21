@@ -285,17 +285,18 @@ const FLAT: { w: string; at: number }[] = [];
 const SEC_ORDER = Object.keys(VO_START).filter((k) => k in VO_WORDS);
 for (const k of SEC_ORDER) for (const [w, at] of (VO_WORDS as Record<string, [string, number][]>)[k]) FLAT.push({ w, at });
 const KEYS: [string, string, number][] = [
-  ["hook", "first", 0], ["hook", "car", 0], ["hook", "one", 0], ["hook", "grey", 0], ["hook", "tick", 0], ["hook", "4", 0], ["hook", "hours", 0],
-  ["dealer", "bmw", 0], ["dealer", "dealership", 0], ["dealer", "m4", 0], ["dealer", "shook", 0], ["dealer", "3", 0], ["dealer", "photos", 0],
-  ["send", "just", 0], ["send", "got", 0], ["send", "my", 0], ["send", "first", 0], ["send", "car", 0], ["send", "didn't", 0], ["send", "budge", 0],
-  ["server", "whatsapp's", 0], ["server", "server", 0],
-  ["info", "plane", 0], ["info", "flight", 0], ["info", "mode", 0],
-  ["queue", "encrypted", 0], ["queue", "queue", 0], ["queue", "30", 0], ["queue", "days", 0],
-  ["wake", "landed", 0], ["receipt", "receipt", 0],
-  ["tick2", "whole", 0], ["tick2", "group", 0], ["tick2", "2nd", 0], ["tick2", "grey", 0], ["tick2", "tick", 0],
+  ["hook", "first", 0], ["hook", "car", 0], ["hook", "bmw", 0], ["hook", "m4", 0],
+  ["send", "just", 0], ["send", "got", 0], ["send", "my", 0], ["send", "first", 0], ["send", "car", 0],
+  ["stuck", "one", 0], ["stuck", "grey", 0], ["stuck", "tick", 0],
+  ["server", "one", 0], ["server", "grey", 0], ["server", "tick", 0],
+  ["group", "two", 0], ["group", "grey", 0], ["group", "ticks", 0],
+  ["plane", "plane", 0], ["plane", "flight", 0], ["plane", "mode", 0],
+  ["queue", "encrypted", 0], ["queue", "30", 0], ["queue", "days", 0],
+  ["tick2", "two", 0], ["tick2", "grey", 0], ["tick2", "ticks", 0],
   ["blue", "blue", 0],
-  ["crypto", "never", 0], ["crypto", "saw", 0], ["crypto", "the", 0], ["crypto", "car", 0], ["crypto", "april", 0], ["crypto", "2016", 0], ["crypto", "who", 0],
-  ["recap", "exactly", 0],
+  ["crypto", "end-to-end", 0], ["crypto", "encryption", 0],
+  ["recap", "your", 0], ["recap", "message", 1], ["recap", "hasn't", 0], ["recap", "disappeared", 0],
+  ["recap", "it's", 0], ["recap", "just", 0], ["recap", "waiting", 0], ["recap", "to", 0], ["recap", "be", 1], ["recap", "delivered", 0],
 ];
 const KEY_AT = new Set(KEYS.map(([s, w, n]) => wf(s, w, n)));
 const BLUE_AT = new Set([wf("blue", "blue")]);
@@ -533,37 +534,38 @@ const EmojiRain: React.FC<{ F: number; at: number; o: Pt; set: string[]; n?: num
 };
 
 // ---- key moments (absolute frames) ----
-const T_PHOTOS = S.send + 8; // the 3 photos from the dealership go
+const T_PHOTOS = wf("dealer", "sends") + 4; // the 3 photos from the dealership go
 const SEND_KEYS: [number, string][] = [[0, "J"], [0.1, "SUG:Just"], [0.22, "SUG:got"], [0.34, "SUG:my"], [0.46, "SUG:first"], [0.58, "SUG:car"], [0.7, "123"], [0.8, "!"], [0.88, "!"], [1, "SEND"]];
 const EVS_SEND = spread(T_PHOTOS + 12, wf("send", "car") + 4, SEND_KEYS);
 const T_SEND = EVS_SEND[EVS_SEND.length - 1][0];
 const T_TICK1 = T_SEND + 9;
-const T_PUNCH = wf("send", "ticks");
-const T_TICK2 = wf("tick2", "2nd") - 4;
-const T_BLUE = wf("blue", "turned");
-const ADAM_T: ThreadT = { album: T_PHOTOS + 2, upload: T_PHOTOS + 4, text: T_SEND + 1, typing: wf("send", "mum") - 10, mum: wf("send", "replied"), dad: wf("send", "seconds"), react: wf("send", "replied") + 12 };
+const T_PUNCH = wf("send", "straight");
+const T_TICK2 = wf("tick2", "two") - 4;
+const T_BLUE = wf("blue", "blue");
+const ADAM_T: ThreadT = { album: T_PHOTOS + 2, upload: T_PHOTOS + 4, text: T_SEND + 1, typing: wf("send", "mum") - 10, mum: wf("send", "reply"), dad: wf("send", "straight"), react: wf("send", "reply") + 12 };
 const adamTicks = (F: number): 0 | 1 | 2 | 3 => (F < T_TICK1 ? 0 : F < T_TICK2 ? 1 : F < T_BLUE ? 2 : 3);
-const SNAPS = [wf("dealer", "3"), wf("dealer", "photos"), wf("dealer", "family") + 4];
+const SNAPS = [wf("dealer", "takes") + 2, wf("dealer", "few") + 6, wf("dealer", "pictures") + 16];
 
 // The cold open: the tick is already stuck. Pull back to the photos, then back in to the tick while a clock runs 4 hours.
-const HookPov: React.FC = () => {
-  const f = useCurrentFrame();
+const HookPov: React.FC<{ from: number }> = ({ from }) => {
+  const f = useCurrentFrame() + from;
   const q = Q.dphone;
   const sh = screenH(q);
   const H = homog(1080, sh, q);
   const th = thread(9999, { album: -99, upload: -200, text: -60, mum: -40, dad: -30, react: -20 }, 1);
   const tk = H(...tickPt(sh, th.shift));
   const ph = H(...photoPt(sh, th.shift, 1));
-  const out1 = wf("hook", "photos") - 6;
-  const in2 = wf("hook", "grey") - 8;
-  const end = S.dealer;
-  const clock = Math.round(interpolate(f, [wf("hook", "for") - 2, wf("hook", "hours") + 10], [14 * 60 + 32, 18 * 60 + 32], { ...CL, easing: Easing.in(Easing.quad) }));
+  const out1 = wf("stuck", "photos") - 6;
+  const in2 = wf("stuck", "grey") - 8;
+  const end = S.server;
+  const clock = Math.round(interpolate(f, [wf("stuck", "four") - 2, wf("stuck", "later") + 10], [14 * 60 + 32, 18 * 60 + 32], { ...CL, easing: Easing.in(Easing.quad) }));
   const hh = String(Math.floor(clock / 60)).padStart(2, "0");
   const mm = String(clock % 60).padStart(2, "0");
   const pulse = (f % 24) / 24;
+  const k = (x: number) => x - from;
   return (
     <AbsoluteFill>
-      <Camera keys={[[0, 3.1, tk[0] - 40, tk[1] - 10], [out1 - 10, 2.9, tk[0] - 50, tk[1] - 20], [out1 + 14, 1.45, ph[0] - 20, ph[1] + 120], [in2 - 6, 1.5, ph[0] - 10, ph[1] + 160], [in2 + 18, 2.6, tk[0] - 60, tk[1] - 30], [end, 2.75, tk[0] - 70, tk[1] - 30]]} amp={0.6} over={(m) => (
+      <Camera keys={[[0, 3.1, tk[0] - 40, tk[1] - 10], [k(out1 - 10), 2.9, tk[0] - 50, tk[1] - 20], [k(out1 + 14), 1.45, ph[0] - 20, ph[1] + 120], [k(in2 - 6), 1.5, ph[0] - 10, ph[1] + 160], [k(in2 + 18), 2.6, tk[0] - 60, tk[1] - 30], [k(end), 2.75, tk[0] - 70, tk[1] - 30]]} amp={0.6} over={(m) => (
         <>
           <Ring p={m(tk)} t={pulse * 1.5} color={GREY} />
           <Ring p={m(tk)} t={r01(f, in2 + 16, in2 + 30) * 1.5} color={GREY} />
@@ -575,7 +577,7 @@ const HookPov: React.FC = () => {
           <ChatScreen time={`${hh}:${mm}`} {...GROUP} bubbles={th.b} />
         </Warp>
       </Camera>
-      <div style={{ position: "absolute", right: 56, top: 1560, textAlign: "right", fontFamily: MONO, opacity: r01(f, wf("hook", "for") - 6, wf("hook", "for") + 4) }}>
+      <div style={{ position: "absolute", right: 56, top: 1560, textAlign: "right", fontFamily: MONO, opacity: r01(f, wf("stuck", "four") - 6, wf("stuck", "four") + 4) }}>
         <div style={{ color: "#C9D6E0", fontSize: 22, letterSpacing: 3, fontWeight: 700, textShadow: "0 2px 10px #000" }}>STILL 1 GREY TICK</div>
         <div style={{ color: "#fff", fontSize: 84, fontWeight: 700, textShadow: "0 2px 14px #000" }}>{hh}:{mm}</div>
       </div>
@@ -623,8 +625,8 @@ const DealerWalk: React.FC<{ from: number; to: number }> = ({ from, to }) => (
   <Still src="whatsapp/dealer/walk.jpg" from={from} bob={7} keys={[[0, 1.04, 540, 1000], [to - from, 1.32, 520, 760]]}>
     {(m, F) => (
       <>
-        <div style={{ position: "absolute", left: m([502, 470])[0] - 220, top: m([502, 470])[1] - 220, width: 440, height: 440, borderRadius: 220, background: "radial-gradient(closest-side, rgba(200,225,255,.35), transparent)", opacity: 0.4 + 0.6 * r01(F, wf("dealer", "bmw") - 4, wf("dealer", "bmw") + 8) }} />
-        <Tag t={r01(F, from + 4, from + 14)} a="EARLIER THAT DAY" b="14:05" />
+        <div style={{ position: "absolute", left: m([502, 470])[0] - 220, top: m([502, 470])[1] - 220, width: 440, height: 440, borderRadius: 220, background: "radial-gradient(closest-side, rgba(200,225,255,.35), transparent)", opacity: 0.4 + 0.6 * r01(F, wf("hook", "bmw") - 4, wf("hook", "bmw") + 8) }} />
+        <Tag t={r01(F, from + 10, from + 20)} a="THE DEALERSHIP" b="14:05" />
       </>
     )}
   </Still>
@@ -632,7 +634,7 @@ const DealerWalk: React.FC<{ from: number; to: number }> = ({ from, to }) => (
 const DealerPick: React.FC<{ from: number; to: number }> = ({ from, to }) => (
   <Still src="whatsapp/dealer/pick.jpg" from={from} keys={[[0, 1.18, 560, 900], [to - from, 1.05, 540, 960]]}>
     {(m, F) => {
-      const at = wf("dealer", "m4");
+      const at = wf("hook", "m4");
       return (
         <>
           <Sparkle p={m([447, 943])} t={r01(F, at - 4, at + 16)} s={1.2} />
@@ -644,7 +646,7 @@ const DealerPick: React.FC<{ from: number; to: number }> = ({ from, to }) => (
   </Still>
 );
 const DealerShake: React.FC<{ from: number; to: number }> = ({ from, to }) => {
-  const hit = wf("dealer", "shook") + 2;
+  const hit = wf("dealer", "leaves") + 2;
   return (
     <Still src="whatsapp/dealer/shake.jpg" from={from} hit={hit} amp={0.8} keys={[[0, 1.02, 540, 1000], [hit - from, 1.12, 500, 1080], [to - from, 1.16, 500, 1100]]}>
       {(m, F) => (
@@ -693,8 +695,8 @@ const SendPov: React.FC<{ from: number }> = ({ from }) => {
   const lift = KB_H * kbShow - 40 * kbShow;
   const tk = H(...tickPt(sh, th.shift, lift));
   const kf = H(540, sh - 600);
-  const zEnd = S.server - from;
-  const bigAt = wf("send", "didn't") - 40;
+  const zEnd = S.stuck - from;
+  const bigAt = wf("send", "straight") - 10;
   return (
     <AbsoluteFill>
       <Camera
@@ -726,7 +728,7 @@ const SendPov: React.FC<{ from: number }> = ({ from }) => {
         </Warp>
       </Camera>
       <TopShade a={0.55} />
-      <AbsoluteFill style={{ background: "#E8FFF2", opacity: interpolate(F, [S.server - 7, S.server], [0, 0.9], CL) }} />
+      <AbsoluteFill style={{ background: "#E8FFF2", opacity: interpolate(F, [S.stuck - 7, S.stuck], [0, 0.9], CL) }} />
     </AbsoluteFill>
   );
 };
@@ -734,7 +736,7 @@ const SendPov: React.FC<{ from: number }> = ({ from }) => {
 const InfoPov: React.FC<{ from: number }> = ({ from }) => {
   const l = useCurrentFrame();
   const F = l + from;
-  const plane = wf("info", "plane");
+  const plane = wf("plane", "plane");
   const sh = screenH(Q.dphone);
   const sisRow = homog(1080, sh, Q.dphone)(540, 580 + 10 + 2 * 164 + 82);
   return (
@@ -757,7 +759,7 @@ const InfoPov: React.FC<{ from: number }> = ({ from }) => {
             <InfoScreen time="14:34" text={TYPED} ticks={1} sent={SENT} rows={[
               { name: "Mum", status: "read", time: "14:32", appear: r01(F, from + 8, from + 16) },
               { name: "Dad", status: "read", time: "14:33", appear: r01(F, from + 14, from + 22) },
-              { name: "Sis", status: "waiting", time: "—", appear: r01(F, wf("info", "sister") - 4, wf("info", "sister") + 6) },
+              { name: "Sis", status: "waiting", time: "—", appear: r01(F, wf("group", "everyone") - 4, wf("group", "everyone") + 6) },
             ]} />
           </div>
         </Warp>
@@ -829,8 +831,8 @@ const ServerDiagram: React.FC<{ from: number }> = ({ from }) => (
       const rack = an("mid");
       const top = an("top");
       const ph = phoneTop("adam", ADAM_XY.x, ADAM_XY.y, ADAM_XY.h);
-      const go = r01(F, from + 2, wf("server", "whatsapp's") + 4, INOUT);
-      const back = r01(F, wf("server", "has") - 2, wf("server", "it") + 8, INOUT);
+      const go = r01(F, from + 2, wf("server", "whatsapp") + 4, INOUT);
+      const back = r01(F, wf("server", "received") - 2, wf("server", "message") + 8, INOUT);
       return (
         <>
           <LensStreak p={[top[0], top[1] + 2]} o={0.9} />
@@ -838,10 +840,10 @@ const ServerDiagram: React.FC<{ from: number }> = ({ from }) => (
           <Tunnel t={l / 26} o={1 - r01(l, 4, 20)} />
           <Token kind="msg" p={[540 + (rack[0] - 540) * go, 960 + (rack[1] - 960) * go]} o={go < 1 ? 1 : 0} scale={2.1 - 1.1 * go} />
           <Token kind="receipt" p={bez(rack, ph, 80, back)} o={back > 0 && back < 1 ? 1 : 0} label='"got it"' />
-          <Ring p={rack} t={r01(F, wf("server", "whatsapp's"), wf("server", "whatsapp's") + 16) * 1.5} />
-          <Chip x={top[0] - 20} y={top[1] - 70} t={r01(F, wf("server", "whatsapp's") - 4, wf("server", "whatsapp's") + 8)} title="WhatsApp server" logo big anchorRight={false} />
+          <Ring p={rack} t={r01(F, wf("server", "whatsapp"), wf("server", "whatsapp") + 16) * 1.5} />
+          <Chip x={top[0] - 20} y={top[1] - 70} t={r01(F, wf("server", "whatsapp") - 4, wf("server", "whatsapp") + 8)} title="WhatsApp server" logo big anchorRight={false} />
           <FloatPhone which="adam" {...ADAM_XY} t={r01(l, 0, 10)} label="ADAM'S PHONE" sub={back >= 1 ? "1 grey tick" : "sending…"} screen={adamMini(back >= 1 ? T_TICK1 + 20 : T_TICK1 - 1)} />
-          <Chip x={ADAM_XY.x + 250} y={ADAM_XY.y - 60} t={r01(F, wf("server", "has") - 4, wf("server", "has") + 6)} title="✓ SERVER HAS IT" color={GREY} big />
+          <Chip x={ADAM_XY.x + 250} y={ADAM_XY.y - 60} t={r01(F, wf("server", "received") - 4, wf("server", "received") + 6)} title="✓ SERVER HAS IT" color={GREY} big />
         </>
       );
     }}
@@ -856,8 +858,8 @@ const QueueDiagram: React.FC<{ from: number }> = ({ from }) => (
       const side = an("right");
       const pa = phoneTop("adam", ADAM_XY.x, ADAM_XY.y, ADAM_XY.h);
       const ps = phoneTop("sis", SIS_XY.x, SIS_XY.y, SIS_XY.h);
-      const holds = wf("queue", "held");
-      const shown = interpolate(F, [holds - 6, wf("queue", "queue") + 6], [0, 6], CL);
+      const holds = wf("queue", "keeps");
+      const shown = interpolate(F, [holds - 6, wf("queue", "encrypted") + 6], [0, 6], CL);
       const blocked = r01(F, from + 6, from + 20);
       return (
         <>
@@ -872,11 +874,11 @@ const QueueDiagram: React.FC<{ from: number }> = ({ from }) => (
             const tp: Pt = [rack[0] + (qx - rack[0]) * into, rack[1] + (qy - rack[1]) * into - Math.sin(into * Math.PI) * 90];
             return into > 0 && into < 1 ? <div key={i} style={{ position: "absolute", left: tp[0] - 14, top: tp[1] - 14, width: 28, height: 28, borderRadius: 14, background: GREEN, boxShadow: `0 0 20px ${GREEN}` }} /> : null;
           })}
-          <QueueCard p={side} t={r01(F, holds - 8, holds + 6)} shown={shown} del={0} hl={Math.max(0, 1 - Math.abs(F - wf("queue", "queue") - 6) / 14)} lock={Math.max(0, 1 - Math.abs(F - wf("queue", "encrypted") - 6) / 14)} />
-          <Chip x={540} y={540} t={r01(F, wf("queue", "just") - 4, wf("queue", "her", 1) + 6)} title="ONLY FOR HER" sub="Mum and Dad already have theirs" color={SIS_C} anchorRight={false} />
+          <QueueCard p={side} t={r01(F, holds - 8, holds + 6)} shown={shown} del={0} hl={Math.max(0, 1 - Math.abs(F - wf("queue", "encrypted") - 6) / 14)} lock={Math.max(0, 1 - Math.abs(F - wf("queue", "encrypted") - 6) / 14)} />
+          <Chip x={540} y={540} t={r01(F, wf("queue", "until") - 4, wf("queue", "reconnects") + 6)} title="ONLY FOR HER" sub="Mum and Dad already have theirs" color={SIS_C} anchorRight={false} />
           <FloatPhone which="adam" {...ADAM_XY} t={1} label="ADAM'S PHONE" sub="1 grey tick" screen={adamMini(T_TICK1 + 20)} />
           <FloatPhone which="sis" {...SIS_XY} seed={2} t={r01(l, 0, 12)} label="HER PHONE" sub="flight mode" screen={<FlightScreen />} />
-          <PolicyChip F={F} at={wf("queue", "whatsapp")} n30={wf("queue", "30")} />
+          <PolicyChip F={F} at={wf("queue", "hold")} n30={wf("queue", "30")} />
         </>
       );
     }}
@@ -955,7 +957,7 @@ const Airliner: React.FC<{ fill: string; accent: string }> = ({ fill, accent }) 
 const LandingMap: React.FC<{ from: number; to: number }> = ({ from, to }) => {
   const l = useCurrentFrame();
   const F = l + from;
-  const land = wf("wake", "landed") + 3;
+  const land = wf("land", "lands") + 3;
   const u = interpolate(F, [from - 4, land], [0.08, 1], { ...CL, easing: Easing.inOut(Easing.sin) });
   const roll = r01(F, land, land + 46, Easing.out(Easing.cubic));
   const alt = 1 - u;
@@ -1053,10 +1055,10 @@ const FlightModeOff: React.FC<{ from: number }> = ({ from }) => (
   <HallShot hall="bays" start={40} rate={0.35} blur={12}>
     {(_, l) => {
       const F = l + from;
-      const press = wf("receipt", "off") - 6;
+      const press = wf("land", "off") - 6;
       const on = F < press + 3 ? 1 : 0;
-      const bars = r01(F, (wf("receipt", "off") + 6) - 6, (wf("receipt", "off") + 6) + 8);
-      const lockIn = r01(F, (wf("receipt", "off") + 6) + 10, (wf("receipt", "off") + 6) + 22);
+      const bars = r01(F, (wf("land", "off") + 6) - 6, (wf("land", "off") + 6) + 8);
+      const lockIn = r01(F, (wf("land", "off") + 6) + 10, (wf("land", "off") + 6) + 22);
       const h = 1160;
       const x = 540 - (611 * h) / 1215 / 2;
       return (
@@ -1068,8 +1070,8 @@ const FlightModeOff: React.FC<{ from: number }> = ({ from }) => (
             </>
           } />
           <Ring p={[x + 300, 420 + 330]} t={r01(F, press, press + 14) * 1.5} color="#9FD8FF" />
-          <Ripples c={[540, 1000]} l={F - (wf("receipt", "off") + 6) + 2} s={1.3} color="#9FD8FF" />
-          <Chip x={540} y={1690} t={r01(F, (wf("receipt", "off") + 6) - 2, (wf("receipt", "off") + 6) + 10)} title="BACK ONLINE" sub="her phone checks in with WhatsApp" color={SIS_C} anchorRight={false} big />
+          <Ripples c={[540, 1000]} l={F - (wf("land", "off") + 6) + 2} s={1.3} color="#9FD8FF" />
+          <Chip x={540} y={1690} t={r01(F, (wf("land", "off") + 6) - 2, (wf("land", "off") + 6) + 10)} title="BACK ONLINE" sub="her phone checks in with WhatsApp" color={SIS_C} anchorRight={false} big />
         </>
       );
     }}
@@ -1085,9 +1087,9 @@ const HandoverDiagram: React.FC<{ from: number }> = ({ from }) => (
       const side = an("right");
       const ps = phoneTop("sis", SIS_XY.x, SIS_XY.y, SIS_XY.h);
       const pa = phoneTop("adam", ADAM_XY.x, ADAM_XY.y, ADAM_XY.h);
-      const a = wf("receipt", "collected") - 4;
-      const b = wf("receipt", "waiting") + 4;
-      const up = r01(F, wf("receipt", "sent") - 2, wf("receipt", "back") + 6, INOUT);
+      const a = wf("flood", "all") - 4;
+      const b = wf("flood", "through") + 4;
+      const up = r01(F, wf("tick2", "lets") - 2, wf("tick2", "arrived") + 6, INOUT);
       return (
         <>
           <Path a={pa} b={rack} t={1} bend={-80} o={0.5} />
@@ -1119,7 +1121,7 @@ const Tick2Diagram: React.FC<{ from: number }> = ({ from }) => (
       const ps = phoneTop("sis", SIS_XY.x, SIS_XY.y, SIS_XY.h);
       const go = r01(F, from + 2, T_TICK2, INOUT);
       const del = 0;
-      const who = wf("tick2", "whole");
+      const who = wf("tick2", "finally");
       return (
         <>
           <Path a={rack} b={pa} t={1} bend={80} o={0.9} />
@@ -1152,10 +1154,10 @@ const Tick2Diagram: React.FC<{ from: number }> = ({ from }) => (
 const HerView: React.FC<{ from: number }> = ({ from }) => {
   const l = useCurrentFrame();
   const F = l + from;
-  const tap = wf("blue", "pictures") - 2;
+  const tap = wf("blue", "read") - 2;
   const viewer = r01(F, tap + 2, tap + 12, INOUT);
-  const at = interpolate(F, [wf("blue", "one") - 4, wf("blue", "one") + 6, wf("blue", "last") + 4, wf("blue", "last") + 14], [0, 1, 1, 2], { ...CL, easing: INOUT });
-  const up = r01(F, wf("blue", "receipt") - 2, wf("blue", "back") + 6, Easing.in(Easing.cubic));
+  const at = interpolate(F, [wf("blue", "message") - 2, wf("blue", "message") + 6, wf("blue", "those") - 10, wf("blue", "those") - 2], [0, 1, 1, 2], { ...CL, easing: INOUT });
+  const up = r01(F, wf("blue", "message") + 4, wf("blue", "those") + 2, Easing.in(Easing.cubic));
   const h = 1240;
   const w = (611 * h) / 1215;
   const x = 540 - w / 2;
@@ -1211,6 +1213,7 @@ const AdamBlue: React.FC<{ from: number }> = ({ from }) => {
           <BigTick f={F} at={TB - 30} n={3} to={m(tk)} hold={0} />
           <EmojiRain F={F} at={TB + 16} o={m([540, 1150])} set={["💙", "🚗", "🙌🏽", "❤️"]} n={18} />
           <Tunnel t={l / 22} o={interpolate(l, [0, 7, 18], [1, 1, 0], CL)} color="#53BDEB" />
+          <Chip x={150} y={1640} t={r01(F, wf("blue", "provided") - 2, wf("blue", "provided") + 10)} title="NOTE: IN GROUP CHATS" sub="read receipts can't be turned off" color={BLUE} anchorRight={false} big />
         </>
       )}>
         <Plate src="whatsapp/glass_night.jpg" dof={DOF.night} />
@@ -1254,15 +1257,15 @@ const CryptoDiagram: React.FC<{ from: number }> = ({ from }) => (
     {(an, l) => {
       const F = l + from;
       const rack = an("mid");
-      const scr = r01(F, wf("crypto", "never") - 2, wf("crypto", "car") + 8);
-      const scan = interpolate(F, [wf("crypto", "never") - 2, wf("crypto", "car") + 18], [0, 1], CL);
-      const who = Math.max(0, 1 - Math.abs(F - wf("crypto", "who") - 8) / 18);
+      const scr = r01(F, wf("crypto", "without") - 2, wf("crypto", "them") + 8);
+      const scan = interpolate(F, [wf("crypto", "without") - 2, wf("crypto", "them") + 18], [0, 1], CL);
+      const who = Math.max(0, 1 - Math.abs(F - wf("crypto", "protected") - 8) / 18);
       const n = Math.round(scr * TYPED.length);
       const body = scr <= 0 ? TYPED : scr >= 1 ? CIPHER : CIPHER.slice(0, n * 3) + TYPED.slice(n);
       const cx = Math.max(330, Math.min(750, rack[0]));
       const cy = Math.max(760, Math.min(1000, rack[1]));
-      const chips: [string, string][] = [["END-TO-END ENCRYPTED", "encrypted"], ["ON BY DEFAULT SINCE APRIL 2016", "default"]];
-      const snap = r01(F, wf("crypto", "never") - 6, wf("crypto", "never") + 2, Easing.in(Easing.cubic));
+      const chips: [string, string][] = [["END-TO-END ENCRYPTED", "end-to-end"], ["ON BY DEFAULT SINCE APRIL 2016", "protected"]];
+      const snap = r01(F, wf("crypto", "without") - 6, wf("crypto", "without") + 2, Easing.in(Easing.cubic));
       return (
         <>
           <CodeRain o={0.5 * r01(l, 0, 24)} />
@@ -1276,18 +1279,18 @@ const CryptoDiagram: React.FC<{ from: number }> = ({ from }) => (
               <Mosaic t={scr} w={230} h={172} />
               <div style={{ display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
                 <span style={{ width: 52, height: 52, borderRadius: 14, background: "#0E3B28", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <svg width={24} height={28} viewBox="0 0 26 30" style={{ overflow: "visible", filter: snap >= 1 ? `drop-shadow(0 0 ${10 * Math.max(0, 1 - (F - wf("crypto", "never") - 2) / 14)}px ${GREEN})` : undefined }}><rect x={2} y={13} width={22} height={15} rx={4} fill={GREEN} /><path d="M7 13V9a6 6 0 0 1 12 0v4" fill="none" stroke={GREEN} strokeWidth={3.2} transform={`translate(0 ${-7 * (1 - snap)})`} /></svg>
+                  <svg width={24} height={28} viewBox="0 0 26 30" style={{ overflow: "visible", filter: snap >= 1 ? `drop-shadow(0 0 ${10 * Math.max(0, 1 - (F - wf("crypto", "without") - 2) / 14)}px ${GREEN})` : undefined }}><rect x={2} y={13} width={22} height={15} rx={4} fill={GREEN} /><path d="M7 13V9a6 6 0 0 1 12 0v4" fill="none" stroke={GREEN} strokeWidth={3.2} transform={`translate(0 ${-7 * (1 - snap)})`} /></svg>
                 </span>
                 <span style={{ fontFamily: scr > 0.5 ? MONO : SANS, fontWeight: 600, fontSize: scr > 0.5 ? 26 : 34, color: scr > 0.5 ? "#7FB89A" : "#EAF0F4", letterSpacing: scr > 0.5 ? 1 : 0, wordBreak: "break-all" }}>{body}</span>
               </div>
             </div>
             {scan > 0 && scan < 1 ? <div style={{ position: "absolute", left: 0, right: 0, top: `${scan * 100}%`, height: 4, background: GREEN, boxShadow: `0 0 20px ${GREEN}` }} /> : null}
           </div>
-          <Chip x={cx - 310} y={cy - 220} t={r01(F, wf("crypto", "saw") + 2, wf("crypto", "car") + 12) * (1 - r01(F, wf("crypto", "whatsapp") - 4, wf("crypto", "whatsapp") + 6))} title="SERVER CAN'T SEE IT" sub="photos and text are encrypted" color={GREY} />
+          <Chip x={cx - 310} y={cy - 220} t={r01(F, wf("crypto", "seeing") + 2, wf("crypto", "them") + 12) * (1 - r01(F, wf("crypto", "that's") - 4, wf("crypto", "that's") + 6))} title="SERVER CAN'T SEE IT" sub="photos and text are encrypted" color={GREY} />
           {chips.map(([t, w], i) => (
             <Chip key={t} x={90} y={1230 + i * 92} t={r01(F, wf("crypto", w) - 4, wf("crypto", w) + 8)} title={t} />
           ))}
-          <div style={{ position: "absolute", left: 0, right: 0, top: 1560, textAlign: "center", fontFamily: MONO, fontSize: 20, color: "#6E8495", letterSpacing: 1, opacity: r01(F, wf("crypto", "default"), wf("crypto", "default") + 10) }}>Sources: WhatsApp blog, 5 April 2016; WhatsApp Encryption Overview</div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 1560, textAlign: "center", fontFamily: MONO, fontSize: 20, color: "#6E8495", letterSpacing: 1, opacity: r01(F, wf("crypto", "protected"), wf("crypto", "protected") + 10) }}>Sources: WhatsApp blog, 5 April 2016; WhatsApp Encryption Overview</div>
         </>
       );
     }}
@@ -1298,12 +1301,12 @@ const RecapCard: React.FC<{ from: number }> = ({ from }) => {
   const l = useCurrentFrame();
   const F = l + from;
   const rows: [0 | 1 | 2 | 3, string, string, string][] = [
-    [1, "1 GREY TICK", "reached WhatsApp's server", "stuck"],
-    [2, "2 GREY TICKS", "everyone in the group has it", "know"],
-    [3, "2 BLUE TICKS", "everyone has read it", "exactly"],
+    [1, "1 GREY TICK", "reached WhatsApp's server", "wondering"],
+    [2, "2 GREY TICKS", "everyone in the group has it", "stuck"],
+    [3, "2 BLUE TICKS", "everyone has read it", "offline"],
   ];
-  const stamp = r01(F, wf("recap", "where") - 2, wf("recap", "where") + 10);
-  const prog = r01(F, wf("recap", "where") - 4, wf("recap", "is") + 6, INOUT);
+  const stamp = r01(F, wf("recap", "disappeared") - 2, wf("recap", "disappeared") + 10);
+  const prog = r01(F, wf("recap", "disappeared") - 4, wf("recap", "delivered") + 6, INOUT);
   return (
     <AbsoluteFill>
       <Camera keys={[[0, 1.1, 540, 1000], [300, 1.18, 540, 980]]} amp={0.6} blur={16}>
@@ -1326,7 +1329,7 @@ const RecapCard: React.FC<{ from: number }> = ({ from }) => {
             </div>
           );
         })}
-        <div style={{ position: "relative", height: 70, marginTop: 30, opacity: r01(F, wf("recap", "where") - 6, wf("recap", "where") + 4) }}>
+        <div style={{ position: "relative", height: 70, marginTop: 30, opacity: r01(F, wf("recap", "disappeared") - 6, wf("recap", "disappeared") + 4) }}>
           <div style={{ position: "absolute", left: 40, right: 40, top: 30, height: 8, borderRadius: 4, background: "#22313C" }} />
           <div style={{ position: "absolute", left: 40, width: `calc((100% - 80px) * ${prog})`, top: 30, height: 8, borderRadius: 4, background: `linear-gradient(90deg, ${GREY}, ${GREEN}, ${BLUE})`, boxShadow: `0 0 16px ${GREEN}` }} />
           {["SENT", "DELIVERED", "READ"].map((x, i) => (
@@ -1341,99 +1344,92 @@ const RecapCard: React.FC<{ from: number }> = ({ from }) => {
   );
 };
 
-// ---- the cut ----
+// ---- the cut (fitted to the voice-over) ----
 const CUTS = {
-  hookPov: [0, S.dealer],
-  walk: [S.dealer, wf("dealer", "he")],
-  pick: [wf("dealer", "he"), wf("dealer", "he", 1)],
-  shake: [wf("dealer", "he", 1), wf("dealer", "then")],
-  snap: [wf("dealer", "then"), S.send],
-  send: [S.send, S.server],
-  server: [S.server, S.info],
-  info: [S.info, S.queue],
-  queue: [S.queue, wf("queue", "days") + 22],
-  flight: [wf("queue", "days") + 22, S.receipt],
-  flightOff: [S.receipt, wf("receipt", "her")],
-  handover: [wf("receipt", "her"), S.tick2],
-  tick2: [S.tick2, S.blue],
-  herView: [S.blue, wf("blue", "and")],
-  adamBlue: [wf("blue", "and"), S.crypto],
+  walk: [0, wf("hook", "a")],
+  pick: [wf("hook", "a"), S.dealer],
+  shake: [S.dealer, wf("dealer", "he", 1)],
+  snap: [wf("dealer", "he", 1), wf("dealer", "sends")],
+  send: [wf("dealer", "sends"), S.stuck],
+  stuck: [S.stuck, S.server],
+  server: [S.server, S.group],
+  info: [S.group, S.queue],
+  queue: [S.queue, wf("queue", "days") + 14],
+  flight: [wf("queue", "days") + 14, wf("land", "turns")],
+  flightOff: [wf("land", "turns"), wf("flood", "all") - 6],
+  handover: [wf("flood", "all") - 6, wf("tick2", "and")],
+  tick2: [wf("tick2", "and"), S.blue],
+  herView: [S.blue, wf("blue", "those")],
+  adamBlue: [wf("blue", "those"), S.crypto],
   crypto: [S.crypto, S.recap],
   recap: [S.recap, OUTRO[0]],
 } as const;
 
-const KEYS_SFX: [string, number, number][] = EVS_SEND.filter(([, k]) => k !== "SEND").map(([at]) => ["click", at, 0.14]);
+const KEYS_SFX: [string, number, number][] = EVS_SEND.filter(([, k]) => k !== "SEND").map(([at]) => ["click", at, 0.1]);
 const SFX: [string, number, number][] = [
   ...KEYS_SFX,
-  ["tick", 6, 0.3],
-  ["tick", 30, 0.2],
-  ["boom", wf("hook", "tick") + 4, 0.25],
-  ["riser", wf("hook", "for") - 6, 0.25],
-  ["glitch", S.dealer - 8, 0.35],
-  ["whoosh", S.dealer - 2, 0.4],
-  ["ding", wf("dealer", "bmw"), 0.2],
-  ["whoosh", CUTS.pick[0] - 4, 0.35],
-  ["kick", wf("dealer", "m4"), 0.3],
-  ["whoosh", CUTS.shake[0] - 4, 0.35],
-  ["stamp", wf("dealer", "shook") + 2, 0.4],
-  ["whoosh", CUTS.snap[0] - 4, 0.3],
-  ...SNAPS.map((at): [string, number, number] => ["click", at, 0.55]),
-  ["whoosh", S.send - 4, 0.3],
-  ["click", T_PHOTOS - 2, 0.5],
-  ["click", T_SEND, 0.5],
-  ["tick", T_TICK1, 0.4],
-  ["notify", ADAM_T.mum!, 0.35],
-  ["ding", ADAM_T.dad!, 0.25],
-  ["riser", S.server - 26, 0.35],
-  ["kick", S.server, 0.45],
-  ["whoosh", S.server + 2, 0.5],
-  ["tick", wf("server", "it") + 8, 0.45],
-  ["whoosh", S.info - 4, 0.3],
-  ["whoosh", wf("info", "plane"), 0.35],
-  ["whoosh", S.queue - 4, 0.3],
-  ["lock", wf("queue", "encrypted"), 0.4],
-  ["stamp", wf("queue", "30"), 0.3],
-  ["whoosh", CUTS.flight[0] - 4, 0.3],
-  ["boom", wf("wake", "landed") + 4, 0.3],
-  ["stamp", wf("wake", "landed") + 4, 0.35],
-  ["whoosh", CUTS.flightOff[0] - 4, 0.3],
-  ["click", wf("receipt", "off") - 6, 0.5],
-  ["notify", wf("receipt", "off") + 6, 0.35],
-  ["whoosh", CUTS.handover[0] - 4, 0.35],
-  ["notify", wf("receipt", "waiting"), 0.45],
-  ["tick", wf("receipt", "back"), 0.35],
-  ["tick", T_TICK2, 0.5],
-  ["whoosh", S.blue - 4, 0.3],
-  ["click", wf("blue", "pictures") - 2, 0.45],
-  ["whoosh", wf("blue", "one") - 2, 0.25],
-  ["whoosh", CUTS.adamBlue[0], 0.45],
-  ["ding", T_BLUE, 0.5],
-  ["notify", Math.max(T_BLUE, CUTS.adamBlue[0] + 24) + 16, 0.35],
-  ["whoosh", S.crypto - 4, 0.3],
-  ["lock", wf("crypto", "car"), 0.45],
-  ["whoosh", S.recap - 4, 0.3],
-  ["stamp", wf("recap", "where"), 0.35],
+  ["ding", wf("hook", "bmw"), 0.15],
+  ["whoosh", CUTS.pick[0] - 4, 0.25],
+  ["kick", wf("hook", "m4"), 0.22],
+  ["whoosh", CUTS.shake[0] - 4, 0.25],
+  ["stamp", wf("dealer", "leaves") + 2, 0.25],
+  ["whoosh", CUTS.snap[0] - 4, 0.2],
+  ...SNAPS.map((at): [string, number, number] => ["click", at, 0.4]),
+  ["whoosh", CUTS.send[0] - 4, 0.2],
+  ["click", T_PHOTOS - 2, 0.35],
+  ["click", T_SEND, 0.35],
+  ["tick", T_TICK1, 0.3],
+  ["notify", ADAM_T.mum!, 0.25],
+  ["ding", ADAM_T.dad!, 0.18],
+  ["whoosh", S.stuck - 4, 0.25],
+  ["riser", wf("stuck", "four") - 4, 0.18],
+  ["tick", wf("stuck", "tick") + 2, 0.3],
+  ["kick", S.server, 0.3],
+  ["whoosh", S.server + 2, 0.35],
+  ["tick", wf("server", "message") + 8, 0.3],
+  ["whoosh", S.group - 4, 0.22],
+  ["whoosh", wf("plane", "plane"), 0.25],
+  ["whoosh", S.queue - 4, 0.22],
+  ["lock", wf("queue", "encrypted"), 0.3],
+  ["stamp", wf("queue", "30"), 0.22],
+  ["whoosh", CUTS.flight[0] - 4, 0.22],
+  ["boom", wf("land", "lands") + 4, 0.22],
+  ["stamp", wf("land", "lands") + 4, 0.25],
+  ["click", wf("land", "off") - 4, 0.35],
+  ["notify", wf("land", "off") + 8, 0.25],
+  ["whoosh", CUTS.handover[0] - 4, 0.25],
+  ["notify", wf("flood", "through"), 0.3],
+  ["tick", wf("tick2", "arrived"), 0.25],
+  ["tick", T_TICK2, 0.35],
+  ["whoosh", S.blue - 4, 0.22],
+  ["click", wf("blue", "read") - 2, 0.3],
+  ["whoosh", CUTS.adamBlue[0], 0.3],
+  ["ding", T_BLUE, 0.35],
+  ["whoosh", S.crypto - 4, 0.22],
+  ["lock", wf("crypto", "them"), 0.3],
+  ["whoosh", S.recap - 4, 0.22],
+  ["stamp", wf("recap", "disappeared"), 0.25],
 ];
 
 export const WhatsAppEpisode: React.FC<{ handle?: string }> = ({ handle = BRAND.socialHandle }) => (
   <AbsoluteFill style={{ background: "#000" }}>
     <Fonts />
-    <Shot name="cold open: stuck on one tick" from={CUTS.hookPov[0]} to={CUTS.hookPov[1]}><HookPov /></Shot>
-    <Shot seed={1} name="dealership: walk in" from={CUTS.walk[0]} to={CUTS.walk[1]}><DealerWalk from={CUTS.walk[0]} to={CUTS.walk[1]} /></Shot>
-    <Shot seed={2} name="dealership: picks the M4" from={CUTS.pick[0]} to={CUTS.pick[1]}><DealerPick from={CUTS.pick[0]} to={CUTS.pick[1]} /></Shot>
+    <Shot name="dealership: walk in" from={CUTS.walk[0]} to={CUTS.walk[1]}><DealerWalk from={CUTS.walk[0]} to={CUTS.walk[1]} /></Shot>
+    <Shot seed={2} name="dealership: the M4" from={CUTS.pick[0]} to={CUTS.pick[1]}><DealerPick from={CUTS.pick[0]} to={CUTS.pick[1]} /></Shot>
     <Shot seed={3} name="dealership: handshake" from={CUTS.shake[0]} to={CUTS.shake[1]}><DealerShake from={CUTS.shake[0]} to={CUTS.shake[1]} /></Shot>
-    <Shot seed={5} name="dealership: 3 photos" from={CUTS.snap[0]} to={CUTS.snap[1]}><DealerSnap from={CUTS.snap[0]} to={CUTS.snap[1]} /></Shot>
+    <Shot seed={5} name="dealership: pictures" from={CUTS.snap[0]} to={CUTS.snap[1]}><DealerSnap from={CUTS.snap[0]} to={CUTS.snap[1]} /></Shot>
     <Shot seed={6} name="send to the family" from={CUTS.send[0]} to={CUTS.send[1]}><SendPov from={CUTS.send[0]} /></Shot>
-    <Shot name="server answers: 1 tick" from={CUTS.server[0]} to={CUTS.server[1]} fx="none"><ServerDiagram from={CUTS.server[0]} /></Shot>
-    <Shot seed={30} name="message info" from={CUTS.info[0]} to={CUTS.info[1]}><InfoPov from={CUTS.info[0]} /></Shot>
-    <Shot seed={4} name="queue for her, 30 days" from={CUTS.queue[0]} to={CUTS.queue[1]}><QueueDiagram from={CUTS.queue[0]} /></Shot>
-    <Shot seed={10} name="landed at Heathrow" from={CUTS.flight[0]} to={CUTS.flight[1]}><LandingMap from={CUTS.flight[0]} to={CUTS.flight[1]} /></Shot>
+    <Shot seed={7} name="4 hours later: one grey tick" from={CUTS.stuck[0]} to={CUTS.stuck[1]}><HookPov from={CUTS.stuck[0]} /></Shot>
+    <Shot name="server has it" from={CUTS.server[0]} to={CUTS.server[1]} fx="none"><ServerDiagram from={CUTS.server[0]} /></Shot>
+    <Shot seed={30} name="group: message info, sister on a plane" from={CUTS.info[0]} to={CUTS.info[1]}><InfoPov from={CUTS.info[0]} /></Shot>
+    <Shot seed={4} name="queue, 30 days" from={CUTS.queue[0]} to={CUTS.queue[1]}><QueueDiagram from={CUTS.queue[0]} /></Shot>
+    <Shot seed={10} name="lands at Heathrow" from={CUTS.flight[0]} to={CUTS.flight[1]}><LandingMap from={CUTS.flight[0]} to={CUTS.flight[1]} /></Shot>
     <Shot seed={12} name="flight mode off" from={CUTS.flightOff[0]} to={CUTS.flightOff[1]}><FlightModeOff from={CUTS.flightOff[0]} /></Shot>
-    <Shot seed={13} name="handover + receipt" from={CUTS.handover[0]} to={CUTS.handover[1]}><HandoverDiagram from={CUTS.handover[0]} /></Shot>
-    <Shot seed={16} name="tick 2" from={CUTS.tick2[0]} to={CUTS.tick2[1]}><Tick2Diagram from={CUTS.tick2[0]} /></Shot>
-    <Shot seed={19} name="she opens the pictures" from={CUTS.herView[0]} to={CUTS.herView[1]}><HerView from={CUTS.herView[0]} /></Shot>
+    <Shot seed={13} name="messages come through + receipt" from={CUTS.handover[0]} to={CUTS.handover[1]}><HandoverDiagram from={CUTS.handover[0]} /></Shot>
+    <Shot seed={16} name="two grey ticks" from={CUTS.tick2[0]} to={CUTS.tick2[1]}><Tick2Diagram from={CUTS.tick2[0]} /></Shot>
+    <Shot seed={19} name="everyone reads it" from={CUTS.herView[0]} to={CUTS.herView[1]}><HerView from={CUTS.herView[0]} /></Shot>
     <Shot name="blue ticks" from={CUTS.adamBlue[0]} to={CUTS.adamBlue[1]} fx="none"><AdamBlue from={CUTS.adamBlue[0]} /></Shot>
-    <Shot seed={28} name="never saw the car" from={CUTS.crypto[0]} to={CUTS.crypto[1]}><CryptoDiagram from={CUTS.crypto[0]} /></Shot>
+    <Shot seed={28} name="end-to-end encryption" from={CUTS.crypto[0]} to={CUTS.crypto[1]}><CryptoDiagram from={CUTS.crypto[0]} /></Shot>
     <Shot seed={31} name="recap" from={CUTS.recap[0]} to={CUTS.recap[1]}><RecapCard from={CUTS.recap[0]} /></Shot>
     <Sequence name="outro" from={OUTRO[0]} durationInFrames={OUTRO[1] - OUTRO[0]}>
       <PaletteContext.Provider value={{ ...PALETTES.midnight, danger: GREEN }}>
@@ -1455,6 +1451,7 @@ export const WhatsAppEpisode: React.FC<{ handle?: string }> = ({ handle = BRAND.
         <Audio src={staticFile(`audio/${name}.wav`)} volume={vol} />
       </Sequence>
     ))}
-    <Audio name="Music bed" src={staticFile("audio/music.wav")} loop volume={(fr) => interpolate(fr, [0, 8, VO_END, VO_END + 20, WA_FRAMES - 40, WA_FRAMES], [0, 0.3, 0.3, 0.36, 0.36, 0], CL)} />
+    <Audio name="Voice-over" src={staticFile("audio/whatsapp_vo.wav")} />
+    <Audio name="Music bed" src={staticFile("audio/music.wav")} loop volume={(fr) => interpolate(fr, [0, 8, VO_END, VO_END + 20, WA_FRAMES - 40, WA_FRAMES], [0, 0.11, 0.11, 0.3, 0.3, 0], CL)} />
   </AbsoluteFill>
 );
