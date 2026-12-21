@@ -1,0 +1,21 @@
+# Terraform trailer in one style each (21 Dec 2026)
+
+- `videos/terraform-deep-dive/style-trailers/TerraformTrailer-Comic-InstagramTikTok.mp4`: 1950s comic strip (`ComicTrailer.tsx`).
+- `videos/terraform-deep-dive/style-trailers/TerraformTrailer-Manual80s-InstagramTikTok.mp4`: 1980s computer manual (`ManualTrailer.tsx`).
+- Both: 55 s, 1080x1920, Instagram/TikTok only. Same 14 beats, headlines and timing as the first trailer (`src/episodes/terraform-trailer`); shared data in `trailerData.ts`. Mastered to -16.1 LUFS, -1.8 dBTP; blackdetect clean.
+- Art: the comic hero panels (field, destroy, build) are `styles7/style5.jpg`; the manual destroy shot is `styles7/style1.jpg`. Everything else is type, print texture and simple diagrams made in code.
+
+## Change from the first trailer
+The first trailer's "one field" was `identifier = "db" -> "db-v2" # forces replacement`. That is out of date: the AWS provider now renames an RDS instance in place. Both new trailers use `storage_encrypted = false -> true # forces replacement`, which does force replacement.
+
+## Facts and sources
+- `storage_encrypted` is ForceNew; `identifier` is not: hashicorp/terraform-provider-aws `internal/service/rds/instance.go`.
+- Plan wording and `-/+`: hashicorp/terraform `internal/command/jsonformat/plan.go`.
+- `Acquiring state lock. This may take a few moments...` and `Error acquiring the state lock`: Terraform CLI output with a locking backend (developer.hashicorp.com/terraform/language/state/locking).
+- `Note: Objects have changed outside of Terraform` and `# <addr> has changed`: Terraform plan output for drift (refresh-only changes), Terraform 0.15.4 and later.
+- State holds sensitive values in plain text: developer.hashicorp.com/terraform/language/state/sensitive-data.
+- `Initializing provider plugins...`, `- Finding latest version of hashicorp/aws...`, `Terraform has been successfully initialized!`: `terraform init` output.
+- Independent resources are created in parallel (default `-parallelism=10`): developer.hashicorp.com/terraform/cli/commands/apply.
+- `aws_s3_bucket_acl` with `acl = "public-read"`: AWS provider resource docs.
+- Licence: HashiCorp moved Terraform from MPL 2.0 to BUSL 1.1 in August 2023; OpenTofu is the MPL 2.0 fork under the Linux Foundation (opentofu.org, hashicorp.com/blog/hashicorp-adopts-business-source-license).
+- 16 clips, four seasons, clip numbers in the index: `design/terraform-series/README.md`.
