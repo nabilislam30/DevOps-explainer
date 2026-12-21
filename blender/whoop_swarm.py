@@ -1,0 +1,422 @@
+# WHOOP episode: our own glossy "alert swarm" objects, rim-lit on charcoal, rendered in Cycles (Metal on the Mac mini).
+# Style language only (dark glossy 3D icons with a thin coloured rim, motion blur, swarm toward camera); the models,
+# moves and shots are our own. Rims are red, white, cool grey and teal (no yellow, gold or pink).
+#
+#   blender -b -P whoop_swarm.py -- <clip> <outdir> [still_frame]
+#   clips: swarm (teal/white swarm that clears to an empty centre), whip (red rims whipping past),
+#          calm (slow cool-grey drift for the baseline nights), heart (hero heart, pulsing), alert (hero "!", red)
+import bpy, math, random, sys, os
+from mathutils import Vector, Euler
+
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["swarm", "/tmp"]
+CLIP, OUT = argv[0], argv[1]
+STILL = int(argv[2]) if len(argv) > 2 else None
+FPS = 30
+LEN = {"swarm": 165, "whip": 120, "calm": 180, "heart": 165, "alert": 150}[CLIP]
+
+TEAL = (0.10, 0.85, 0.78)
+WHITE = (1.0, 1.0, 1.0)
+COOL = (0.55, 0.68, 0.85)
+RED = (1.0, 0.10, 0.08)
+RIMS = {"swarm": (TEAL, WHITE), "whip": (RED, RED), "calm": (COOL, TEAL), "heart": (TEAL, WHITE), "alert": (RED, WHITE)}[CLIP]
+
+# ---------------- scene ----------------
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+sc.render.fps = FPS
+sc.frame_start, sc.frame_end = 1, LEN
+sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
+sc.render.engine = "CYCLES"
+prefs = bpy.context.preferences.addons["cycles"].preferences
+try:
+    prefs.compute_device_type = "METAL"
+    prefs.get_devices()
+    for d in prefs.devices:
+        d.use = True
+    sc.cycles.device = "GPU"
+except Exception as e:
+    print("GPU setup failed, CPU", e)
+sc.cycles.samples = 32
+sc.cycles.use_denoising = True
+sc.cycles.max_bounces = 6
+sc.render.use_motion_blur = True
+sc.render.motion_blur_shutter = {"swarm": 0.9, "whip": 1.0, "calm": 0.5, "heart": 0.5, "alert": 0.8}[CLIP]
+sc.view_settings.view_transform = "AgX"
+try:
+    sc.view_settings.look = "AgX - Medium High Contrast"
+except Exception:
+    pass
+
+world = bpy.data.worlds.new("w")
+sc.world = world
+world.use_nodes = True
+bg = world.node_tree.nodes["Background"]
+bg.inputs[0].default_value = (0.010, 0.011, 0.013, 1)
+bg.inputs[1].default_value = 1.0
+
+# ---------------- materials ----------------
+def glossy(name, base=0.022, rough=0.16):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    p = m.node_tree.nodes["Principled BSDF"]
+    p.inputs["Base Color"].default_value = (base, base, base * 1.06, 1)
+    p.inputs["Metallic"].default_value = 0.35
+    p.inputs["Roughness"].default_value = rough
+    for k in ("Coat Weight", "Clearcoat"):
+        if k in p.inputs:
+            p.inputs[k].default_value = 1.0
+            break
+    if "Coat Roughness" in p.inputs:
+        p.inputs["Coat Roughness"].default_value = 0.05
+    return m
+
+M_BODY = glossy("body")
+M_INSET = glossy("inset", base=0.008, rough=0.32)
+
+# ---------------- geometry ----------------
+def poly_curve(name, pts, extrude=0.18, bevel=0.06, closed=True, fill="BOTH", tube=0.0):
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions = "2D" if tube == 0 else "3D"
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(pts) - 1)
+    for i, (x, y) in enumerate(pts):
+        sp.points[i].co = (x, y, 0, 1)
+    sp.use_cyclic_u = closed
+    if tube:
+        cu.bevel_depth = tube
+        cu.bevel_resolution = 6
+        cu.fill_mode = "FULL"
+    else:
+        cu.fill_mode = fill
+        cu.extrude = extrude
+        cu.bevel_depth = bevel
+        cu.bevel_resolution = 6
+    ob = bpy.data.objects.new(name, cu)
+    bpy.context.collection.objects.link(ob)
+    return ob
+
+def rounded_poly(corners, r, seg=10):
+    """Polygon with filleted corners (corners counter-clockwise)."""
+    out = []
+    n = len(corners)
+    for i in range(n):
+        p0, p1, p2 = Vector(corners[i - 1]), Vector(corners[i]), Vector(corners[(i + 1) % n])
+        a, b = (p0 - p1).normalized(), (p2 - p1).normalized()
+        ang = math.acos(max(-1, min(1, a.dot(b))))
+        d = r / math.tan(ang / 2)
+        c = p1 + (a + b).normalized() * (r / math.sin(ang / 2))
+        s, e = p1 + a * d, p1 + b * d
+        a0, a1 = math.atan2(s.y - c.y, s.x - c.x), math.atan2(e.y - c.y, e.x - c.x)
+        da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+        for k in range(seg + 1):
+            t = a0 + da * k / seg
+            out.append((c.x + r * math.cos(t), c.y + r * math.sin(t)))
+    return out
+
+def to_mesh(ob):
+    bpy.context.view_layer.objects.active = ob
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    ob.select_set(True)
+    bpy.ops.object.convert(target="MESH")
+    ob = bpy.context.view_layer.objects.active
+    bpy.ops.object.shade_smooth()
+    return ob
+
+def join(obs, name):
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    for o in obs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]
+    bpy.ops.object.join()
+    ob = bpy.context.view_layer.objects.active
+    ob.name = name
+    bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="BOUNDS")
+    ob.location = (0, 0, 0)
+    return ob
+
+def sphere(r, loc, mat):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=48, ring_count=24)
+    o = bpy.context.active_object
+    bpy.ops.object.shade_smooth()
+    o.data.materials.append(mat)
+    return o
+
+def proto_exclaim():
+    bar = to_mesh(poly_curve("bar", rounded_poly([(-0.26, -0.25), (0.26, -0.25), (0.36, 1.55), (-0.36, 1.55)], 0.2), 0.16, 0.09))
+    bar.data.materials.append(M_BODY)
+    dot = sphere(0.27, (0, -0.75, 0.0), M_BODY)
+    dot.scale = (1, 1, 0.75)
+    return join([bar, dot], "exclaim")
+
+def proto_triangle():
+    tri = to_mesh(poly_curve("tri", rounded_poly([(-1.25, -0.95), (1.25, -0.95), (0, 1.25)], 0.32), 0.17, 0.1))
+    tri.data.materials.append(M_BODY)
+    bar = to_mesh(poly_curve("tbar", rounded_poly([(-0.09, -0.15), (0.09, -0.15), (0.13, 0.62), (-0.13, 0.62)], 0.07), 0.05, 0.03))
+    bar.location.z = 0.27
+    bar.data.materials.append(M_INSET)
+    dot = sphere(0.11, (0, -0.42, 0.27), M_INSET)
+    return join([tri, bar, dot], "triangle")
+
+def proto_envelope():
+    body = to_mesh(poly_curve("env", rounded_poly([(-1.3, -0.85), (1.3, -0.85), (1.3, 0.85), (-1.3, 0.85)], 0.24), 0.16, 0.09))
+    body.data.materials.append(M_BODY)
+    flap = to_mesh(poly_curve("flap", [(-1.05, 0.62), (0, -0.12), (1.05, 0.62)], closed=False, tube=0.055))
+    flap.location.z = 0.27
+    flap.data.materials.append(M_INSET)
+    return join([body, flap], "envelope")
+
+def proto_pin(icon):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=64, ring_count=32)
+    p = bpy.context.active_object
+    for v in p.data.vertices:
+        # teardrop: the lower half becomes a rounded cone to a point
+        if v.co.y < 0:
+            t = min(0.999, -v.co.y)
+            r = math.sqrt(max(1e-6, 1 - t * t))
+            k = (1 - t) ** 0.85 / r
+            v.co.x *= k
+            v.co.z *= k * 0.62
+            v.co.y = -t * 1.35
+        else:
+            v.co.z *= 0.62
+    bpy.ops.object.shade_smooth()
+    p.data.materials.append(M_BODY)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.5, depth=0.1, location=(0, 0.05, 0.6), vertices=64)
+    d = bpy.context.active_object
+    bpy.ops.object.shade_smooth()
+    d.data.materials.append(M_INSET)
+    parts = [p, d]
+    if icon == "calendar":
+        c = to_mesh(poly_curve("cal", rounded_poly([(-0.26, -0.22), (0.26, -0.22), (0.26, 0.22), (-0.26, 0.22)], 0.06), 0.03, 0.02))
+        c.location = (0, 0.03, 0.66)
+        c.data.materials.append(M_BODY)
+        parts.append(c)
+    elif icon == "search":
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.17, minor_radius=0.045, location=(-0.04, 0.1, 0.67))
+        t = bpy.context.active_object
+        t.data.materials.append(M_BODY)
+        h = to_mesh(poly_curve("handle", [(0.08, -0.03), (0.24, -0.2)], closed=False, tube=0.045))
+        h.location.z = 0.67
+        h.data.materials.append(M_BODY)
+        parts += [t, h]
+    else:  # thumbs-down, simplified to a rounded mitten shape pointing down
+        th = to_mesh(poly_curve("thumb", rounded_poly([(-0.22, 0.25), (0.18, 0.25), (0.18, -0.08), (0.02, -0.3), (-0.22, -0.05)], 0.07), 0.03, 0.02))
+        th.location = (0, 0.05, 0.66)
+        th.data.materials.append(M_BODY)
+        parts.append(th)
+    return join(parts, "pin_" + icon)
+
+def proto_heart():
+    pts = []
+    for i in range(160):
+        t = 2 * math.pi * i / 160
+        x = 16 * math.sin(t) ** 3
+        y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        pts.append((x / 13.0, y / 13.0))
+    # extrude only (a curve bevel spikes at the cusp), then a mesh bevel rounds the edges
+    h = to_mesh(poly_curve("heart", pts, 0.3, 0.0))
+    bv = h.modifiers.new("bv", "BEVEL")
+    bv.width = 0.12
+    bv.segments = 6
+    bv.limit_method = "ANGLE"
+    bpy.ops.object.modifier_apply(modifier="bv")
+    bpy.ops.object.shade_smooth()
+    h.data.materials.append(M_BODY)
+    return join([h], "heart")
+
+PROTOS = [proto_exclaim(), proto_triangle(), proto_envelope(), proto_pin("calendar"), proto_pin("search"), proto_pin("thumb"), proto_heart()]
+HEART = PROTOS[-1]
+for p in PROTOS:
+    p.hide_render = True
+    p.hide_viewport = True
+    p.location = (0, -500, 0)
+
+# ---------------- camera + light ----------------
+cam_data = bpy.data.cameras.new("cam")
+cam_data.lens = 40
+cam = bpy.data.objects.new("cam", cam_data)
+bpy.context.collection.objects.link(cam)
+sc.camera = cam
+cam.location = (0, 0, 0)
+cam.rotation_euler = Euler((math.radians(90), 0, 0))  # looks along +Y
+
+def area(name, loc, color, power, size, target=(0, 18, 0)):
+    L = bpy.data.lights.new(name, "AREA")
+    L.color = color
+    L.energy = power
+    L.size = size
+    o = bpy.data.objects.new(name, L)
+    bpy.context.collection.objects.link(o)
+    o.location = loc
+    d = Vector(target) - Vector(loc)
+    o.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    return o
+
+# rims from behind the action on both sides, a faint cool key from the front-top
+area("rimL", (-14, 42, 6), RIMS[0], 40000, 10, (0, 12, 0))
+area("rimR", (14, 40, -5), RIMS[1], 42000, 10, (0, 12, 0))
+area("rimT", (0, 34, 16), RIMS[0], 9000, 14, (0, 12, 0))
+area("key", (3, -4, 9), (0.75, 0.82, 1.0), 2600, 8, (0, 14, 0))
+
+# ---------------- animation helpers ----------------
+rng = random.Random({"swarm": 11, "whip": 23, "calm": 5, "heart": 7, "alert": 3}[CLIP])
+
+def inst(proto, name):
+    o = bpy.data.objects.new(name, proto.data)
+    bpy.context.collection.objects.link(o)
+    return o
+
+def bake(o, fn):
+    """fn(frame) -> (loc, rot, scale); written as linear keys on every frame (sub-frames interpolate for blur)."""
+    data = [fn(f) for f in range(0, LEN + 2)]
+    o.location, o.rotation_euler, o.scale = data[0]
+    for path in ("location", "rotation_euler", "scale"):
+        o.keyframe_insert(path, frame=0)
+    ad = o.animation_data
+    try:
+        fcs = ad.action.fcurves
+        list(fcs)
+    except Exception:
+        from bpy_extras import anim_utils
+        fcs = anim_utils.action_get_channelbag_for_slot(ad.action, ad.action_slot).fcurves
+    for fc in fcs:
+        path, idx = fc.data_path, fc.array_index
+        fc.keyframe_points.add(len(data) - 1)
+        co = []
+        for f, (loc, rot, scl) in enumerate(data):
+            v = {"location": loc, "rotation_euler": rot, "scale": scl}[path][idx]
+            co += [f, v]
+        fc.keyframe_points.foreach_set("co", co)
+        for k in fc.keyframe_points:
+            k.interpolation = "LINEAR"
+        fc.update()
+
+def face(f, ph, amp=0.55, roll=0.0, full=False):
+    """Euler that keeps the icon's front towards the lens (+Z of the model turned to -Y), with a wobble and roll.
+    full=True tumbles freely instead."""
+    if full:
+        return (ph + 0.09 * f, ph * 1.7 + 0.06 * f, ph * 0.4 + 0.07 * f)
+    return (math.pi / 2 + amp * math.sin(0.05 * f + ph), ph * 2 + roll * f, amp * 1.1 * math.sin(0.043 * f + ph * 1.9))
+
+def ease(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+objs = []
+ALERTS = PROTOS[:6]
+
+if CLIP == "swarm":
+    # objects stream toward the lens and tumble; from frame 118 the centre clears outward to leave room for a line of text
+    N = 150
+    for i in range(N):
+        pr = rng.choice(ALERTS + [HEART] * 0)
+        o = inst(pr, f"s{i}")
+        y0 = rng.uniform(25, 90)
+        v = rng.uniform(0.22, 0.45)
+        a = rng.uniform(0, 2 * math.pi)
+        rad = rng.uniform(0.25, 1.0) ** 0.7
+        x0, z0 = math.cos(a) * rad * 9, math.sin(a) * rad * 15
+        ax = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))).normalized()
+        spin = rng.uniform(0.02, 0.08)
+        r0 = Euler((rng.uniform(0, 6.3), rng.uniform(0, 6.3), rng.uniform(0, 6.3)))
+        s = rng.uniform(0.65, 1.25)
+
+        def fn(f, y0=y0, v=v, x0=x0, z0=z0, ax=ax, spin=spin, r0=r0, s=s, a=a):
+            y = y0 - v * f * (1 + 0.006 * f)
+            push = ease((f - 112) / 40.0) ** 1.6 * 26
+            x = x0 + math.cos(a) * push
+            z = z0 + math.sin(a) * push * 1.25
+            if y < 1.2:
+                y = 1.2 - (1.2 - y) * 0.3
+            rot = face(f, r0[0], 0.6, (spin - 0.05) * 0.6, full=spin > 0.068)
+            return (x, y, z), rot, (s, s, s)
+        bake(o, fn)
+
+elif CLIP == "whip":
+    N = 46
+    for i in range(N):
+        o = inst(rng.choice(ALERTS), f"w{i}")
+        y = rng.uniform(5, 30)
+        z = rng.uniform(-1, 1) * y * 0.75
+        t0 = rng.uniform(-30, LEN - 10)
+        dirn = rng.choice([-1, 1])
+        sp = rng.uniform(0.5, 1.1) * (y * 0.06 + 0.4)
+        ax = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))).normalized()
+        s = rng.uniform(0.8, 1.3)
+
+        def fn(f, y=y, z=z, t0=t0, dirn=dirn, sp=sp, ax=ax, s=s):
+            x = dirn * (-y * 0.9 + sp * (f - t0))
+            rot = face(f * 3, ax.x * 3, 0.7, dirn * -0.02)
+            return (x, y, z + 0.02 * (f - t0)), rot, (s, s, s)
+        bake(o, fn)
+
+elif CLIP == "calm":
+    N = 26
+    for i in range(N):
+        o = inst(rng.choice(PROTOS), f"c{i}")
+        x0, y0, z0 = rng.uniform(-9, 9), rng.uniform(16, 50), rng.uniform(-15, 15)
+        if abs(x0) < 3 and abs(z0) < 5:
+            x0 += 6 * (1 if x0 >= 0 else -1)
+        ax = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))).normalized()
+        dr = Vector((rng.uniform(-1, 1), rng.uniform(-0.6, 0.2), rng.uniform(-1, 1))) * 0.02
+        s = rng.uniform(0.7, 1.1)
+
+        def fn(f, x0=x0, y0=y0, z0=z0, ax=ax, dr=dr, s=s):
+            return (x0 + dr.x * f, y0 + dr.y * f, z0 + dr.z * f + 0.25 * math.sin(f * 0.03 + x0)), face(f * 0.5, x0, 0.5, 0.002), (s, s, s)
+        bake(o, fn)
+    cam_data.dof.use_dof = True
+    cam_data.dof.focus_distance = 24
+    cam_data.dof.aperture_fstop = 2.0
+
+elif CLIP in ("heart", "alert"):
+    hero = inst(HEART if CLIP == "heart" else PROTOS[0], "hero")
+    hs = 2.3 if CLIP == "heart" else 2.0
+
+    def hfn(f):
+        if CLIP == "heart":
+            beat = f % 26  # about 70 beats a minute, an illustration
+            pulse = 1 + 0.07 * math.exp(-beat / 3.5) + 0.035 * math.exp(-max(0, beat - 7) / 3.0) * (beat >= 7)
+            return (0, 16 - 0.012 * f, 0.4), (math.pi / 2 + math.radians(6 * math.sin(f * 0.02)), 0, math.radians(26 * math.sin(f * 0.018))), (hs * pulse,) * 3
+        k = ease(f / 45.0)
+        y = 60 - 44 * k
+        wob = (1 - k) * 2.6
+        return (0, y, 0.6), (math.pi / 2 + wob * 1.4, wob * 2.3, wob * 0.9 + math.radians(12 * math.sin(f * 0.03)) * k), (hs,) * 3
+    bake(hero, hfn)
+    for i in range(30):
+        o = inst(rng.choice(ALERTS), f"b{i}")
+        y = rng.uniform(26, 70)
+        a = rng.uniform(0, 2 * math.pi)
+        rr = rng.uniform(6, 16)
+        ax = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))).normalized()
+        sp = rng.uniform(0.04, 0.12) * (1.6 if CLIP == "alert" else 1)
+        s = rng.uniform(0.7, 1.1)
+
+        def fn(f, y=y, a=a, rr=rr, ax=ax, sp=sp, s=s):
+            yy = y - sp * f * 4
+            return (math.cos(a) * rr, yy, math.sin(a) * rr * 1.4), face(f, a, 0.6, sp * 0.2), (s,) * 3
+        bake(o, fn)
+    cam_data.dof.use_dof = True
+    cam_data.dof.focus_distance = 16
+    cam_data.dof.aperture_fstop = 2.4
+
+# ---------------- output ----------------
+os.makedirs(OUT, exist_ok=True)
+if STILL is not None:
+    sc.frame_set(STILL)
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.filepath = os.path.join(OUT, f"{CLIP}_still_{STILL}.png")
+    bpy.ops.render.render(write_still=True)
+else:
+    ims = sc.render.image_settings
+    if hasattr(ims, "media_type"):
+        ims.media_type = "VIDEO"
+    ims.file_format = "FFMPEG"
+    sc.render.ffmpeg.format = "MPEG4"
+    sc.render.ffmpeg.codec = "H264"
+    sc.render.ffmpeg.constant_rate_factor = "PERC_LOSSLESS"
+    sc.render.ffmpeg.ffmpeg_preset = "GOOD"
+    sc.render.filepath = os.path.join(OUT, f"whoop_{CLIP}.mp4")
+    sc.render.use_file_extension = False
+    bpy.ops.render.render(animation=True)
