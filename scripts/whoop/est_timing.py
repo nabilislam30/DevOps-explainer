@@ -26,7 +26,7 @@ def dur(w):
     return max(6, min(19, round(4 + 1.05 * n)))
 
 
-t = 14
+t = 44  # 1 s cold open on the artery before the first word
 start, words, chunks = {}, {}, []
 for key, text in SECTIONS:
     start[key] = t
