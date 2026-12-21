@@ -36,7 +36,7 @@ try:
     sc.cycles.device = "GPU"
 except Exception as e:
     print("GPU setup failed, CPU", e)
-sc.cycles.samples = 40
+sc.cycles.samples = 32
 sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 6
 sc.render.use_motion_blur = True
@@ -390,7 +390,7 @@ elif CLIP in ("heart", "alert"):
         a = rng.uniform(0, 2 * math.pi)
         rr = rng.uniform(6, 16)
         ax = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))).normalized()
-        sp = rng.uniform(0.04, 0.12) * (3 if CLIP == "alert" else 1)
+        sp = rng.uniform(0.04, 0.12) * (1.6 if CLIP == "alert" else 1)
         s = rng.uniform(0.7, 1.1)
 
         def fn(f, y=y, a=a, rr=rr, ax=ax, sp=sp, s=s):
@@ -409,7 +409,14 @@ if STILL is not None:
     sc.render.filepath = os.path.join(OUT, f"{CLIP}_still_{STILL}.png")
     bpy.ops.render.render(write_still=True)
 else:
-    sc.render.image_settings.file_format = "JPEG"
-    sc.render.image_settings.quality = 93
-    sc.render.filepath = os.path.join(OUT, CLIP, "f_")
+    ims = sc.render.image_settings
+    if hasattr(ims, "media_type"):
+        ims.media_type = "VIDEO"
+    ims.file_format = "FFMPEG"
+    sc.render.ffmpeg.format = "MPEG4"
+    sc.render.ffmpeg.codec = "H264"
+    sc.render.ffmpeg.constant_rate_factor = "PERC_LOSSLESS"
+    sc.render.ffmpeg.ffmpeg_preset = "GOOD"
+    sc.render.filepath = os.path.join(OUT, f"whoop_{CLIP}.mp4")
+    sc.render.use_file_extension = False
     bpy.ops.render.render(animation=True)
