@@ -175,10 +175,10 @@ def proto_pin(icon):
         if v.co.y < 0:
             t = min(0.999, -v.co.y)
             r = math.sqrt(max(1e-6, 1 - t * t))
-            k = (1 - t) ** 1.15 / r
+            k = (1 - t) ** 0.85 / r
             v.co.x *= k
             v.co.z *= k * 0.62
-            v.co.y = -t * 1.55
+            v.co.y = -t * 1.35
         else:
             v.co.z *= 0.62
     bpy.ops.object.shade_smooth()
@@ -248,10 +248,10 @@ def area(name, loc, color, power, size, target=(0, 18, 0)):
     return o
 
 # rims from behind the action on both sides, a faint cool key from the front-top
-area("rimL", (-14, 42, 6), RIMS[0], 52000, 10, (0, 12, 0))
+area("rimL", (-14, 42, 6), RIMS[0], 40000, 10, (0, 12, 0))
 area("rimR", (14, 40, -5), RIMS[1], 42000, 10, (0, 12, 0))
-area("rimT", (0, 34, 16), RIMS[0], 18000, 14, (0, 12, 0))
-area("key", (3, -4, 9), (0.75, 0.82, 1.0), 900, 8, (0, 14, 0))
+area("rimT", (0, 34, 16), RIMS[0], 9000, 14, (0, 12, 0))
+area("key", (3, -4, 9), (0.75, 0.82, 1.0), 1400, 8, (0, 14, 0))
 
 # ---------------- animation helpers ----------------
 rng = random.Random({"swarm": 11, "whip": 23, "calm": 5, "heart": 7, "alert": 3}[CLIP])
@@ -286,6 +286,13 @@ def bake(o, fn):
             k.interpolation = "LINEAR"
         fc.update()
 
+def face(f, ph, amp=0.55, roll=0.0, full=False):
+    """Euler that keeps the icon's front towards the lens (+Z of the model turned to -Y), with a wobble and roll.
+    full=True tumbles freely instead."""
+    if full:
+        return (ph + 0.09 * f, ph * 1.7 + 0.06 * f, ph * 0.4 + 0.07 * f)
+    return (math.pi / 2 + amp * math.sin(0.05 * f + ph), ph * 2 + roll * f, amp * 1.1 * math.sin(0.043 * f + ph * 1.9))
+
 def ease(t):
     t = max(0.0, min(1.0, t))
     return t * t * (3 - 2 * t)
@@ -316,7 +323,7 @@ if CLIP == "swarm":
             z = z0 + math.sin(a) * push * 1.25
             if y < 1.2:
                 y = 1.2 - (1.2 - y) * 0.3
-            rot = (r0[0] + ax.x * spin * f * 6, r0[1] + ax.y * spin * f * 6, r0[2] + ax.z * spin * f * 6)
+            rot = face(f, r0[0], 0.6, (spin - 0.05) * 0.6, full=spin > 0.068)
             return (x, y, z), rot, (s, s, s)
         bake(o, fn)
 
@@ -334,7 +341,7 @@ elif CLIP == "whip":
 
         def fn(f, y=y, z=z, t0=t0, dirn=dirn, sp=sp, ax=ax, s=s):
             x = dirn * (-y * 0.9 + sp * (f - t0))
-            rot = (ax.x * 0.15 * f, ax.y * 0.15 * f, ax.z * 0.15 * f)
+            rot = face(f * 3, ax.x * 3, 0.7, dirn * -0.02)
             return (x, y, z + 0.02 * (f - t0)), rot, (s, s, s)
         bake(o, fn)
 
@@ -350,7 +357,7 @@ elif CLIP == "calm":
         s = rng.uniform(0.7, 1.1)
 
         def fn(f, x0=x0, y0=y0, z0=z0, ax=ax, dr=dr, s=s):
-            return (x0 + dr.x * f, y0 + dr.y * f, z0 + dr.z * f + 0.25 * math.sin(f * 0.03 + x0)), (ax.x * 0.006 * f + x0, ax.y * 0.006 * f, ax.z * 0.006 * f + z0), (s, s, s)
+            return (x0 + dr.x * f, y0 + dr.y * f, z0 + dr.z * f + 0.25 * math.sin(f * 0.03 + x0)), face(f * 0.5, x0, 0.5, 0.002), (s, s, s)
         bake(o, fn)
     cam_data.dof.use_dof = True
     cam_data.dof.focus_distance = 24
@@ -364,11 +371,11 @@ elif CLIP in ("heart", "alert"):
         if CLIP == "heart":
             beat = f % 26  # about 70 beats a minute, an illustration
             pulse = 1 + 0.07 * math.exp(-beat / 3.5) + 0.035 * math.exp(-max(0, beat - 7) / 3.0) * (beat >= 7)
-            return (0, 16 - 0.012 * f, 0.4), (math.radians(4 * math.sin(f * 0.02)), math.radians(28 * math.sin(f * 0.018)), 0), (hs * pulse,) * 3
+            return (0, 16 - 0.012 * f, 0.4), (math.pi / 2 + math.radians(6 * math.sin(f * 0.02)), 0, math.radians(26 * math.sin(f * 0.018))), (hs * pulse,) * 3
         k = ease(f / 45.0)
         y = 60 - 44 * k
         wob = (1 - k) * 2.6
-        return (0, y, 0.6), (math.radians(90) * 0 + wob * 1.4, wob * 2.3 + math.radians(10 * math.sin(f * 0.03)) * k, wob * 0.9), (hs,) * 3
+        return (0, y, 0.6), (math.pi / 2 + wob * 1.4, wob * 2.3, wob * 0.9 + math.radians(12 * math.sin(f * 0.03)) * k), (hs,) * 3
     bake(hero, hfn)
     for i in range(30):
         o = inst(rng.choice(ALERTS), f"b{i}")
@@ -381,7 +388,7 @@ elif CLIP in ("heart", "alert"):
 
         def fn(f, y=y, a=a, rr=rr, ax=ax, sp=sp, s=s):
             yy = y - sp * f * 4
-            return (math.cos(a) * rr, yy, math.sin(a) * rr * 1.4), (ax.x * 0.02 * f, ax.y * 0.02 * f, ax.z * 0.02 * f), (s,) * 3
+            return (math.cos(a) * rr, yy, math.sin(a) * rr * 1.4), face(f, a, 0.6, sp * 0.2), (s,) * 3
         bake(o, fn)
     cam_data.dof.use_dof = True
     cam_data.dof.focus_distance = 16
