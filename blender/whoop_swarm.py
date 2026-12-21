@@ -13,14 +13,14 @@ CLIP, OUT = argv[0], argv[1]
 STILL = int(argv[2]) if len(argv) > 2 else None
 FPS = 30
 LEN = {"swarm": 165, "whip": 120, "calm": 180, "heart": 165, "alert": 150,
-       "burst": 100, "tunnel": 120, "orbit": 120, "rain": 100, "slam": 90, "strap": 120}[CLIP]
+       "burst": 100, "tunnel": 120, "orbit": 120, "rain": 100, "slam": 90, "strap": 120, "vessel": 150, "ppg": 150}[CLIP]
 
 TEAL = (0.10, 0.85, 0.78)
 WHITE = (1.0, 1.0, 1.0)
 COOL = (0.55, 0.68, 0.85)
 RED = (1.0, 0.10, 0.08)
 RIMS = {"swarm": (TEAL, WHITE), "whip": (RED, RED), "calm": (COOL, TEAL), "heart": (TEAL, WHITE), "alert": (RED, WHITE),
-        "burst": (TEAL, WHITE), "tunnel": (TEAL, COOL), "orbit": (TEAL, WHITE), "rain": (RED, WHITE), "slam": (RED, WHITE), "strap": (TEAL, COOL)}[CLIP]
+        "burst": (TEAL, WHITE), "tunnel": (TEAL, COOL), "orbit": (TEAL, WHITE), "rain": (RED, WHITE), "slam": (RED, WHITE), "strap": (TEAL, COOL), "vessel": (RED, WHITE), "ppg": (TEAL, COOL)}[CLIP]
 
 # ---------------- scene ----------------
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -43,7 +43,7 @@ sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 6
 sc.render.use_motion_blur = True
 sc.render.motion_blur_shutter = {"swarm": 0.9, "whip": 1.0, "calm": 0.5, "heart": 0.5, "alert": 0.8,
-                                 "burst": 1.0, "tunnel": 0.9, "orbit": 0.8, "rain": 1.0, "slam": 0.9, "strap": 0.5}[CLIP]
+                                 "burst": 1.0, "tunnel": 0.9, "orbit": 0.8, "rain": 1.0, "slam": 0.9, "strap": 0.5, "vessel": 0.9, "ppg": 0.5}[CLIP]
 sc.view_settings.view_transform = "AgX"
 try:
     sc.view_settings.look = "AgX - Medium High Contrast"
@@ -265,7 +265,7 @@ area("key", (3, -4, 9), (0.75, 0.82, 1.0), 2600, 8, (0, 14, 0))
 
 # ---------------- animation helpers ----------------
 rng = random.Random({"swarm": 11, "whip": 23, "calm": 5, "heart": 7, "alert": 3,
-                     "burst": 31, "tunnel": 37, "orbit": 41, "rain": 43, "slam": 47, "strap": 53}[CLIP])
+                     "burst": 31, "tunnel": 37, "orbit": 41, "rain": 43, "slam": 47, "strap": 53, "vessel": 59, "ppg": 61}[CLIP])
 
 def inst(proto, name):
     o = bpy.data.objects.new(name, proto.data)
@@ -564,6 +564,180 @@ elif CLIP == "strap":
     cam_data.dof.use_dof = True
     cam_data.dof.focus_distance = 15
     cam_data.dof.aperture_fstop = 2.2
+
+elif CLIP in ("vessel", "ppg"):
+    # red blood cells: biconcave discs (Evans-Fung profile), deep red, glossy with a little subsurface (no pink)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=32)
+    rbc = bpy.context.active_object
+    for v in rbc.data.vertices:
+        r = min(0.999, math.hypot(v.co.x, v.co.y))
+        t = 0.5 * math.sqrt(1 - r * r) * (0.21 + 2.0 * r * r - 1.12 * r ** 4)
+        v.co.z = t if v.co.z >= 0 else -t
+    bpy.ops.object.shade_smooth()
+    m = bpy.data.materials.new("rbc")
+    m.use_nodes = True
+    pb = m.node_tree.nodes["Principled BSDF"]
+    pb.inputs["Base Color"].default_value = (0.42, 0.012, 0.012, 1)
+    pb.inputs["Roughness"].default_value = 0.28
+    for k, val in (("Subsurface Weight", 0.25), ("Coat Weight", 0.6)):
+        if k in pb.inputs:
+            pb.inputs[k].default_value = val
+    if "Subsurface Radius" in pb.inputs:
+        pb.inputs["Subsurface Radius"].default_value = (0.6, 0.05, 0.05)
+    rbc.data.materials.append(m)
+    rbc.hide_render = True
+    rbc.location = (0, -500, 0)
+
+    def beat(f, period=26):
+        b = f % period
+        return math.exp(-b / 4.0) + 0.45 * math.exp(-max(0, b - 8) / 4.0) * (b >= 8)
+
+    def wall_mat(name, base, alpha=1.0):
+        w = bpy.data.materials.new(name)
+        w.use_nodes = True
+        nt = w.node_tree
+        p = nt.nodes["Principled BSDF"]
+        p.inputs["Base Color"].default_value = (*base, 1)
+        p.inputs["Roughness"].default_value = 0.3
+        if "Coat Weight" in p.inputs:
+            p.inputs["Coat Weight"].default_value = 0.8
+        tex = nt.nodes.new("ShaderNodeTexNoise")
+        tex.inputs["Scale"].default_value = 6
+        bump = nt.nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = 0.35
+        nt.links.new(tex.outputs["Fac"], bump.inputs["Height"])
+        nt.links.new(bump.outputs["Normal"], p.inputs["Normal"])
+        if alpha < 1:
+            p.inputs["Alpha"].default_value = alpha
+            if "Transmission Weight" in p.inputs:
+                p.inputs["Transmission Weight"].default_value = 0.6
+        return w
+
+if CLIP == "vessel":
+    # flying down an artery: cells surge towards the lens on every heartbeat
+    bpy.ops.mesh.primitive_cylinder_add(radius=7.5, depth=400, vertices=96, location=(0, 190, 0), rotation=(math.radians(90), 0, 0))
+    tube = bpy.context.active_object
+    bpy.ops.object.shade_smooth()
+    tube.data.materials.append(wall_mat("wall", (0.07, 0.004, 0.005)))
+    for i in range(240):
+        o = inst(rbc, f"c{i}")
+        y0 = rng.uniform(2, 260)
+        a = rng.uniform(0, 2 * math.pi)
+        rr = rng.uniform(0.0, 1.0) ** 0.6 * 5.6
+        ph = rng.uniform(0, 6.3)
+        s0 = rng.uniform(0.85, 1.15)
+
+        def fn(f, y0=y0, a=a, rr=rr, ph=ph, s0=s0):
+            # distance travelled: steady flow plus a surge on each beat
+            d = 0.9 * f + sum(2.2 * beat(k) for k in range(0, f + 1)) * 0.5
+            y = (y0 - d) % 260 + 1.0
+            return (math.cos(a + 0.004 * f) * rr, y, math.sin(a + 0.004 * f) * rr * 1.2), (ph + 0.05 * f, ph * 1.3 + 0.03 * f, ph * 0.7), (s0,) * 3
+        bake(o, fn)
+    for (y, c, e) in [(60, RED, 9000), (140, WHITE, 14000), (230, RED, 20000)]:
+        L = bpy.data.lights.new(f"p{y}", "POINT")
+        L.color = c
+        L.energy = e
+        L.shadow_soft_size = 3
+        lo = bpy.data.objects.new(f"p{y}", L)
+        bpy.context.collection.objects.link(lo)
+        lo.location = (0, y, 0)
+    cam_data.lens = 24
+    cam.animation_data_create()
+    for f in range(0, LEN + 2):
+        b = beat(f)
+        cam.location = (0.15 * b * math.sin(f * 1.7), 0, 0.15 * b * math.cos(f * 2.3))
+        cam.rotation_euler = Euler((math.radians(90), math.radians(f * 0.25), 0))
+        cam.keyframe_insert("location", frame=f)
+        cam.keyframe_insert("rotation_euler", frame=f)
+
+elif CLIP == "ppg":
+    # cutaway of the wrist: the sensor pod on top, green light going in, a pulsing vessel full of cells
+    GREEN = (0.15, 1.0, 0.45)
+    # skin: a dark glassy slab with a teal rim (stylised, not skin-coloured)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 22, -2.2))
+    slab = bpy.context.active_object
+    slab.scale = (30, 6, 7.5)
+    bv = slab.modifiers.new("b", "BEVEL")
+    bv.width = 0.25
+    bv.segments = 4
+    slab.data.materials.append(glossy("skin", base=0.03, rough=0.25))
+    # the vessel, running left-right, wall slightly see-through
+    bpy.ops.mesh.primitive_cylinder_add(radius=1.25, depth=34, vertices=64, location=(0, 18.6, -3.0), rotation=(0, math.radians(90), 0))
+    ves = bpy.context.active_object
+    bpy.ops.object.shade_smooth()
+    ves.data.materials.append(wall_mat("vwall", (0.18, 0.006, 0.008), alpha=0.45))
+
+    def vfn(f):
+        k = 1 + 0.14 * beat(f)
+        return (0, 18.6, -3.0), (0, math.radians(90), 0), (k, k, 1)
+    bake(ves, vfn)
+    for i in range(90):
+        o = inst(rbc, f"v{i}")
+        x0 = rng.uniform(-17, 17)
+        a = rng.uniform(0, 2 * math.pi)
+        rr = rng.uniform(0, 0.75)
+        ph = rng.uniform(0, 6.3)
+
+        def fn(f, x0=x0, a=a, rr=rr, ph=ph):
+            d = 0.05 * f + sum(0.16 * beat(k) for k in range(0, f + 1))
+            x = (x0 + d + 17) % 34 - 17
+            return (x, 18.6 + math.cos(a) * rr, -3.0 + math.sin(a) * rr), (ph + 0.04 * f, ph, ph * 0.5 + 0.03 * f), (0.42,) * 3
+        bake(o, fn)
+    # sensor pod sitting on the skin
+    pod = to_mesh(poly_curve("pod", rounded_poly([(-3.2, -0.7), (3.2, -0.7), (3.2, 0.7), (-3.2, 0.7)], 0.6), 4, 0.25))
+    pod.data.materials.append(M_BODY)
+    pod.rotation_euler = Euler((math.radians(90), 0, 0))
+    pod.location = (0, 20, 2.75)
+    # LED beams in (green) and the light coming back to the photodiodes (dimmer, dips on each beat)
+    def beam(name, x0, x1, power):
+        bm = bpy.data.materials.new(name)
+        bm.use_nodes = True
+        nt = bm.node_tree
+        for n in list(nt.nodes):
+            if n.type == "BSDF_PRINCIPLED":
+                nt.nodes.remove(n)
+        out = [n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"][0]
+        em = nt.nodes.new("ShaderNodeEmission")
+        em.inputs["Color"].default_value = (*GREEN, 1)
+        em.inputs["Strength"].default_value = power
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        mix.inputs["Fac"].default_value = 0.35
+        nt.links.new(tr.outputs[0], mix.inputs[1])
+        nt.links.new(em.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], out.inputs["Surface"])
+        c = poly_curve(name, [(x0, 2.0), (x1, -1.9)], closed=False, tube=0.16)
+        c.location = (0, 0, 0)
+        ob = to_mesh(c)
+        ob.rotation_euler = Euler((0, 0, 0))
+        ob.location = (0, 17.4, 0)
+        ob.data.materials.append(bm)
+        return em
+    ems_in = [beam("in1", -1.4, -0.4, 14), beam("in2", -0.7, 0.0, 14), beam("in3", 0.0, 0.4, 14)]
+    ems_out = [beam("out1", 0.8, 1.6, 6), beam("out2", 1.2, 2.4, 6)]
+    for em in ems_out:
+        for f in range(0, LEN + 2):
+            em.inputs["Strength"].default_value = 7 - 4.5 * beat(f)
+            em.inputs["Strength"].keyframe_insert("default_value", frame=f)
+    for x in (-1.4, -0.7, 0.0, 0.9, 1.6):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.16, location=(x, 19.3, 2.05), segments=16, ring_count=8)
+        d = bpy.context.active_object
+        d.data.materials.append(beam("dot" + str(x), 0, 0, 30).id_data if False else M_INSET)
+    gl = bpy.data.lights.new("g", "POINT")
+    gl.color = GREEN
+    gl.energy = 260
+    glo = bpy.data.objects.new("g", gl)
+    bpy.context.collection.objects.link(glo)
+    glo.location = (0, 17.6, 0.4)
+    cam_data.lens = 50
+    cam.animation_data_create()
+    for f in (0, LEN):
+        k = f / LEN
+        cam.location = (-1.2 + 2.4 * k, 0, 0.2 - 0.6 * k)
+        cam.keyframe_insert("location", frame=f)
+    cam_data.dof.use_dof = True
+    cam_data.dof.focus_distance = 18
+    cam_data.dof.aperture_fstop = 3.2
 
 # ---------------- output ----------------
 os.makedirs(OUT, exist_ok=True)
