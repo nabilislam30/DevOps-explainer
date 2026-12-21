@@ -2,12 +2,12 @@
 
 Original script on the same topic as a reference video the user liked (@bilalcodes.dev). Own scenario and wording: none
 of that video's script, scenario or shots are reused. v2 replaces the birthday with Adam buying his first car (a BMW 1
-Series) and telling the family group, with photos.
+M4, G82) and telling the family group, with photos.
 
-li-human (humanize.py, then detect.py; structural flags rewritten by hand): **71.9 PASS** (burstiness 57.0,
-specificity 82.1, slop 100, fingerprint 100, voice 70.0). These are local heuristics, not GPTZero or similar.
+li-human (humanize.py, then detect.py; structural flags rewritten by hand): **70.0 PASS** (burstiness 56.2,
+specificity 70.0, slop 100, fingerprint 100, voice 70.0). These are local heuristics, not GPTZero or similar.
 
-Adam's just bought his first car, a BMW 1 Series, and his message to the family is stuck on one grey tick. Here's what that tick means.
+Adam's just bought his first car, a BMW M4, and his message to the family is stuck on one grey tick. Here's what that tick means.
 
 He's still at the dealership when he sends the family group 3 photos and "Just got my first car!!" Mum and Dad reply in seconds, but his message stays on 1 grey tick.
 
@@ -40,18 +40,17 @@ So next time you're stuck on one grey tick, you'll know what you're looking at. 
   WhatsApp Encryption Overview (technical white paper).
 - One ID per message so a resend is recognised and dropped: general idempotency practice in messaging systems, shown as
   an illustration. WhatsApp does not document its internal mechanism publicly; the IDs on screen are examples.
-- BMW 1 Series: the photos show the current (F70, 2024-) BMW 120. The dealership, 14:32, the flight, "4 hours later",
-  18:40 and the family's replies are an illustrative scenario.
+- BMW M4 (G82): the illustration shows the current M4's tall split kidney grille, roundel and angular headlights.
+  The dealership, 14:32, the flight, "4 hours later", 18:40 and the family's replies are an illustrative scenario.
 
-## Car photos (Wikimedia Commons, CC BY-SA 4.0, cropped)
+## Car pictures (user's style brief, 21 Dec)
 
-All by Alexander Migl (User:Alexander-93), licensed CC BY-SA 4.0, cropped for the chat (public/whatsapp/bmw/):
-
-- front.jpg: "BMW 120 (F70) IMG 1166.jpg", commons.wikimedia.org/wiki/File:BMW_120_(F70)_IMG_1166.jpg
-- rear.jpg: "BMW 120 (F70) IMG 2101.jpg", commons.wikimedia.org/wiki/File:BMW_120_(F70)_IMG_2101.jpg
-- interior.jpg: "BMW 120 (F70) Leonberg 2024 IMG 1116.jpg", commons.wikimedia.org/wiki/File:BMW_120_(F70)_Leonberg_2024_IMG_1116.jpg
-
-The BMW roundel appears only as it is on the real car. A photo showing a real number plate (DSC 8216) was not used.
+The user asked for illustrated, cel-shaded, anime-style car pictures of a BMW M4 (G82), from two Pinterest references
+(one credited to "toonclicks"). The references were not copied or traced. One original illustration was generated with
+vidIQ image generation (GPT Image 2.6): a dark grey M4 outside a glass showroom, icy-blue headlights (no yellow), wet
+ground and a cumulus sky. It is cropped three ways for the chat: public/whatsapp/bmw/m4_front.jpg, m4_grille.jpg and
+m4_wheel.jpg. The BMW roundel appears only as it is on the car. vidIQ credits ran out after this one image, so there is
+no second angle yet. The earlier Wikimedia Commons photos (Alexander Migl, CC BY-SA 4.0) are no longer used.
 
 ## On-screen material (episode build)
 
@@ -60,8 +59,8 @@ The BMW roundel appears only as it is on the real car. A photo showing a real nu
   "Undelivered Messages").
 - The message ID on screen (7F3A·91C2) and the "seen IDs" list are illustrations, labelled as such on screen.
 - Official WhatsApp logo from Wikimedia Commons, nominative use. Closing card: "Not affiliated with or endorsed by
-  WhatsApp, Meta or BMW. WhatsApp and its logo belong to Meta Platforms, Inc.; BMW is a trademark of BMW AG. Car photos:
-  Alexander Migl, Wikimedia Commons, CC BY-SA 4.0, cropped. Showroom and phone scenes are illustrations. Emoji:
+  WhatsApp, Meta or BMW. WhatsApp and its logo belong to Meta Platforms, Inc.; BMW is a trademark of BMW AG. Car pictures
+  are original AI-generated illustrations. Showroom and phone scenes are illustrations. Emoji:
   Twemoji, CC BY 4.0."
 - Showroom plate: vidIQ image generation (green screen keyed in public/whatsapp/glass_dealer.jpg), prompted with no
   logos or signage. Emoji: Twemoji graphics (CC BY 4.0), no yellow-faced emoji used.
@@ -74,5 +73,5 @@ What those ticks are really telling you.
 
 #whatsapp #systemdesign #encryption #techexplained #softwareengineering #devwithnabil
 
-Not affiliated with or endorsed by WhatsApp, Meta or BMW. Car photos: Alexander Migl, Wikimedia Commons, CC BY-SA 4.0.
+Not affiliated with or endorsed by WhatsApp, Meta or BMW. Car pictures are AI-generated illustrations.
 Emoji: Twemoji, CC BY 4.0. Scenes are illustrations.

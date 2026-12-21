@@ -165,8 +165,8 @@ const pop = (a: number) => (a >= 1 ? 1 : 0.55 + 0.45 * a + Math.sin(Math.min(1, 
 
 export type Bubble = { text: string; out: boolean; time: string; ticks?: 0 | 1 | 2 | 3; appear?: number; pulse?: number; from?: string; color?: string; react?: string; reactPop?: number; typing?: number; divider?: string; images?: string[]; upload?: number; shine?: number };
 
-// The car photos (Wikimedia Commons, CC BY-SA 4.0, cropped): see the episode file for credits.
-export const CAR = { front: "whatsapp/bmw/front.jpg", rear: "whatsapp/bmw/rear.jpg", interior: "whatsapp/bmw/interior.jpg" };
+// Adam's car pictures: one original cel-shaded illustration of a BMW M4 (G82), generated for this episode, cropped three ways.
+export const CAR = { front: "whatsapp/bmw/m4_front.jpg", rear: "whatsapp/bmw/m4_grille.jpg", interior: "whatsapp/bmw/m4_wheel.jpg" };
 export const CAR_PHOTOS = [CAR.front, CAR.rear, CAR.interior];
 export const ALBUM_H = 754;
 // Upload ring over a photo that is still sending.

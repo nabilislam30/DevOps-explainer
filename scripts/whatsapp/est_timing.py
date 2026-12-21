@@ -5,7 +5,7 @@ import json, re
 
 FPS = 30
 SECTIONS = [
-    ("hook", "Adam's just bought his first car, a BMW 1 Series, and his message to the family is stuck on one grey tick. Here's what that tick means."),
+    ("hook", "Adam's just bought his first car, a BMW M4, and his message to the family is stuck on one grey tick. Here's what that tick means."),
     ("send", "He's still at the dealership when he sends the family group 3 photos and \"Just got my first car!!\" Mum and Dad reply in seconds, but his message stays on 1 grey tick."),
     ("server", "That first tick comes from WhatsApp's server. It's the server telling his phone, \"Got it.\""),
     ("info", "Message info shows why. Mum and Dad have read it, but his sister hasn't, because she's on a plane with flight mode on."),
@@ -18,7 +18,7 @@ SECTIONS = [
     ("crypto", "And the server carrying all of this never saw the car. WhatsApp has encrypted chats end to end by default since April 2016, using the Signal Protocol, so the server only knows who each message is for."),
     ("recap", "So next time you're stuck on one grey tick, you'll know what you're looking at. Each tick is a receipt, and together they tell you how far your message has got."),
 ]
-SPOKEN = {"2016,": 16, "30": 9, "1": 7, "3": 7, "4": 7, "2nd": 10, "ID": 10, "ID,": 10, "Wi-Fi": 12}
+SPOKEN = {"M4,": 16, "2016,": 16, "30": 9, "1": 7, "3": 7, "4": 7, "2nd": 10, "ID": 10, "ID,": 10, "Wi-Fi": 12}
 
 
 def dur(w):
@@ -43,7 +43,7 @@ for key, text in SECTIONS:
             t += 6
     # caption pages: about 24 characters, break after sentence ends, never inside a quote, no lone words
     pages, cur, quote = [], [], False
-    glue = {('bmw', '1'), ('1', 'series'), ('first', 'car'), ('flight', 'mode'), ('2nd', 'grey'), ('april', '2016'), ('its', 'copy'), ('grey', 'ticks'), ('signal', 'protocol'), ('grey', 'tick'), ('thrown', 'away'), ('tick', 'number'), ('number', '2'), ('30', 'days'), ('end', 'to'), ('to', 'end'), ('the', 'message'), ('a', 'word'), ('read', 'a'), ('a', 'receipt'), ('a', 'queue')}
+    glue = {('bmw', 'm4'), ('first', 'car'), ('flight', 'mode'), ('2nd', 'grey'), ('april', '2016'), ('its', 'copy'), ('grey', 'ticks'), ('signal', 'protocol'), ('grey', 'tick'), ('thrown', 'away'), ('tick', 'number'), ('number', '2'), ('30', 'days'), ('end', 'to'), ('to', 'end'), ('the', 'message'), ('a', 'word'), ('read', 'a'), ('a', 'receipt'), ('a', 'queue')}
     nz = lambda x: re.sub(r'[^a-z0-9]', '', x.lower())
     for w, at in out:
         if cur and not quote:

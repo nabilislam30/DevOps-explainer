@@ -15,9 +15,9 @@
 // - Groups: the 2nd grey tick appears once every member has the message, blue once every member has read it; Message
 //   info lists who has it and who has read it: WhatsApp Help Center, "About check marks".
 // Logo: official WhatsApp logo (Wikimedia Commons), nominative use; disclaimer on the closing card.
-// Car photos (BMW 1 Series, F70): Alexander Migl (User:Alexander-93), Wikimedia Commons, CC BY-SA 4.0, cropped:
-//   "BMW 120 (F70) IMG 1166.jpg", "BMW 120 (F70) IMG 2101.jpg", "BMW 120 (F70) Leonberg 2024 IMG 1116.jpg". The BMW
-//   roundel appears only as it is on the real car. Not affiliated with BMW (closing card).
+// Car pictures (BMW M4, G82): one original cel-shaded illustration made for this episode with vidIQ image generation
+//   (not traced from any reference artwork), cropped into the full car, grille and wheel. The BMW roundel appears only
+//   as it is on the real car. Not affiliated with BMW (closing card).
 // Phone plates: vidIQ image generation (green screens, the showroom plate has no logos); server and phones: Blender.
 import React from "react";
 import { Audio } from "@remotion/media";
@@ -146,7 +146,6 @@ const Camera: React.FC<{ keys: Z[]; amp?: number; children: React.ReactNode; blu
     </>
   );
 };
-const clampX = (x: number) => Math.max(60, Math.min(800, x));
 
 // ---- small pieces ----
 const Fonts: React.FC = () => (
@@ -271,7 +270,7 @@ const FLAT: { w: string; at: number }[] = [];
 const SEC_ORDER = Object.keys(VO_START).filter((k) => k in VO_WORDS);
 for (const k of SEC_ORDER) for (const [w, at] of (VO_WORDS as Record<string, [string, number][]>)[k]) FLAT.push({ w, at });
 const KEYS: [string, string, number][] = [
-  ["hook", "first", 0], ["hook", "car", 0], ["hook", "bmw", 0], ["hook", "1", 0], ["hook", "series", 0], ["hook", "one", 0], ["hook", "grey", 0], ["hook", "tick", 0],
+  ["hook", "first", 0], ["hook", "car", 0], ["hook", "bmw", 0], ["hook", "m4", 0], ["hook", "one", 0], ["hook", "grey", 0], ["hook", "tick", 0],
   ["send", "3", 0], ["send", "photos", 0], ["send", "just", 0], ["send", "got", 0], ["send", "my", 0], ["send", "first", 0], ["send", "car", 0], ["send", "1", 0], ["send", "grey", 0], ["send", "tick", 0],
   ["server", "server", 0], ["server", "got", 0], ["server", "it", 0],
   ["info", "plane", 0], ["info", "flight", 0], ["info", "mode", 0],
@@ -559,7 +558,7 @@ const HookPov: React.FC = () => {
   const ph = H(...pp);
   const phL = H(pp[0] - 352, pp[1]);
   const phR = H(pp[0] + 352, pp[1]);
-  const flyA = wf("hook", "series") + 4;
+  const flyA = wf("hook", "m4") + 4;
   const fly = r01(f, flyA, flyA + 22, INOUT);
   const land = wf("hook", "tick") + 4;
   const reveal = r01(f, flyA - 6, flyA + 14);
@@ -1315,8 +1314,8 @@ const KEYS_SFX: [string, number, number][] = [...EVS_SEND, ...spread(S.dup + 8, 
 const SFX: [string, number, number][] = [
   ...KEYS_SFX,
   ...PICK.map((at): [string, number, number] => ["click", at, 0.3]),
-  ["whoosh", wf("hook", "series") + 4, 0.4],
-  ["kick", wf("hook", "series") + 24, 0.3],
+  ["whoosh", wf("hook", "m4") + 4, 0.4],
+  ["kick", wf("hook", "m4") + 24, 0.3],
   ["boom", wf("hook", "tick") + 4, 0.25],
   ["tick", wf("hook", "tick") + 4, 0.35],
   ["whoosh", T_HOOK_CUT - 4, 0.4],
@@ -1396,7 +1395,7 @@ export const WhatsAppEpisode: React.FC<{ handle?: string }> = ({ handle = BRAND.
         accent={GREEN}
         label="CASE FILE #011"
         next={<>Follow for <span style={{ color: GREEN }}>the next case file</span></>}
-        disclaimer="Not affiliated with or endorsed by WhatsApp, Meta or BMW. WhatsApp and its logo belong to Meta Platforms, Inc.; BMW is a trademark of BMW AG. Car photos: Alexander Migl, Wikimedia Commons, CC BY-SA 4.0, cropped. Showroom and phone scenes are illustrations. Emoji: Twemoji, CC BY 4.0."
+        disclaimer="Not affiliated with or endorsed by WhatsApp, Meta or BMW. WhatsApp and its logo belong to Meta Platforms, Inc.; BMW is a trademark of BMW AG. Car pictures are original AI-generated illustrations. Showroom and phone scenes are illustrations. Emoji: Twemoji, CC BY 4.0."
       />
       </PaletteContext.Provider>
     </Sequence>
