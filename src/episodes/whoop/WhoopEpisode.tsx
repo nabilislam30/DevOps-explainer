@@ -43,22 +43,77 @@ const OUTRO: [number, number] = [VO_END + 6, VO_END + 150];
 const FOLLOW: [number, number] = [OUTRO[1] - 10, OUTRO[1] + 95];
 export const WHOOP_FRAMES = FOLLOW[1];
 
-// shot cuts (timeline frames)
-const CUT = {
-  swarm: [0, wf("hook", "it") - 4],
-  calm1: [wf("hook", "it") - 4, S.night - 6],
-  heart: [S.night - 6, S.base - 6],
-  base: [S.base - 6, S.move - 6],
-  whip: [S.move - 6, S.stress - 6],
-  stress: [S.stress - 6, S.climb - 6],
-  climb: [S.climb - 6, S.red - 6],
-  red: [S.red - 6, S.close - 6],
-  close: [S.close - 6, OUTRO[0]],
-} as const;
+// ---- the edit: 2-3 shots per line, near real speed (each Blender clip's length in frames) ----
+const LEN: Record<string, number> = { swarm: 165, whip: 120, calm: 180, heart: 165, alert: 150, burst: 100, tunnel: 120, orbit: 120, rain: 100, slam: 90, strap: 120 };
+const HIGH = wf("hook", "high");
+const THREE = wf("climb", "3");
+// [clip, cut-in frame, source start frame]
+const SHOTS: [string, number, number][] = [
+  ["burst", 0, 0],
+  ["swarm", wf("hook", "stress") - 3, 0],
+  ["tunnel", wf("hook", "it") - 4, 0],
+  ["calm", S.calib - 6, 30],
+  ["strap", S.night - 6, 0],
+  ["heart", wf("night", "heart") - 4, 0],
+  ["orbit", wf("night", "because") - 4, 0],
+  ["calm", S.base - 6, 60],
+  ["orbit", wf("base", "every") - 4, 30],
+  ["heart", wf("base", "gives") - 4, 30],
+  ["rain", S.move - 6, 0],
+  ["whip", wf("move", "late") - 3, 0],
+  ["swarm", S.stress - 6, 0],
+  ["tunnel", wf("stress", "hrv", 1) - 4, 10],
+  ["calm", wf("stress", "it") - 4, 80],
+  ["rain", S.climb - 6, 0],
+  ["slam", THREE - 14, 0],
+  ["alert", S.red - 6, 40],
+  ["whip", wf("red", "health") - 4, 0],
+  ["rain", wf("red", "because") - 4, 10],
+  ["orbit", S.close - 6, 0],
+  ["calm", wf("close", "today") - 4, 0],
+];
+const SHOT_END = (i: number) => (i + 1 < SHOTS.length ? SHOTS[i + 1][1] : OUTRO[1]);
+// the swarm in the hook clears its centre (its frame 112) just before "high"
+SHOTS[1][2] = Math.max(0, 112 - (HIGH - 6 - SHOTS[1][1]));
+const CUT_IN = (src: string, nth = 0) => SHOTS.filter(([c]) => c === src)[nth][1];
+
+// hits: punch-zoom + shake + flash on the words that matter
+const HITS: [number, number, string][] = [
+  [HIGH, 1, RED],
+  [wf("calib", "4"), 0.6, TEAL],
+  [wf("base", "baseline"), 0.5, TEAL],
+  [wf("move", "late"), 0.8, RED],
+  [wf("move", "deadline"), 0.8, RED],
+  [wf("move", "inbox"), 0.9, RED],
+  [wf("stress", "14"), 0.6, TEAL],
+  [wf("stress", "movement"), 0.5, COOL],
+  [THREE, 1.2, RED],
+  [wf("red", "red"), 1, RED],
+  [wf("red", "exclamation"), 1, RED],
+  [wf("close", "today"), 0.7, RED],
+];
+const hitAt = (f: number) => {
+  let z = 0, x = 0, y = 0, flash = 0, col = "#fff";
+  for (const [at, k, c] of HITS) {
+    const d = f - at;
+    if (d < 0 || d > 24) continue;
+    const e = Math.exp(-d / 5) * k;
+    z += 0.07 * e;
+    x += Math.sin(d * 2.9 + at) * 16 * e;
+    y += Math.cos(d * 3.7 + at) * 12 * e;
+    if (d < 6 && e > flash) {
+      flash = e * (1 - d / 6);
+      col = c;
+    }
+  }
+  return { z, x, y, flash, col };
+};
 
 // ---- background clip with a slow push and a whip-in ----
-const Clip: React.FC<{ src: string; from: number; to: number; start?: number; rate?: number; push?: [number, number]; dim?: number; whip?: boolean; dir?: number }> = ({ src, from, to, start = 0, rate = 1, push = [1.0, 1.08], dim = 0, whip = true, dir = 1 }) => {
+const Clip: React.FC<{ src: string; from: number; to: number; start?: number; rate?: number; push?: [number, number]; dim?: number; whip?: boolean; dir?: number }> = ({ src, from, to, start = 0, rate, push = [1.0, 1.08], dim = 0, whip = true, dir = 1 }) => {
   const len = to - from;
+  // real speed where the clip is long enough, otherwise slowed just enough to cover the shot
+  rate = rate ?? Math.max(0.5, Math.min(1, (LEN[src.replace("whoop_", "")] - start - 2) / (len + 8)));
   return (
     <Sequence from={from} durationInFrames={len + 8} name={src}>
       <ClipInner src={src} len={len} start={start} rate={rate} push={push} dim={dim} whip={whip && from > 0} dir={dir} />
@@ -99,6 +154,38 @@ const CenterLine: React.FC<{ at: number; out: number; children: React.ReactNode;
       <div style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 92, letterSpacing: -1, color }}>{children}</div>
       {sub ? <div style={{ marginTop: 18 }}><Label>{sub}</Label></div> : null}
     </div>
+  );
+};
+
+// ---- a big word that slams in on its beat ----
+const BigWord: React.FC<{ at: number; out: number; children: React.ReactNode; color?: string; top?: number; size?: number }> = ({ at, out, children, color = INK, top = 820, size = 150 }) => {
+  const f = useCurrentFrame();
+  if (f < at - 2 || f > out) return null;
+  const k = r01(f, at - 2, at + 5, Easing.out(Easing.cubic));
+  const o = 1 - r01(f, out - 6, out);
+  return (
+    <div style={{ position: "absolute", top, left: 0, right: 0, textAlign: "center", opacity: k * o, transform: `scale(${1.7 - 0.7 * k + 0.03 * Math.max(0, f - at - 5) / 30})`, filter: `blur(${(1 - k) * 14}px)` }}>
+      <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: size, letterSpacing: -3, color, textShadow: `0 0 50px ${color}66, 0 10px 40px rgba(0,0,0,.8)` }}>{children}</span>
+    </div>
+  );
+};
+
+// ---- show children only between two timeline frames, fading out at the end ----
+const Win: React.FC<{ a: number; b: number; children: React.ReactNode }> = ({ a, b, children }) => {
+  const f = useCurrentFrame();
+  if (f < a || f > b) return null;
+  return <AbsoluteFill style={{ opacity: 1 - r01(f, b - 8, b) }}>{children}</AbsoluteFill>;
+};
+
+// ---- the hit layer: punch-zoom and shake around everything but the captions ----
+const Hit: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const f = useCurrentFrame();
+  const h = hitAt(f);
+  return (
+    <AbsoluteFill style={{ transform: `translate(${h.x}px, ${h.y}px) scale(${1 + h.z})` }}>
+      {children}
+      {h.flash > 0.01 ? <AbsoluteFill style={{ background: h.col, opacity: 0.28 * h.flash, mixBlendMode: "screen" }} /> : null}
+    </AbsoluteFill>
   );
 };
 
@@ -394,62 +481,57 @@ const OutroBg: React.FC = () => {
 };
 
 const SFX: [string, number, number][] = [
-  ["whoosh", CUT.calm1[0] - 4, 0.35],
-  ["whoosh", CUT.heart[0] - 4, 0.3],
-  ["whoosh", CUT.base[0] - 4, 0.3],
-  ["whoosh", CUT.whip[0] - 4, 0.45],
-  ["whoosh", CUT.stress[0] - 4, 0.35],
-  ["whoosh", CUT.climb[0] - 4, 0.4],
-  ["whoosh", CUT.red[0] - 4, 0.4],
-  ["whoosh", CUT.close[0] - 4, 0.3],
+  ...SHOTS.slice(1).map(([, at], i) => ["whoosh", at - 4, i % 2 ? 0.28 : 0.38] as [string, number, number]),
+  ...HITS.map(([at, k]) => ["boom", at - 1, 0.16 * k] as [string, number, number]),
   ["notify", wf("red", "exclamation") - 2, 0.35],
   ["tick", wf("calib", "4"), 0.3],
 ];
 
+const DIM: Record<string, number> = { calm: 0.2, tunnel: 0.25, orbit: 0.15, whip: 0.2, swarm: 0.25 };
+
 export const WhoopEpisode: React.FC<{ handle: string }> = ({ handle }) => (
   <AbsoluteFill style={{ background: "#0B0C0E" }}>
-    {/* hook: the swarm clears to one line */}
-    <Clip src="whoop_swarm" from={CUT.swarm[0]} to={CUT.swarm[1]} start={Math.max(0, 112 - (wf("hook", "high") - 6))} push={[1.0, 1.06]} whip={false} />
-    <CenterLine at={wf("hook", "high") - 4} out={CUT.swarm[1] + 4} color={INK} sub="Adam · today">Stress: high</CenterLine>
-    {/* learning his normal, then the first 4 Recoveries */}
-    <Clip src="whoop_calm" from={CUT.calm1[0]} to={CUT.calm1[1]} rate={0.58} push={[1.04, 1.14]} dim={0.15} />
-    <Sequence from={CUT.calm1[0]} durationInFrames={S.calib - CUT.calm1[0]}>
-      <BandChart from={6} x={72} y={1120} w={860} h={300} band={30} title="Learning his normal" note="EACH DOT = ONE NIGHT · ILLUSTRATION" />
-    </Sequence>
-    <Calib from={S.calib - 4} at={wf("calib", "first")} />
-    {/* nights: the heart, HRV and RHR */}
-    <Clip src="whoop_heart" from={CUT.heart[0]} to={CUT.heart[1]} rate={0.57} push={[1.0, 1.1]} dir={-1} />
-    <Trace from={wf("night", "strap") - 6} y={1180} />
-    {/* baseline + Recovery ring */}
-    <Clip src="whoop_calm" from={CUT.base[0]} to={CUT.base[1]} start={20} rate={0.55} push={[1.1, 1.18]} dim={0.3} />
-    <Sequence from={CUT.base[0]} durationInFrames={wf("base", "every") - CUT.base[0] + 4}>
-      <BandChart from={6} x={72} y={1120} w={860} h={300} band={14} title="His baseline" note="ILLUSTRATION" />
-    </Sequence>
-    <Sequence from={wf("base", "every") - 2} durationInFrames={CUT.base[1] - wf("base", "every") + 8}>
-      <Ring from={0} y={1040} label="Recovery · example" />
-    </Sequence>
-    {/* the house move: red whip */}
-    <Clip src="whoop_whip" from={CUT.whip[0]} to={CUT.whip[1]} rate={0.72} push={[1.0, 1.12]} />
-    <CenterLine at={CUT.whip[0] + 10} out={CUT.whip[1]} color={INK} sub="Late nights · a deadline · the inbox">Moving week</CenterLine>
-    {/* Stress Monitor's inputs over the swarm in slow motion */}
-    <Clip src="whoop_swarm" from={CUT.stress[0]} to={CUT.stress[1]} start={10} rate={0.28} push={[1.05, 1.2]} dim={0.35} />
-    <StressInputs from={CUT.stress[0] + 4} base14={wf("stress", "14") - 8} rhr={wf("stress", "usual") - 4} move={wf("stress", "movement") - 4} />
-    {/* the climb to 3 */}
-    <Clip src="whoop_alert" from={CUT.climb[0]} to={CUT.climb[1]} rate={0.66} push={[1.0, 1.1]} dir={-1} />
-    <Gauge from={CUT.climb[0] + 4} climb={wf("climb", "creeps") - 4} to3={wf("climb", "3")} />
-    {/* next morning: red Recovery, Health Monitor flag */}
-    <Clip src="whoop_whip" from={CUT.red[0]} to={CUT.red[1]} start={0} rate={0.44} push={[1.08, 1.16]} dim={0.4} />
-    <Sequence from={CUT.red[0]} durationInFrames={wf("red", "health") - CUT.red[0] + 2}>
-      <Ring from={2} color={RED} fill={0.22} label="Recovery · red" y={1040} />
-    </Sequence>
-    <Sequence from={wf("red", "health") - 4} durationInFrames={CUT.red[1] - wf("red", "health") + 12}>
-      <HealthCard from={0} flag={wf("red", "exclamation") - wf("red", "health")} />
-    </Sequence>
-    {/* close: today sits outside his normal */}
-    <Clip src="whoop_calm" from={CUT.close[0]} to={OUTRO[1]} start={0} rate={0.48} push={[1.0, 1.1]} dim={0.25} />
-    <Sequence from={CUT.close[0]} durationInFrames={CUT.close[1] - CUT.close[0] + 6}>
-      <BandChart from={4} x={72} y={1120} w={860} h={300} band={8} today={0.86} todayAt={wf("close", "today") - CUT.close[0]} title="Resting heart rate vs his normal" note="ILLUSTRATION" />
-    </Sequence>
+    <Hit>
+      {SHOTS.map(([src, from, start], i) => (
+        <Clip key={i} src={`whoop_${src}`} from={from} to={SHOT_END(i)} start={start} push={i % 2 ? [1.12, 1.0] : [1.0, 1.12]} dir={i % 2 ? -1 : 1} whip={i > 0} dim={i === 1 || i === 0 ? 0 : DIM[src] ?? 0.1} />
+      ))}
+      {/* hook */}
+      <CenterLine at={HIGH - 4} out={CUT_IN("tunnel") + 4} color={INK} sub="Adam · today">Stress: high</CenterLine>
+      <Sequence from={CUT_IN("tunnel")} durationInFrames={S.calib - CUT_IN("tunnel")}>
+        <BandChart from={6} x={72} y={1120} w={860} h={300} band={30} title="Learning his normal" note="EACH DOT = ONE NIGHT · ILLUSTRATION" />
+      </Sequence>
+      <Win a={S.calib - 4} b={S.night - 2}><Calib from={S.calib - 4} at={wf("calib", "first")} /></Win>
+      {/* nights */}
+      <BigWord at={wf("night", "sleeps")} out={wf("night", "heart") - 4} top={860} size={120} color={COOL}>Asleep</BigWord>
+      <Win a={wf("night", "heart") - 6} b={S.base - 2}><Trace from={wf("night", "heart") - 6} y={1180} /></Win>
+      {/* baseline + Recovery */}
+      <Sequence from={S.base - 6} durationInFrames={wf("base", "every") - S.base + 4}>
+        <BandChart from={6} x={72} y={1120} w={860} h={300} band={14} title="His baseline" note="ILLUSTRATION" />
+      </Sequence>
+      <Sequence from={wf("base", "every") - 2} durationInFrames={S.move - wf("base", "every") + 2}>
+        <Ring from={0} y={1040} label="Recovery · example" />
+      </Sequence>
+      {/* the move */}
+      <BigWord at={wf("move", "moves") - 2} out={wf("move", "late") - 2} color={INK}>Moving week</BigWord>
+      <BigWord at={wf("move", "late")} out={wf("move", "deadline") - 1} color={RED} size={130}>Late nights</BigWord>
+      <BigWord at={wf("move", "deadline")} out={wf("move", "inbox") - 1} color={RED} size={130}>Deadline</BigWord>
+      <BigWord at={wf("move", "inbox")} out={S.stress - 4} color={RED} size={130}>Inbox</BigWord>
+      {/* Stress Monitor */}
+      <Win a={S.stress - 2} b={S.climb - 2}><StressInputs from={S.stress - 2} base14={wf("stress", "14") - 8} rhr={wf("stress", "usual") - 4} move={wf("stress", "movement") - 4} /></Win>
+      {/* the climb */}
+      <Win a={S.climb - 2} b={S.red - 2}><Gauge from={S.climb - 2} climb={wf("climb", "creeps") - 4} to3={THREE} /></Win>
+      {/* next morning */}
+      <Sequence from={S.red - 6} durationInFrames={wf("red", "health") - S.red + 2}>
+        <Ring from={2} color={RED} fill={0.22} label="Recovery · red" y={1040} />
+      </Sequence>
+      <Sequence from={wf("red", "health") - 4} durationInFrames={S.close - wf("red", "health") + 6}>
+        <HealthCard from={0} flag={wf("red", "exclamation") - wf("red", "health")} />
+      </Sequence>
+      {/* close */}
+      <Sequence from={S.close - 6} durationInFrames={OUTRO[0] - S.close + 12}>
+        <BandChart from={4} x={72} y={1120} w={860} h={300} band={8} today={0.86} todayAt={wf("close", "today") - S.close + 6} title="Resting heart rate vs his normal" note="ILLUSTRATION" />
+      </Sequence>
+    </Hit>
     <Sequence from={OUTRO[0]} durationInFrames={OUTRO[1] - OUTRO[0]} name="outro">
       <OutroBg />
       <AbsoluteFill>
