@@ -1,59 +1,78 @@
-# WhatsApp ticks (draft script v1, 20 Dec 2026)
+# WhatsApp ticks (script v2: Adam's first car, 21 Dec 2026)
 
-Original script on the same topic as a reference video the user liked (@bilalcodes.dev). Own scenario and wording: none of that video's script, scenario or shots are reused.
+Original script on the same topic as a reference video the user liked (@bilalcodes.dev). Own scenario and wording: none
+of that video's script, scenario or shots are reused. v2 replaces the birthday with Adam buying his first car (a BMW 1
+Series) and telling the family group, with photos.
 
-li-human: 73.3 PASS (burstiness 70.8, specificity 61.9, slop 100, fingerprint 100, voice 71.7). Local heuristics, not GPTZero.
+li-human (humanize.py, then detect.py; structural flags rewritten by hand): **71.9 PASS** (burstiness 57.0,
+specificity 82.1, slop 100, fingerprint 100, voice 70.0). These are local heuristics, not GPTZero or similar.
 
-If you've ever stared at a single grey tick and wondered whether your message arrived, here's what's happening behind it.
+Adam's just bought his first car, a BMW 1 Series, and his message to the family is stuck on one grey tick. Here's what that tick means.
 
-At 11:59, Adam sends his sister "Happy birthday" so it lands right on midnight. It sits on 1 grey tick.
+He's still at the dealership when he sends the family group 3 photos and "Just got my first car!!" Mum and Dad reply in seconds, but his message stays on 1 grey tick.
 
-That tick comes from WhatsApp's server, telling his phone the message got there safely.
+That first tick comes from WhatsApp's server. It's the server telling his phone, "Got it."
 
-His sister's phone is off for the night, so the server keeps the message, still encrypted, in a queue that's only for her. WhatsApp says it'll keep trying for up to 30 days before it gives up.
+Message info shows why. Mum and Dad have read it, but his sister hasn't, because she's on a plane with flight mode on.
 
-At 7am the next morning, she switches her phone on.
+So the server holds her copy, still encrypted, in a queue that's just for her. WhatsApp says it'll keep trying for up to 30 days.
 
-A notification wakes the app, the server hands over everything that's been waiting, and her phone fires a tiny receipt straight back.
+4 hours later, she lands. She switches flight mode off and her phone reconnects. The server hands over everything that's been waiting, and her app sends a tiny receipt straight back.
 
-That receipt becomes tick number 2. Once it arrives, the server deletes its copy.
+Now everyone in the group has it, so the 2nd grey tick appears. Then the server deletes its copy.
 
-She opens the chat, her app sends one last receipt, and both ticks turn blue.
+She opens the photos. Her app sends one last receipt, and both ticks turn blue.
 
-Here's the bit Adam never saw. His Wi-Fi dropped right as he pressed send, so his phone sent the message twice, yet his sister still got just one "Happy birthday", because every message carries its own ID and a repeat with the same ID gets thrown away.
+Here's the bit Adam never saw. The showroom Wi-Fi dropped just as he pressed send, so his phone sent the message twice. His family still only got it once. Every message carries its own ID, and a repeat with an ID the server's already seen gets thrown away.
 
-And the server carrying all of this never read a word. WhatsApp has encrypted chats end to end by default since 2016, using the Signal Protocol, so the server only knows who a message is for.
+And the server carrying all of this never saw the car. WhatsApp has encrypted chats end to end by default since April 2016, using the Signal Protocol, so the server only knows who each message is for.
 
-Next time you see those ticks, you'll know each one is a receipt, and together they tell you exactly how far your message has got.
+So next time you're stuck on one grey tick, you'll know what you're looking at. Each tick is a receipt, and together they tell you how far your message has got.
 
 ## Sources
 
-- One grey tick = sent to WhatsApp; two grey = delivered to the recipient's phone; two blue = read (read receipts on): WhatsApp Help Center (check marks, read receipts: whatsapp.com/faq/en/iphone/28041116), secondary guides
-- Undelivered messages kept encrypted on WhatsApp's servers for up to 30 days, deleted once delivered: WhatsApp Privacy Policy, 'Undelivered Messages' (whatsapp.com/legal/privacy-policy)
-- End-to-end encryption by default since April 2016, Signal Protocol: WhatsApp announcement, April 2016
-- One ID per message so a resend is recognised: general idempotency practice in messaging systems; WhatsApp does not document its internal mechanism publicly
-- The birthday, 11:59 and 7am are an illustrative scenario.
+- One grey tick = sent to WhatsApp's server; in a group, two grey ticks = every participant has the message; two blue
+  ticks = every participant has read it; Message info shows who has received and read it: WhatsApp Help Center, "About
+  check marks" (whatsapp.com/faq), secondary guides.
+- Undelivered messages kept encrypted on WhatsApp's servers for up to 30 days, deleted once delivered: WhatsApp Privacy
+  Policy, "Undelivered Messages" (whatsapp.com/legal/privacy-policy).
+- End-to-end encryption by default since April 2016, built on the Signal Protocol: WhatsApp blog, 5 April 2016;
+  WhatsApp Encryption Overview (technical white paper).
+- One ID per message so a resend is recognised and dropped: general idempotency practice in messaging systems, shown as
+  an illustration. WhatsApp does not document its internal mechanism publicly; the IDs on screen are examples.
+- BMW 1 Series: the photos show the current (F70, 2024-) BMW 120. The dealership, 14:32, the flight, "4 hours later",
+  18:40 and the family's replies are an illustrative scenario.
+
+## Car photos (Wikimedia Commons, CC BY-SA 4.0, cropped)
+
+All by Alexander Migl (User:Alexander-93), licensed CC BY-SA 4.0, cropped for the chat (public/whatsapp/bmw/):
+
+- front.jpg: "BMW 120 (F70) IMG 1166.jpg", commons.wikimedia.org/wiki/File:BMW_120_(F70)_IMG_1166.jpg
+- rear.jpg: "BMW 120 (F70) IMG 2101.jpg", commons.wikimedia.org/wiki/File:BMW_120_(F70)_IMG_2101.jpg
+- interior.jpg: "BMW 120 (F70) Leonberg 2024 IMG 1116.jpg", commons.wikimedia.org/wiki/File:BMW_120_(F70)_Leonberg_2024_IMG_1116.jpg
+
+The BMW roundel appears only as it is on the real car. A photo showing a real number plate (DSC 8216) was not used.
 
 ## On-screen material (episode build)
 
 - Privacy-policy card quotes: "If a message cannot be delivered immediately (for example, if the recipient is offline),
   we keep it in encrypted form on our servers for up to 30 days as we try to deliver it." (WhatsApp Privacy Policy,
   "Undelivered Messages").
-- The message ID on screen (7F3A·91C2) and the "seen IDs" list are illustrations, not WhatsApp's real ID format.
-- Official WhatsApp logo from Wikimedia Commons, nominative use; closing card: "Not affiliated with or endorsed by
-  WhatsApp or Meta."
-- Timings are estimated at the China voice-over's pace (`scripts/whatsapp/est_timing.py`) until the recording arrives;
-  then Whisper word timings replace `src/episodes/whatsapp/vo.ts` and everything re-times itself.
+- The message ID on screen (7F3A·91C2) and the "seen IDs" list are illustrations, labelled as such on screen.
+- Official WhatsApp logo from Wikimedia Commons, nominative use. Closing card: "Not affiliated with or endorsed by
+  WhatsApp, Meta or BMW. WhatsApp and its logo belong to Meta Platforms, Inc.; BMW is a trademark of BMW AG. Car photos:
+  Alexander Migl, Wikimedia Commons, CC BY-SA 4.0, cropped. Showroom and phone scenes are illustrations. Emoji:
+  Twemoji, CC BY 4.0."
+- Showroom plate: vidIQ image generation (green screen keyed in public/whatsapp/glass_dealer.jpg), prompted with no
+  logos or signage. Emoji: Twemoji graphics (CC BY 4.0), no yellow-faced emoji used.
+- Timings are estimated (`scripts/whatsapp/est_timing.py`) until the voice-over arrives; then Whisper word timings
+  replace `src/episodes/whatsapp/vo.ts` and everything re-times itself.
 
-- Group chats: the second tick appears once every participant has the message, and the ticks turn blue once every participant has read it; Message info shows who has received and read it: WhatsApp Help Center, "About check marks". The family group, replies and emoji are an illustrative scenario. Emoji graphics: Twemoji, CC BY 4.0.
+## Post caption (Instagram / TikTok)
 
-## Next version requested: Adam's first car (not built yet)
+What those ticks are really telling you.
 
-User's brief (20 Dec): replace the birthday with Adam buying his first car at a dealership. Decided 21 Dec: a BMW. It
-must clearly look like one. He messages the family group chat that he got his first car, with photos sent in the chat.
-To do in a fresh session:
-- Rewrite the voice-over around the car (keep the tick mechanics: 1 grey = server, 2 grey = every member has it,
-  blue = every member has read it; someone in the group is offline so the queue still matters). Run li-human, keep sources.
-- Car photos: real, openly licensed photos (Wikimedia Commons, credited) of one specific BMW or Audi model, sent as
-  image bubbles; optionally a dealership first-person plate (vidIQ has 6 credits left, so 12 are needed per image).
-- Reuse everything else: keyboard typing, family group, Message info, emoji rain, server hall, tunnel, big ticks.
+#whatsapp #systemdesign #encryption #techexplained #softwareengineering #devwithnabil
+
+Not affiliated with or endorsed by WhatsApp, Meta or BMW. Car photos: Alexander Migl, Wikimedia Commons, CC BY-SA 4.0.
+Emoji: Twemoji, CC BY 4.0. Scenes are illustrations.
