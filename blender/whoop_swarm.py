@@ -468,6 +468,7 @@ elif CLIP == "orbit":
     cam_data.dof.use_dof = True
     cam_data.dof.focus_distance = 17
     cam_data.dof.aperture_fstop = 2.8
+    area("heroKey", (-6, 4, 7), (0.8, 0.9, 1.0), 2600, 6, (0, 17, 0))
 
 elif CLIP == "rain":
     # red alerts pouring down past the lens
@@ -550,7 +551,7 @@ elif CLIP == "strap":
     gl.location = (0, 0.9, 0)
 
     def sfn(f):
-        return (0, 11 - 0.02 * f, 0.2), (math.radians(70) + math.radians(14 * math.sin(f * 0.03)), 0, math.radians(200) + 0.035 * f), (1.35,) * 3
+        return (0, 15.5 - 0.03 * f, 0.2), (math.radians(70) + math.radians(14 * math.sin(f * 0.03)), 0, math.radians(200) + 0.035 * f), (1.35,) * 3
     bake(strap, sfn)
     for i in range(20):
         o = inst(rng.choice(PROTOS), f"g{i}")
@@ -561,7 +562,7 @@ elif CLIP == "strap":
             return (x0, y0 - 0.08 * f, z0 + 0.3 * math.sin(f * 0.04 + ph)), face(f, ph, 0.5, 0.003), (0.9,) * 3
         bake(o, fn)
     cam_data.dof.use_dof = True
-    cam_data.dof.focus_distance = 11
+    cam_data.dof.focus_distance = 15
     cam_data.dof.aperture_fstop = 2.2
 
 # ---------------- output ----------------
