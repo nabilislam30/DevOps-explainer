@@ -12,13 +12,15 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["swarm", "/
 CLIP, OUT = argv[0], argv[1]
 STILL = int(argv[2]) if len(argv) > 2 else None
 FPS = 30
-LEN = {"swarm": 165, "whip": 120, "calm": 180, "heart": 165, "alert": 150}[CLIP]
+LEN = {"swarm": 165, "whip": 120, "calm": 180, "heart": 165, "alert": 150,
+       "burst": 100, "tunnel": 120, "orbit": 120, "rain": 100, "slam": 90, "strap": 120}[CLIP]
 
 TEAL = (0.10, 0.85, 0.78)
 WHITE = (1.0, 1.0, 1.0)
 COOL = (0.55, 0.68, 0.85)
 RED = (1.0, 0.10, 0.08)
-RIMS = {"swarm": (TEAL, WHITE), "whip": (RED, RED), "calm": (COOL, TEAL), "heart": (TEAL, WHITE), "alert": (RED, WHITE)}[CLIP]
+RIMS = {"swarm": (TEAL, WHITE), "whip": (RED, RED), "calm": (COOL, TEAL), "heart": (TEAL, WHITE), "alert": (RED, WHITE),
+        "burst": (TEAL, WHITE), "tunnel": (TEAL, COOL), "orbit": (TEAL, WHITE), "rain": (RED, WHITE), "slam": (RED, WHITE), "strap": (TEAL, COOL)}[CLIP]
 
 # ---------------- scene ----------------
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -36,11 +38,12 @@ try:
     sc.cycles.device = "GPU"
 except Exception as e:
     print("GPU setup failed, CPU", e)
-sc.cycles.samples = 32
+sc.cycles.samples = 32 if CLIP in ("swarm", "whip", "calm", "heart", "alert") else 24
 sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 6
 sc.render.use_motion_blur = True
-sc.render.motion_blur_shutter = {"swarm": 0.9, "whip": 1.0, "calm": 0.5, "heart": 0.5, "alert": 0.8}[CLIP]
+sc.render.motion_blur_shutter = {"swarm": 0.9, "whip": 1.0, "calm": 0.5, "heart": 0.5, "alert": 0.8,
+                                 "burst": 1.0, "tunnel": 0.9, "orbit": 0.8, "rain": 1.0, "slam": 0.9, "strap": 0.5}[CLIP]
 sc.view_settings.view_transform = "AgX"
 try:
     sc.view_settings.look = "AgX - Medium High Contrast"
@@ -261,7 +264,8 @@ area("rimT", (0, 34, 16), RIMS[0], 9000, 14, (0, 12, 0))
 area("key", (3, -4, 9), (0.75, 0.82, 1.0), 2600, 8, (0, 14, 0))
 
 # ---------------- animation helpers ----------------
-rng = random.Random({"swarm": 11, "whip": 23, "calm": 5, "heart": 7, "alert": 3}[CLIP])
+rng = random.Random({"swarm": 11, "whip": 23, "calm": 5, "heart": 7, "alert": 3,
+                     "burst": 31, "tunnel": 37, "orbit": 41, "rain": 43, "slam": 47, "strap": 53}[CLIP])
 
 def inst(proto, name):
     o = bpy.data.objects.new(name, proto.data)
@@ -400,6 +404,165 @@ elif CLIP in ("heart", "alert"):
     cam_data.dof.use_dof = True
     cam_data.dof.focus_distance = 16
     cam_data.dof.aperture_fstop = 2.4
+
+elif CLIP == "burst":
+    # a tight knot of alerts that blows apart towards the lens
+    for i in range(110):
+        o = inst(rng.choice(PROTOS), f"u{i}")
+        d = Vector((rng.uniform(-1, 1), rng.uniform(-1.2, 0.2), rng.uniform(-1, 1))).normalized()
+        p0 = Vector((0, 34, 0)) + d * rng.uniform(0.2, 2.5)
+        v = rng.uniform(0.35, 1.3)
+        ph = rng.uniform(0, 6.3)
+        s0 = rng.uniform(0.6, 1.2)
+
+        def fn(f, d=d, p0=p0, v=v, ph=ph, s0=s0):
+            t = max(0.0, f - 10)
+            k = t * v * (1.0 - 0.0035 * t)
+            p = p0 + d * k * 1.15 + Vector((0, -0.18 * t, 0))
+            sh = 0.03 * max(0, 10 - f) * math.sin(f * 2.1 + ph)
+            return (p.x + sh, p.y, p.z + sh), face(f * 2.2, ph, 0.9, 0.0, full=ph > 4.4), (s0,) * 3
+        bake(o, fn)
+
+elif CLIP == "tunnel":
+    # flying down a spiral corridor of alerts
+    for i in range(170):
+        o = inst(rng.choice(PROTOS), f"t{i}")
+        y0 = rng.uniform(4, 230)
+        a0 = rng.uniform(0, 2 * math.pi)
+        rr = rng.uniform(4.2, 8.5)
+        ph = rng.uniform(0, 6.3)
+        s0 = rng.uniform(0.7, 1.2)
+
+        def fn(f, y0=y0, a0=a0, rr=rr, ph=ph, s0=s0):
+            y = y0 - 1.45 * f
+            a = a0 + 0.012 * f + y * 0.03
+            return (math.cos(a) * rr, y, math.sin(a) * rr * 1.5), face(f, ph, 0.5, 0.01), (s0,) * 3
+        bake(o, fn)
+    cam.animation_data_create()
+    cam.rotation_euler = Euler((math.radians(90), 0, 0))
+    cam.keyframe_insert("rotation_euler", frame=1)
+    cam.rotation_euler = Euler((math.radians(90), math.radians(35), 0))
+    cam.keyframe_insert("rotation_euler", frame=LEN)
+
+elif CLIP == "orbit":
+    hero = inst(HEART, "hero")
+
+    def hfn(f):
+        beat = f % 22
+        pulse = 1 + 0.09 * math.exp(-beat / 3.0)
+        return (0, 17, 0.3), (math.pi / 2, 0, math.radians(18 * math.sin(f * 0.03))), (2.0 * pulse,) * 3
+    bake(hero, hfn)
+    for i in range(34):
+        o = inst(rng.choice(ALERTS), f"o{i}")
+        a0 = 2 * math.pi * i / 34 + rng.uniform(-0.08, 0.08)
+        rr = rng.uniform(5.6, 7.4)
+        lift = rng.uniform(-0.6, 0.6)
+        ph = rng.uniform(0, 6.3)
+
+        def fn(f, a0=a0, rr=rr, lift=lift, ph=ph):
+            a = a0 + 0.055 * f
+            x, yy = math.cos(a) * rr, math.sin(a) * rr
+            # ring tilted towards the lens so it sweeps in front of and behind the heart
+            return (x, 17 + yy * 0.9, yy * 0.42 + lift + math.sin(a * 3 + ph) * 0.3), face(f * 2, ph, 0.7, 0.03), (0.62,) * 3
+        bake(o, fn)
+    cam_data.dof.use_dof = True
+    cam_data.dof.focus_distance = 17
+    cam_data.dof.aperture_fstop = 2.8
+
+elif CLIP == "rain":
+    # red alerts pouring down past the lens
+    for i in range(120):
+        o = inst(rng.choice(ALERTS), f"r{i}")
+        y = rng.uniform(6, 45)
+        x = rng.uniform(-1, 1) * y * 0.5
+        z0 = rng.uniform(0.5, 2.6) * y * 0.9
+        v = rng.uniform(0.25, 0.5) * (y * 0.04 + 0.5)
+        ph = rng.uniform(0, 6.3)
+        s0 = rng.uniform(0.7, 1.3)
+
+        def fn(f, y=y, x=x, z0=z0, v=v, ph=ph, s0=s0):
+            return (x + math.sin(f * 0.05 + ph) * 0.4, y, z0 - v * f * 3.2), face(f * 2.5, ph, 0.8, 0.02, full=ph > 4.8), (s0,) * 3
+        bake(o, fn)
+
+elif CLIP == "slam":
+    hero = inst(PROTOS[0], "hero")
+
+    def hfn(f):
+        k = min(1.0, f / 14.0)
+        y = 140 - 131 * (1 - (1 - k) ** 3)
+        wob = math.exp(-max(0, f - 14) / 6.0) * math.sin(max(0, f - 14) * 1.3) * (f > 14)
+        return (0, y, 0.4), (math.pi / 2 + wob * 0.25, 0, wob * 0.18), (1.9 + 0.25 * wob,) * 3
+    bake(hero, hfn)
+    for i in range(70):
+        o = inst(rng.choice(ALERTS), f"k{i}")
+        a = rng.uniform(0, 2 * math.pi)
+        v = rng.uniform(0.4, 1.4)
+        y0 = rng.uniform(12, 20)
+        ph = rng.uniform(0, 6.3)
+        s0 = rng.uniform(0.45, 0.85)
+
+        def fn(f, a=a, v=v, y0=y0, ph=ph, s0=s0):
+            t = max(0, f - 13)
+            r = 0.3 + v * t * (1 - 0.006 * t)
+            vis = s0 if f >= 13 else 0.001
+            return (math.cos(a) * r, y0 - 0.15 * t, math.sin(a) * r * 1.4), face(f * 3, ph, 1.0, 0.04, full=True), (vis,) * 3
+        bake(o, fn)
+    # the camera takes the hit
+    cam.animation_data_create()
+    for f in range(0, LEN + 2):
+        d = math.exp(-max(0, f - 14) / 5.0) * (f >= 14)
+        cam.location = (0.25 * d * math.sin(f * 2.7), 0, 0.25 * d * math.cos(f * 3.3))
+        cam.keyframe_insert("location", frame=f)
+
+elif CLIP == "strap":
+    # a generic fitness band (no branding): ring strap, sensor pod, teal sensor LEDs underneath
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.7, minor_radius=0.2, major_segments=96, minor_segments=24)
+    band = bpy.context.active_object
+    band.scale = (1, 1, 3.2)
+    bpy.ops.object.transform_apply(scale=True)
+    bpy.ops.object.shade_smooth()
+    band.data.materials.append(glossy("band", base=0.03, rough=0.42))
+    pod = to_mesh(poly_curve("pod", rounded_poly([(-0.62, -0.95), (0.62, -0.95), (0.62, 0.95), (-0.62, 0.95)], 0.36), 0.42, 0.16))
+    pod.data.materials.append(M_BODY)
+    pod.rotation_euler = Euler((math.radians(-90), 0, 0))
+    pod.location = (0, 1.62, 0)
+    led = bpy.data.materials.new("led")
+    led.use_nodes = True
+    em = led.node_tree.nodes["Principled BSDF"]
+    em.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    em.inputs["Emission Color"].default_value = (*TEAL, 1)
+    em.inputs["Emission Strength"].default_value = 40
+    leds = []
+    for (lx, lz) in [(-0.22, -0.35), (0.22, -0.35), (-0.22, 0.35), (0.22, 0.35), (0, 0)]:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.085, location=(lx, 1.34, lz), segments=24, ring_count=12)
+        l = bpy.context.active_object
+        l.data.materials.append(led)
+        leds.append(l)
+    glow = bpy.data.lights.new("glow", "POINT")
+    glow.color = TEAL
+    glow.energy = 120
+    glow.shadow_soft_size = 0.4
+    gl = bpy.data.objects.new("glow", glow)
+    bpy.context.collection.objects.link(gl)
+    gl.location = (0, 0.9, 0)
+    strap = join([band, pod] + leds, "strap")
+    gl.parent = strap
+    gl.location = (0, 0.9, 0)
+
+    def sfn(f):
+        return (0, 11 - 0.02 * f, 0.2), (math.radians(70) + math.radians(14 * math.sin(f * 0.03)), 0, math.radians(200) + 0.035 * f), (1.35,) * 3
+    bake(strap, sfn)
+    for i in range(20):
+        o = inst(rng.choice(PROTOS), f"g{i}")
+        x0, y0, z0 = rng.uniform(-12, 12), rng.uniform(26, 55), rng.uniform(-18, 18)
+        ph = rng.uniform(0, 6.3)
+
+        def fn(f, x0=x0, y0=y0, z0=z0, ph=ph):
+            return (x0, y0 - 0.08 * f, z0 + 0.3 * math.sin(f * 0.04 + ph)), face(f, ph, 0.5, 0.003), (0.9,) * 3
+        bake(o, fn)
+    cam_data.dof.use_dof = True
+    cam_data.dof.focus_distance = 11
+    cam_data.dof.aperture_fstop = 2.2
 
 # ---------------- output ----------------
 os.makedirs(OUT, exist_ok=True)
