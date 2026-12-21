@@ -5,20 +5,20 @@ import json, re
 
 FPS = 30
 SECTIONS = [
-    ("hook", "Adam's just bought his first car, a BMW M4, and his message to the family is stuck on one grey tick. Here's what that tick means."),
-    ("send", "He's still at the dealership when he sends the family group 3 photos and \"Just got my first car!!\" Mum and Dad reply in seconds, but his message stays on 1 grey tick."),
-    ("server", "That first tick comes from WhatsApp's server. It's the server telling his phone, \"Got it.\""),
-    ("info", "Message info shows why. Mum and Dad have read it, but his sister hasn't, because she's on a plane with flight mode on."),
-    ("queue", "So the server holds her copy, still encrypted, in a queue that's just for her. WhatsApp says it'll keep trying for up to 30 days."),
-    ("wake", "4 hours later, she lands. She switches flight mode off and her phone reconnects."),
-    ("receipt", "The server hands over everything that's been waiting, and her app sends a tiny receipt straight back."),
-    ("tick2", "Now everyone in the group has it, so the 2nd grey tick appears. Then the server deletes its copy."),
-    ("blue", "She opens the photos. Her app sends one last receipt, and both ticks turn blue."),
-    ("dup", "Here's the bit Adam never saw. The showroom Wi-Fi dropped just as he pressed send, so his phone sent the message twice. His family still only got it once. Every message carries its own ID, and a repeat with an ID the server's already seen gets thrown away."),
-    ("crypto", "And the server carrying all of this never saw the car. WhatsApp has encrypted chats end to end by default since April 2016, using the Signal Protocol, so the server only knows who each message is for."),
-    ("recap", "So next time you're stuck on one grey tick, you'll know what you're looking at. Each tick is a receipt, and together they tell you how far your message has got."),
+    ("hook", "Adam just bought his first car, and the photos he sent his family sat on one grey tick for 4 hours."),
+    ("dealer", "It started at the BMW dealership. He picked the M4. He shook on the deal, then took 3 photos for the family group."),
+    ("send", "He sent them with \"Just got my first car!!\" Mum and Dad replied in seconds, but the ticks didn't budge."),
+    ("server", "That first tick means WhatsApp's server has it."),
+    ("info", "Message info showed why there wasn't a second one. His sister was on a plane with flight mode on."),
+    ("queue", "So the server held her copy, still encrypted, in a queue that's just for her, and WhatsApp says it'll keep trying for up to 30 days."),
+    ("wake", "She landed."),
+    ("receipt", "Flight mode went off, her phone collected everything that was waiting, and it sent a receipt back."),
+    ("tick2", "Now the whole group had it, so the 2nd grey tick appeared."),
+    ("blue", "She opened the pictures. One last receipt went back, and the ticks turned blue."),
+    ("crypto", "The server never saw the car. WhatsApp has encrypted chats end to end by default since April 2016, so all it knows is who each message is for."),
+    ("recap", "So next time you're stuck on one grey tick, you'll know exactly where your message is."),
 ]
-SPOKEN = {"M4,": 16, "2016,": 16, "30": 9, "1": 7, "3": 7, "4": 7, "2nd": 10, "ID": 10, "ID,": 10, "Wi-Fi": 12}
+SPOKEN = {"2016,": 16, "30": 9, "1": 7, "3": 7, "4": 7, "2nd": 10, "M4.": 16, "BMW": 14}
 
 
 def dur(w):

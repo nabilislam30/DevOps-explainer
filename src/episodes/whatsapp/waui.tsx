@@ -333,8 +333,11 @@ export const PhotoViewer: React.FC<{ time: string; at: number; zoom?: number; fr
       <div><div style={{ fontSize: 48, fontWeight: 600 }}>{from}</div><div style={{ fontSize: 34, color: "#AEBAC1" }}>Today, 14:32</div></div>
     </div>
     {CAR_PHOTOS.map((src, i) => (
-      <div key={i} style={{ position: "absolute", left: 0, width: 1080, top: 0, bottom: 0, display: "flex", alignItems: "center", justifyContent: "center", transform: `translateX(${(i - at) * 1120}px)` }}>
-        <Img src={staticFile(src)} style={{ width: 1080, height: i === 2 ? 1080 : 810, objectFit: "cover", transform: `scale(${Math.abs(i - at) < 0.5 ? zoom : 1})` }} />
+      <div key={i} style={{ position: "absolute", left: 0, width: 1080, top: 0, bottom: 0, overflow: "hidden", transform: `translateX(${(i - at) * 1120}px)` }}>
+        <Img src={staticFile(src)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(40px) brightness(.55) saturate(1.1)", transform: "scale(1.2)" }} />
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <Img src={staticFile(src)} style={{ width: 1080, height: i === 2 ? 1080 : 1180, objectFit: "cover", transform: `scale(${Math.abs(i - at) < 0.5 ? zoom : 1})`, boxShadow: "0 30px 80px rgba(0,0,0,.6)" }} />
+        </div>
       </div>
     ))}
     <div style={{ position: "absolute", bottom: 170, width: "100%", display: "flex", justifyContent: "center", gap: 16 }}>
@@ -352,23 +355,45 @@ export const ControlCentre: React.FC<{ on: number; press: number; show: number; 
         {[0, 1, 2, 3].map((i) => <div key={i} style={{ width: 14, height: 18 + i * 9, borderRadius: 3, background: "#F2F2F2", opacity: bars > i / 4 ? 1 : 0.25 }} />)}
         <span style={{ fontSize: 42, fontWeight: 600, marginLeft: 8, opacity: bars > 0.9 ? 1 : 0 }}>5G</span>
       </div>
-      <div style={{ position: "absolute", top: 240, left: 80, width: 440, height: 440, borderRadius: 70, background: "rgba(60,66,80,.65)", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 30, padding: 40, boxSizing: "border-box" }}>
+      <div style={{ position: "absolute", top: 520, left: 90, width: 900, height: 900, borderRadius: 110, background: "rgba(60,66,80,.65)", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 50, padding: 70, boxSizing: "border-box" }}>
         {[0, 1, 2, 3].map((i) => {
           const air = i === 0;
           const lit = air ? on : i === 3 ? 1 - on : 1 - on;
           return (
-            <div key={i} style={{ borderRadius: 75, background: lit > 0.5 ? (air ? "#4C8DFF" : "#2FB35B") : "rgba(110,118,132,.7)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", transform: `scale(${air ? 1 - press * 0.14 : 1})`, boxShadow: air && lit > 0.5 ? "0 0 40px #4C8DFF88" : undefined }}>
-              {air ? <Plane s={2.2} /> : <div style={{ width: 60, height: 60, borderRadius: 30, border: "7px solid #fff", opacity: 0.85 }} />}
+            <div key={i} style={{ borderRadius: 150, background: lit > 0.5 ? (air ? "#4C8DFF" : "#2FB35B") : "rgba(110,118,132,.7)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", transform: `scale(${air ? 1 - press * 0.14 : 1})`, boxShadow: air && lit > 0.5 ? "0 0 40px #4C8DFF88" : undefined }}>
+              {air ? <Plane s={4.4} /> : <div style={{ width: 110, height: 110, borderRadius: 55, border: "12px solid #fff", opacity: 0.85 }} />}
             </div>
           );
         })}
       </div>
-      <div style={{ position: "absolute", top: 240, left: 560, width: 440, height: 440, borderRadius: 70, background: "rgba(60,66,80,.65)", color: "#E6EBF5", fontSize: 40, fontWeight: 600, padding: 50, boxSizing: "border-box" }}>
-        <div style={{ opacity: 0.7, fontSize: 34 }}>{on > 0.5 ? "Flight mode" : "Connected"}</div>
-        <div style={{ marginTop: 20, fontSize: 70, fontWeight: 700 }}>{on > 0.5 ? "On" : "Off"}</div>
+      <div style={{ position: "absolute", top: 1480, left: 90, right: 90, height: 260, borderRadius: 90, background: "rgba(60,66,80,.65)", color: "#E6EBF5", padding: "50px 70px", boxSizing: "border-box", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ opacity: 0.75, fontSize: 60, fontWeight: 600 }}>Flight mode</div>
+        <div style={{ fontSize: 110, fontWeight: 700, color: on > 0.5 ? "#7FB2FF" : "#2FD36B" }}>{on > 0.5 ? "On" : "Off"}</div>
       </div>
-      <div style={{ position: "absolute", top: 720, left: 80, right: 80, height: 300, borderRadius: 70, background: "rgba(60,66,80,.5)" }} />
     </div>
+  </div>
+);
+
+// The camera app: the viewfinder shows `src`; `flash` 0..1 is the shutter; `last` is the thumbnail of the last shot.
+export const CameraScreen: React.FC<{ src: string; pos?: string; zoom?: number; flash: number; last?: string; count: number; press: number }> = ({ src, pos = "50% 50%", zoom = 1, flash, last, count, press }) => (
+  <div style={{ position: "absolute", inset: 0, background: "#000", fontFamily: UI_SANS, overflow: "hidden" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 260, bottom: 520, overflow: "hidden" }}>
+      <Img src={staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, transform: `scale(${zoom})` }} />
+      {/* thirds grid */}
+      {[1, 2].map((i) => <div key={`v${i}`} style={{ position: "absolute", top: 0, bottom: 0, left: `${(i * 100) / 3}%`, width: 2, background: "rgba(255,255,255,.25)" }} />)}
+      {[1, 2].map((i) => <div key={`h${i}`} style={{ position: "absolute", left: 0, right: 0, top: `${(i * 100) / 3}%`, height: 2, background: "rgba(255,255,255,.25)" }} />)}
+    </div>
+    <div style={{ position: "absolute", top: 120, width: "100%", textAlign: "center", color: "#fff", fontSize: 44, fontWeight: 600, letterSpacing: 2 }}>PHOTO</div>
+    <div style={{ position: "absolute", bottom: 150, left: 0, right: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 90px" }}>
+      <div style={{ width: 150, height: 150, borderRadius: 24, overflow: "hidden", border: "4px solid rgba(255,255,255,.8)", background: "#111" }}>
+        {last ? <Img src={staticFile(last)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1 + flash * 0.3})` }} /> : null}
+      </div>
+      <div style={{ width: 230, height: 230, borderRadius: 115, border: "12px solid #fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ width: 180, height: 180, borderRadius: 90, background: "#fff", transform: `scale(${1 - press * 0.18})` }} />
+      </div>
+      <div style={{ width: 150, textAlign: "center", color: "#fff", fontSize: 56, fontWeight: 700 }}>{count ? `${count}/3` : ""}</div>
+    </div>
+    <div style={{ position: "absolute", inset: 0, background: "#fff", opacity: flash }} />
   </div>
 );
 

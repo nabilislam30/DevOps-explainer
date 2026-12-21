@@ -4,30 +4,46 @@ Original script on the same topic as a reference video the user liked (@bilalcod
 of that video's script, scenario or shots are reused. v2 replaces the birthday with Adam buying his first car (a BMW 1
 M4, G82) and telling the family group, with photos.
 
-li-human (humanize.py, then detect.py; structural flags rewritten by hand): **70.0 PASS** (burstiness 56.2,
-specificity 70.0, slop 100, fingerprint 100, voice 70.0). These are local heuristics, not GPTZero or similar.
+v3 (21 Dec, full cleanup): a first-person dealership scene added; the duplicate-ID section and the standalone
+policy card cut; the story told in the past tense from a cold open on the stuck tick. About 72 s of voice at the
+estimated pace.
 
-Adam's just bought his first car, a BMW M4, and his message to the family is stuck on one grey tick. Here's what that tick means.
+li-human (humanize.py, then detect.py; the uniform-length flag rewritten by hand): **72.1 PASS** (burstiness 61.9,
+specificity 62.9, slop 100, fingerprint 100, voice 69.9). These are local heuristics, not GPTZero or similar.
 
-He's still at the dealership when he sends the family group 3 photos and "Just got my first car!!" Mum and Dad reply in seconds, but his message stays on 1 grey tick.
+Adam just bought his first car, and the photos he sent his family sat on one grey tick for 4 hours.
 
-That first tick comes from WhatsApp's server. It's the server telling his phone, "Got it."
+It started at the BMW dealership. He picked the M4. He shook on the deal, then took 3 photos for the family group.
 
-Message info shows why. Mum and Dad have read it, but his sister hasn't, because she's on a plane with flight mode on.
+He sent them with "Just got my first car!!" Mum and Dad replied in seconds, but the ticks didn't budge.
 
-So the server holds her copy, still encrypted, in a queue that's just for her. WhatsApp says it'll keep trying for up to 30 days.
+That first tick means WhatsApp's server has it.
 
-4 hours later, she lands. She switches flight mode off and her phone reconnects. The server hands over everything that's been waiting, and her app sends a tiny receipt straight back.
+Message info showed why there wasn't a second one. His sister was on a plane with flight mode on.
 
-Now everyone in the group has it, so the 2nd grey tick appears. Then the server deletes its copy.
+So the server held her copy, still encrypted, in a queue that's just for her, and WhatsApp says it'll keep trying for up to 30 days.
 
-She opens the photos. Her app sends one last receipt, and both ticks turn blue.
+She landed. Flight mode went off, her phone collected everything that was waiting, and it sent a receipt back.
 
-Here's the bit Adam never saw. The showroom Wi-Fi dropped just as he pressed send, so his phone sent the message twice. His family still only got it once. Every message carries its own ID, and a repeat with an ID the server's already seen gets thrown away.
+Now the whole group had it, so the 2nd grey tick appeared.
 
-And the server carrying all of this never saw the car. WhatsApp has encrypted chats end to end by default since April 2016, using the Signal Protocol, so the server only knows who each message is for.
+She opened the pictures. One last receipt went back, and the ticks turned blue.
 
-So next time you're stuck on one grey tick, you'll know what you're looking at. Each tick is a receipt, and together they tell you how far your message has got.
+The server never saw the car. WhatsApp has encrypted chats end to end by default since April 2016, so all it knows is who each message is for.
+
+So next time you're stuck on one grey tick, you'll know exactly where your message is.
+
+## Dealership scene (v3)
+
+Four original first-person frames in the same cel-shaded style as the car pictures, generated with Canva's image
+generator (exported at 1080 x 1920; prompts asked for no logos or text and no yellow): walking up to the showroom,
+a hand on the M4's bonnet, the handshake with the keys, and the phone raised to take the photos (green screen keyed,
+camera app drawn live). Files: public/whatsapp/dealer/. The generator drew a fake BMW sign on the showroom wall in
+the second frame; that part is cropped out. The only logo added is BMW's official 2020 roundel
+("BMW logo (gray).svg", Wikimedia Commons, PD-textlogo, trademark of BMW AG), on the blank sign above the entrance,
+with the ring and letters in white as BMW uses on dark backgrounds, and no square or white edges. Nominative use,
+covered by "Not affiliated with BMW" on the closing card. The BMW roundels on the car bonnets are drawn as part of
+the car, as on the real M4.
 
 ## Sources
 
@@ -38,8 +54,6 @@ So next time you're stuck on one grey tick, you'll know what you're looking at. 
   Policy, "Undelivered Messages" (whatsapp.com/legal/privacy-policy).
 - End-to-end encryption by default since April 2016, built on the Signal Protocol: WhatsApp blog, 5 April 2016;
   WhatsApp Encryption Overview (technical white paper).
-- One ID per message so a resend is recognised and dropped: general idempotency practice in messaging systems, shown as
-  an illustration. WhatsApp does not document its internal mechanism publicly; the IDs on screen are examples.
 - BMW M4 (G82): the illustration shows the current M4's tall split kidney grille, roundel and angular headlights.
   The dealership, 14:32, the flight, "4 hours later", 18:40 and the family's replies are an illustrative scenario.
 
@@ -64,10 +78,9 @@ illustrative scenario. The map is desaturated and tinted blue, so there is no ye
 
 ## On-screen material (episode build)
 
-- Privacy-policy card quotes: "If a message cannot be delivered immediately (for example, if the recipient is offline),
+- Privacy-policy chip (in the queue shot) paraphrases "Kept encrypted for up to 30 days while it tries to deliver", from: "If a message cannot be delivered immediately (for example, if the recipient is offline),
   we keep it in encrypted form on our servers for up to 30 days as we try to deliver it." (WhatsApp Privacy Policy,
   "Undelivered Messages").
-- The message ID on screen (7F3A·91C2) and the "seen IDs" list are illustrations, labelled as such on screen.
 - Official WhatsApp logo from Wikimedia Commons, nominative use. Closing card: "Not affiliated with or endorsed by
   WhatsApp, Meta or BMW. WhatsApp and its logo belong to Meta Platforms, Inc.; BMW is a trademark of BMW AG. Car pictures
   are original AI-generated illustrations. Showroom and phone scenes are illustrations. Map data ©
