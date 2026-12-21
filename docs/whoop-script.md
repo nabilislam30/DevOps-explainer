@@ -1,17 +1,20 @@
-# WHOOP: how it learns your normal (script v1, 21 Dec 2026)
+# WHOOP: how it learns your normal (script v2, 21 Dec 2026). The final Case Files episode.
 
 For Instagram / TikTok only. Composition: `CaseFile-Whoop-InstagramTikTok` (number it when posted).
 Code: `src/episodes/whoop/`, Blender scene: `blender/whoop_swarm.py`, timing estimate: `scripts/whoop/est_timing.py`.
 
-li-human (humanize.py, then detect.py; burstiness rewritten by hand): **75.1 PASS** (burstiness 71.5, specificity
-72.7, slop 100, fingerprint 100, voice 65.0). These are local heuristics, not GPTZero or similar.
-205 words, about 73 s of voice-over at 2.8 words a second, about 81 s with the closing card.
+li-human (humanize.py, then detect.py; repeated word and specificity fixed by hand): **72.5 PASS** (burstiness
+67.1, specificity 64.2, slop 100, fingerprint 100, voice 62.9). These are local heuristics, not GPTZero or similar.
+254 words, about 89 s of voice-over at 2.85 words a second, about 94 s with the closing card. v2 adds the sensor line
+(how the strap sees a heartbeat) at the user's request.
 
 Adam's WHOOP says his stress is high today. It can tell because it spent his first nights with the strap learning what normal looks like for him.
 
 WHOOP says Recovery calibrates to your body after your first 4 Recoveries.
 
 Each night while he sleeps, the strap reads his heart rate variability and resting heart rate, because his body is quiet then and the signal is cleaner.
+
+It does that with light. 3 green LEDs shine into his wrist, and every heartbeat pushes a wave of blood under them. Blood soaks up some of that light, so the sensors catch each beat in what's bouncing back. The gaps between those beats are his heart rate variability.
 
 Those nights become his baseline. Every morning the app compares the new readings with it and gives him a Recovery score from 0 to 100%.
 
@@ -26,6 +29,15 @@ Next morning his Recovery is red. Health Monitor marks his resting heart rate wi
 He isn't ill. Today just doesn't look like Adam, and the strap only knows that because it learned him first.
 
 ## Sources
+
+- Sensor: WHOOP 4.0 measures with photoplethysmography (PPG). Its sensor has 5 LEDs (3 green, 1 red, 1 infrared) and
+  4 photodiodes; green light is used for heart rate, red and infrared for blood oxygen. Light goes into the skin, each
+  heartbeat pushes blood through the vessels, blood absorbs some of the light, and the photodiodes read what returns:
+  WHOOP, "A look behind the data: how WHOOP measures heart rate" (whoop.com/us/en/thelocker/a-look-behind-the-data-how-whoop-measures-heart-rate/);
+  WHOOP podcast 139, "Introducing the WHOOP 4.0" (whoop.com/us/en/thelocker/podcast-139-introducing-the-whoop-4-0/);
+  WHOOP press release, "Introducing WHOOP 4.0 with Any-Wear Technology". *verify on the live pages.* Newer straps
+  (5.0/MG) may differ; the line describes 4.0's published sensor.
+- HRV is the variation in time between heartbeats (WHOOP Locker, "Heart rate variability").
 
 whoop.com and support.whoop.com are blocked from the cloud container, so the facts below were checked through web
 search results that quote WHOOP's own pages. Re-read the pages themselves before posting (marked *verify*).
@@ -58,7 +70,9 @@ search results that quote WHOOP's own pages. Re-read the pages themselves before
 Our own version of a "glossy alert swarm" language (from WHOOP social clips the user found; none of their footage,
 layouts or text is used). Blender, Cycles on the Mac mini (Metal): dark glossy icons we modelled ourselves
 (exclamation mark, warning triangle, envelope, map pins with calendar, search and thumbs-down icons, a heart), thin
-rims in teal, white, cool grey and red, heavy motion blur. Clips: swarm (teal/white, clears to an empty centre),
+rims in teal, white, cool grey and red, heavy motion blur. Blood: red blood cells modelled as biconcave discs (Evans-Fung profile), deep red, a fly-through down an artery that
+surges on each beat, and a stylised wrist cutaway with the sensor pod, green beams in, dimmer light back and a pulsing
+vessel. Clips: swarm (teal/white, clears to an empty centre),
 whip (red, sideways), calm (cool-grey drift with depth of field), heart (pulsing hero), alert (hero "!", red).
 Overlays are glass panels in Remotion. No yellow, gold or pink (Recovery's middle band is never shown).
 

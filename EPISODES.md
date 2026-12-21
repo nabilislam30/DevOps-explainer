@@ -15,7 +15,7 @@
   the server's private queue, delivery receipts, duplicate IDs, end-to-end encryption. Reference-reel style:
   first-person phone shots with live WhatsApp-style screens, cut with a moving Blender server hall.
   Code: `src/episodes/whatsapp/`, script and sources: `docs/whatsapp-ticks-script.md`. Waiting on the voice-over.
-- **WHOOP (draft rendered 21 Dec).** How it learns your normal baseline and flags when something is off.
+- **WHOOP (the final episode; draft v2 21 Dec).** How it learns your normal baseline and flags when something is off.
   Glossy rim-lit alert-swarm look (our own Blender objects, Cycles on the Mac mini; clips on the `whoop-renders`
   branch, copied into `public/whoop/`). Code: `src/episodes/whoop/`, script and sources: `docs/whoop-script.md`.
   Waiting on the voice-over; whoop.com was blocked here, so re-read the cited WHOOP pages before posting.

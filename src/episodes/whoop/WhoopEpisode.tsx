@@ -44,18 +44,22 @@ const FOLLOW: [number, number] = [OUTRO[1] - 10, OUTRO[1] + 95];
 export const WHOOP_FRAMES = FOLLOW[1];
 
 // ---- the edit: 2-3 shots per line, near real speed (each Blender clip's length in frames) ----
-const LEN: Record<string, number> = { swarm: 165, whip: 120, calm: 180, heart: 165, alert: 150, burst: 100, tunnel: 120, orbit: 120, rain: 100, slam: 90, strap: 120 };
+const LEN: Record<string, number> = { vessel: 150, ppg: 150, swarm: 165, whip: 120, calm: 180, heart: 165, alert: 150, burst: 100, tunnel: 120, orbit: 120, rain: 100, slam: 90, strap: 120 };
 const HIGH = wf("hook", "high");
 const THREE = wf("climb", "3");
 // [clip, cut-in frame, source start frame]
 const SHOTS: [string, number, number][] = [
-  ["burst", 0, 0],
+  ["vessel", 0, 0],
+  ["burst", wf("hook", "says") - 2, 0],
   ["swarm", wf("hook", "stress") - 3, 0],
   ["tunnel", wf("hook", "it") - 4, 0],
   ["calm", S.calib - 6, 30],
   ["strap", S.night - 6, 0],
   ["heart", wf("night", "heart") - 4, 0],
-  ["orbit", wf("night", "because") - 4, 0],
+  ["ppg", S.light - 6, 0],
+  ["vessel", wf("light", "heartbeat") - 4, 20],
+  ["ppg", wf("light", "sensors") - 4, 40],
+  ["orbit", wf("light", "gaps") - 4, 0],
   ["calm", S.base - 6, 60],
   ["orbit", wf("base", "every") - 4, 30],
   ["heart", wf("base", "gives") - 4, 30],
@@ -74,13 +78,16 @@ const SHOTS: [string, number, number][] = [
 ];
 const SHOT_END = (i: number) => (i + 1 < SHOTS.length ? SHOTS[i + 1][1] : OUTRO[1]);
 // the swarm in the hook clears its centre (its frame 112) just before "high"
-SHOTS[1][2] = Math.max(0, 112 - (HIGH - 6 - SHOTS[1][1]));
+SHOTS[2][2] = Math.max(0, 112 - (HIGH - 6 - SHOTS[2][1]));
 const CUT_IN = (src: string, nth = 0) => SHOTS.filter(([c]) => c === src)[nth][1];
 
 // hits: punch-zoom + shake + flash on the words that matter
 const HITS: [number, number, string][] = [
   [HIGH, 1, RED],
   [wf("calib", "4"), 0.6, TEAL],
+  [wf("light", "light"), 0.7, "#3DFF8A"],
+  [wf("light", "heartbeat"), 0.9, RED],
+  [wf("light", "gaps"), 0.5, TEAL],
   [wf("base", "baseline"), 0.5, TEAL],
   [wf("move", "late"), 0.8, RED],
   [wf("move", "deadline"), 0.8, RED],
@@ -270,7 +277,7 @@ const Trace: React.FC<{ from: number; color?: string; y?: number }> = ({ from, c
   return (
     <Glass x={110 - 38} y={y} w={W + 76} t={t}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <Label>Asleep · optical sensor</Label>
+        <Label>Optical sensor · each peak = a beat</Label>
         <svg width={30} height={30} viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z" fill={COOL} /></svg>
       </div>
       <svg width={W} height={170} style={{ marginTop: 14, overflow: "visible" }}>
@@ -503,7 +510,15 @@ export const WhoopEpisode: React.FC<{ handle: string }> = ({ handle }) => (
       <Win a={S.calib - 4} b={S.night - 2}><Calib from={S.calib - 4} at={wf("calib", "first")} /></Win>
       {/* nights */}
       <BigWord at={wf("night", "sleeps")} out={wf("night", "heart") - 4} top={860} size={120} color={COOL}>Asleep</BigWord>
-      <Win a={wf("night", "heart") - 6} b={S.base - 2}><Trace from={wf("night", "heart") - 6} y={1180} /></Win>
+      <BigWord at={wf("night", "variability")} out={wf("night", "resting") - 1} color={TEAL} size={140}>HRV</BigWord>
+      <BigWord at={wf("night", "resting")} out={S.light - 6} color={TEAL} size={140}>RHR</BigWord>
+      {/* how the strap sees a heartbeat: light in, blood absorbs some, the sensors read what comes back */}
+      <BigWord at={wf("light", "light")} out={wf("light", "3") - 2} color="#3DFF8A" size={150}>Light</BigWord>
+      <BigWord at={wf("light", "3")} out={wf("light", "heartbeat") - 4} color="#3DFF8A" size={96} top={1380}>3 green LEDs</BigWord>
+      <BigWord at={wf("light", "heartbeat")} out={wf("light", "soaks") - 2} color={RED} size={110} top={1380}>Pulse of blood</BigWord>
+      <BigWord at={wf("light", "soaks")} out={wf("light", "sensors") - 4} color={INK} size={84} top={1380}>Blood absorbs light</BigWord>
+      <Win a={wf("light", "sensors") - 6} b={S.base - 2}><Trace from={wf("light", "sensors") - 6} y={1180} /></Win>
+      <BigWord at={wf("light", "gaps")} out={S.base - 6} color={TEAL} size={76} top={880}>Gaps between beats = HRV</BigWord>
       {/* baseline + Recovery */}
       <Sequence from={S.base - 6} durationInFrames={wf("base", "every") - S.base + 4}>
         <BandChart from={6} x={72} y={1120} w={860} h={300} band={14} title="His baseline" note="ILLUSTRATION" />
@@ -538,8 +553,8 @@ export const WhoopEpisode: React.FC<{ handle: string }> = ({ handle }) => (
         <PaletteContext.Provider value={{ ...PALETTES.midnight, danger: TEAL }}>
           <CaseClosed
             accent={TEAL}
-            label="CASE FILE"
-            next={<>Follow for <span style={{ color: TEAL }}>the next case file</span></>}
+            label="THE FINAL CASE FILE"
+            next={<>Thanks for following <span style={{ color: TEAL }}>Case Files</span></>}
             disclaimer="Not affiliated with or endorsed by WHOOP, Inc. WHOOP, Recovery, Stress Monitor and Health Monitor are WHOOP's names, used only to describe its features. 3D objects, charts and readings are original illustrations, not real data. Not medical advice."
           />
         </PaletteContext.Provider>
