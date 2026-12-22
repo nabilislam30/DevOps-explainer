@@ -577,7 +577,7 @@ elif CLIP in ("vessel", "ppg"):
     m = bpy.data.materials.new("rbc")
     m.use_nodes = True
     pb = m.node_tree.nodes["Principled BSDF"]
-    pb.inputs["Base Color"].default_value = (0.55, 0.01, 0.008, 1)
+    pb.inputs["Base Color"].default_value = (0.85, 0.015, 0.012, 1)
     pb.inputs["Roughness"].default_value = 0.28
     for k, val in (("Subsurface Weight", 0.25), ("Coat Weight", 0.6)):
         if k in pb.inputs:
@@ -600,7 +600,9 @@ elif CLIP in ("vessel", "ppg"):
         p.inputs["Base Color"].default_value = (*base, 1)
         p.inputs["Roughness"].default_value = 0.3
         if "Coat Weight" in p.inputs:
-            p.inputs["Coat Weight"].default_value = 0.8
+            p.inputs["Coat Weight"].default_value = 0.15 if name == "wall" else 0.8
+        if name == "wall":
+            p.inputs["Roughness"].default_value = 0.5
         tex = nt.nodes.new("ShaderNodeTexNoise")
         tex.inputs["Scale"].default_value = 6
         bump = nt.nodes.new("ShaderNodeBump")
@@ -618,7 +620,7 @@ if CLIP == "vessel":
     bpy.ops.mesh.primitive_cylinder_add(radius=7.5, depth=400, vertices=96, location=(0, 190, 0), rotation=(math.radians(90), 0, 0))
     tube = bpy.context.active_object
     bpy.ops.object.shade_smooth()
-    tube.data.materials.append(wall_mat("wall", (0.035, 0.0008, 0.0012)))
+    tube.data.materials.append(wall_mat("wall", (0.03, 0.0, 0.0)))
     for i in range(240):
         o = inst(rbc, f"c{i}")
         y0 = rng.uniform(2, 260)
@@ -633,7 +635,7 @@ if CLIP == "vessel":
             y = (y0 - d) % 260 + 1.0
             return (math.cos(a + 0.004 * f) * rr, y, math.sin(a + 0.004 * f) * rr * 1.2), (ph + 0.05 * f, ph * 1.3 + 0.03 * f, ph * 0.7), (s0,) * 3
         bake(o, fn)
-    for (y, c, e) in [(60, RED, 5000), (140, (1.0, 0.25, 0.2), 6000), (230, RED, 12000)]:
+    for (y, c, e) in [(18, (1.0, 0.04, 0.02), 1400), (60, RED, 9000), (140, (1.0, 0.04, 0.02), 11000), (230, RED, 22000)]:
         L = bpy.data.lights.new(f"p{y}", "POINT")
         L.color = c
         L.energy = e
@@ -641,6 +643,14 @@ if CLIP == "vessel":
         lo = bpy.data.objects.new(f"p{y}", L)
         bpy.context.collection.objects.link(lo)
         lo.location = (0, y, 0)
+    for (y, x, z) in [(25, -5.5, 3), (75, 5.5, -3), (130, -5, -3), (190, 5, 3)]:
+        L = bpy.data.lights.new(f"cy{y}", "POINT")
+        L.color = (0.1, 0.85, 1.0)
+        L.energy = 600
+        L.shadow_soft_size = 1.5
+        lo = bpy.data.objects.new(f"cy{y}", L)
+        bpy.context.collection.objects.link(lo)
+        lo.location = (x, y, z)
     cam_data.lens = 24
     cam.animation_data_create()
     for f in range(0, LEN + 2):
@@ -652,7 +662,7 @@ if CLIP == "vessel":
 
 elif CLIP == "ppg":
     # cutaway of the wrist: the sensor pod on top, green light going in, a pulsing vessel full of cells
-    GREEN = (0.15, 1.0, 0.45)
+    GREEN = (0.05, 1.0, 0.32)
     # skin: a dark glassy slab with a teal rim (stylised, not skin-coloured)
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 22, -2.2))
     slab = bpy.context.active_object
@@ -660,7 +670,8 @@ elif CLIP == "ppg":
     bv = slab.modifiers.new("b", "BEVEL")
     bv.width = 0.25
     bv.segments = 4
-    slab.data.materials.append(glossy("skin", base=0.03, rough=0.25))
+    slab.data.materials.append(glossy("skin", base=0.0, rough=0.22))
+    slab.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.02, 0.07, 0.22, 1)
     # the vessel, running left-right, wall slightly see-through
     bpy.ops.mesh.primitive_cylinder_add(radius=1.25, depth=34, vertices=64, location=(0, 18.6, -3.0), rotation=(0, math.radians(90), 0))
     ves = bpy.context.active_object
@@ -718,11 +729,11 @@ elif CLIP == "ppg":
         bpy.ops.object.shade_smooth()
         ob.data.materials.append(bm)
         return em
-    ems_in = [beam("in1", -1.4, -0.9, 2.6), beam("in2", -0.7, -0.3, 2.6), beam("in3", 0.0, 0.3, 2.6)]
-    ems_out = [beam("out1", 0.9, 0.5, 1.6, down=False), beam("out2", 1.6, 1.1, 1.6, down=False)]
+    ems_in = [beam("in1", -1.4, -0.9, 7), beam("in2", -0.7, -0.3, 7), beam("in3", 0.0, 0.3, 7)]
+    ems_out = [beam("out1", 0.9, 0.5, 4, down=False), beam("out2", 1.6, 1.1, 4, down=False)]
     for em in ems_out:
         for f in range(0, LEN + 2):
-            em.inputs["Strength"].default_value = 2.0 - 1.4 * beat(f)
+            em.inputs["Strength"].default_value = 5.0 - 3.5 * beat(f)
             em.inputs["Strength"].keyframe_insert("default_value", frame=f)
     for x in (-1.4, -0.7, 0.0, 0.9, 1.6):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.16, location=(x, 17.15, 2.0), segments=16, ring_count=8)
@@ -730,10 +741,13 @@ elif CLIP == "ppg":
         d.data.materials.append(M_INSET)
     gl = bpy.data.lights.new("g", "POINT")
     gl.color = GREEN
-    gl.energy = 260
+    gl.energy = 900
     glo = bpy.data.objects.new("g", gl)
     bpy.context.collection.objects.link(glo)
-    glo.location = (0, 17.6, 0.4)
+    glo.location = (-0.3, 17.6, -1.4)
+    # colour: cyan from the left, violet from the right
+    area("cyanL", (-9, 12, 4), (0.1, 0.85, 1.0), 2600, 6, (0, 18.5, -1))
+    area("violetR", (9, 12, -2), (0.45, 0.25, 1.0), 2600, 6, (0, 18.5, -2))
     cam_data.lens = 50
     cam.animation_data_create()
     for f in (0, LEN):
@@ -743,6 +757,27 @@ elif CLIP == "ppg":
     cam_data.dof.use_dof = True
     cam_data.dof.focus_distance = 18
     cam_data.dof.aperture_fstop = 3.2
+
+# ---------------- vivid grade + bloom (blood shots) ----------------
+if CLIP in ("vessel", "ppg"):
+    sc.view_settings.view_transform = "Standard"
+    sc.view_settings.look = "None"
+    sc.view_settings.exposure = 0.35 if CLIP == "ppg" else -0.1
+    if CLIP == "ppg":
+        world.node_tree.nodes["Background"].inputs[0].default_value = (0.008, 0.014, 0.04, 1)
+if CLIP in ("vessel", "ppg") and not os.environ.get("WHOOP_NO_BLOOM"):  # the compositor needs a GPU
+    tree = bpy.data.node_groups.new("comp", "CompositorNodeTree")
+    tree.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    rl = tree.nodes.new("CompositorNodeRLayers")
+    gl2 = tree.nodes.new("CompositorNodeGlare")
+    gl2.inputs["Type"].default_value = "Bloom"
+    gl2.inputs["Threshold"].default_value = 0.55
+    gl2.inputs["Strength"].default_value = 0.9
+    gl2.inputs["Size"].default_value = 0.6
+    out = tree.nodes.new("NodeGroupOutput")
+    tree.links.new(rl.outputs["Image"], gl2.inputs["Image"])
+    tree.links.new(gl2.outputs["Image"], out.inputs[0])
+    sc.compositing_node_group = tree
 
 # ---------------- output ----------------
 os.makedirs(OUT, exist_ok=True)
