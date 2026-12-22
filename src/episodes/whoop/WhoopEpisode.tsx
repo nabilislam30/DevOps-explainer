@@ -143,7 +143,7 @@ const ClipInner: React.FC<{ src: string; len: number; start: number; rate: numbe
 // ---- colour: a grade on every 3D shot and moving light washes per section (no yellow, gold or pink) ----
 const GRADE: Record<string, string> = {
   default: "brightness(1.32) saturate(1.7) contrast(1.08)",
-  vessel: "brightness(1.05) saturate(1.15)",
+  vessel: "brightness(0.98) saturate(1.55) contrast(1.18)",
   ppg: "brightness(1.05) saturate(1.15)",
 };
 const BLUE = "#2E6BFF";
@@ -171,6 +171,10 @@ const ColourWash: React.FC = () => {
   let i = 0;
   for (let k = 0; k < WASH.length; k++) if (f >= WASH[k][0]) i = k;
   const [at, a, b] = WASH[i];
+  // keep the washes off the artery so its red stays a deep red (never lifted towards pink)
+  let si = 0;
+  for (let k = 0; k < SHOTS.length; k++) if (f >= SHOTS[k][1]) si = k;
+  const onBlood = SHOTS[si][0] === "vessel" ? 0.12 : 1;
   const prev = WASH[Math.max(0, i - 1)];
   const mixIn = i === 0 ? 1 : r01(f, at, at + 14);
   const t = f * 0.012;
@@ -181,9 +185,9 @@ const ColourWash: React.FC = () => {
   );
   return (
     <>
-      {mixIn < 1 ? layer(prev[1], prev[2], 1 - mixIn) : null}
-      {layer(a, b, mixIn)}
-      <AbsoluteFill style={{ mixBlendMode: "screen", opacity: 0.18, background: `linear-gradient(${120 + 20 * Math.sin(t)}deg, ${a}00 30%, ${a}55 50%, ${b}00 70%)` }} />
+      {mixIn < 1 ? layer(prev[1], prev[2], (1 - mixIn) * onBlood) : null}
+      {layer(a, b, mixIn * onBlood)}
+      <AbsoluteFill style={{ mixBlendMode: "screen", opacity: 0.18 * onBlood, background: `linear-gradient(${120 + 20 * Math.sin(t)}deg, ${a}00 30%, ${a}55 50%, ${b}00 70%)` }} />
     </>
   );
 };
