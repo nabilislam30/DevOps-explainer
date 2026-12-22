@@ -14,22 +14,23 @@ import { DISCLAIMER, HEAD, Line, OUT, TOPICS, Tone } from "./trailerData";
 // grain and vignette carry it between beats.
 
 const S = {
-  apply: [0, 48],
-  field: [48, 126],
-  destroy: [126, 216],
-  lock: [216, 294],
-  drift: [294, 372],
-  secret: [372, 450],
-  graph: [450, 528],
-  policy: [528, 606],
-  montage: [606, 756],
-  build: [756, 876],
-  reveal: [876, 990],
+  hook: [0, 40],
+  apply: [40, 88],
+  field: [88, 166],
+  destroy: [166, 246],
+  lock: [246, 322],
+  drift: [322, 398],
+  secret: [398, 474],
+  graph: [474, 550],
+  policy: [550, 626],
+  montage: [626, 746],
+  build: [746, 856],
+  reveal: [856, 990],
   end: [990, 1050],
 } as const;
 type B = keyof typeof S;
 export const MANUAL_FRAMES = S.end[1];
-const MONTAGE_LEN = 15;
+const MONTAGE_LEN = 12;
 
 const M = {
   paper: "#F1E9D8",
@@ -58,12 +59,13 @@ const tone = (t?: Tone) => (t === "red" ? M.hot : t === "green" ? M.green : t ==
 
 // Moments that hit: shake + flash + colour fringe, in global frames
 const IMPACTS: { at: number; amp: number; flash: number }[] = [
-  { at: S.destroy[0] + 30, amp: 22, flash: 0.55 },
-  { at: S.lock[0] + 44, amp: 12, flash: 0.25 },
-  { at: S.secret[0] + 44, amp: 10, flash: 0.2 },
-  { at: S.policy[0] + 46, amp: 16, flash: 0.35 },
-  { at: S.reveal[0] + 22, amp: 10, flash: 0.3 },
-  { at: S.reveal[0] + 66, amp: 8, flash: 0.2 },
+  { at: S.hook[0] + 3, amp: 14, flash: 0.45 },
+  { at: S.destroy[0] + 30, amp: 15, flash: 0.45 },
+  { at: S.lock[0] + 44, amp: 8, flash: 0.2 },
+  { at: S.secret[0] + 44, amp: 7, flash: 0.15 },
+  { at: S.policy[0] + 46, amp: 11, flash: 0.28 },
+  { at: S.reveal[0] + 34, amp: 9, flash: 0.12 },
+  { at: S.reveal[0] + 80, amp: 6, flash: 0.18 },
 ];
 
 // ---------------- camera ----------------
@@ -87,8 +89,8 @@ const Cam: React.FC<{ keys: CamKey[]; enter?: Dir; exit?: Dir; desk?: boolean; c
   const fx = at(1);
   const fy = at(2);
   const s = at(3);
-  const rx = at(4);
-  const ry = at(5);
+  const rx = at(4) * 0.6;
+  const ry = at(5) * 0.6;
 
   const tin = interpolate(f, [0, 8], [1, 0], { ...CL, easing: OUTE });
   const tout = interpolate(f, [d - 7, d], [0, 1], { ...CL, easing: (t) => t * t });
@@ -338,6 +340,37 @@ const Wire: React.FC<{ d: string; at: number; pulse?: boolean }> = ({ d, at, pul
 
 // ---------------- beats ----------------
 
+// Flash-forward: the crash at 5:01, then a tape rewind to 4:52
+const Hook: React.FC = () => {
+  const f = useCurrentFrame();
+  const rw = interpolate(f, [22, 40], [0, 1], CL);
+  const typed = Math.floor(Math.max(0, f - 4) * 1.8);
+  const TAG = "FRIDAY, 5:01 P.M.";
+  return (
+    <>
+      <Cam keys={[[0, 650, 1080, 2.0, 0, 0], [22, 640, 1050, 1.55, 0, -2], [40, 300, 660, 2.8, 0, 0]]} enter="cut" exit="cut" desk={false}>
+        <div style={{ position: "absolute", left: -400, top: -400, width: 1880, height: 2720, background: M.desk }} />
+        <Img src={staticFile("tf-blend/manual.jpg")} style={{ position: "absolute", width: 1080, height: 1920 }} />
+      </Cam>
+      <AbsoluteFill style={{ background: M.desk, opacity: interpolate(f, [3, 6, 22], [0, 0.45, 0.2], CL) * (1 - rw) }} />
+      {/* tape rewind: rolling bands, colour fringe, reverse arrows */}
+      <AbsoluteFill
+        style={{
+          opacity: rw * 0.9,
+          backgroundImage: "repeating-linear-gradient(180deg, rgba(255,255,255,0.0) 0 46px, rgba(255,255,255,0.55) 46px 52px, rgba(11,22,38,0.35) 52px 60px, rgba(255,255,255,0.0) 60px 140px)",
+          backgroundPosition: `0 ${f * 70}px`,
+          mixBlendMode: "screen",
+        }}
+      />
+      <AbsoluteFill style={{ background: M.desk, opacity: rw * 0.35 }} />
+      <div style={{ position: "absolute", right: X, top: 200, fontFamily: MONO, fontWeight: 700, fontSize: 64, color: M.paper, letterSpacing: -8, opacity: rw > 0 ? (Math.floor(f / 3) % 2 ? 1 : 0.4) : 0, textShadow: "0 0 18px rgba(255,255,255,0.6)" }}>◀◀</div>
+      <div style={{ position: "absolute", left: X, top: 210, padding: "8px 16px", background: "rgba(11,22,38,0.85)", fontFamily: MONO, fontWeight: 700, fontSize: 28, letterSpacing: 6, color: M.hot, opacity: 1 - rw }}>
+        {TAG.slice(0, typed)}
+      </div>
+    </>
+  );
+};
+
 const Apply: React.FC = () => (
   <>
     <Cam keys={[[0, 250, 850, 2.8, 0, 0], [26, 540, 860, 1.12, 8, -4], [48, 540, 860, 1.06, 4, -2]]} enter="cut" exit="left">
@@ -399,7 +432,7 @@ const Destroy: React.FC = () => {
           border: `5px solid ${M.navy}`,
           boxShadow: `10px 10px 0 rgba(30,62,102,0.3), 0 30px 60px rgba(0,0,0,0.3)`,
           transform: `translateY(${(1 - ease(f, 20, 34)) * 420}px)`,
-          opacity: interpolate(f, [84, 90], [1, 0], CL),
+          opacity: interpolate(f, [74, 80], [1, 0], CL),
         }}
       >
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 6, color: M.red }}>03 — REPLACEMENT</div>
@@ -541,12 +574,12 @@ const Montage: React.FC = () => {
   const i = Math.min(TOPICS.length - 1, Math.floor(f / MONTAGE_LEN));
   const t = f - i * MONTAGE_LEN;
   const inT = interpolate(t, [0, 5], [0, 1], { ...CL, easing: OUTE });
-  const outT = i === TOPICS.length - 1 ? 0 : interpolate(t, [11, 15], [0, 1], CL);
+  const outT = i === TOPICS.length - 1 ? 0 : interpolate(t, [9, 12], [0, 1], CL);
   const dir = i % 2 ? 1 : -1;
   const [word] = TOPICS[i];
   return (
     <>
-      <Cam keys={[[0, 540, 960, 1.0, 6, -8], [75, 540, 960, 1.08, -4, 8], [150, 540, 960, 1.0, 6, -8]]} enter="right" exit="zoom">
+      <Cam keys={[[0, 540, 960, 1.0, 6, -8], [60, 540, 960, 1.08, -4, 8], [120, 540, 960, 1.0, 6, -8]]} enter="right" exit="zoom">
         <div style={{ position: "absolute", left: 0, right: 0, top: 860, textAlign: "center", transform: `translateX(${(1 - inT) * dir * 260 + outT * -dir * 180}px) scale(${1.5 - 0.5 * inT - 0.1 * outT})`, opacity: inT * (1 - outT), filter: inT < 0.98 || outT > 0.02 ? `blur(${(1 - inT) * 18 + outT * 12}px)` : undefined }}>
           <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 44, letterSpacing: 8, color: M.red }}>{String(i + 1).padStart(2, "0")}</div>
           <div style={{ fontFamily: PLEX, fontWeight: 700, fontSize: word.length > 10 ? 124 : 156, letterSpacing: -4, color: M.navy, lineHeight: 1.05 }}>{word}</div>
@@ -642,27 +675,76 @@ const Build: React.FC = () => {
   );
 };
 
+// The four blocks of the official Terraform symbol (Simple Icons geometry), each flying in on its own
+const TF_BLOCKS = [
+  "M8.72 4.23v7.575l6.561 3.787V8.018z",
+  "M1.44 0v7.575l6.561 3.79V3.787z",
+  "M8.72 12.635v7.575L15.28 24v-7.578z",
+  "M22.56 4.227l-6.561 3.791v7.574l6.56-3.787z",
+];
+const FLY: [number, number, number][] = [
+  [-760, -520, -160],
+  [-900, 260, 130],
+  [120, 980, -200],
+  [880, -360, 170],
+];
+const BLOCK_AT = [4, 10, 16, 22];
+const LogoAssemble: React.FC<{ size: number }> = ({ size }) => {
+  const f = useCurrentFrame();
+  const done = BLOCK_AT[3] + 12;
+  const glow = interpolate(f, [done, done + 4, done + 30], [0, 1, 0.45], CL);
+  return (
+    <div style={{ position: "relative", width: size, height: size, filter: `drop-shadow(0 0 ${10 + 50 * glow}px rgba(132,79,186,${0.35 + 0.5 * glow}))` }}>
+      {TF_BLOCKS.map((d, i) => {
+        const t = interpolate(f, [BLOCK_AT[i], BLOCK_AT[i] + 12], [0, 1], { ...CL, easing: OUTE });
+        const [dx, dy, rot] = FLY[i];
+        const settle = f > BLOCK_AT[i] + 12 && f < BLOCK_AT[i] + 20 ? 1 + 0.08 * (1 - (f - BLOCK_AT[i] - 12) / 8) : 1;
+        return (
+          <div
+            key={d}
+            style={{
+              position: "absolute",
+              inset: 0,
+              opacity: t > 0 ? 1 : 0,
+              transform: `translate(${dx * (1 - t)}px, ${dy * (1 - t)}px) rotate(${rot * (1 - t)}deg) scale(${(2.4 - 1.4 * t) * settle})`,
+              filter: t < 0.98 ? `blur(${(1 - t) * 18}px)` : undefined,
+            }}
+          >
+            <svg width={size} height={size} viewBox="-1 -1 26 26" role="img" aria-label="Terraform logo">
+              <path d={d} fill="#844FBA" stroke="#844FBA" strokeWidth={0.9} strokeLinejoin="round" />
+            </svg>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 const Reveal: React.FC = () => {
   const f = useCurrentFrame();
-  const sweep = interpolate(f, [40, 66], [-30, 130], CL);
-  const push = interpolate(f, [0, 114], [1.08, 1.0], { ...CL, easing: OUTE });
+  const T = 40; // title lands after the logo is complete
+  const sweep = interpolate(f, [T + 18, T + 44], [-30, 130], CL);
+  const push = interpolate(f, [0, 134], [1.06, 1.0], { ...CL, easing: OUTE });
+  const burst = 0.55 * interpolate(f, [34, 36, 60], [0, 1, 0], CL);
   return (
     <AbsoluteFill style={{ background: M.desk }}>
-      <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 40%, rgba(30,62,102,0.9) 0%, rgba(11,22,38,1) 65%)" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 38%, rgba(36,72,118,0.95) 0%, rgba(11,22,38,1) 62%)" }} />
       <AbsoluteFill
         style={{
           backgroundImage: "linear-gradient(rgba(241,233,216,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(241,233,216,0.05) 1px, transparent 1px)",
           backgroundSize: "30px 30px",
-          transform: `perspective(1800px) rotateX(${interpolate(f, [0, 114], [22, 8], CL)}deg) scale(1.4)`,
+          transform: `perspective(1800px) rotateX(${interpolate(f, [0, 134], [18, 8], CL)}deg) scale(1.4)`,
           transformOrigin: "50% 60%",
         }}
       />
+      {/* light burst when the logo completes */}
+      <div style={{ position: "absolute", left: 540 - 600, top: 410 - 600, width: 1200, height: 1200, borderRadius: 600, background: "radial-gradient(circle, rgba(160,110,220,0.55) 0%, rgba(160,110,220,0) 60%)", opacity: burst, transform: `scale(${0.6 + 0.6 * burst})` }} />
       <AbsoluteFill style={{ transform: `scale(${push})` }}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", justifyContent: "center", filter: `drop-shadow(0 0 ${30 * ease(f, 10, 30)}px rgba(132,79,186,0.7))` }}>
-          <TerraformMark size={190} f={f} at={6} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 280, display: "flex", justifyContent: "center" }}>
+          <LogoAssemble size={250} />
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 580 }}>
-          <FocusWords lines={["TERRAFORM"]} at={22} size={170} lh={190} color={M.paper} align="center" />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 620 }}>
+          <FocusWords lines={["TERRAFORM"]} at={T} size={170} lh={190} color={M.paper} align="center" />
           <div
             style={{
               position: "absolute",
@@ -679,24 +761,24 @@ const Reveal: React.FC = () => {
               backgroundPosition: `${100 - sweep}% 0%`,
               WebkitBackgroundClip: "text",
               backgroundClip: "text",
-              opacity: f > 38 && f < 70 ? 1 : 0,
+              opacity: f > T + 16 && f < T + 48 ? 1 : 0,
             }}
           >
             TERRAFORM
           </div>
         </div>
-        <div style={{ position: "absolute", left: 540 - 390 * ease(f, 30, 44), width: 780 * ease(f, 30, 44), top: 790, height: 12, background: M.red }} />
-        <div style={{ position: "absolute", left: 540 - 390 * ease(f, 33, 47), width: 780 * ease(f, 33, 47), top: 814, height: 12, background: M.red }} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 846 }}>
-          <FocusWords lines={["Deep Dive"]} at={36} size={140} lh={160} color={M.red} align="center" />
+        <div style={{ position: "absolute", left: 540 - 390 * ease(f, T + 8, T + 22), width: 780 * ease(f, T + 8, T + 22), top: 830, height: 12, background: M.red }} />
+        <div style={{ position: "absolute", left: 540 - 390 * ease(f, T + 11, T + 25), width: 780 * ease(f, T + 11, T + 25), top: 854, height: 12, background: M.red }} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 886 }}>
+          <FocusWords lines={["Deep Dive"]} at={T + 14} size={140} lh={160} color={M.red} align="center" />
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1034, textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 8, color: M.paper, opacity: 0.8 * ease(f, 48, 58) }}>16 CLIPS · FOUR SEASONS</div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1180 }}>
-          <FocusWords lines={["Coming soon."]} at={66} size={104} lh={120} color={M.paper} align="center" />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1074, textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 8, color: M.paper, opacity: 0.8 * ease(f, T + 26, T + 36) }}>16 CLIPS · FOUR SEASONS</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1210 }}>
+          <FocusWords lines={["Coming soon."]} at={80} size={110} lh={126} color={M.paper} align="center" />
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1320, textAlign: "center", fontFamily: PLEX, fontSize: 40, color: M.paper, opacity: 0.85 * ease(f, 80, 92) }}>For engineers and non-engineers alike.</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1356, textAlign: "center", fontFamily: PLEX, fontSize: 40, color: M.paper, opacity: 0.85 * ease(f, 94, 106) }}>For engineers and non-engineers alike.</div>
       </AbsoluteFill>
-      <div style={{ position: "absolute", left: 120, right: 120, bottom: 230, textAlign: "center", fontFamily: PLEX, fontSize: 24, lineHeight: 1.45, color: M.paper, opacity: 0.6 * ease(f, 30, 40) }}>{DISCLAIMER}</div>
+      <div style={{ position: "absolute", left: 120, right: 120, bottom: 230, textAlign: "center", fontFamily: PLEX, fontSize: 24, lineHeight: 1.45, color: M.paper, opacity: 0.6 * ease(f, 44, 54) }}>{DISCLAIMER}</div>
     </AbsoluteFill>
   );
 };
@@ -725,14 +807,14 @@ const End: React.FC<{ handle: string }> = ({ handle }) => {
 const Finish: React.FC = () => {
   const f = useCurrentFrame();
   const bars = Math.max(
-    interpolate(f, [0, 10, 34], [1, 1, 0], { ...CL, easing: INOUT }),
+    interpolate(f, [0, S.apply[0] + 6, S.apply[0] + 30], [1, 1, 0], { ...CL, easing: INOUT }),
     interpolate(f, [S.reveal[0] - 4, S.reveal[0] + 10, S.end[0], S.end[0] + 12], [0, 1, 1, 0], { ...CL, easing: INOUT }),
   );
   const flash = IMPACTS.reduce((a, im) => Math.max(a, im.flash * interpolate(f, [im.at, im.at + 2, im.at + 10], [0, 1, 0], CL)), 0);
   return (
     <>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 62%, rgba(5,10,20,0.32) 100%)", pointerEvents: "none" }} />
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: 0.09, mixBlendMode: "multiply", pointerEvents: "none" }}>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 66%, rgba(5,10,20,0.24) 100%)", pointerEvents: "none" }} />
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: 0.05, mixBlendMode: "multiply", pointerEvents: "none" }}>
         <filter id="grain">
           <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed={f % 24} />
           <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.4 0" />
@@ -757,7 +839,7 @@ const Impactful: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       const k = 1 - t / 16;
       sx += Math.sin(t * 2.9) * im.amp * k;
       sy += Math.cos(t * 3.4) * im.amp * 0.7 * k;
-      fringe = Math.max(fringe, 10 * k);
+      fringe = Math.max(fringe, 6 * k);
     }
   }
   return (
@@ -779,13 +861,16 @@ const ManualAudio: React.FC = () => (
     <Audio
       name="Music bed"
       src={staticFile("audio/music.wav")}
-      volume={(fr) => interpolate(fr, [0, 10, S.build[1] - 36, S.reveal[0] + 4, S.reveal[0] + 20, MANUAL_FRAMES - 40, MANUAL_FRAMES], [0, 0.34, 0.34, 0.06, 0.42, 0.42, 0], CL)}
+      volume={(fr) => interpolate(fr, [0, 10, S.build[1] - 36, S.reveal[0] + 4, S.reveal[0] + 34, MANUAL_FRAMES - 40, MANUAL_FRAMES], [0, 0.34, 0.34, 0.06, 0.42, 0.42, 0], CL)}
     />
     {(["field", "lock", "drift", "secret", "graph", "policy", "montage", "build"] as B[]).map((b) => (
       <Sfx key={b} at={S[b][0] - 4} src="whoosh" volume={0.4} dur={25} />
     ))}
+    <Sfx at={S.hook[0] + 2} src="boom" volume={0.7} dur={48} />
+    <Sfx at={S.hook[0] + 22} src="glitch" volume={0.35} dur={20} />
+    <Sfx at={S.hook[0] + 24} src="whoosh" volume={0.45} dur={25} />
     {[2, 5, 8, 11, 14].map((a) => (
-      <Sfx key={`c${a}`} at={a} src="click" volume={0.3} dur={8} />
+      <Sfx key={`c${a}`} at={S.apply[0] + a} src="click" volume={0.3} dur={8} />
     ))}
     <Sfx at={S.field[0] + 34} src="tick" volume={0.45} dur={10} />
     <Sfx at={S.destroy[0] - 4} src="whoosh" volume={0.45} dur={25} />
@@ -807,15 +892,19 @@ const ManualAudio: React.FC = () => (
       <Sfx key={`d${a}`} at={S.build[0] + a + 8} src="kick" volume={0.4} dur={18} />
     ))}
     <Sfx at={S.reveal[0] - 84} src="riser" volume={0.6} dur={90} />
-    <Sfx at={S.reveal[0] + 22} src="boom" volume={0.6} dur={48} />
-    <Sfx at={S.reveal[0] + 66} src="boom" volume={0.4} dur={48} />
-    <Sfx at={S.reveal[0] + 40} src="whoosh" volume={0.25} dur={25} />
+    {BLOCK_AT.map((a) => (
+      <Sfx key={`lb${a}`} at={S.reveal[0] + a + 11} src="kick" volume={0.5} dur={18} />
+    ))}
+    <Sfx at={S.reveal[0] + 34} src="boom" volume={0.6} dur={48} />
+    <Sfx at={S.reveal[0] + 58} src="whoosh" volume={0.25} dur={25} />
+    <Sfx at={S.reveal[0] + 80} src="boom" volume={0.4} dur={48} />
     <Sfx at={S.end[0] + 12} src="ding" volume={0.3} dur={40} />
   </>
 );
 
 // ---------------- timeline ----------------
 const SCENES: [B, React.FC][] = [
+  ["hook", Hook],
   ["apply", Apply],
   ["field", Field],
   ["destroy", Destroy],
