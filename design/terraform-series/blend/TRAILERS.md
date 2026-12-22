@@ -25,3 +25,12 @@ The first trailer's "one field" was `identifier = "db" -> "db-v2" # forces repla
 - One continuous camera across seven sets, whip moves with motion blur between them, cuts into the topic montage and the build.
 - Beats: flash-forward (database shattering at 5:01 p.m.) and a tape rewind (the cubes reassemble), apply, the plan, the replacement (the database shatters and a new one rises in its place), state lock (padlock drops), drift (server grows, ≠), secrets (scanner finds the password), graph (nodes rise in build order, pulses along the edges), policy (BLOCKED stamp on a public bucket), topics fly past, code drops infrastructure into place, the logo assembles from four extruded blocks.
 - The previous flat cut is kept as `ManualTrailer2D.tsx` (not registered).
+
+## Post caption (Instagram / TikTok), 1980s manual trailer
+
+The plan was right there.
+
+#terraform #infrastructureascode #devops #cloudengineering #techexplained #devwithnabil
+
+Terraform and the Terraform logo are trademarks of HashiCorp. Not affiliated with or endorsed by HashiCorp.
+Terminal output shortened; scenes are illustrations. Animation, 3D and music: @devwithnabil.
