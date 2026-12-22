@@ -34,9 +34,10 @@ const S = {
 type B = keyof typeof S;
 export const MANUAL_FRAMES = S.end[1];
 const WORD = 20;
-// Two clips from each season (exact titles from the series plan), none already shown in the trailer,
-// one big title per card
-const MORE = ["Declarative + idempotent", "HCL anatomy", "State", "Providers", "Modules", "count vs for_each", "CI/CD", "OpenTofu"];
+// Two clips from each season, none already shown in the trailer, as short titles of similar length
+// ("Declarative" is short for the clip "Declarative + idempotent"). One big title per card,
+// all at the same type size.
+const MORE = ["Declarative", "HCL anatomy", "State", "Providers", "Modules", "Environments", "CI/CD", "OpenTofu"];
 const X = 72;
 
 const OUTE = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -478,24 +479,14 @@ const WordCard: React.FC<{ i: number }> = ({ i }) => {
       ctx.fillStyle = COL.navy;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const fit = (lines: string[], max: number) => {
-        let size = max;
+      // one size for every card: the largest that fits the longest title
+      let size = 170;
+      ctx.font = `700 ${size}px "IBM Plex Sans"`;
+      while (Math.max(...MORE.map((w) => ctx.measureText(w).width)) > 1080 && size > 60) {
+        size -= 4;
         ctx.font = `700 ${size}px "IBM Plex Sans"`;
-        while (Math.max(...lines.map((l) => ctx.measureText(l).width)) > 1100 && size > 60) {
-          size -= 4;
-          ctx.font = `700 ${size}px "IBM Plex Sans"`;
-        }
-        return size;
-      };
-      // long titles wrap onto two lines at the space nearest the middle
-      let lines = [word];
-      if (fit(lines, 190) < 140 && word.includes(" ")) {
-        const sp = [...word].map((c, k) => (c === " " ? k : -1)).filter((k) => k > 0);
-        const cut = sp.reduce((b, k) => (Math.abs(k - word.length / 2) < Math.abs(b - word.length / 2) ? k : b), sp[0]);
-        lines = [word.slice(0, cut), word.slice(cut + 1)];
       }
-      const size = fit(lines, 160);
-      lines.forEach((l, k) => ctx.fillText(l, 640, lines.length === 1 ? 330 : 270 + k * size * 1.1));
+      ctx.fillText(word, 640, 330);
     }),
   );
   return <Card w={2.3} h={1.03} tex={tex} position={[200, 1.7, -i * 14]} />;
