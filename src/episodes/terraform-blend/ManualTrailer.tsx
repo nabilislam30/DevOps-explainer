@@ -26,15 +26,21 @@ const S = {
   secret: [412, 488],
   graph: [488, 564],
   policy: [564, 640],
-  montage: [640, 760],
-  build: [760, 870],
-  reveal: [870, 990],
-  end: [990, 1050],
+  montage: [640, 820],
+  build: [820, 930],
+  reveal: [930, 1050],
+  end: [1050, 1110],
 } as const;
 type B = keyof typeof S;
 export const MANUAL_FRAMES = S.end[1];
-const WORD = 20;
-const MORE = ["Providers", "Modules", "count vs for_each", "Environments", "CI/CD", "OpenTofu"];
+const WORD = 45;
+// The whole series, season by season, with clip titles exactly as in the series plan
+const SEASONS: { n: number; name: string; clips: string[] }[] = [
+  { n: 1, name: "The Basics", clips: ["Why IaC?", "Declarative + idempotent", "HCL anatomy"] },
+  { n: 2, name: "Inside the Engine", clips: ["State", "Providers", "The dependency graph", "The plan"] },
+  { n: 3, name: "Teams & Scale", clips: ["Remote state + locking", "Modules", "count vs for_each", "Environments"] },
+  { n: 4, name: "Production Reality", clips: ["Drift + import + moved", "Secrets in state", "Policy as code", "CI/CD", "OpenTofu"] },
+];
 const X = 72;
 
 const OUTE = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -51,7 +57,7 @@ const EV = {
   scanHit: 456,
   graph: [496, 512, 528],
   stamp: 610,
-  drops: [778, 790, 802, 814],
+  drops: [838, 850, 862, 874],
   logo: [4, 10, 16, 22],
 };
 const IMPACTS: { at: number; amp: number; flash: number }[] = [
@@ -74,11 +80,11 @@ const shatterT = (f: number) => {
 };
 
 // ---------------- camera path (one take, with cuts into the montage and the build) ----------------
-const MONTAGE_KEYS: CamKey[] = MORE.flatMap((_, i) => {
+const MONTAGE_KEYS: CamKey[] = SEASONS.flatMap((_, i) => {
   const f0 = S.montage[0] + 1 + i * WORD;
   return [
-    [f0 + 4, 200, 1.7, -i * 9 + 9.0, 200, 1.7, -i * 9, 34] as CamKey,
-    [f0 + 15, 200, 1.7, -i * 9 + 8.5, 200, 1.7, -i * 9, 34] as CamKey,
+    [f0 + 6, 200, 1.95, -i * 14 + 9.3, 200, 2.2, -i * 14, 34] as CamKey,
+    [f0 + 38, 200, 1.95, -i * 14 + 8.8, 200, 2.2, -i * 14, 34] as CamKey,
   ];
 });
 const KEYS: CamKey[] = [
@@ -108,16 +114,16 @@ const KEYS: CamKey[] = [
   [574, 70.0, 3.6, 11.4, 70, 1.1, 0.4, 34],
   [604, 70.2, 3.3, 10.4, 70, 1.0, 0.6, 34],
   [640, 70.4, 3.0, 9.8, 70, 1.0, 0.6, 34],
-  [641, 200, 1.7, 11.5, 200, 1.7, 0, 34],
+  [641, 200, 1.95, 11.6, 200, 2.2, 0, 34],
   ...MONTAGE_KEYS,
-  [760, 200, 1.7, -5 * 9 + 8.3, 200, 1.7, -45, 34],
-  [761, 300.2, 4.6, 11.8, 300, 1.15, -0.6, 34],
-  [800, 300.9, 5.6, 10.8, 300, 0.9, -0.3, 34],
-  [870, 299.3, 5.2, 10.4, 300, 0.9, -0.3, 34],
+  [820, 200, 1.95, -3 * 14 + 8.6, 200, 2.2, -42, 34],
+  [821, 300.2, 4.6, 11.8, 300, 1.15, -0.6, 34],
+  [860, 300.9, 5.6, 10.8, 300, 0.9, -0.3, 34],
+  [930, 299.3, 5.2, 10.4, 300, 0.9, -0.3, 34],
 ];
 
 // camera speed → horizontal motion blur for whip moves (cuts excluded)
-const CUTS = [640, 760];
+const CUTS = [640, 820];
 const camSpeed = (f: number) => {
   if (CUTS.includes(f)) return 0;
   return camAt(f, KEYS).pos.distanceTo(camAt(f + 1, KEYS).pos);
@@ -467,25 +473,30 @@ const StationF: React.FC = () => {
 
 // ---------------- montage: topics fly past ----------------
 
-const WordCard: React.FC<{ i: number }> = ({ i }) => {
-  const word = MORE[i];
-  const tex = useCanvasTex(1280, 570, (ctx) =>
-    drawCard(ctx, 1280, 570, () => {
+const SeasonCard: React.FC<{ i: number }> = ({ i }) => {
+  const sn = SEASONS[i];
+  const tex = useCanvasTex(1280, 1180, (ctx) =>
+    drawCard(ctx, 1280, 1180, () => {
       ctx.fillStyle = COL.red;
-      ctx.fillRect(560, 120, 160, 16);
-      ctx.fillStyle = COL.navy;
-      let size = 190;
-      ctx.font = `700 ${size}px "IBM Plex Sans"`;
-      while (ctx.measureText(word).width > 1100 && size > 60) {
-        size -= 6;
-        ctx.font = `700 ${size}px "IBM Plex Sans"`;
-      }
-      ctx.textAlign = "center";
+      ctx.fillRect(90, 96, 140, 16);
+      ctx.font = '700 58px "IBM Plex Mono"';
       ctx.textBaseline = "middle";
-      ctx.fillText(word, 640, 330);
+      ctx.fillText(`SEASON ${sn.n}`, 90, 180);
+      ctx.fillStyle = COL.navy;
+      ctx.font = '700 112px "IBM Plex Sans"';
+      ctx.fillText(sn.name, 84, 300);
+      ctx.fillStyle = "rgba(30,62,102,0.25)";
+      ctx.fillRect(90, 380, 1100, 6);
+      sn.clips.forEach((c, k) => {
+        ctx.fillStyle = COL.red;
+        ctx.fillRect(90, 474 + k * 140 - 8, 24, 16);
+        ctx.fillStyle = COL.navy;
+        ctx.font = '600 76px "IBM Plex Sans"';
+        ctx.fillText(c, 150, 474 + k * 140);
+      });
     }),
   );
-  return <Card w={2.3} h={1.03} tex={tex} position={[200, 1.7, -i * 9]} />;
+  return <Card w={2.3} h={2.12} tex={tex} position={[200, 1.95, -i * 14]} />;
 };
 
 // ---------------- station G: code becomes infrastructure ----------------
@@ -553,10 +564,10 @@ const StationG: React.FC = () => {
       {EV.drops.map((d, i) => (
         <Dust key={d} at={d + 10} position={[i === 2 ? -0.55 : i === 3 ? 0.6 : 0, i < 2 ? 0.02 + i * 0.3 : 0.56, 0.4]} r={i === 0 ? 2.0 : i === 1 ? 1.4 : 0.45} />
       ))}
-      <BLabel text="vpc" at={830} position={[-1.15, 0.45, 1.95]} />
-      <BLabel text="subnet" at={834} position={[1.15, 0.75, 1.55]} />
-      <BLabel text="web" at={838} position={[-1.25, 1.25, 0.55]} />
-      <BLabel text="db" at={842} position={[1.3, 1.25, 0.55]} />
+      <BLabel text="vpc" at={890} position={[-1.15, 0.45, 1.95]} />
+      <BLabel text="subnet" at={894} position={[1.15, 0.75, 1.55]} />
+      <BLabel text="web" at={898} position={[-1.25, 1.25, 0.55]} />
+      <BLabel text="db" at={902} position={[1.3, 1.25, 0.55]} />
     </group>
   );
 };
@@ -577,8 +588,8 @@ const World: React.FC<{ shake: [number, number] }> = ({ shake }) => (
     <StationD />
     <StationE />
     <StationF />
-    {MORE.map((_, i) => (
-      <WordCard key={i} i={i} />
+    {SEASONS.map((_, i) => (
+      <SeasonCard key={i} i={i} />
     ))}
     <StationG />
   </ThreeCanvas>
@@ -807,8 +818,8 @@ const ManualAudio: React.FC = () => (
     ))}
     <Sfx at={EV.stamp} src="stamp" volume={0.75} dur={20} />
     <Sfx at={EV.stamp} src="boom" volume={0.3} dur={40} />
-    {MORE.map((_, i) => (
-      <Sfx key={`m${i}`} at={S.montage[0] + i * WORD + 3} src="kick" volume={0.5} dur={18} />
+    {SEASONS.map((_, i) => (
+      <Sfx key={`m${i}`} at={S.montage[0] + i * WORD + 4} src="kick" volume={0.5} dur={18} />
     ))}
     {EV.drops.map((a) => (
       <Sfx key={`d${a}`} at={a + 10} src="boom" volume={0.3} dur={30} />
@@ -829,13 +840,13 @@ const ManualAudio: React.FC = () => (
 const OVERLAYS: [B, React.ReactNode][] = [
   ["apply", <Title key="a" tag="FRIDAY, 4:52 P.M." lines={["One small", "change."]} at={8} />],
   ["field", <Title key="f" tag="THE PLAN" lines={HEAD.field} />],
-  ["destroy", <Title key="d" tag="REPLACEMENT" lines={HEAD.destroy} at={10} />],
-  ["lock", <Title key="l" tag="STATE LOCKING" lines={HEAD.lock} />],
-  ["drift", <Title key="r" tag="DRIFT" lines={HEAD.drift} />],
+  ["destroy", <Title key="d" tag="THE PLAN" lines={HEAD.destroy} at={10} />],
+  ["lock", <Title key="l" tag="REMOTE STATE + LOCKING" lines={HEAD.lock} />],
+  ["drift", <Title key="r" tag="DRIFT + IMPORT + MOVED" lines={HEAD.drift} />],
   ["secret", <Title key="s" tag="SECRETS IN STATE" lines={HEAD.secret} />],
   ["graph", <Title key="g" tag="THE DEPENDENCY GRAPH" lines={HEAD.graph} />],
   ["policy", <Title key="p" tag="POLICY AS CODE" lines={HEAD.policy} />],
-  ["montage", <Title key="m" tag="COMING UP" lines={["Also in the series."]} />],
+  ["montage", <Title key="m" tag="TERRAFORM DEEP DIVE" lines={["16 clips. Four seasons."]} />],
 ];
 
 const WorldLayer: React.FC = () => {
@@ -853,10 +864,10 @@ const WorldLayer: React.FC = () => {
 const BuildTitles: React.FC = () => {
   const f = useCurrentFrame();
   return f < 70 ? (
-    <Title tag="INFRASTRUCTURE AS CODE" lines={["It starts with a few", "lines of code."]} />
+    <Title tag="WHY IaC?" lines={["It starts with a few", "lines of code."]} />
   ) : (
     <Sequence from={70} layout="none">
-      <Title tag="INFRASTRUCTURE AS CODE" lines={["Terraform turns it into", "real infrastructure."]} at={0} />
+      <Title tag="WHY IaC?" lines={["Terraform turns it into", "real infrastructure."]} at={0} />
     </Sequence>
   );
 };
