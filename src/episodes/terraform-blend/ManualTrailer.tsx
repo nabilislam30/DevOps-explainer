@@ -26,22 +26,17 @@ const S = {
   secret: [412, 488],
   graph: [488, 564],
   policy: [564, 640],
-  montage: [640, 784],
-  build: [784, 894],
-  reveal: [894, 1014],
-  end: [1014, 1074],
+  montage: [640, 800],
+  build: [800, 910],
+  reveal: [910, 1030],
+  end: [1030, 1090],
 } as const;
 type B = keyof typeof S;
 export const MANUAL_FRAMES = S.end[1];
-const WORD = 36;
-// One card per season with two of its clips (exact titles from the series plan), chosen from
-// the clips the trailer does not already show
-const SEASONS: { n: number; name: string; clips: string[] }[] = [
-  { n: 1, name: "The Basics", clips: ["Declarative + idempotent", "HCL anatomy"] },
-  { n: 2, name: "Inside the Engine", clips: ["State", "Providers"] },
-  { n: 3, name: "Teams & Scale", clips: ["Modules", "count vs for_each"] },
-  { n: 4, name: "Production Reality", clips: ["CI/CD", "OpenTofu"] },
-];
+const WORD = 20;
+// Two clips from each season (exact titles from the series plan), none already shown in the trailer,
+// one big title per card
+const MORE = ["Declarative + idempotent", "HCL anatomy", "State", "Providers", "Modules", "count vs for_each", "CI/CD", "OpenTofu"];
 const X = 72;
 
 const OUTE = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -58,7 +53,7 @@ const EV = {
   scanHit: 456,
   graph: [496, 512, 528],
   stamp: 610,
-  drops: [802, 814, 826, 838],
+  drops: [818, 830, 842, 854],
   logo: [4, 10, 16, 22],
 };
 const IMPACTS: { at: number; amp: number; flash: number }[] = [
@@ -81,11 +76,11 @@ const shatterT = (f: number) => {
 };
 
 // ---------------- camera path (one take, with cuts into the montage and the build) ----------------
-const MONTAGE_KEYS: CamKey[] = SEASONS.flatMap((_, i) => {
+const MONTAGE_KEYS: CamKey[] = MORE.flatMap((_, i) => {
   const f0 = S.montage[0] + 1 + i * WORD;
   return [
-    [f0 + 6, 200, 1.95, -i * 14 + 9.3, 200, 2.2, -i * 14, 34] as CamKey,
-    [f0 + 30, 200, 1.95, -i * 14 + 8.8, 200, 2.2, -i * 14, 34] as CamKey,
+    [f0 + 4, 200, 1.7, -i * 14 + 9.0, 200, 1.7, -i * 14, 34] as CamKey,
+    [f0 + 15, 200, 1.7, -i * 14 + 8.5, 200, 1.7, -i * 14, 34] as CamKey,
   ];
 });
 const KEYS: CamKey[] = [
@@ -115,16 +110,16 @@ const KEYS: CamKey[] = [
   [574, 70.0, 3.6, 11.4, 70, 1.1, 0.4, 34],
   [604, 70.2, 3.3, 10.4, 70, 1.0, 0.6, 34],
   [640, 70.4, 3.0, 9.8, 70, 1.0, 0.6, 34],
-  [641, 200, 1.95, 11.6, 200, 2.2, 0, 34],
+  [641, 200, 1.7, 11.5, 200, 1.7, 0, 34],
   ...MONTAGE_KEYS,
-  [784, 200, 1.95, -3 * 14 + 8.6, 200, 2.2, -42, 34],
-  [785, 300.2, 4.6, 11.8, 300, 1.15, -0.6, 34],
-  [824, 300.9, 5.6, 10.8, 300, 0.9, -0.3, 34],
-  [894, 299.3, 5.2, 10.4, 300, 0.9, -0.3, 34],
+  [800, 200, 1.7, -7 * 14 + 8.3, 200, 1.7, -98, 34],
+  [801, 300.2, 4.6, 11.8, 300, 1.15, -0.6, 34],
+  [840, 300.9, 5.6, 10.8, 300, 0.9, -0.3, 34],
+  [910, 299.3, 5.2, 10.4, 300, 0.9, -0.3, 34],
 ];
 
 // camera speed → horizontal motion blur for whip moves (cuts excluded)
-const CUTS = [640, 784];
+const CUTS = [640, 800];
 const camSpeed = (f: number) => {
   if (CUTS.includes(f)) return 0;
   return camAt(f, KEYS).pos.distanceTo(camAt(f + 1, KEYS).pos);
@@ -474,30 +469,36 @@ const StationF: React.FC = () => {
 
 // ---------------- montage: topics fly past ----------------
 
-const SeasonCard: React.FC<{ i: number }> = ({ i }) => {
-  const sn = SEASONS[i];
-  const tex = useCanvasTex(1280, 800, (ctx) =>
-    drawCard(ctx, 1280, 800, () => {
+const WordCard: React.FC<{ i: number }> = ({ i }) => {
+  const word = MORE[i];
+  const tex = useCanvasTex(1280, 570, (ctx) =>
+    drawCard(ctx, 1280, 570, () => {
       ctx.fillStyle = COL.red;
-      ctx.fillRect(90, 96, 140, 16);
-      ctx.font = '700 58px "IBM Plex Mono"';
-      ctx.textBaseline = "middle";
-      ctx.fillText(`SEASON ${sn.n}`, 90, 180);
+      ctx.fillRect(560, 120, 160, 16);
       ctx.fillStyle = COL.navy;
-      ctx.font = '700 112px "IBM Plex Sans"';
-      ctx.fillText(sn.name, 84, 300);
-      ctx.fillStyle = "rgba(30,62,102,0.25)";
-      ctx.fillRect(90, 380, 1100, 6);
-      sn.clips.forEach((c, k) => {
-        ctx.fillStyle = COL.red;
-        ctx.fillRect(90, 474 + k * 140 - 8, 24, 16);
-        ctx.fillStyle = COL.navy;
-        ctx.font = '600 76px "IBM Plex Sans"';
-        ctx.fillText(c, 150, 474 + k * 140);
-      });
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const fit = (lines: string[], max: number) => {
+        let size = max;
+        ctx.font = `700 ${size}px "IBM Plex Sans"`;
+        while (Math.max(...lines.map((l) => ctx.measureText(l).width)) > 1100 && size > 60) {
+          size -= 4;
+          ctx.font = `700 ${size}px "IBM Plex Sans"`;
+        }
+        return size;
+      };
+      // long titles wrap onto two lines at the space nearest the middle
+      let lines = [word];
+      if (fit(lines, 190) < 140 && word.includes(" ")) {
+        const sp = [...word].map((c, k) => (c === " " ? k : -1)).filter((k) => k > 0);
+        const cut = sp.reduce((b, k) => (Math.abs(k - word.length / 2) < Math.abs(b - word.length / 2) ? k : b), sp[0]);
+        lines = [word.slice(0, cut), word.slice(cut + 1)];
+      }
+      const size = fit(lines, 160);
+      lines.forEach((l, k) => ctx.fillText(l, 640, lines.length === 1 ? 330 : 270 + k * size * 1.1));
     }),
   );
-  return <Card w={2.3} h={1.44} tex={tex} position={[200, 1.95, -i * 14]} />;
+  return <Card w={2.3} h={1.03} tex={tex} position={[200, 1.7, -i * 14]} />;
 };
 
 // ---------------- station G: code becomes infrastructure ----------------
@@ -565,10 +566,10 @@ const StationG: React.FC = () => {
       {EV.drops.map((d, i) => (
         <Dust key={d} at={d + 10} position={[i === 2 ? -0.55 : i === 3 ? 0.6 : 0, i < 2 ? 0.02 + i * 0.3 : 0.56, 0.4]} r={i === 0 ? 2.0 : i === 1 ? 1.4 : 0.45} />
       ))}
-      <BLabel text="vpc" at={854} position={[-1.15, 0.45, 1.95]} />
-      <BLabel text="subnet" at={858} position={[1.15, 0.75, 1.55]} />
-      <BLabel text="web" at={862} position={[-1.25, 1.25, 0.55]} />
-      <BLabel text="db" at={866} position={[1.3, 1.25, 0.55]} />
+      <BLabel text="vpc" at={870} position={[-1.15, 0.45, 1.95]} />
+      <BLabel text="subnet" at={874} position={[1.15, 0.75, 1.55]} />
+      <BLabel text="web" at={878} position={[-1.25, 1.25, 0.55]} />
+      <BLabel text="db" at={882} position={[1.3, 1.25, 0.55]} />
     </group>
   );
 };
@@ -589,8 +590,8 @@ const World: React.FC<{ shake: [number, number] }> = ({ shake }) => (
     <StationD />
     <StationE />
     <StationF />
-    {SEASONS.map((_, i) => (
-      <SeasonCard key={i} i={i} />
+    {MORE.map((_, i) => (
+      <WordCard key={i} i={i} />
     ))}
     <StationG />
   </ThreeCanvas>
@@ -818,7 +819,7 @@ const ManualAudio: React.FC = () => (
     ))}
     <Sfx at={EV.stamp} src="stamp" volume={0.75} dur={20} />
     <Sfx at={EV.stamp} src="boom" volume={0.3} dur={40} />
-    {SEASONS.map((_, i) => (
+    {MORE.map((_, i) => (
       <Sfx key={`m${i}`} at={S.montage[0] + i * WORD + 4} src="kick" volume={0.5} dur={18} />
     ))}
     {EV.drops.map((a) => (
