@@ -7,7 +7,7 @@ import { BACK, CL } from "../../components/anim";
 import { Sfx } from "../../components/EpisodeShell";
 import { BRAND } from "../../brand";
 import { MONO, PLEX, TerraformMark, ease, popIn } from "./look";
-import { DISCLAIMER, HEAD, TOPICS } from "./trailerData";
+import { DISCLAIMER, HEAD } from "./trailerData";
 import { COL, CamKey, Card, Computer, Database, Floor, G, LOGO_GEOS, Label, Padlock, Rig, Seg, Solid, camAt, drawCard, drawTerm, useCanvasTex } from "./world3d";
 
 // The Terraform trailer in the 1980s manual style, as a 35-second 3D trailer.
@@ -33,7 +33,8 @@ const S = {
 } as const;
 type B = keyof typeof S;
 export const MANUAL_FRAMES = S.end[1];
-const WORD = 12;
+const WORD = 20;
+const MORE = ["Providers", "Modules", "count vs for_each", "Environments", "CI/CD", "OpenTofu"];
 const X = 72;
 
 const OUTE = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -73,12 +74,11 @@ const shatterT = (f: number) => {
 };
 
 // ---------------- camera path (one take, with cuts into the montage and the build) ----------------
-const MONTAGE_KEYS: CamKey[] = TOPICS.flatMap((_, i) => {
+const MONTAGE_KEYS: CamKey[] = MORE.flatMap((_, i) => {
   const f0 = S.montage[0] + 1 + i * WORD;
-  const x = 200 + (i % 2 ? 0.35 : -0.35);
   return [
-    [f0 + 3, x, 1.75, -i * 9 + 9.2, 200, 1.7, -i * 9, 34] as CamKey,
-    [f0 + 8, x, 1.75, -i * 9 + 8.9, 200, 1.7, -i * 9, 34] as CamKey,
+    [f0 + 4, 200, 1.7, -i * 9 + 9.0, 200, 1.7, -i * 9, 34] as CamKey,
+    [f0 + 15, 200, 1.7, -i * 9 + 8.5, 200, 1.7, -i * 9, 34] as CamKey,
   ];
 });
 const KEYS: CamKey[] = [
@@ -94,8 +94,8 @@ const KEYS: CamKey[] = [
   [190, 5.2, 4.2, 11.5, 3.0, 1.0, 0.8, 34],
   [232, 6.0, 3.4, 10.0, 3.5, 1.0, 1.2, 34],
   [258, 6.6, 3.0, 9.0, 3.7, 1.0, 1.4, 34],
-  [270, 14.0, 7.2, 11.2, 14, 1.2, 0.4, 34],
-  [336, 14.4, 6.4, 10.0, 14, 1.2, 0.4, 34],
+  [270, 14.0, 7.6, 12.4, 14, 1.0, 0.6, 34],
+  [336, 14.2, 6.8, 11.4, 14, 1.0, 0.6, 34],
   [346, 28.0, 6.0, 11.5, 28, 1.5, 0, 34],
   [412, 27.6, 5.4, 10.4, 28, 1.5, 0, 34],
   [422, 42.0, 3.4, 12.2, 42, 2.0, 0, 34],
@@ -108,12 +108,12 @@ const KEYS: CamKey[] = [
   [574, 70.0, 3.6, 11.4, 70, 1.1, 0.4, 34],
   [604, 70.2, 3.3, 10.4, 70, 1.0, 0.6, 34],
   [640, 70.4, 3.0, 9.8, 70, 1.0, 0.6, 34],
-  [641, 199.6, 1.75, 12.0, 200, 1.7, 0, 34],
+  [641, 200, 1.7, 11.5, 200, 1.7, 0, 34],
   ...MONTAGE_KEYS,
-  [760, 200, 1.75, -9 * 9 + 8.6, 200, 1.7, -81, 34],
-  [761, 300.4, 8.2, 11.5, 300, 0.8, -0.2, 34],
-  [800, 301.2, 8.8, 10.4, 300, 0.6, 0, 34],
-  [870, 299.0, 8.0, 10.0, 300, 0.6, 0, 34],
+  [760, 200, 1.7, -5 * 9 + 8.3, 200, 1.7, -45, 34],
+  [761, 300.2, 4.6, 11.8, 300, 1.15, -0.6, 34],
+  [800, 300.9, 5.6, 10.8, 300, 0.9, -0.3, 34],
+  [870, 299.3, 5.2, 10.4, 300, 0.9, -0.3, 34],
 ];
 
 // camera speed → horizontal motion blur for whip moves (cuts excluded)
@@ -234,8 +234,8 @@ const StationB: React.FC = () => {
   const ped = useMemo(() => G.box(1.7, 0.6, 1.5), []);
   return (
     <group position={[14, 0, 0]}>
-      <Computer screen={scr1} position={[-1.35, 0, 2.2]} rotation={[0, 0.55, 0]} scale={0.5} />
-      <Computer screen={scr2} position={[1.35, 0, 2.2]} rotation={[0, -0.55, 0]} scale={0.5} />
+      <Computer screen={scr1} position={[-1.08, 0, 2.0]} rotation={[0, 0.3, 0]} scale={0.44} />
+      <Computer screen={scr2} position={[1.08, 0, 2.0]} rotation={[0, -0.3, 0]} scale={0.44} />
       <Solid geo={ped} position={[0, 0.3, -0.4]} />
       <Card w={1.2} h={1.52} tex={doc} position={[0, 1.38, -0.4]} depth={0.12} />
       {f > EV.lockShut - 12 && <Padlock position={[0, 1.22 + drop + bounce, -0.04]} shut={shut} />}
@@ -468,20 +468,24 @@ const StationF: React.FC = () => {
 // ---------------- montage: topics fly past ----------------
 
 const WordCard: React.FC<{ i: number }> = ({ i }) => {
-  const [word] = TOPICS[i];
+  const word = MORE[i];
   const tex = useCanvasTex(1280, 570, (ctx) =>
     drawCard(ctx, 1280, 570, () => {
       ctx.fillStyle = COL.red;
-      ctx.fillRect(60, 70, 140, 16);
-      ctx.font = '700 64px "IBM Plex Mono"';
-      ctx.fillText(String(i + 1).padStart(2, "0"), 60, 170);
+      ctx.fillRect(560, 120, 160, 16);
       ctx.fillStyle = COL.navy;
-      ctx.font = `700 ${word.length > 10 ? 150 : 190}px "IBM Plex Sans"`;
+      let size = 190;
+      ctx.font = `700 ${size}px "IBM Plex Sans"`;
+      while (ctx.measureText(word).width > 1100 && size > 60) {
+        size -= 6;
+        ctx.font = `700 ${size}px "IBM Plex Sans"`;
+      }
+      ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(word, 56, 360);
+      ctx.fillText(word, 640, 330);
     }),
   );
-  return <Card w={2.3} h={1.03} tex={tex} position={[200 + (i % 2 ? 0.25 : -0.25), 1.7, -i * 9]} rotation={[0, i % 2 ? -0.12 : 0.12, 0]} />;
+  return <Card w={2.3} h={1.03} tex={tex} position={[200, 1.7, -i * 9]} />;
 };
 
 // ---------------- station G: code becomes infrastructure ----------------
@@ -535,24 +539,24 @@ const StationG: React.FC = () => {
   );
   const vpc = useMemo(() => G.box(3.4, 0.3, 2.6), []);
   const sub = useMemo(() => G.box(2.4, 0.25, 1.7), []);
-  const web = useMemo(() => G.box(0.55, 1.2, 0.55), []);
+  const web = useMemo(() => G.box(0.55, 0.85, 0.55), []);
   const db = useMemo(() => G.cyl(0.34, 0.34, 0.8, 40), []);
   const y = (i: number, rest: number) => rest + interpolate(f, [EV.drops[i], EV.drops[i] + 10], [8, 0], { ...CL, easing: (t) => t * t });
   const vis = (i: number) => f >= EV.drops[i];
   return (
     <group position={[300, 0, 0]}>
-      <Card w={2.8} h={1.32} tex={code} position={[0, 2.3, -2.0]} />
+      <Card w={3.0} h={1.42} tex={code} position={[0, 1.55, -1.7]} rotation={[-0.08, 0, 0]} />
       {vis(0) && <Solid geo={vpc} position={[0, y(0, 0.15), 0.4]} />}
       {vis(1) && <Solid geo={sub} position={[0, y(1, 0.425), 0.4]} color={COL.card} />}
-      {vis(2) && <Solid geo={web} position={[-0.55, y(2, 1.15), 0.4]} />}
+      {vis(2) && <Solid geo={web} position={[-0.55, y(2, 0.975), 0.4]} />}
       {vis(3) && <Solid geo={db} position={[0.6, y(3, 0.95), 0.4]} />}
       {EV.drops.map((d, i) => (
         <Dust key={d} at={d + 10} position={[i === 2 ? -0.55 : i === 3 ? 0.6 : 0, i < 2 ? 0.02 + i * 0.3 : 0.56, 0.4]} r={i === 0 ? 2.0 : i === 1 ? 1.4 : 0.45} />
       ))}
-      <BLabel text="vpc" at={830} position={[-1.5, 0.6, 1.8]} />
-      <BLabel text="subnet" at={834} position={[1.25, 0.9, 1.4]} />
-      <BLabel text="web" at={838} position={[-0.55, 2.05, 0.4]} />
-      <BLabel text="db" at={842} position={[0.6, 1.65, 0.4]} />
+      <BLabel text="vpc" at={830} position={[-1.15, 0.45, 1.95]} />
+      <BLabel text="subnet" at={834} position={[1.15, 0.75, 1.55]} />
+      <BLabel text="web" at={838} position={[-1.25, 1.25, 0.55]} />
+      <BLabel text="db" at={842} position={[1.3, 1.25, 0.55]} />
     </group>
   );
 };
@@ -573,7 +577,7 @@ const World: React.FC<{ shake: [number, number] }> = ({ shake }) => (
     <StationD />
     <StationE />
     <StationF />
-    {TOPICS.map((_, i) => (
+    {MORE.map((_, i) => (
       <WordCard key={i} i={i} />
     ))}
     <StationG />
@@ -803,8 +807,8 @@ const ManualAudio: React.FC = () => (
     ))}
     <Sfx at={EV.stamp} src="stamp" volume={0.75} dur={20} />
     <Sfx at={EV.stamp} src="boom" volume={0.3} dur={40} />
-    {TOPICS.map((_, i) => (
-      <Sfx key={`m${i}`} at={S.montage[0] + i * WORD + 2} src="kick" volume={0.5} dur={18} />
+    {MORE.map((_, i) => (
+      <Sfx key={`m${i}`} at={S.montage[0] + i * WORD + 3} src="kick" volume={0.5} dur={18} />
     ))}
     {EV.drops.map((a) => (
       <Sfx key={`d${a}`} at={a + 10} src="boom" volume={0.3} dur={30} />
@@ -824,14 +828,14 @@ const ManualAudio: React.FC = () => (
 
 const OVERLAYS: [B, React.ReactNode][] = [
   ["apply", <Title key="a" tag="FRIDAY, 4:52 P.M." lines={["One small", "change."]} at={8} />],
-  ["field", <Title key="f" tag="02 — THE PLAN" lines={HEAD.field} />],
-  ["destroy", <Title key="d" tag="03 — REPLACEMENT" lines={HEAD.destroy} at={10} />],
-  ["lock", <Title key="l" tag="04 — STATE LOCKING" lines={HEAD.lock} />],
-  ["drift", <Title key="r" tag="05 — DRIFT" lines={HEAD.drift} />],
-  ["secret", <Title key="s" tag="06 — SECRETS IN STATE" lines={HEAD.secret} />],
-  ["graph", <Title key="g" tag="07 — THE DEPENDENCY GRAPH" lines={HEAD.graph} />],
-  ["policy", <Title key="p" tag="08 — POLICY AS CODE" lines={HEAD.policy} />],
-  ["montage", <Title key="m" tag="09 — IN THIS SERIES" lines={["Coming up."]} />],
+  ["field", <Title key="f" tag="THE PLAN" lines={HEAD.field} />],
+  ["destroy", <Title key="d" tag="REPLACEMENT" lines={HEAD.destroy} at={10} />],
+  ["lock", <Title key="l" tag="STATE LOCKING" lines={HEAD.lock} />],
+  ["drift", <Title key="r" tag="DRIFT" lines={HEAD.drift} />],
+  ["secret", <Title key="s" tag="SECRETS IN STATE" lines={HEAD.secret} />],
+  ["graph", <Title key="g" tag="THE DEPENDENCY GRAPH" lines={HEAD.graph} />],
+  ["policy", <Title key="p" tag="POLICY AS CODE" lines={HEAD.policy} />],
+  ["montage", <Title key="m" tag="COMING UP" lines={["Also in the series."]} />],
 ];
 
 const WorldLayer: React.FC = () => {
@@ -849,10 +853,10 @@ const WorldLayer: React.FC = () => {
 const BuildTitles: React.FC = () => {
   const f = useCurrentFrame();
   return f < 70 ? (
-    <Title tag="10 — INFRASTRUCTURE AS CODE" lines={["It starts with a few", "lines of code."]} />
+    <Title tag="INFRASTRUCTURE AS CODE" lines={["It starts with a few", "lines of code."]} />
   ) : (
     <Sequence from={70} layout="none">
-      <Title tag="10 — INFRASTRUCTURE AS CODE" lines={["Terraform turns it into", "real infrastructure."]} at={0} />
+      <Title tag="INFRASTRUCTURE AS CODE" lines={["Terraform turns it into", "real infrastructure."]} at={0} />
     </Sequence>
   );
 };

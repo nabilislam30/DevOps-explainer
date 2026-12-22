@@ -80,7 +80,7 @@ export const useCanvasTex = (w: number, h: number, draw: (ctx: CanvasRenderingCo
     c.height = h;
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
+    t.anisotropy = 16;
     return { cv: c, tex: t };
   }, [w, h]);
   useCurrentFrame();
@@ -335,35 +335,39 @@ const pieceAt = (pc: Piece, t: number) => {
   };
 };
 
-const TopLabel: React.FC<{ text: string; tag?: string; y: number }> = ({ text, tag, y }) => {
-  const tex = useCanvasTex(512, 512, (ctx) => {
-    ctx.fillStyle = COL.card;
-    ctx.beginPath();
-    ctx.arc(256, 256, 250, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = COL.navy;
-    ctx.font = '700 92px "IBM Plex Sans"';
+// Name printed around the side of the drum, facing the camera (crisp at any angle)
+const SideLabel: React.FC<{ text: string; tag?: string; facing: number; y: number }> = ({ text, tag, facing, y }) => {
+  const tex = useCanvasTex(2048, 360, (ctx) => {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(text, 256, tag ? 230 : 256);
+    ctx.font = '700 190px "IBM Plex Sans"';
+    const tw = ctx.measureText(text).width;
+    const tagW = tag ? 300 : 0;
+    const x0 = 1024 - (tw + (tag ? tagW + 50 : 0)) / 2;
+    ctx.fillStyle = COL.navy;
+    ctx.textAlign = "left";
+    ctx.fillText(text, x0, 190);
     if (tag) {
+      const tx = x0 + tw + 50;
       ctx.fillStyle = COL.red;
-      ctx.fillRect(176, 300, 160, 64);
+      ctx.fillRect(tx, 105, tagW, 170);
       ctx.fillStyle = COL.card;
-      ctx.font = '700 44px "IBM Plex Mono"';
-      ctx.fillText(tag, 256, 334);
+      ctx.font = '700 110px "IBM Plex Mono"';
+      ctx.textAlign = "center";
+      ctx.fillText(tag, tx + tagW / 2, 194);
     }
   });
+  const arc = 1.9;
+  const geo = useMemo(() => new THREE.CylinderGeometry(0.958, 0.958, 0.36, 96, 1, true, facing - arc / 2, arc), [facing]);
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y + 0.002, 0]}>
-      <circleGeometry args={[0.94, 48]} />
-      <meshBasicMaterial map={tex} toneMapped={false} transparent />
+    <mesh geometry={geo} position={[0, y, 0]}>
+      <meshBasicMaterial map={tex} transparent toneMapped={false} side={THREE.FrontSide} />
     </mesh>
   );
 };
 
 // t: 0 intact, >0 shattering (seconds of flight)
-export const Database: React.FC<{ position: V3; t: number; label: string; tag?: string; rise?: number }> = ({ position, t, label, tag, rise = 1 }) => {
+export const Database: React.FC<{ position: V3; t: number; label: string; tag?: string; rise?: number; facing?: number }> = ({ position, t, label, tag, rise = 1, facing = 0.36 }) => {
   if (rise <= 0) return null;
   const intact = t <= 0.02;
   return (
@@ -373,7 +377,7 @@ export const Database: React.FC<{ position: V3; t: number; label: string; tag?: 
           {[0, 1, 2].map((i) => (
             <Solid key={i} geo={DISC} position={[0, 0.25 + i * 0.54, 0]} />
           ))}
-          <TopLabel text={label} tag={tag} y={1.58} />
+          <SideLabel text={label} tag={tag} facing={facing} y={0.79} />
         </group>
       ) : (
         PIECES.map((pc, i) => {
