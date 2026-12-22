@@ -147,19 +147,22 @@ const GRADE: Record<string, string> = {
   ppg: "brightness(1.05) saturate(1.15)",
 };
 const BLUE = "#2E6BFF";
+// TikTok-style electric cyan and red (its brand pair, as colours only; no logo)
+const TT_CYAN = "#25F4EE";
+const TT_RED = "#FF2D3A";
 const VIOLET = "#7A4DFF";
 const CYAN = "#19D3FF";
 // [from frame, colour A, colour B] — each section's two light colours
 const WASH: [number, string, string][] = [
   [0, RED, BLUE],
-  [HIGH - 6, BLUE, VIOLET],
+  [HIGH - 6, BLUE, CYAN],
   [S.calib - 6, TEAL, BLUE],
   [S.night - 6, VIOLET, CYAN],
   [S.light - 6, "#22FF8A", CYAN],
   [S.base - 6, TEAL, BLUE],
   [S.move - 6, RED, VIOLET],
   [S.stress - 6, BLUE, CYAN],
-  [S.climb - 6, RED, VIOLET],
+  [S.climb - 6, RED, BLUE],
   [S.red - 6, RED, BLUE],
   [S.close - 6, TEAL, VIOLET],
 ];
@@ -217,7 +220,7 @@ const BigWord: React.FC<{ at: number; out: number; children: React.ReactNode; co
   const o = 1 - r01(f, out - 6, out);
   return (
     <div style={{ position: "absolute", top, left: 0, right: 0, textAlign: "center", opacity: k * o, transform: `scale(${1.7 - 0.7 * k + 0.03 * Math.max(0, f - at - 5) / 30})`, filter: `blur(${(1 - k) * 14}px)` }}>
-      <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: size, letterSpacing: -3, color, textShadow: `0 0 50px ${color}66, 0 10px 40px rgba(0,0,0,.8)` }}>{children}</span>
+      <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: size, letterSpacing: -3, color, textShadow: `-5px 0 0 ${TT_CYAN}, 5px 0 0 ${TT_RED}, 0 0 50px ${color}77, 0 10px 40px rgba(0,0,0,.8)` }}>{children}</span>
     </div>
   );
 };
@@ -234,9 +237,20 @@ const Hit: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const f = useCurrentFrame();
   const h = hitAt(f);
   return (
-    <AbsoluteFill style={{ transform: `translate(${h.x}px, ${h.y}px) scale(${1 + h.z})` }}>
+    <AbsoluteFill style={{ transform: `translate(${h.x}px, ${h.y}px) scale(${1 + h.z})`, filter: h.flash > 0.04 ? `url(#ttsplit${Math.round(h.flash * 10)})` : undefined }}>
+      <svg width={0} height={0} style={{ position: "absolute" }}>
+        {h.flash > 0.04 ? (
+          <filter id={`ttsplit${Math.round(h.flash * 10)}`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+            <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+            <feOffset in="r" dx={Math.round(h.flash * 10) * 2.4} dy="0" result="ro" />
+            <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="gb" />
+            <feOffset in="gb" dx={-Math.round(h.flash * 10) * 2.4} dy="0" result="gbo" />
+            <feBlend in="ro" in2="gbo" mode="screen" />
+          </filter>
+        ) : null}
+      </svg>
       {children}
-      {h.flash > 0.01 ? <AbsoluteFill style={{ background: h.col, opacity: 0.28 * h.flash, mixBlendMode: "screen" }} /> : null}
+      {h.flash > 0.01 ? <AbsoluteFill style={{ background: h.col, opacity: 0.18 * h.flash, mixBlendMode: "screen" }} /> : null}
     </AbsoluteFill>
   );
 };
@@ -490,7 +504,7 @@ const Captions: React.FC = () => {
   return (
     <div style={{ position: "absolute", top: 170, left: 64, right: 56, fontFamily: DISPLAY, fontWeight: 700, fontSize: 72, lineHeight: 1.14, letterSpacing: -1.5, color: "#fff", textShadow: "0 4px 26px rgba(0,0,0,.8)" }}>
       {groups.map((g, gi) => {
-        const col = g.ws.some((w) => RED_AT.has(w.at)) ? RED : TEAL;
+        const col = g.ws.some((w) => RED_AT.has(w.at)) ? RED : TT_CYAN;
         const b = r01(f, g.ws[0].at + 2, g.ws[0].at + 10);
         return (
           <span key={gi} style={{ position: "relative", display: "inline", padding: g.key ? "0 8px" : 0, marginRight: g.key ? 6 : 0 }}>
