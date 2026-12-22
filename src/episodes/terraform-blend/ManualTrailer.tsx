@@ -26,20 +26,21 @@ const S = {
   secret: [412, 488],
   graph: [488, 564],
   policy: [564, 640],
-  montage: [640, 820],
-  build: [820, 930],
-  reveal: [930, 1050],
-  end: [1050, 1110],
+  montage: [640, 784],
+  build: [784, 894],
+  reveal: [894, 1014],
+  end: [1014, 1074],
 } as const;
 type B = keyof typeof S;
 export const MANUAL_FRAMES = S.end[1];
-const WORD = 45;
-// The whole series, season by season, with clip titles exactly as in the series plan
+const WORD = 36;
+// One card per season with two of its clips (exact titles from the series plan), chosen from
+// the clips the trailer does not already show
 const SEASONS: { n: number; name: string; clips: string[] }[] = [
-  { n: 1, name: "The Basics", clips: ["Why IaC?", "Declarative + idempotent", "HCL anatomy"] },
-  { n: 2, name: "Inside the Engine", clips: ["State", "Providers", "The dependency graph", "The plan"] },
-  { n: 3, name: "Teams & Scale", clips: ["Remote state + locking", "Modules", "count vs for_each", "Environments"] },
-  { n: 4, name: "Production Reality", clips: ["Drift + import + moved", "Secrets in state", "Policy as code", "CI/CD", "OpenTofu"] },
+  { n: 1, name: "The Basics", clips: ["Declarative + idempotent", "HCL anatomy"] },
+  { n: 2, name: "Inside the Engine", clips: ["State", "Providers"] },
+  { n: 3, name: "Teams & Scale", clips: ["Modules", "count vs for_each"] },
+  { n: 4, name: "Production Reality", clips: ["CI/CD", "OpenTofu"] },
 ];
 const X = 72;
 
@@ -57,7 +58,7 @@ const EV = {
   scanHit: 456,
   graph: [496, 512, 528],
   stamp: 610,
-  drops: [838, 850, 862, 874],
+  drops: [802, 814, 826, 838],
   logo: [4, 10, 16, 22],
 };
 const IMPACTS: { at: number; amp: number; flash: number }[] = [
@@ -84,7 +85,7 @@ const MONTAGE_KEYS: CamKey[] = SEASONS.flatMap((_, i) => {
   const f0 = S.montage[0] + 1 + i * WORD;
   return [
     [f0 + 6, 200, 1.95, -i * 14 + 9.3, 200, 2.2, -i * 14, 34] as CamKey,
-    [f0 + 38, 200, 1.95, -i * 14 + 8.8, 200, 2.2, -i * 14, 34] as CamKey,
+    [f0 + 30, 200, 1.95, -i * 14 + 8.8, 200, 2.2, -i * 14, 34] as CamKey,
   ];
 });
 const KEYS: CamKey[] = [
@@ -116,14 +117,14 @@ const KEYS: CamKey[] = [
   [640, 70.4, 3.0, 9.8, 70, 1.0, 0.6, 34],
   [641, 200, 1.95, 11.6, 200, 2.2, 0, 34],
   ...MONTAGE_KEYS,
-  [820, 200, 1.95, -3 * 14 + 8.6, 200, 2.2, -42, 34],
-  [821, 300.2, 4.6, 11.8, 300, 1.15, -0.6, 34],
-  [860, 300.9, 5.6, 10.8, 300, 0.9, -0.3, 34],
-  [930, 299.3, 5.2, 10.4, 300, 0.9, -0.3, 34],
+  [784, 200, 1.95, -3 * 14 + 8.6, 200, 2.2, -42, 34],
+  [785, 300.2, 4.6, 11.8, 300, 1.15, -0.6, 34],
+  [824, 300.9, 5.6, 10.8, 300, 0.9, -0.3, 34],
+  [894, 299.3, 5.2, 10.4, 300, 0.9, -0.3, 34],
 ];
 
 // camera speed → horizontal motion blur for whip moves (cuts excluded)
-const CUTS = [640, 820];
+const CUTS = [640, 784];
 const camSpeed = (f: number) => {
   if (CUTS.includes(f)) return 0;
   return camAt(f, KEYS).pos.distanceTo(camAt(f + 1, KEYS).pos);
@@ -475,8 +476,8 @@ const StationF: React.FC = () => {
 
 const SeasonCard: React.FC<{ i: number }> = ({ i }) => {
   const sn = SEASONS[i];
-  const tex = useCanvasTex(1280, 1180, (ctx) =>
-    drawCard(ctx, 1280, 1180, () => {
+  const tex = useCanvasTex(1280, 800, (ctx) =>
+    drawCard(ctx, 1280, 800, () => {
       ctx.fillStyle = COL.red;
       ctx.fillRect(90, 96, 140, 16);
       ctx.font = '700 58px "IBM Plex Mono"';
@@ -496,7 +497,7 @@ const SeasonCard: React.FC<{ i: number }> = ({ i }) => {
       });
     }),
   );
-  return <Card w={2.3} h={2.12} tex={tex} position={[200, 1.95, -i * 14]} />;
+  return <Card w={2.3} h={1.44} tex={tex} position={[200, 1.95, -i * 14]} />;
 };
 
 // ---------------- station G: code becomes infrastructure ----------------
@@ -564,10 +565,10 @@ const StationG: React.FC = () => {
       {EV.drops.map((d, i) => (
         <Dust key={d} at={d + 10} position={[i === 2 ? -0.55 : i === 3 ? 0.6 : 0, i < 2 ? 0.02 + i * 0.3 : 0.56, 0.4]} r={i === 0 ? 2.0 : i === 1 ? 1.4 : 0.45} />
       ))}
-      <BLabel text="vpc" at={890} position={[-1.15, 0.45, 1.95]} />
-      <BLabel text="subnet" at={894} position={[1.15, 0.75, 1.55]} />
-      <BLabel text="web" at={898} position={[-1.25, 1.25, 0.55]} />
-      <BLabel text="db" at={902} position={[1.3, 1.25, 0.55]} />
+      <BLabel text="vpc" at={854} position={[-1.15, 0.45, 1.95]} />
+      <BLabel text="subnet" at={858} position={[1.15, 0.75, 1.55]} />
+      <BLabel text="web" at={862} position={[-1.25, 1.25, 0.55]} />
+      <BLabel text="db" at={866} position={[1.3, 1.25, 0.55]} />
     </group>
   );
 };
@@ -721,7 +722,6 @@ const Reveal: React.FC = () => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 926 }}>
         <FocusWords lines={["Deep Dive"]} at={T + 14} size={140} lh={160} color={COL.red} align="center" />
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1114, textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 8, color: COL.cream, opacity: 0.8 * ease(f, T + 26, T + 36) }}>16 CLIPS · FOUR SEASONS</div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 1250 }}>
         <FocusWords lines={["Coming soon."]} at={82} size={110} lh={126} color={COL.cream} align="center" />
       </div>
@@ -846,7 +846,7 @@ const OVERLAYS: [B, React.ReactNode][] = [
   ["secret", <Title key="s" tag="SECRETS IN STATE" lines={HEAD.secret} />],
   ["graph", <Title key="g" tag="THE DEPENDENCY GRAPH" lines={HEAD.graph} />],
   ["policy", <Title key="p" tag="POLICY AS CODE" lines={HEAD.policy} />],
-  ["montage", <Title key="m" tag="TERRAFORM DEEP DIVE" lines={["16 clips. Four seasons."]} />],
+  ["montage", <Title key="m" tag="TERRAFORM DEEP DIVE" />],
 ];
 
 const WorldLayer: React.FC = () => {
