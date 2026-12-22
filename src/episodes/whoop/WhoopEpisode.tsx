@@ -134,16 +134,61 @@ const ClipInner: React.FC<{ src: string; len: number; start: number; rate: numbe
   const o = whip ? interpolate(l, [0, 5], [0, 1], CL) : 1;
   return (
     <AbsoluteFill style={{ opacity: o, transform: `translateY(${w * 220 * dir}px) scale(${s + w * 0.12})`, filter: w > 0.01 ? `blur(${w * 26}px)` : undefined }}>
-      <OffthreadVideo src={staticFile(`whoop/${src}.mp4`)} startFrom={start} playbackRate={rate} muted style={{ width: 1080, height: 1920 }} />
+      <OffthreadVideo src={staticFile(`whoop/${src}.mp4`)} startFrom={start} playbackRate={rate} muted style={{ width: 1080, height: 1920, filter: GRADE[src.replace("whoop_", "")] ?? GRADE.default }} />
       {dim ? <AbsoluteFill style={{ background: `rgba(6,7,9,${dim})` }} /> : null}
     </AbsoluteFill>
+  );
+};
+
+// ---- colour: a grade on every 3D shot and moving light washes per section (no yellow, gold or pink) ----
+const GRADE: Record<string, string> = {
+  default: "brightness(1.32) saturate(1.7) contrast(1.08)",
+  vessel: "brightness(1.05) saturate(1.15)",
+  ppg: "brightness(1.05) saturate(1.15)",
+};
+const BLUE = "#2E6BFF";
+const VIOLET = "#7A4DFF";
+const CYAN = "#19D3FF";
+// [from frame, colour A, colour B] — each section's two light colours
+const WASH: [number, string, string][] = [
+  [0, RED, BLUE],
+  [HIGH - 6, BLUE, VIOLET],
+  [S.calib - 6, TEAL, BLUE],
+  [S.night - 6, VIOLET, CYAN],
+  [S.light - 6, "#22FF8A", CYAN],
+  [S.base - 6, TEAL, BLUE],
+  [S.move - 6, RED, VIOLET],
+  [S.stress - 6, BLUE, CYAN],
+  [S.climb - 6, RED, VIOLET],
+  [S.red - 6, RED, BLUE],
+  [S.close - 6, TEAL, VIOLET],
+];
+const ColourWash: React.FC = () => {
+  const f = useCurrentFrame();
+  let i = 0;
+  for (let k = 0; k < WASH.length; k++) if (f >= WASH[k][0]) i = k;
+  const [at, a, b] = WASH[i];
+  const prev = WASH[Math.max(0, i - 1)];
+  const mixIn = i === 0 ? 1 : r01(f, at, at + 14);
+  const t = f * 0.012;
+  const ax = 30 + 22 * Math.sin(t), ay = 22 + 14 * Math.cos(t * 1.3);
+  const bx = 72 + 20 * Math.cos(t * 0.9), by = 78 + 12 * Math.sin(t * 1.1);
+  const layer = (ca: string, cb: string, o: number) => (
+    <AbsoluteFill style={{ opacity: o, mixBlendMode: "screen", background: `radial-gradient(circle at ${ax}% ${ay}%, ${ca}66 0%, ${ca}22 30%, transparent 58%), radial-gradient(circle at ${bx}% ${by}%, ${cb}5C 0%, ${cb}1E 32%, transparent 60%)` }} />
+  );
+  return (
+    <>
+      {mixIn < 1 ? layer(prev[1], prev[2], 1 - mixIn) : null}
+      {layer(a, b, mixIn)}
+      <AbsoluteFill style={{ mixBlendMode: "screen", opacity: 0.18, background: `linear-gradient(${120 + 20 * Math.sin(t)}deg, ${a}00 30%, ${a}55 50%, ${b}00 70%)` }} />
+    </>
   );
 };
 
 // ---- glass panel ----
 const Glass: React.FC<{ x: number; y: number; w: number; h?: number; t: number; color?: string; children: React.ReactNode }> = ({ x, y, w, h, t, color = TEAL, children }) =>
   t <= 0.001 ? null : (
-    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, opacity: Math.min(1, t * 1.3), transform: `translateY(${(1 - t) * 40}px) scale(${0.96 + 0.04 * t})`, borderRadius: 34, background: "linear-gradient(160deg, rgba(28,31,36,.78), rgba(10,11,13,.86))", border: `1.5px solid ${color}55`, boxShadow: `0 30px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08), 0 0 40px ${color}18`, backdropFilter: "blur(18px)", padding: "34px 38px", boxSizing: "border-box" }}>
+    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, opacity: Math.min(1, t * 1.3), transform: `translateY(${(1 - t) * 40}px) scale(${0.96 + 0.04 * t})`, borderRadius: 34, background: "linear-gradient(160deg, rgba(26,40,78,.74), rgba(8,12,26,.86))", border: `1.5px solid ${color}55`, boxShadow: `0 30px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08), 0 0 40px ${color}18`, backdropFilter: "blur(18px)", padding: "34px 38px", boxSizing: "border-box" }}>
       {children}
     </div>
   );
@@ -494,7 +539,7 @@ const SFX: [string, number, number][] = [
   ["tick", wf("calib", "4"), 0.3],
 ];
 
-const DIM: Record<string, number> = { calm: 0.2, tunnel: 0.25, orbit: 0.15, whip: 0.2, swarm: 0.25 };
+const DIM: Record<string, number> = { calm: 0.08, tunnel: 0.1, orbit: 0.05, whip: 0.08, swarm: 0.1 };
 
 export const WhoopEpisode: React.FC<{ handle: string }> = ({ handle }) => (
   <AbsoluteFill style={{ background: "#0B0C0E" }}>
@@ -502,6 +547,7 @@ export const WhoopEpisode: React.FC<{ handle: string }> = ({ handle }) => (
       {SHOTS.map(([src, from, start], i) => (
         <Clip key={i} src={`whoop_${src}`} from={from} to={SHOT_END(i)} start={start} push={i % 2 ? [1.12, 1.0] : [1.0, 1.12]} dir={i % 2 ? -1 : 1} whip={i > 0} dim={i === 1 || i === 0 ? 0 : DIM[src] ?? 0.1} />
       ))}
+      <ColourWash />
       {/* hook */}
       <CenterLine at={HIGH - 4} out={CUT_IN("tunnel") + 4} color={INK} sub="Adam · today">Stress: high</CenterLine>
       <Sequence from={CUT_IN("tunnel")} durationInFrames={S.calib - CUT_IN("tunnel")}>
