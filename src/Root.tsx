@@ -19,6 +19,11 @@ import { KitTest } from "./episodes/city3d/KitTest";
 import { MAPS_FRAMES, MapsEpisode3D } from "./episodes/maps3d/MapsEpisode";
 import { MapsThumbLinkedIn, MapsThumbSocial } from "./episodes/maps3d/MapsThumbs";
 import { TerraformTrailer, TF_TRAILER_FRAMES } from "./episodes/terraform-trailer/TerraformTrailer";
+import { TerraformBlend, TF_BLEND_FRAMES } from "./episodes/terraform-blend/TerraformBlend";
+import { TerraformRefCut, TF_REFCUT_FRAMES } from "./episodes/terraform-blend/TerraformRefCut";
+import { ComicTrailer } from "./episodes/terraform-blend/ComicTrailer";
+import { ManualTrailer, MANUAL_FRAMES } from "./episodes/terraform-blend/ManualTrailer";
+import { TRAILER_FRAMES as TF_STYLE_TRAILER_FRAMES } from "./episodes/terraform-blend/trailerData";
 import { PS_FRAMES, sceneLength } from "./episodes/playstation/timing";
 import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
 import { StreetViewEpisode } from "./episodes/streetview/StreetViewEpisode";
@@ -86,6 +91,54 @@ export const RemotionRoot: React.FC = () => {
           height={1920}
           fps={30}
           durationInFrames={TF_TRAILER_FRAMES}
+          defaultProps={{ handle: BRAND.socialHandle }}
+        />
+        {/* Draft: the trailer restyled as a 1950s comic strip + 1980s computer manual blend (Instagram/TikTok only) */}
+        <Composition
+          id="TerraformBlend-Draft-InstagramTikTok"
+          component={TerraformBlend}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={TF_BLEND_FRAMES}
+          defaultProps={{ handle: BRAND.socialHandle }}
+        />
+        {/* Drafts from the two chosen style frames: A = camera edit, B = page edit */}
+        <Composition
+          id="TerraformRefCut-A-Camera-InstagramTikTok"
+          component={TerraformRefCut}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={TF_REFCUT_FRAMES}
+          defaultProps={{ variant: "camera" as const, handle: BRAND.socialHandle }}
+        />
+        <Composition
+          id="TerraformRefCut-B-Page-InstagramTikTok"
+          component={TerraformRefCut}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={TF_REFCUT_FRAMES}
+          defaultProps={{ variant: "page" as const, handle: BRAND.socialHandle }}
+        />
+        {/* Full trailer in one style each */}
+        <Composition
+          id="TerraformTrailer-Comic-InstagramTikTok"
+          component={ComicTrailer}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={TF_STYLE_TRAILER_FRAMES}
+          defaultProps={{ handle: BRAND.socialHandle }}
+        />
+        <Composition
+          id="TerraformTrailer-Manual80s-InstagramTikTok"
+          component={ManualTrailer}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={MANUAL_FRAMES}
           defaultProps={{ handle: BRAND.socialHandle }}
         />
       </Folder>
