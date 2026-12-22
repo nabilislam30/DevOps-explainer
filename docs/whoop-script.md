@@ -3,12 +3,12 @@
 For Instagram / TikTok only. Composition: `CaseFile-Whoop-InstagramTikTok` (number it when posted).
 Code: `src/episodes/whoop/`, Blender scene: `blender/whoop_swarm.py`, timing estimate: `scripts/whoop/est_timing.py`.
 
-li-human (humanize.py, then detect.py; repeated word and specificity fixed by hand): **72.5 PASS** (burstiness
-67.1, specificity 64.2, slop 100, fingerprint 100, voice 62.9). These are local heuristics, not GPTZero or similar.
-254 words, about 89 s of voice-over at 2.85 words a second, about 94 s with the closing card. v2 adds the sensor line
-(how the strap sees a heartbeat) at the user's request.
+li-human (humanize.py, then detect.py; repeated phrase and specificity fixed by hand): **73.6 PASS** (burstiness
+66.7, specificity 67.6, slop 100, fingerprint 100, voice 64.5). These are local heuristics, not GPTZero or similar.
+v3 (trimmed to about 90 s at the user's request): 243 words, about 85 s of voice-over at 2.87 words a second, about
+90.5 s with the closing card. v2 added the sensor line (how the strap sees a heartbeat).
 
-Adam's WHOOP says his stress is high today. It can tell because it spent his first nights with the strap learning what normal looks like for him.
+Adam's WHOOP says his stress is high today. It can tell because it spent his first nights learning what normal looks like for him.
 
 WHOOP says Recovery calibrates to your body after your first 4 Recoveries.
 
@@ -16,17 +16,17 @@ Each night while he sleeps, the strap reads his heart rate variability and resti
 
 It does that with light. 3 green LEDs shine into his wrist, and every heartbeat pushes a wave of blood under them. Blood soaks up some of that light, so the sensors catch each beat in what's bouncing back. The gaps between those beats are his heart rate variability.
 
-Those nights become his baseline. Every morning the app compares the new readings with it and gives him a Recovery score from 0 to 100%.
+Those nights become his baseline. Every morning the app compares new readings with it and scores his Recovery from 0 to 100%.
 
 Then he moves house. Late nights, a deadline and an inbox that won't stop.
 
-Stress Monitor watches through the day, checking his heart rate and HRV against his HRV baseline from the last 14 days and his usual resting heart rate. It reads his movement too, so a run doesn't count.
+Stress Monitor watches through the day, checking his heart rate and HRV against his HRV baseline from the last 14 days and his usual resting heart rate. It reads movement too, so a run doesn't count.
 
-His heart rate creeps up and his HRV drops, so the score climbs towards 3, the top of the scale.
+His heart rate creeps up and his HRV drops, so the score climbs towards 3, its peak.
 
 Next morning his Recovery is red. Health Monitor marks his resting heart rate with an exclamation mark, because it's outside his typical range.
 
-He isn't ill. Today just doesn't look like Adam, and the strap only knows that because it learned him first.
+He isn't ill. Today doesn't look like Adam, and the strap only knows that because it learned him first.
 
 ## Sources
 

@@ -4,16 +4,16 @@ import json, re
 
 FPS = 30
 SECTIONS = [
-    ("hook", "Adam's WHOOP says his stress is high today. It can tell because it spent his first nights with the strap learning what normal looks like for him."),
+    ("hook", "Adam's WHOOP says his stress is high today. It can tell because it spent his first nights learning what normal looks like for him."),
     ("calib", "WHOOP says Recovery calibrates to your body after your first 4 Recoveries."),
     ("night", "Each night while he sleeps, the strap reads his heart rate variability and resting heart rate, because his body is quiet then and the signal is cleaner."),
     ("light", "It does that with light. 3 green LEDs shine into his wrist, and every heartbeat pushes a wave of blood under them. Blood soaks up some of that light, so the sensors catch each beat in what's bouncing back. The gaps between those beats are his heart rate variability."),
-    ("base", "Those nights become his baseline. Every morning the app compares the new readings with it and gives him a Recovery score from 0 to 100%."),
+    ("base", "Those nights become his baseline. Every morning the app compares new readings with it and scores his Recovery from 0 to 100%."),
     ("move", "Then he moves house. Late nights, a deadline and an inbox that won't stop."),
-    ("stress", "Stress Monitor watches through the day, checking his heart rate and HRV against his HRV baseline from the last 14 days and his usual resting heart rate. It reads his movement too, so a run doesn't count."),
-    ("climb", "His heart rate creeps up and his HRV drops, so the score climbs towards 3, the top of the scale."),
+    ("stress", "Stress Monitor watches through the day, checking his heart rate and HRV against his HRV baseline from the last 14 days and his usual resting heart rate. It reads movement too, so a run doesn't count."),
+    ("climb", "His heart rate creeps up and his HRV drops, so the score climbs towards 3, its peak."),
     ("red", "Next morning his Recovery is red. Health Monitor marks his resting heart rate with an exclamation mark, because it's outside his typical range."),
-    ("close", "He isn't ill. Today just doesn't look like Adam, and the strap only knows that because it learned him first."),
+    ("close", "He isn't ill. Today doesn't look like Adam, and the strap only knows that because it learned him first."),
 ]
 SPOKEN = {"3": 8, "LEDs": 16, "4": 8, "0": 9, "100%.": 26, "14": 14, "3,": 9, "HRV": 18, "HRV.": 18, "WHOOP": 10}
 
@@ -26,7 +26,7 @@ def dur(w):
     return max(6, min(19, round(4 + 1.05 * n)))
 
 
-t = 44  # 1 s cold open on the artery before the first word
+t = 26  # short cold open on the artery before the first word
 start, words, chunks = {}, {}, []
 for key, text in SECTIONS:
     start[key] = t
@@ -69,7 +69,7 @@ for key, text in SECTIONS:
         nxt = merged[k + 1][0][1] if k + 1 < len(merged) else t
         chunks.append({"from": pg[0][1], "to": nxt, "words": [x[0] for x in pg]})
     words[key] = out
-    t += 16
+    t += 10
 start["end"] = t
 VO_END = t
 n = sum(len(v) for v in words.values())

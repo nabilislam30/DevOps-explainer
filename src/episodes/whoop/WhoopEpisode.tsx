@@ -39,8 +39,8 @@ const wf = (sec: string, word: string, nth = 0) => {
   return hits[nth][1];
 };
 const S = VO_START as Record<string, number>;
-const OUTRO: [number, number] = [VO_END + 6, VO_END + 150];
-const FOLLOW: [number, number] = [OUTRO[1] - 10, OUTRO[1] + 95];
+const OUTRO: [number, number] = [VO_END + 6, VO_END + 105];
+const FOLLOW: [number, number] = [OUTRO[1] - 10, OUTRO[1] + 75];
 export const WHOOP_FRAMES = FOLLOW[1];
 
 // ---- the edit: 2-3 shots per line, near real speed (each Blender clip's length in frames) ----
@@ -62,7 +62,7 @@ const SHOTS: [string, number, number][] = [
   ["orbit", wf("light", "gaps") - 4, 0],
   ["calm", S.base - 6, 60],
   ["orbit", wf("base", "every") - 4, 30],
-  ["heart", wf("base", "gives") - 4, 30],
+  ["heart", wf("base", "scores") - 4, 30],
   ["rain", S.move - 6, 0],
   ["whip", wf("move", "late") - 3, 0],
   ["swarm", S.stress - 6, 0],
@@ -415,7 +415,7 @@ const KEYS: [string, string, number][] = [
   ["hook", "stress", 0], ["hook", "high", 0], ["hook", "normal", 0],
   ["calib", "4", 0], ["calib", "recoveries", 0],
   ["night", "heart", 0], ["night", "rate", 0], ["night", "variability", 0], ["night", "resting", 0], ["night", "heart", 1], ["night", "rate", 1],
-  ["base", "baseline", 0], ["base", "recovery", 0], ["base", "score", 0],
+  ["base", "baseline", 0], ["base", "recovery", 0], ["base", "scores", 0],
   ["stress", "stress", 0], ["stress", "monitor", 0], ["stress", "14", 0], ["stress", "days", 0], ["stress", "movement", 0],
   ["climb", "3", 0],
   ["red", "red", 0], ["red", "exclamation", 0], ["red", "mark", 0], ["red", "typical", 0], ["red", "range", 0],
