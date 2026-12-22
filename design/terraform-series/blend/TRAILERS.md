@@ -19,3 +19,9 @@ The first trailer's "one field" was `identifier = "db" -> "db-v2" # forces repla
 - `aws_s3_bucket_acl` with `acl = "public-read"`: AWS provider resource docs.
 - Licence: HashiCorp moved Terraform from MPL 2.0 to BUSL 1.1 in August 2023; OpenTofu is the MPL 2.0 fork under the Linux Foundation (opentofu.org, hashicorp.com/blog/hashicorp-adopts-business-source-license).
 - 16 clips, four seasons, clip numbers in the index: `design/terraform-series/README.md`.
+
+## 1980s manual trailer, 3D version (22 Dec 2026)
+- `ManualTrailer.tsx` + `world3d.tsx`: a 3D world (three.js via @remotion/three) drawn like `styles7/style1.jpg`: cream grid floor, beige 80s computer, navy outlines, red accents, soft shadows, cream fog. No AI art in this version; the style frame is no longer zoomed or cropped.
+- One continuous camera across seven sets, whip moves with motion blur between them, cuts into the topic montage and the build.
+- Beats: flash-forward (database shattering at 5:01 p.m.) and a tape rewind (the cubes reassemble), apply, the plan, the replacement (the database shatters and a new one rises in its place), state lock (padlock drops), drift (server grows, ≠), secrets (scanner finds the password), graph (nodes rise in build order, pulses along the edges), policy (BLOCKED stamp on a public bucket), topics fly past, code drops infrastructure into place, the logo assembles from four extruded blocks.
+- The previous flat cut is kept as `ManualTrailer2D.tsx` (not registered).
