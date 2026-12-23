@@ -21,7 +21,7 @@ import { CaseClosed } from "../../components/CaseClosed";
 import { FollowCard } from "../../components/FollowCard";
 import { PaletteContext, PALETTES } from "../../palettes";
 import { DISPLAY, MONO } from "../../theme";
-import { VO_CHUNKS, VO_END, VO_START, VO_WORDS } from "./vo";
+import { VO_CHUNKS, VO_END, VO_OFFSET, VO_START, VO_WORDS } from "./vo";
 import { TEASER_FRAMES, TerraformTeaser } from "./TerraformTeaser";
 
 const TEAL = "#3FE0CF";
@@ -49,58 +49,53 @@ export const WHOOP_FRAMES = FOLLOW[1];
 // ---- the edit: 2-3 shots per line, near real speed (each Blender clip's length in frames) ----
 const LEN: Record<string, number> = { vessel: 150, ppg: 150, swarm: 165, whip: 120, calm: 180, heart: 165, alert: 150, burst: 100, tunnel: 120, orbit: 120, rain: 100, slam: 90, strap: 120 };
 const HIGH = wf("hook", "high");
-const THREE = wf("climb", "3");
+const THREE = wf("desk", "three");
+const HIS_HR = wf("desk", "his", 1); // "His heart rate's up"
 // [clip, cut-in frame, source start frame]
 const SHOTS: [string, number, number][] = [
   ["vessel", 0, 0],
-  ["burst", wf("hook", "says") - 2, 0],
+  ["burst", wf("hook", "telling") - 2, 0],
   ["swarm", wf("hook", "stress") - 3, 0],
-  ["tunnel", wf("hook", "it") - 4, 0],
-  ["calm", S.calib - 6, 30],
-  ["strap", S.night - 6, 0],
-  ["heart", wf("night", "heart") - 4, 0],
-  ["ppg", S.light - 6, 0],
-  ["vessel", wf("light", "heartbeat") - 4, 20],
-  ["ppg", wf("light", "sensors") - 4, 40],
-  ["orbit", wf("light", "gaps") - 4, 0],
-  ["calm", S.base - 6, 60],
-  ["orbit", wf("base", "every") - 4, 30],
-  ["heart", wf("base", "scores") - 4, 30],
-  ["rain", S.move - 6, 0],
-  ["whip", wf("move", "late") - 3, 0],
-  ["swarm", S.stress - 6, 0],
-  ["tunnel", wf("stress", "hrv", 1) - 4, 10],
-  ["calm", wf("stress", "it") - 4, 80],
-  ["rain", S.climb - 6, 0],
+  ["rain", S.why - 6, 0],
+  ["whip", wf("why", "manager's") - 3, 0],
+  ["tunnel", S.why2 - 6, 0],
+  ["strap", S.how - 6, 0],
+  ["ppg", wf("how", "see") - 4, 0],
+  ["vessel", S.light - 6, 20],
+  ["ppg", wf("light", "by") - 4, 40],
+  ["heart", S.sixty - 6, 0],
+  ["orbit", S.hrv - 6, 0],
+  ["heart", wf("hrv", "that's") - 4, 60],
+  ["calm", S.night - 6, 30],
+  ["swarm", S.day - 6, 0],
+  ["tunnel", wf("day", "taking") - 4, 10],
+  ["burst", S.boxes - 6, 0],
+  ["calm", S.desk - 6, 80],
+  ["rain", HIS_HR - 4, 0],
   ["slam", THREE - 14, 0],
   ["alert", S.red - 6, 40],
-  ["whip", wf("red", "health") - 4, 0],
-  ["rain", wf("red", "because") - 4, 10],
+  ["whip", wf("red", "flags") - 4, 0],
   ["orbit", S.close - 6, 0],
-  ["calm", wf("close", "today") - 4, 0],
+  ["calm", wf("close", "just") - 4, 0],
 ];
 const SHOT_END = (i: number) => (i + 1 < SHOTS.length ? SHOTS[i + 1][1] : OUTRO[1]);
 // the swarm in the hook clears its centre (its frame 112) just before "high"
 SHOTS[2][2] = Math.max(0, 112 - (HIGH - 6 - SHOTS[2][1]));
-const CUT_IN = (src: string, nth = 0) => SHOTS.filter(([c]) => c === src)[nth][1];
 
 // hits: punch-zoom + shake + flash on the words that matter
+const CYAN_HIT = "#25F4EE";
 const HITS: [number, number, string][] = [
   [HIGH, 1, RED],
-  [wf("calib", "4"), 0.6, TEAL],
-  [wf("light", "light"), 0.7, "#3DFF8A"],
-  [wf("light", "heartbeat"), 0.9, RED],
-  [wf("light", "gaps"), 0.5, TEAL],
-  [wf("base", "baseline"), 0.5, TEAL],
-  [wf("move", "late"), 0.8, RED],
-  [wf("move", "deadline"), 0.8, RED],
-  [wf("move", "inbox"), 0.9, RED],
-  [wf("stress", "14"), 0.6, TEAL],
-  [wf("stress", "movement"), 0.5, COOL],
+  [wf("why", "2am"), 0.7, RED],
+  [wf("why", "deadline"), 0.9, RED],
+  [wf("how", "green"), 0.6, "#3DFF8A"],
+  [wf("light", "blood"), 0.8, RED],
+  [wf("hrv", "quite."), 0.7, CYAN_HIT],
+  [wf("day", "fourteen-day"), 0.5, TEAL],
   [THREE, 1.2, RED],
-  [wf("red", "red"), 1, RED],
-  [wf("red", "exclamation"), 1, RED],
-  [wf("close", "today"), 0.7, RED],
+  [wf("red", "red,"), 1, RED],
+  [wf("red", "flags"), 0.9, RED],
+  [wf("close", "isn't"), 0.8, RED],
 ];
 const hitAt = (f: number) => {
   let z = 0, x = 0, y = 0, flash = 0, col = "#fff";
@@ -159,13 +154,13 @@ const CYAN = "#19D3FF";
 const WASH: [number, string, string][] = [
   [0, RED, BLUE],
   [HIGH - 6, BLUE, CYAN],
-  [S.calib - 6, TEAL, BLUE],
-  [S.night - 6, VIOLET, CYAN],
+  [S.why - 6, RED, BLUE],
+  [S.how - 6, VIOLET, CYAN],
   [S.light - 6, "#22FF8A", CYAN],
-  [S.base - 6, TEAL, BLUE],
-  [S.move - 6, RED, VIOLET],
-  [S.stress - 6, BLUE, CYAN],
-  [S.climb - 6, RED, BLUE],
+  [S.sixty - 6, TEAL, BLUE],
+  [S.night - 6, VIOLET, CYAN],
+  [S.day - 6, BLUE, CYAN],
+  [S.desk - 6, RED, BLUE],
   [S.red - 6, RED, BLUE],
   [S.close - 6, TEAL, VIOLET],
 ];
@@ -298,28 +293,6 @@ const BandChart: React.FC<{ from: number; x: number; y: number; w: number; h: nu
   );
 };
 
-// four calibration nights
-const Calib: React.FC<{ from: number; at: number }> = ({ from, at }) => {
-  const f = useCurrentFrame();
-  const t = r01(f, from, from + 14);
-  return (
-    <Glass x={110} y={1180} w={860} t={t}>
-      <Label>Calibrating · first 4 Recoveries</Label>
-      <div style={{ display: "flex", gap: 22, marginTop: 26 }}>
-        {[0, 1, 2, 3].map((i) => {
-          const a = r01(f, at + i * 9, at + i * 9 + 10);
-          return (
-            <div key={i} style={{ flex: 1, height: 120, borderRadius: 22, border: `2px solid ${a > 0.5 ? TEAL : "#ffffff22"}`, background: `rgba(63,224,207,${0.16 * a})`, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 8, boxShadow: a > 0.5 ? `0 0 26px ${TEAL}40` : undefined }}>
-              <svg width={34} height={34} viewBox="0 0 24 24" style={{ opacity: 0.35 + 0.65 * a }}><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z" fill={a > 0.5 ? TEAL : COOL} /></svg>
-              <div style={{ fontFamily: MONO, fontSize: 20, color: a > 0.5 ? INK : "#6F7C8C", letterSpacing: 3 }}>NIGHT {i + 1}</div>
-            </div>
-          );
-        })}
-      </div>
-    </Glass>
-  );
-};
-
 // a pulse trace drawn live across the panel (illustration)
 const pulse = (x: number) => {
   const p = x % 1;
@@ -358,6 +331,41 @@ const Trace: React.FC<{ from: number; color?: string; y?: number }> = ({ from, c
           </div>
         ))}
       </div>
+    </Glass>
+  );
+};
+
+// "60 a minute is one a second ... not quite": evenly spaced beats slide into slightly uneven gaps (illustration)
+const BEAT_OFF = [0, 0.06, -0.05, 0.08, -0.07, 0.04, -0.03];
+const BeatRow: React.FC<{ from: number; uneven: number; label: number }> = ({ from, uneven, label }) => {
+  const f = useCurrentFrame();
+  const t = r01(f, from, from + 14);
+  const u = r01(f, uneven, uneven + 20, Easing.inOut(Easing.cubic));
+  const W = 860, n = BEAT_OFF.length, step = W / (n - 1);
+  const xs = BEAT_OFF.map((o, i) => i * step + o * step * u * 2.2);
+  const lit = Math.floor(((f - from) / 30) % n);
+  return (
+    <Glass x={72} y={1150} w={W + 76} t={t} color={u > 0.5 ? CYAN_HIT : TEAL}>
+      <Label>{u > 0.5 ? "The gaps change · heart rate variability" : "60 beats a minute = one a second?"}</Label>
+      <svg width={W} height={210} style={{ marginTop: 18, overflow: "visible" }}>
+        <line x1={0} x2={W} y1={110} y2={110} stroke="#ffffff22" strokeWidth={2} />
+        {xs.slice(1).map((x, i) => {
+          const a = xs[i];
+          return (
+            <g key={i} opacity={u}>
+              <line x1={a + 14} x2={x - 14} y1={186} y2={186} stroke={CYAN_HIT} strokeWidth={4} />
+              <line x1={a + 14} x2={a + 14} y1={176} y2={196} stroke={CYAN_HIT} strokeWidth={3} />
+              <line x1={x - 14} x2={x - 14} y1={176} y2={196} stroke={CYAN_HIT} strokeWidth={3} />
+            </g>
+          );
+        })}
+        {xs.map((x, i) => (
+          <g key={i}>
+            <path d={`M${x - 36},110 L${x - 14},110 L${x - 6},50 L${x + 4},150 L${x + 12},110 L${x + 36},110`} fill="none" stroke={i === lit ? "#fff" : TEAL} strokeWidth={i === lit ? 6 : 4} strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 ${i === lit ? 14 : 6}px ${TEAL})` }} />
+          </g>
+        ))}
+      </svg>
+      <div style={{ marginTop: 4, fontFamily: MONO, fontSize: 17, letterSpacing: 2, color: "#6F7C8C" }}>{label ? "ILLUSTRATION" : ""}</div>
     </Glass>
   );
 };
@@ -478,17 +486,19 @@ const HealthCard: React.FC<{ from: number; flag: number }> = ({ from, flag }) =>
 // ---- captions: word for word, top-left; key words framed ----
 const FLAT = Object.values(VO_WORDS as Record<string, [string, number][]>).flat().map(([w, at]) => ({ w, at }));
 const KEYS: [string, string, number][] = [
-  ["hook", "stress", 0], ["hook", "high", 0], ["hook", "normal", 0],
-  ["calib", "4", 0], ["calib", "recoveries", 0],
-  ["night", "heart", 0], ["night", "rate", 0], ["night", "variability", 0], ["night", "resting", 0], ["night", "heart", 1], ["night", "rate", 1],
-  ["base", "baseline", 0], ["base", "recovery", 0], ["base", "scores", 0],
-  ["stress", "stress", 0], ["stress", "monitor", 0], ["stress", "14", 0], ["stress", "days", 0], ["stress", "movement", 0],
-  ["climb", "3", 0],
-  ["red", "red", 0], ["red", "exclamation", 0], ["red", "mark", 0], ["red", "typical", 0], ["red", "range", 0],
-  ["close", "learned", 0], ["close", "him", 0], ["close", "first", 0],
+  ["hook", "stress", 0], ["hook", "high.", 0],
+  ["why", "2am", 0], ["why", "deadline", 0],
+  ["how", "green", 0], ["how", "lights", 0],
+  ["light", "blood", 0], ["light", "light.", 0],
+  ["hrv", "heart", 0], ["hrv", "rate", 0], ["hrv", "variability,", 0], ["hrv", "hrv.", 0],
+  ["night", "normal", 0],
+  ["day", "fourteen-day", 0], ["day", "baseline,", 0], ["day", "movement", 0],
+  ["desk", "three,", 0],
+  ["red", "recovery", 0], ["red", "red,", 0], ["red", "flags", 0],
+  ["close", "normal", 0], ["close", "isn't", 0],
 ];
 const KEY_AT = new Set(KEYS.map(([s, w, n]) => wf(s, w, n)));
-const RED_AT = new Set([wf("red", "red"), wf("red", "exclamation"), wf("red", "mark"), wf("hook", "high"), wf("climb", "3")]);
+const RED_AT = new Set([wf("hook", "high."), wf("why", "deadline"), wf("desk", "three,"), wf("red", "red,"), wf("red", "flags"), wf("close", "isn't")]);
 
 const Captions: React.FC = () => {
   const f = useCurrentFrame();
@@ -554,10 +564,9 @@ const OutroBg: React.FC = () => {
 };
 
 const SFX: [string, number, number][] = [
-  ...SHOTS.slice(1).map(([, at], i) => ["whoosh", at - 4, i % 2 ? 0.28 : 0.38] as [string, number, number]),
-  ...HITS.map(([at, k]) => ["boom", at - 1, 0.16 * k] as [string, number, number]),
-  ["notify", wf("red", "exclamation") - 2, 0.35],
-  ["tick", wf("calib", "4"), 0.3],
+  ...SHOTS.slice(1).map(([, at], i) => ["whoosh", at - 4, i % 2 ? 0.22 : 0.3] as [string, number, number]),
+  ...HITS.map(([at, k]) => ["boom", at - 1, 0.13 * k] as [string, number, number]),
+  ["notify", wf("red", "flags") - 2, 0.3],
 ];
 
 const DIM: Record<string, number> = { calm: 0.08, tunnel: 0.1, orbit: 0.05, whip: 0.08, swarm: 0.1 };
@@ -570,49 +579,44 @@ export const WhoopEpisode: React.FC<{ handle: string }> = ({ handle }) => (
       ))}
       <ColourWash />
       {/* hook */}
-      <CenterLine at={HIGH - 4} out={CUT_IN("tunnel") + 4} color={INK} sub="Adam · today">Stress: high</CenterLine>
-      <Sequence from={CUT_IN("tunnel")} durationInFrames={S.calib - CUT_IN("tunnel")}>
-        <BandChart from={6} x={72} y={1120} w={860} h={300} band={30} title="Learning his normal" note="EACH DOT = ONE NIGHT · ILLUSTRATION" />
-      </Sequence>
-      <Win a={S.calib - 4} b={S.night - 2}><Calib from={S.calib - 4} at={wf("calib", "first")} /></Win>
+      <CenterLine at={HIGH - 4} out={S.why - 2} color={INK} sub="Adam · today">Stress: high</CenterLine>
+      {/* why */}
+      <BigWord at={wf("why", "moving")} out={wf("why", "2am") - 1} color={INK} size={130}>Moving house</BigWord>
+      <BigWord at={wf("why", "2am")} out={wf("why", "manager's") - 2} color={RED} size={170}>2am</BigWord>
+      <BigWord at={wf("why", "deadline")} out={S.why2 - 4} color={RED} size={140}>Deadline</BigWord>
+      {/* the light */}
+      <BigWord at={wf("how", "green")} out={S.light - 4} color="#3DFF8A" size={100} top={1380}>Green light</BigWord>
+      <BigWord at={wf("light", "blood")} out={wf("light", "absorbing") - 2} color={RED} size={110} top={1380}>More blood</BigWord>
+      <BigWord at={wf("light", "absorbing")} out={wf("light", "by") - 4} color={INK} size={84} top={1380}>Blood absorbs light</BigWord>
+      <Win a={wf("light", "measuring") - 6} b={S.sixty - 2}><Trace from={wf("light", "measuring") - 6} y={1180} /></Win>
+      {/* sixty a minute ... not quite */}
+      <Win a={S.sixty - 2} b={S.night - 2}><BeatRow from={S.sixty - 2} uneven={wf("hrv", "gap")} label={1} /></Win>
+      <BigWord at={wf("hrv", "hrv.")} out={S.night - 4} color={CYAN_HIT} size={160} top={760}>HRV</BigWord>
       {/* nights */}
-      <BigWord at={wf("night", "sleeps")} out={wf("night", "heart") - 4} top={860} size={120} color={COOL}>Asleep</BigWord>
-      <BigWord at={wf("night", "variability")} out={wf("night", "resting") - 1} color={TEAL} size={140}>HRV</BigWord>
-      <BigWord at={wf("night", "resting")} out={S.light - 6} color={TEAL} size={140}>RHR</BigWord>
-      {/* how the strap sees a heartbeat: light in, blood absorbs some, the sensors read what comes back */}
-      <BigWord at={wf("light", "light")} out={wf("light", "3") - 2} color="#3DFF8A" size={150}>Light</BigWord>
-      <BigWord at={wf("light", "3")} out={wf("light", "heartbeat") - 4} color="#3DFF8A" size={96} top={1380}>3 green LEDs</BigWord>
-      <BigWord at={wf("light", "heartbeat")} out={wf("light", "soaks") - 2} color={RED} size={110} top={1380}>Pulse of blood</BigWord>
-      <BigWord at={wf("light", "soaks")} out={wf("light", "sensors") - 4} color={INK} size={84} top={1380}>Blood absorbs light</BigWord>
-      <Win a={wf("light", "sensors") - 6} b={S.base - 2}><Trace from={wf("light", "sensors") - 6} y={1180} /></Win>
-      <BigWord at={wf("light", "gaps")} out={S.base - 6} color={TEAL} size={76} top={880}>Gaps between beats = HRV</BigWord>
-      {/* baseline + Recovery */}
-      <Sequence from={S.base - 6} durationInFrames={wf("base", "every") - S.base + 4}>
-        <BandChart from={6} x={72} y={1120} w={860} h={300} band={14} title="His baseline" note="ILLUSTRATION" />
-      </Sequence>
-      <Sequence from={wf("base", "every") - 2} durationInFrames={S.move - wf("base", "every") + 2}>
-        <Ring from={0} y={1040} label="Recovery · example" />
-      </Sequence>
-      {/* the move */}
-      <BigWord at={wf("move", "moves") - 2} out={wf("move", "late") - 2} color={INK}>Moving week</BigWord>
-      <BigWord at={wf("move", "late")} out={wf("move", "deadline") - 1} color={RED} size={130}>Late nights</BigWord>
-      <BigWord at={wf("move", "deadline")} out={wf("move", "inbox") - 1} color={RED} size={130}>Deadline</BigWord>
-      <BigWord at={wf("move", "inbox")} out={S.stress - 4} color={RED} size={130}>Inbox</BigWord>
-      {/* Stress Monitor */}
-      <Win a={S.stress - 2} b={S.climb - 2}><StressInputs from={S.stress - 2} base14={wf("stress", "14") - 8} rhr={wf("stress", "usual") - 4} move={wf("stress", "movement") - 4} /></Win>
-      {/* the climb */}
-      <Win a={S.climb - 2} b={S.red - 2}><Gauge from={S.climb - 2} climb={wf("climb", "creeps") - 4} to3={THREE} /></Win>
+      <BigWord at={wf("night", "sleeps,")} out={wf("night", "gradually") - 2} top={860} size={120} color={COOL}>Asleep</BigWord>
+      <Win a={wf("night", "gradually") - 4} b={S.day - 2}>
+        <Sequence from={wf("night", "gradually") - 4}>
+          <BandChart from={4} x={72} y={1120} w={860} h={300} band={16} title="Learning his normal" note="EACH DOT = ONE NIGHT · ILLUSTRATION" />
+        </Sequence>
+      </Win>
+      {/* through the day */}
+      <Win a={S.day - 2} b={S.boxes - 2}><StressInputs from={S.day - 2} base14={wf("day", "fourteen-day") - 6} rhr={wf("day", "fourteen-day") + 6} move={wf("day", "movement") - 4} /></Win>
+      <BigWord at={wf("boxes", "carrying")} out={S.desk - 2} color={COOL} size={120}>Carrying boxes</BigWord>
+      <BigWord at={wf("desk", "desk")} out={HIS_HR - 2} color={RED} size={130}>At his desk</BigWord>
+      <Win a={HIS_HR - 4} b={S.red - 2}><Gauge from={HIS_HR - 4} climb={wf("desk", "heart")} to3={THREE} /></Win>
       {/* next morning */}
-      <Sequence from={S.red - 6} durationInFrames={wf("red", "health") - S.red + 2}>
-        <Ring from={2} color={RED} fill={0.22} label="Recovery · red" y={1040} />
-      </Sequence>
-      <Sequence from={wf("red", "health") - 4} durationInFrames={S.close - wf("red", "health") + 6}>
-        <HealthCard from={0} flag={wf("red", "exclamation") - wf("red", "health")} />
-      </Sequence>
+      <Win a={S.red - 6} b={wf("red", "flags") - 2}>
+        <Sequence from={S.red - 6}><Ring from={2} color={RED} fill={0.22} label="Recovery · red" y={1040} /></Sequence>
+      </Win>
+      <Win a={wf("red", "flags") - 4} b={S.close + 4}>
+        <Sequence from={wf("red", "flags") - 4}><HealthCard from={0} flag={4} /></Sequence>
+      </Win>
       {/* close */}
-      <Sequence from={S.close - 6} durationInFrames={OUTRO[0] - S.close + 12}>
-        <BandChart from={4} x={72} y={1120} w={860} h={300} band={8} today={0.86} todayAt={wf("close", "today") - S.close + 6} title="Resting heart rate vs his normal" note="ILLUSTRATION" />
-      </Sequence>
+      <Win a={S.close - 6} b={OUTRO[0] + 6}>
+        <Sequence from={S.close - 6}>
+          <BandChart from={4} x={72} y={1120} w={860} h={300} band={8} today={0.86} todayAt={wf("close", "this") - S.close + 6} title="Resting heart rate vs his normal" note="ILLUSTRATION" />
+        </Sequence>
+      </Win>
     </Hit>
     <Sequence from={OUTRO[0]} durationInFrames={OUTRO[1] - OUTRO[0]} name="outro">
       <OutroBg />
@@ -637,11 +641,12 @@ export const WhoopEpisode: React.FC<{ handle: string }> = ({ handle }) => (
     </Sequence>
     <Finish />
     <Captions />
+    <Sequence from={Math.round(VO_OFFSET * 30)} name="voice-over"><Audio src={staticFile("whoop/whoop_vo.wav")} /></Sequence>
     {SFX.map(([name, at, vol], i) => (
       <Sequence key={i} from={Math.max(0, Math.round(at))} durationInFrames={60}>
         <Audio src={staticFile(`audio/${name}.wav`)} volume={vol} />
       </Sequence>
     ))}
-    <Audio name="Music bed" src={staticFile("audio/music.wav")} loop volume={(fr) => interpolate(fr, [0, 8, VO_END, VO_END + 20, WHOOP_FRAMES - 40, WHOOP_FRAMES], [0, 0.32, 0.32, 0.38, 0.38, 0], CL)} />
+    <Audio name="Music bed" src={staticFile("audio/music.wav")} loop volume={(fr) => interpolate(fr, [0, 8, VO_END, VO_END + 20, WHOOP_FRAMES - 40, WHOOP_FRAMES], [0, 0.12, 0.12, 0.34, 0.34, 0], CL)} />
   </AbsoluteFill>
 );
