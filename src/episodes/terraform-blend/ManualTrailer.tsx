@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import React, { useLayoutEffect, useMemo, useRef } from "react";
+import { useThree } from "@react-three/fiber";
 import { ThreeCanvas } from "@remotion/three";
 import * as THREE from "three";
 import { Audio } from "@remotion/media";
@@ -80,49 +81,75 @@ const shatterT = (f: number) => {
 };
 
 // ---------------- camera path (one take, with cuts into the montage and the build) ----------------
-// one hard cut per card, on the kick: each card gets its own push-in, the camera never flies through a card
+// one hard cut per card, on the kick, each from a different angle (front, low, high, side, dutch)
 const cardAt = (i: number) => S.montage[0] + i * WORD;
+const ANG: number[][] = [
+  [0.6, 0.25, 10.6, 0.1, 0.05, 8.3, 0],
+  [0.0, -1.3, 9.4, 0.0, -1.0, 7.9, 0.07],
+  [0.4, 3.0, 9.6, 0.1, 2.3, 8.1, -0.05],
+  [-3.0, 0.3, 8.8, -2.2, 0.2, 7.9, 0],
+  [2.4, -1.0, 9.0, 1.5, -0.8, 7.9, -0.07],
+  [-1.8, 2.6, 9.4, -1.0, 2.0, 8.0, 0.05],
+  [0, 0.1, 12.5, 0, 0.05, 7.8, 0],
+  [0, -1.5, 9.8, 0, -1.0, 7.6, 0],
+];
 const MONTAGE_KEYS: CamKey[] = MORE.flatMap((_, i) => {
   const z = -i * 14;
-  const side = i % 2 === 0 ? 1 : -1;
+  const [sx, sy, sz, ex, ey, ez, r] = ANG[i];
   return [
-    [cardAt(i) + (i === 0 ? 1 : 0), 200 + side * 0.55, 1.95, z + 10.6, 200, 1.7, z, 34] as CamKey,
-    [cardAt(i) + WORD - 1, 200 + side * 0.12, 1.75, z + 8.3, 200, 1.7, z, 34] as CamKey,
+    [cardAt(i) + (i === 0 ? 1 : 0), 200 + sx, 1.7 + sy, z + sz, 200, 1.7, z, 34, r] as CamKey,
+    [cardAt(i) + WORD - 1, 200 + ex, 1.7 + ey, z + ez, 200, 1.7, z, 34, r * 0.6] as CamKey,
   ];
 });
 const KEYS: CamKey[] = [
-  [0, 6.6, 2.2, 8.6, 3.7, 0.9, 1.4, 34],
-  [28, 2.6, 2.5, 8.4, 3.7, 0.9, 1.4, 34],
-  [30, 2.6, 2.5, 8.4, 3.7, 0.9, 1.4, 34],
-  [48, 4.4, 3.8, 11.5, 1.6, 1.2, 0.6, 34],
-  [70, 0.4, 2.2, 9.6, 0, 1.55, 0.7, 30],
+  // flash-forward: low, close, orbiting the exploding database
+  [0, 6.4, 0.5, 5.8, 3.7, 1.3, 1.4, 38, -0.06],
+  [28, 1.4, 0.7, 5.4, 3.7, 1.2, 1.4, 38, 0.04],
+  [30, 1.4, 0.7, 5.4, 3.7, 1.2, 1.4, 38, 0.04],
+  // rewind lands tight on the command being typed, then pulls back
+  [48, -0.47, 2.27, 4.4, -0.47, 2.22, 0.7, 30],
+  [66, -0.4, 2.25, 4.2, -0.4, 2.2, 0.7, 30],
+  [90, 0.0, 1.95, 9.4, 0, 1.62, 0.7, 30],
+  // the plan: room goes dark, then a dolly zoom on "forces replacement"
   [96, 0.0, 1.9, 9.6, 0, 1.6, 0.7, 30],
   [112, 0.0, 1.85, 9.3, 0, 1.62, 0.7, 30],
-  [142, 0.0, 1.85, 8.7, 0, 1.66, 0.7, 30],
-  [158, 0.0, 1.8, 9.0, 0.0, 1.62, 0.7, 30],
-  [174, 0.0, 1.7, 9.15, 0.0, 1.55, 0.7, 30],
-  [190, 5.2, 4.2, 11.5, 3.0, 1.0, 0.8, 34],
-  [232, 6.0, 3.4, 10.0, 3.5, 1.0, 1.2, 34],
-  [258, 6.6, 3.0, 9.0, 3.7, 1.0, 1.4, 34],
-  [270, 14.0, 7.6, 12.4, 14, 1.0, 0.6, 34],
-  [336, 14.2, 6.8, 11.4, 14, 1.0, 0.6, 34],
-  [346, 28.0, 6.0, 11.5, 28, 1.5, 0, 34],
-  [412, 27.6, 5.4, 10.4, 28, 1.5, 0, 34],
-  [422, 42.0, 3.4, 12.2, 42, 2.0, 0, 34],
-  [450, 42.0, 3.1, 10.8, 42, 2.0, 0, 34],
-  [466, 42.0, PWY + 0.3, 8.2, 42.0, PWY, 0.1, 30],
-  [488, 42.0, PWY + 0.25, 7.8, 42.0, PWY, 0.1, 30],
-  [498, 56.0, 11.0, 11.0, 56, 0.3, -0.3, 34],
-  [530, 56.8, 10.0, 9.8, 56, 0.4, -0.1, 34],
-  [564, 55.4, 9.2, 9.8, 56, 0.4, 0.2, 34],
-  [574, 70.0, 3.6, 11.4, 70, 1.1, 0.4, 34],
-  [604, 70.2, 3.3, 10.4, 70, 1.0, 0.6, 34],
-  [640, 70.4, 3.0, 9.8, 70, 1.0, 0.6, 34],
+  [130, 0.0, 1.85, 9.0, 0, 1.66, 0.7, 30],
+  [150, 0.0, 1.85, 5.6, 0, 1.66, 0.7, 48.8],
+  [158, 0.0, 1.82, 5.5, 0, 1.64, 0.7, 49.5],
+  [174, 0.0, 1.72, 6.0, 0, 1.56, 0.7, 46],
+  // bullet-time orbit round the shattering database, then up for the new one
+  [186, 6.8, 1.2, 6.0, 3.7, 1.0, 1.4, 34, -0.05],
+  [196, 6.2, 1.1, 5.5, 3.7, 1.0, 1.4, 34, -0.04],
+  [222, 0.9, 2.4, 5.3, 3.7, 1.0, 1.4, 34, 0.04],
+  [240, 5.8, 3.9, 9.6, 3.6, 1.0, 1.3, 34],
+  [258, 5.4, 3.1, 10.0, 3.6, 1.1, 1.3, 34],
+  // lock: worm's-eye between the two terminals, the padlock drops into frame
+  [270, 14.0, 0.4, 9.8, 14, 1.5, -0.4, 50, 0.03],
+  [304, 14.0, 0.55, 9.3, 14, 1.45, -0.3, 50],
+  [336, 14.0, 1.05, 5.4, 14, 1.4, -0.3, 44, -0.03],
+  // drift: low hero shot, the server towers over the lens
+  [346, 25.7, 0.3, 8.6, 28.3, 1.9, 0.0, 46, 0.05],
+  [372, 26.0, 0.3, 8.0, 28.3, 2.0, 0.0, 46, 0.03],
+  [412, 26.3, 0.35, 7.5, 28.3, 2.1, 0.0, 46],
+  // secrets: raking angle tracking down with the scanner, then square on the password
+  [422, 44.8, 3.6, 5.8, 42, 2.6, 0, 34, -0.06],
+  [452, 43.4, PWY + 0.7, 5.0, 42, PWY + 0.2, 0, 34, -0.03],
+  [466, 41.96, PWY + 0.3, 9.5, 41.96, PWY, 0.1, 30],
+  [488, 41.96, PWY + 0.25, 9.1, 41.96, PWY, 0.1, 30],
+  // graph: straight down on the blueprint, rotating, then craning down
+  [498, 56.0, 11.5, 0.7, 56, 0, -0.25, 38, -0.12],
+  [534, 56.0, 11.0, 0.75, 56, 0, -0.25, 38, 0.04],
+  [564, 56.0, 7.6, 9.2, 56, 0.2, -0.3, 38],
+  // policy: high angle, the stamp comes down past the lens
+  [574, 70.0, 6.9, 5.7, 70, 0.8, 0.4, 40],
+  [604, 70.0, 6.5, 5.3, 70, 0.8, 0.4, 40],
+  [640, 70.0, 6.2, 5.0, 70, 0.8, 0.4, 40],
   ...MONTAGE_KEYS,
-  [800, 200 - 0.12, 1.75, -7 * 14 + 8.2, 200, 1.7, -98, 34],
-  [801, 300.2, 4.6, 11.8, 300, 1.15, -0.6, 34],
-  [840, 300.9, 5.6, 10.8, 300, 0.9, -0.3, 34],
-  [910, 299.3, 5.2, 10.4, 300, 0.9, -0.3, 34],
+  [800, 200, 1.7 - 1.0, -7 * 14 + 7.5, 200, 1.7, -98, 34],
+  // build: low from the side, craning up into the hero shot
+  [801, 302.4, 0.6, 7.6, 300, 1.3, -0.6, 40, 0.06],
+  [850, 301.0, 2.0, 9.4, 300, 1.1, -0.4, 38, 0.02],
+  [910, 299.2, 5.6, 10.2, 300, 0.9, -0.4, 34],
 ];
 
 // camera speed → horizontal motion blur for whip moves (cuts excluded)
@@ -474,8 +501,8 @@ const StationF: React.FC = () => {
         <Solid geo={bucket} position={[0, 0.75, 0]} material={BUCKET_MAT} />
         <Solid geo={bottom} position={[0, 0.03, 0]} />
       </group>
-      <Card w={2.6} h={1.2} tex={card} position={[0, 0.85, 0.5]} rotation={[-0.15, 0, 0]} />
-      {f > EV.stamp - 9 && <Card w={2.8} h={0.98} tex={stampTex} position={[0, 1.0 + drop, 0.75]} rotation={[-0.15, 0, tilt]} depth={0.14} />}
+      <Card w={2.6} h={1.2} tex={card} position={[0, 0.75, 0.5]} rotation={[-0.75, 0, 0]} />
+      {f > EV.stamp - 9 && <Card w={2.8} h={0.98} tex={stampTex} position={[0, 0.84 + drop, 0.6]} rotation={[-0.75, 0, tilt]} depth={0.14} />}
     </group>
   );
 };
@@ -585,28 +612,131 @@ const StationG: React.FC = () => {
   );
 };
 
+// ---------------- lighting moods: every scene gets its own light ----------------
+
+type Mood = { bg: string; near: number; far: number; hemi: number; amb: number; key: number; rim: number; floor: string; spot: number; ink: number };
+const MOODS: Record<string, Mood> = {
+  day: { bg: "#F1E9D8", near: 16, far: 44, hemi: 1.05, amb: 0.35, key: 1.25, rim: 0.55, floor: "#FFFFFF", spot: 0, ink: 0 },
+  dim: { bg: "#4C5870", near: 9, far: 30, hemi: 0.34, amb: 0.08, key: 0.32, rim: 0.7, floor: "#8E97AA", spot: 0, ink: 1 },
+  night: { bg: "#0B1626", near: 9, far: 28, hemi: 0.22, amb: 0.05, key: 0.12, rim: 1.0, floor: "#5A6C8E", spot: 2.3, ink: 1 },
+  cold: { bg: "#13243B", near: 9, far: 30, hemi: 0.3, amb: 0.08, key: 0.2, rim: 1.1, floor: "#6E81A4", spot: 2.0, ink: 1 },
+  blue: { bg: "#1B3A63", near: 14, far: 40, hemi: 0.95, amb: 0.3, key: 0.9, rim: 0.6, floor: "#6A90C8", spot: 0, ink: 1 },
+};
+const MOOD_KEYS: [number, keyof typeof MOODS][] = [
+  [0, "night"], [38, "night"], [48, "day"], [100, "day"], [124, "dim"], [176, "dim"], [186, "night"],
+  [262, "night"], [270, "cold"], [336, "cold"], [344, "day"], [412, "day"], [420, "night"], [488, "night"],
+  [496, "blue"], [564, "blue"], [572, "night"], [800, "night"], [801, "day"], [910, "day"],
+];
+const C1 = new THREE.Color();
+const C2 = new THREE.Color();
+const mixHex = (a: string, b: string, t: number) => "#" + C1.set(a).lerp(C2.set(b), t).getHexString();
+const moodAt = (f: number): Mood => {
+  let i = MOOD_KEYS.findIndex((k) => k[0] > f);
+  if (i === -1) return MOODS[MOOD_KEYS[MOOD_KEYS.length - 1][1]];
+  if (i === 0) return MOODS[MOOD_KEYS[0][1]];
+  const [fa, ma] = MOOD_KEYS[i - 1];
+  const [fb, mb] = MOOD_KEYS[i];
+  const t = (f - fa) / (fb - fa);
+  const A = MOODS[ma];
+  const Bm = MOODS[mb];
+  const n = (k: keyof Mood) => (A[k] as number) + ((Bm[k] as number) - (A[k] as number)) * t;
+  return { bg: mixHex(A.bg, Bm.bg, t), near: n("near"), far: n("far"), hemi: n("hemi"), amb: n("amb"), key: n("key"), rim: n("rim"), floor: mixHex(A.floor, Bm.floor, t), spot: n("spot"), ink: n("ink") };
+};
+
+// where the spotlight hangs in each scene
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+const spotAt = (f: number) => {
+  if (f < 48) return { pos: V(5.2, 7.5, 4.6), tgt: V(3.7, 0.8, 1.4), angle: 0.5, k: 1.7 };
+  if (f < 262) return { pos: V(3.7, 8.0, 2.6), tgt: V(3.7, 0.6, 1.4), angle: 0.36, k: f >= EV.rise - 2 ? 1.5 : 1 };
+  if (f < 340) return { pos: V(14, 8.0, 0.8), tgt: V(14, 0.8, 0.2), angle: 0.5, k: 1 };
+  if (f < 416) return { pos: V(28, 8, 1.5), tgt: V(28, 0, 0.6), angle: 0.4, k: 0 };
+  if (f < 492) return { pos: V(42.6, 7.5, 4.5), tgt: V(42, 2.0, 0), angle: 0.36, k: 1 };
+  if (f < 568) return { pos: V(56, 9, 0), tgt: V(56, 0, 0), angle: 0.4, k: 0 };
+  if (f < 641) return { pos: V(70, 8.0, 2.4), tgt: V(70, 0.7, 0.3), angle: 0.42, k: 1 };
+  if (f < 801) {
+    const i = Math.min(7, Math.max(0, Math.floor((f - S.montage[0]) / WORD)));
+    return { pos: V(200 + (i % 2 ? -1.5 : 1.5), 6.5, -i * 14 + 3.0), tgt: V(200, 1.3, -i * 14), angle: 0.36, k: 1 };
+  }
+  return { pos: V(300, 8, 2), tgt: V(300, 0, 0), angle: 0.4, k: 0 };
+};
+
+// the alarm: the spotlight flickers while the database shatters
+const flickerAt = (f: number) => (f >= EV.shatter && f < EV.shatter + 30 ? (random(`fl${Math.floor(f / 2)}`) > 0.45 ? 1.25 : 0.25) : 1);
+
+// a soft volumetric cone under the spotlight
+const CONE_ALPHA = (() => {
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas");
+  c.width = 4;
+  c.height = 256;
+  const x = c.getContext("2d")!;
+  const g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, "#FFFFFF");
+  g.addColorStop(0.6, "#8A8A8A");
+  g.addColorStop(1, "#262626");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 4, 256);
+  return new THREE.CanvasTexture(c);
+})();
+const CONE_MAT = new THREE.MeshBasicMaterial({ color: "#CFDDF2", transparent: true, opacity: 0.2, alphaMap: CONE_ALPHA ?? undefined, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+const CONE_GEO = new THREE.ConeGeometry(1, 1, 48, 1, true);
+const UP = new THREE.Vector3(0, 1, 0);
+
+const Lights: React.FC<{ mood: Mood }> = ({ mood }) => {
+  const f = useCurrentFrame();
+  const scene = useThree((st) => st.scene);
+  const spot = useRef<THREE.SpotLight>(null);
+  const sp = spotAt(f);
+  const spotI = mood.spot * sp.k * flickerAt(f);
+  const glow = interpolate(f, [100, 124, 176, 188], [0, 3.2, 3.2, 0], CL);
+  useLayoutEffect(() => {
+    scene.background = new THREE.Color(mood.bg);
+    scene.fog = new THREE.Fog(mood.bg, mood.near, mood.far);
+    const s = spot.current;
+    if (s) {
+      s.position.copy(sp.pos);
+      s.target.position.copy(sp.tgt);
+      s.target.updateMatrixWorld();
+    }
+  });
+  const len = sp.pos.distanceTo(sp.tgt);
+  const q = new THREE.Quaternion().setFromUnitVectors(UP, sp.pos.clone().sub(sp.tgt).normalize());
+  return (
+    <>
+      <hemisphereLight args={["#FFFFFF", "#8C9AB0", mood.hemi]} />
+      <ambientLight intensity={mood.amb} />
+      <spotLight ref={spot} intensity={spotI} angle={sp.angle} penumbra={0.55} decay={0} distance={0} color="#F4F7FF" castShadow={spotI > 0.05} shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-bias={-0.0004} />
+      {spotI > 0.05 && (
+        <mesh geometry={CONE_GEO} material={CONE_MAT} position={sp.pos.clone().lerp(sp.tgt, 0.5)} quaternion={q} scale={[len * Math.tan(sp.angle) * 0.95, len, len * Math.tan(sp.angle) * 0.95]} renderOrder={5} />
+      )}
+      {glow > 0 && <pointLight position={[0, 1.7, 2.3]} intensity={glow} color="#5F9BFF" distance={7} decay={1} />}
+    </>
+  );
+};
+
 // ---------------- the world ----------------
 
-const World: React.FC<{ shake: [number, number] }> = ({ shake }) => (
-  <ThreeCanvas width={1080} height={1920} flat shadows>
-    <color attach="background" args={[COL.cream]} />
-    <fog attach="fog" args={[COL.cream, 16, 44]} />
-    <hemisphereLight args={["#FFFFFF", "#8C9AB0", 1.05]} />
-    <ambientLight intensity={0.35} />
-    <Rig keys={KEYS} shake={shake} />
-    <Floor />
-    <StationA />
-    <StationB />
-    <StationC />
-    <StationD />
-    <StationE />
-    <StationF />
-    {MORE.map((_, i) => (
-      <WordCard key={i} i={i} />
-    ))}
-    <StationG />
-  </ThreeCanvas>
-);
+const World: React.FC<{ shake: [number, number] }> = ({ shake }) => {
+  const f = useCurrentFrame();
+  const mood = moodAt(f);
+  return (
+    <ThreeCanvas width={1080} height={1920} flat shadows>
+      <Lights mood={mood} />
+      <Rig keys={KEYS} shake={shake} keyI={mood.key} rimI={mood.rim} />
+      <Floor tint={mood.floor} />
+      <StationA />
+      <StationB />
+      <StationC />
+      <StationD />
+      <StationE />
+      <StationF />
+      {MORE.map((_, i) => (
+        <WordCard key={i} i={i} />
+      ))}
+      <StationG />
+    </ThreeCanvas>
+  );
+};
 
 // ---------------- screen-space type ----------------
 
@@ -632,20 +762,27 @@ const FocusWords: React.FC<{ lines: string[]; at: number; size: number; lh: numb
   );
 };
 
-const Title: React.FC<{ tag: string; lines?: string[]; at?: number }> = ({ tag, lines, at = 4 }) => {
+const rgba = (hex: string, a: number) => {
+  const c = C1.set(hex);
+  return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${a})`;
+};
+// Scene title; colours follow the scene's light (navy on paper, cream in the dark). g0 = the scene's first frame.
+const Title: React.FC<{ tag: string; lines?: string[]; at?: number; g0?: number }> = ({ tag, lines, at = 4, g0 = 0 }) => {
   const f = useCurrentFrame();
   const { durationInFrames: d } = useVideoConfig();
+  const m = moodAt(f + g0);
+  const ink = mixHex(COL.navy, COL.cream, m.ink);
   const o = interpolate(f, [d - 6, d], [1, 0], CL);
   const typed = Math.floor(Math.max(0, f - at) * 1.6);
   const rulesY = 262 + (lines ? lines.length * 80 + 22 : 0);
   return (
     <AbsoluteFill style={{ opacity: o, pointerEvents: "none" }}>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: rulesY + 170, background: "linear-gradient(rgba(241,233,216,0.97) 0%, rgba(241,233,216,0.93) 68%, rgba(241,233,216,0))" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: rulesY + 170, background: `linear-gradient(${rgba(m.bg, 0.97)} 0%, ${rgba(m.bg, 0.9)} 62%, ${rgba(m.bg, 0)})` }} />
       <div style={{ position: "absolute", left: X, top: 210, fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 6, color: COL.red }}>
         {tag.slice(0, typed)}
         {typed < tag.length && <span style={{ opacity: Math.floor(f / 4) % 2 ? 1 : 0 }}>▌</span>}
       </div>
-      {lines && <FocusWords lines={lines} at={at + 4} size={70} lh={80} style={{ position: "absolute", left: X - 2, right: 0, top: 256, whiteSpace: "nowrap" }} />}
+      {lines && <FocusWords lines={lines} at={at + 4} size={70} lh={80} color={ink} style={{ position: "absolute", left: X - 2, right: 0, top: 256, whiteSpace: "nowrap" }} />}
       <div style={{ position: "absolute", left: X, top: rulesY, width: 200 * ease(f, at + 10, at + 22), height: 8, background: COL.red }} />
       <div style={{ position: "absolute", left: X, top: rulesY + 16, width: 130 * ease(f, at + 13, at + 25), height: 8, background: COL.red }} />
     </AbsoluteFill>
@@ -669,9 +806,8 @@ const HookOverlay: React.FC = () => {
   const rw = interpolate(f, [30, 38], [0, 1], CL) * interpolate(f, [44, 48], [1, 0], CL);
   return (
     <>
-      <AbsoluteFill style={{ background: COL.navy, opacity: interpolate(f, [2, 5, 28], [0, 0.35, 0.12], CL) * (f < 30 ? 1 : 0), mixBlendMode: "multiply" }} />
       <AbsoluteFill style={{ opacity: rw, backgroundImage: "repeating-linear-gradient(180deg, rgba(255,255,255,0) 0 46px, rgba(255,255,255,0.55) 46px 52px, rgba(11,22,38,0.3) 52px 60px, rgba(255,255,255,0) 60px 140px)", backgroundPosition: `0 ${f * 70}px`, mixBlendMode: "screen" }} />
-      <div style={{ position: "absolute", right: X, top: 200, fontFamily: MONO, fontWeight: 700, fontSize: 70, color: COL.navy, letterSpacing: -8, opacity: rw > 0.05 ? (Math.floor(f / 3) % 2 ? 1 : 0.35) : 0 }}>◀◀</div>
+      <div style={{ position: "absolute", right: X, top: 200, fontFamily: MONO, fontWeight: 700, fontSize: 70, color: COL.cream, letterSpacing: -8, opacity: rw > 0.05 ? (Math.floor(f / 3) % 2 ? 1 : 0.35) : 0 }}>◀◀</div>
     </>
   );
 };
@@ -878,24 +1014,32 @@ const ManualAudio: React.FC = () => (
 // ---------------- timeline ----------------
 
 const OVERLAYS: [B, React.ReactNode][] = [
-  ["apply", <Title key="a" tag="FRIDAY, 4:52 P.M." lines={["One small", "change."]} at={8} />],
-  ["field", <Title key="f" tag="THE PLAN" lines={HEAD.field} />],
-  ["destroy", <Title key="d" tag="THE PLAN" lines={HEAD.destroy} at={10} />],
-  ["lock", <Title key="l" tag="REMOTE STATE + LOCKING" lines={HEAD.lock} />],
-  ["drift", <Title key="r" tag="DRIFT + IMPORT + MOVED" lines={HEAD.drift} />],
-  ["secret", <Title key="s" tag="SECRETS IN STATE" lines={HEAD.secret} />],
-  ["graph", <Title key="g" tag="THE DEPENDENCY GRAPH" lines={HEAD.graph} />],
-  ["policy", <Title key="p" tag="POLICY AS CODE" lines={HEAD.policy} />],
-  ["montage", <Title key="m" tag="TERRAFORM DEEP DIVE" />],
+  ["apply", <Title key="a" tag="FRIDAY, 4:52 P.M." lines={["One small", "change."]} at={8} g0={S.apply[0]} />],
+  ["field", <Title key="f" tag="THE PLAN" lines={HEAD.field} g0={S.field[0]} />],
+  ["destroy", <Title key="d" tag="THE PLAN" lines={HEAD.destroy} at={10} g0={S.destroy[0]} />],
+  ["lock", <Title key="l" tag="REMOTE STATE + LOCKING" lines={HEAD.lock} g0={S.lock[0]} />],
+  ["drift", <Title key="r" tag="DRIFT + IMPORT + MOVED" lines={HEAD.drift} g0={S.drift[0]} />],
+  ["secret", <Title key="s" tag="SECRETS IN STATE" lines={HEAD.secret} g0={S.secret[0]} />],
+  ["graph", <Title key="g" tag="THE DEPENDENCY GRAPH" lines={HEAD.graph} g0={S.graph[0]} />],
+  ["policy", <Title key="p" tag="POLICY AS CODE" lines={HEAD.policy} g0={S.policy[0]} />],
+  ["montage", <Title key="m" tag="TERRAFORM DEEP DIVE" g0={S.montage[0]} />],
 ];
+
+// chromatic split on the hits (red / cyan fringes), fading over a few frames
+const SPLIT_AT: [number, number][] = [[EV.hookHit, 14], [EV.shatter, 16], [EV.rise + 12, 8], [EV.lockShut, 14], [EV.scanHit, 10], [EV.stamp, 16], [S.build[0], 8], ...MORE.map((_, i): [number, number] => [cardAt(i), 7])];
+const SPLIT = [4, 8, 14];
+const splitAt = (f: number) => Math.max(0, ...SPLIT_AT.map(([at, a]) => (f >= at && f < at + 6 ? a * (1 - (f - at) / 6) : 0)));
 
 const WorldLayer: React.FC = () => {
   const f = useCurrentFrame();
   const { sx, sy } = impactState(f);
   const blur = Math.min(50, camSpeed(f) * 12);
   const id = blur < 6 ? null : blur < 18 ? WHIP[0] : blur < 34 ? WHIP[1] : blur < 56 ? WHIP[2] : WHIP[3];
+  const sp = splitAt(f);
+  const sid = sp < 2.5 ? null : sp < 6 ? SPLIT[0] : sp < 11 ? SPLIT[1] : SPLIT[2];
+  const filter = id ? `url(#whip${id})` : sid ? `url(#rgb${sid})` : undefined;
   return (
-    <AbsoluteFill style={{ transform: `translate(${sx}px, ${sy}px) scale(1.02)`, filter: id ? `url(#whip${id})` : undefined }}>
+    <AbsoluteFill style={{ transform: `translate(${sx}px, ${sy}px) scale(1.02)`, filter }}>
       <World shake={[sx, sy]} />
     </AbsoluteFill>
   );
@@ -904,10 +1048,10 @@ const WorldLayer: React.FC = () => {
 const BuildTitles: React.FC = () => {
   const f = useCurrentFrame();
   return f < 70 ? (
-    <Title tag="WHY IaC?" lines={["It starts with a few", "lines of code."]} />
+    <Title tag="WHY IaC?" lines={["It starts with a few", "lines of code."]} g0={S.build[0]} />
   ) : (
     <Sequence from={70} layout="none">
-      <Title tag="WHY IaC?" lines={["Terraform turns it into", "real infrastructure."]} at={0} />
+      <Title tag="WHY IaC?" lines={["Terraform turns it into", "real infrastructure."]} at={0} g0={S.build[0] + 70} />
     </Sequence>
   );
 };
@@ -918,6 +1062,15 @@ export const ManualTrailer: React.FC<{ handle?: string }> = ({ handle = BRAND.so
       {WHIP.map((n) => (
         <filter key={n} id={`whip${n}`} x="-20%" y="0" width="140%" height="100%">
           <feGaussianBlur stdDeviation={`${n} 0`} />
+        </filter>
+      ))}
+      {SPLIT.map((n) => (
+        <filter key={`s${n}`} id={`rgb${n}`} x="-5%" y="0" width="110%" height="100%" colorInterpolationFilters="sRGB">
+          <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+          <feOffset in="r" dx={n} result="r2" />
+          <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="gb" />
+          <feOffset in="gb" dx={-n} result="gb2" />
+          <feBlend in="r2" in2="gb2" mode="screen" />
         </filter>
       ))}
     </svg>

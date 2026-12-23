@@ -33,6 +33,7 @@ The first trailer's "one field" was `identifier = "db" -> "db-v2" # forces repla
 - The state file uses the real `instances[].attributes` nesting; the lock screens use the CLI wording.
 - Topic montage: one hard cut per card, on the kick, each card snapping in with its own push-in (the camera no longer flies through the cards).
 - Handheld drift and a rim light on the camera, stronger whip blur, a light sweep and drifting motes on the logo reveal.
+- Re-lit and re-shot scene by scene: night flash-forward under a spotlight; tight on the command, then pull back; the room goes dark for the plan, with a dolly zoom on "forces replacement"; a bullet-time orbit with a flickering alarm light on the shatter; a cold blue worm's-eye lock with a push-in on the padlock; a low daylight hero shot for drift; a dark raking scan on the state file; a top-down blueprint graph that cranes down; a high angle with the stamp coming past the lens; spotlit topic cards, each cut from a new angle; dawn for the build. RGB split on the big hits. No coloured point lights (red light on the beige sets read as pink).
 
 ## Post caption (Instagram / TikTok), 1980s manual trailer
 

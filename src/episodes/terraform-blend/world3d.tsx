@@ -187,32 +187,32 @@ const GRID_TEX = (() => {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 })();
-export const Floor: React.FC = () => (
+export const Floor: React.FC<{ tint?: string }> = ({ tint = "#FFFFFF" }) => (
   <mesh rotation={[-Math.PI / 2, 0, 0]} position={[160, 0, -60]} receiveShadow>
     <planeGeometry args={[700, 240]} />
-    <meshLambertMaterial map={GRID_TEX ?? undefined} />
+    <meshLambertMaterial map={GRID_TEX ?? undefined} color={tint} />
   </mesh>
 );
 
 // ---------------- camera + light rig ----------------
 
-// [frame, px, py, pz, tx, ty, tz, fov]
-export type CamKey = [number, number, number, number, number, number, number, number];
+// [frame, px, py, pz, tx, ty, tz, fov, roll?]
+export type CamKey = [number, number, number, number, number, number, number, number, number?];
 export const camAt = (f: number, keys: CamKey[]) => {
   const fr = keys.map((k) => k[0]);
-  const v = (i: number) => interpolate(f, fr, keys.map((k) => k[i]), { ...CL, easing: INOUT });
-  return { pos: new THREE.Vector3(v(1), v(2), v(3)), target: new THREE.Vector3(v(4), v(5), v(6)), fov: v(7) };
+  const v = (i: number) => interpolate(f, fr, keys.map((k) => k[i] ?? 0), { ...CL, easing: INOUT });
+  return { pos: new THREE.Vector3(v(1), v(2), v(3)), target: new THREE.Vector3(v(4), v(5), v(6)), fov: v(7), roll: v(8) };
 };
 
 // Slow, layered sine drift that reads as a hand-held camera
 const drift = (f: number, seed: number) => Math.sin(f * 0.043 + seed) * 0.6 + Math.sin(f * 0.091 + seed * 2.1) * 0.3 + Math.sin(f * 0.17 + seed * 3.7) * 0.1;
 
-export const Rig: React.FC<{ keys: CamKey[]; shake?: [number, number]; handheld?: number }> = ({ keys, shake = [0, 0], handheld = 1 }) => {
+export const Rig: React.FC<{ keys: CamKey[]; shake?: [number, number]; handheld?: number; keyI?: number; rimI?: number }> = ({ keys, shake = [0, 0], handheld = 1, keyI = 1.25, rimI = 0.55 }) => {
   const f = useCurrentFrame();
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const light = useRef<THREE.DirectionalLight>(null);
   const rim = useRef<THREE.DirectionalLight>(null);
-  const { pos, target, fov } = camAt(f, keys);
+  const { pos, target, fov, roll } = camAt(f, keys);
   useLayoutEffect(() => {
     camera.fov = fov;
     camera.near = 0.1;
@@ -220,7 +220,7 @@ export const Rig: React.FC<{ keys: CamKey[]; shake?: [number, number]; handheld?
     const k = 0.045 * handheld;
     camera.position.set(pos.x + drift(f, 1) * k, pos.y + drift(f, 2) * k, pos.z + drift(f, 3) * k * 0.5);
     camera.lookAt(target.x + drift(f, 4) * k * 0.4, target.y + drift(f, 5) * k * 0.4, target.z);
-    camera.rotateZ(shake[1] * 0.002 + drift(f, 6) * 0.004 * handheld);
+    camera.rotateZ(roll + shake[1] * 0.002 + drift(f, 6) * 0.004 * handheld);
     camera.translateX(shake[0] * 0.004);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
@@ -239,10 +239,10 @@ export const Rig: React.FC<{ keys: CamKey[]; shake?: [number, number]; handheld?
   });
   return (
     <>
-    <directionalLight ref={rim} intensity={0.55} color="#CFE0F5" />
+    <directionalLight ref={rim} intensity={rimI} color="#CFE0F5" />
     <directionalLight
       ref={light}
-      intensity={1.25}
+      intensity={keyI}
       castShadow
       shadow-mapSize-width={2048}
       shadow-mapSize-height={2048}
