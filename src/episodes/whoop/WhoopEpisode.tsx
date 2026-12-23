@@ -22,6 +22,7 @@ import { FollowCard } from "../../components/FollowCard";
 import { PaletteContext, PALETTES } from "../../palettes";
 import { DISPLAY, MONO } from "../../theme";
 import { VO_CHUNKS, VO_END, VO_START, VO_WORDS } from "./vo";
+import { TEASER_FRAMES, TerraformTeaser } from "./TerraformTeaser";
 
 const TEAL = "#3FE0CF";
 const RED = "#FF3B36";
@@ -39,8 +40,10 @@ const wf = (sec: string, word: string, nth = 0) => {
   return hits[nth][1];
 };
 const S = VO_START as Record<string, number>;
-const OUTRO: [number, number] = [VO_END + 6, VO_END + 105];
-const FOLLOW: [number, number] = [OUTRO[1] - 10, OUTRO[1] + 75];
+const OUTRO: [number, number] = [VO_END + 6, VO_END + 78];
+// teaser for the next series, then the follow card
+const TEASER: [number, number] = [OUTRO[1] - 2, OUTRO[1] - 2 + TEASER_FRAMES];
+const FOLLOW: [number, number] = [TEASER[1] - 8, TEASER[1] + 60];
 export const WHOOP_FRAMES = FOLLOW[1];
 
 // ---- the edit: 2-3 shots per line, near real speed (each Blender clip's length in frames) ----
@@ -623,6 +626,11 @@ export const WhoopEpisode: React.FC<{ handle: string }> = ({ handle }) => (
           />
         </PaletteContext.Provider>
       </AbsoluteFill>
+    </Sequence>
+    <Sequence from={TEASER[0]} durationInFrames={TEASER_FRAMES} name="next series: Terraform Deep Dive">
+      <TerraformTeaser />
+      <Sequence from={0} durationInFrames={40}><Audio src={staticFile("audio/glitch.wav")} volume={0.4} /></Sequence>
+      <Sequence from={34} durationInFrames={20}><Audio src={staticFile("audio/glitch.wav")} volume={0.22} /></Sequence>
     </Sequence>
     <Sequence from={FOLLOW[0]} durationInFrames={FOLLOW[1] - FOLLOW[0]} name="follow">
       <FollowCard handle={handle} />
