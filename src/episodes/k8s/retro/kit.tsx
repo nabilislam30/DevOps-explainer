@@ -3,7 +3,7 @@ import { AbsoluteFill, Img, interpolate, random, staticFile, useCurrentFrame } f
 import { loadFont } from "@remotion/fonts";
 import { DISPLAY, MONO } from "../../../theme";
 
-// Kubernetes series look: neon glitch-retro (approved 23 Dec 2026, see design/kubernetes-series/LOOK.md).
+// Kubernetes series look: neon glitch-retro (draft direction, to be refined before launch; see design/kubernetes-series/LOOK.md).
 // Shared building blocks for every Kubernetes episode.
 
 export const ANTON = "Anton";

@@ -1,4 +1,6 @@
-# Kubernetes series look: neon glitch-retro (approved 23 Dec 2026)
+# Kubernetes series look: neon glitch-retro (draft direction, 23 Dec 2026)
+
+Status: chosen direction, not final. The series isn't out yet and Terraform comes first, so the look and its design will be refined before launch. Nothing here is locked.
 
 Reference: `videos/kubernetes-explained/style-tests/K8sRetro-StyleTest-InstagramTikTok.mp4`
 (`src/episodes/k8s/retro/K8sRetroTest.tsx`). Shared kit: `src/episodes/k8s/retro/kit.tsx`.
