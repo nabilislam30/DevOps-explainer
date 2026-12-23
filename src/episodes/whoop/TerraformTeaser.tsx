@@ -1,10 +1,16 @@
 // End-of-episode teaser for the next series, Terraform Deep Dive. It matches the Terraform trailer's end card (navy
-// starfield, violet mark, white TERRAFORM over a red rule, red "Deep Dive", "Coming soon.") so the audience
+// glow, violet mark, cream TERRAFORM over a double red rule, red "Deep Dive", "Coming soon.") so the audience
 // recognises it when the trailer drops. The only thing borrowed from this episode is the cyan/red glitch on the way in.
 // The Terraform mark is the official logo, used nominatively, with the HashiCorp disclaimer.
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remotion";
-import { SANS, T } from "../terraform-trailer/kit";
+import { PLEX } from "../terraform-blend/look";
+import { COL } from "../terraform-blend/world3d";
+import { DISCLAIMER } from "../terraform-blend/trailerData";
+
+// the trailer end card's own type and colours
+const SANS = PLEX;
+const T = { terraform: "#844FBA", red: COL.red, cream: COL.cream };
 
 const CYAN = "#25F4EE";
 const RED = "#FF2D3A";
@@ -23,7 +29,7 @@ export const TEASER_FRAMES = 100;
 export const TerraformTeaser: React.FC = () => {
   const f = useCurrentFrame();
   // glitch-in: cyan/red split and slices for the first frames, one small hit when the title lands
-  const g = f < 8 ? 1 - f / 8 : f >= TITLE_AT && f < TITLE_AT + 4 ? 0.5 : 0;
+  const g = f < 14 ? 1 - f / 14 : f >= TITLE_AT && f < TITLE_AT + 4 ? 0.5 : 0;
   const split = 30 * g;
   const out = 1 - interpolate(f, [TEASER_FRAMES - 8, TEASER_FRAMES], [0, 1], CL);
   const ts = interpolate(f, [TITLE_AT, TITLE_AT + 8], [1.4, 1], { ...CL, easing: Easing.in(Easing.cubic) });
@@ -38,19 +44,20 @@ export const TerraformTeaser: React.FC = () => {
           <path key={d} d={d} fill={tint ?? T.terraform} style={{ scale: String(interpolate(f, [SLAM[i], SLAM[i] + 5], [2.4, 1], { ...CL, easing: Easing.in(Easing.cubic) })), opacity: f >= SLAM[i] ? 1 : 0, transformOrigin: "12px 12px", transformBox: "view-box", filter: tint ? undefined : "drop-shadow(0 0 30px rgba(132,79,186,.55))" }} />
         ))}
       </svg>
-      <div style={{ position: "absolute", top: 830, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: 150, letterSpacing: -2, color: tint ?? "#FFFFFF", scale: String(ts), opacity: f >= TITLE_AT ? 1 : 0 }}>TERRAFORM</div>
+      <div style={{ position: "absolute", top: 815, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 160, letterSpacing: -3.5, color: tint ?? T.cream, scale: String(ts), opacity: f >= TITLE_AT ? 1 : 0 }}>TERRAFORM</div>
       {tint ? null : (
         <>
-          <div style={{ position: "absolute", top: 1010, left: 540 - 300 * rule, width: 600 * rule, height: 8, background: T.red, borderRadius: 4 }} />
-          <div style={{ position: "absolute", top: 1035, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: 104, color: T.red, opacity: deep, translate: `0px ${(1 - deep) * 24}px` }}>Deep Dive</div>
-          <div style={{ position: "absolute", top: 1235, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 74, color: "#FFFFFF", opacity: soon, translate: `0px ${(1 - soon) * 18}px` }}>Coming soon.</div>
-          <div style={{ position: "absolute", top: 1335, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 500, fontSize: 34, color: "#A9B3D6", opacity: soon }}>A new series from Case Files</div>
+          <div style={{ position: "absolute", top: 1010, left: 540 - 370 * rule, width: 740 * rule, height: 11, background: T.red }} />
+          <div style={{ position: "absolute", top: 1032, left: 540 - 370 * rule, width: 740 * rule, height: 11, background: T.red }} />
+          <div style={{ position: "absolute", top: 1060, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 130, color: T.red, opacity: deep, translate: `0px ${(1 - deep) * 24}px` }}>Deep Dive</div>
+          <div style={{ position: "absolute", top: 1290, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 100, color: T.cream, opacity: soon, translate: `0px ${(1 - soon) * 18}px` }}>Coming soon.</div>
+          <div style={{ position: "absolute", top: 1420, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 400, fontSize: 40, color: T.cream, opacity: 0.85 * soon }}>For engineers and non-engineers alike.</div>
         </>
       )}
     </AbsoluteFill>
   );
   return (
-    <AbsoluteFill style={{ opacity: out, background: "radial-gradient(ellipse at 50% 38%, #24407A 0%, #142650 45%, #0B1530 100%)" }}>
+    <AbsoluteFill style={{ opacity: out, background: "radial-gradient(circle at 50% 30%, rgba(40,78,128,0.95) 0%, rgba(11,22,38,1) 60%), #0B1626" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         {STARS.map((s, i) => <circle key={i} cx={s.x} cy={s.y - f * 0.4} r={s.r} fill="#C9D6FF" opacity={s.a * (0.6 + 0.4 * Math.sin(f / 9 + s.tw))} />)}
       </svg>
@@ -60,7 +67,7 @@ export const TerraformTeaser: React.FC = () => {
       {g > 0 ? Array.from({ length: 7 }, (_, i) => (
         <div key={i} style={{ position: "absolute", left: 0, right: 0, top: 420 + i * 150 + random(`gy${f}${i}`) * 60, height: 18 + random(`gh${f}${i}`) * 50, transform: `translateX(${(random(`gx${f}${i}`) - 0.5) * 200 * g}px)`, background: i % 2 ? `${CYAN}40` : `${RED}40`, borderTop: `3px solid ${i % 2 ? CYAN : RED}` }} />
       )) : null}
-      <div style={{ position: "absolute", top: 1760, left: 120, right: 120, textAlign: "center", fontFamily: SANS, fontSize: 20, color: "#6F7AA6", opacity: soon }}>Terraform and the Terraform logo are trademarks of HashiCorp. Not affiliated with or endorsed by HashiCorp.</div>
+      <div style={{ position: "absolute", top: 1760, left: 120, right: 120, textAlign: "center", fontFamily: SANS, fontSize: 22, lineHeight: 1.45, color: T.cream, opacity: 0.6 * soon }}>{DISCLAIMER}</div>
     </AbsoluteFill>
   );
 };
