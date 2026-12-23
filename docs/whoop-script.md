@@ -1,4 +1,4 @@
-# WHOOP: how it learns your normal (script v2, 21 Dec 2026). The final Case Files episode.
+# WHOOP: how it learns your normal (script v3, 22 Dec 2026). The final Case Files episode.
 
 For Instagram / TikTok only. Composition: `CaseFile-Whoop-InstagramTikTok` (number it when posted).
 Code: `src/episodes/whoop/`, Blender scene: `blender/whoop_swarm.py`, timing estimate: `scripts/whoop/est_timing.py`.
