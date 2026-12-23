@@ -10,16 +10,11 @@
 - GTA 6 Online. Do not render or post it. Its code stays in `src/episodes/gta6`.
   Street View keeps #006, so there is no longer a number clash.
 
-## Next up (numbered when posted)
-- **WhatsApp ticks (in build, end card says #011).** What one grey, two grey and two blue ticks mean:
-  the server's private queue, delivery receipts, duplicate IDs, end-to-end encryption. Reference-reel style:
-  first-person phone shots with live WhatsApp-style screens, cut with a moving Blender server hall.
-  Code: `src/episodes/whatsapp/`, script and sources: `docs/whatsapp-ticks-script.md`. Waiting on the voice-over.
-- **WHOOP (the final episode; draft v2 21 Dec).** How it learns your normal baseline and flags when something is off.
-  Glossy rim-lit alert-swarm look (our own Blender objects, Cycles on the Mac mini; clips on the `whoop-renders`
-  branch, copied into `public/whoop/`). Code: `src/episodes/whoop/`, script and sources: `docs/whoop-script.md`.
-  Waiting on the voice-over; whoop.com was blocked here, so re-read the cited WHOOP pages before posting.
-- **Tesla FSD.** What the car works out on board versus what goes to the cloud.
+## Series closed (23 Dec)
+The system-design case files are finished. The last two were posted:
+- **WhatsApp ticks (#011).** The BMW first-car version in the family group chat. Code: `src/episodes/whatsapp/`, script and sources: `docs/whatsapp-ticks-script.md`.
+- **WHOOP (#012, the final episode).** How it learns your normal baseline and flags when something is off.
+Not made: Tesla FSD.
 
 ## Talking avatar of the user (Terraform, Kubernetes and later)
 - The user wants their own avatar on screen, talking about the topic: avatar standing on
