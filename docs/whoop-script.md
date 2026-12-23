@@ -111,9 +111,15 @@ real data. Not medical advice."
 
 ## Post caption (Instagram / TikTok)
 
-Your normal is the only number that matters here.
+It doesn't know your week. Just your normal.
 
-#whoop #wearables #hrv #systemdesign #techexplained #devwithnabil
+#whoop #wearables #hrv #heartratevariability #systemdesign #techexplained #devwithnabil
 
-Not affiliated with or endorsed by WHOOP, Inc. Illustrations, not real data. Not medical advice.
-Animation and 3D: @devwithnabil.
+Not affiliated with or endorsed by WHOOP, Inc. WHOOP, Recovery, Stress Monitor and Health Monitor are WHOOP's names, used only to describe its features. Illustrations, not real data. Not medical advice. Terraform and the Terraform logo are trademarks of HashiCorp; not affiliated with or endorsed by HashiCorp.
+Voice, animation and 3D: @devwithnabil
+
+## Cover
+
+`CaseFile-Whoop-Thumbnail-Social` (src/episodes/whoop/WhoopThumbs.tsx), rendered to out/CaseFile-Whoop-Thumbnail-Social.png.
+Background: our own Blender render (the wrist cutaway, frame 75 of whoop_ppg.mp4); no logos or photos. Text between
+y 460 and 1440 for the Instagram grid crop: "THE FINAL CASE FILE / HOW WHOOP KNOWS YOU'RE STRESSED / IT LEARNS YOUR NORMAL".
