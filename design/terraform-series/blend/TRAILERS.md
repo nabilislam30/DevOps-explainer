@@ -26,6 +26,14 @@ The first trailer's "one field" was `identifier = "db" -> "db-v2" # forces repla
 - Beats: flash-forward (database shattering at 5:01 p.m.) and a tape rewind (the cubes reassemble), apply, the plan, the replacement (the database shatters and a new one rises in its place), state lock (padlock drops), drift (server grows, ≠), secrets (scanner finds the password), graph (nodes rise in build order, pulses along the edges), policy (BLOCKED stamp on a public bucket), topics fly past, code drops infrastructure into place, the logo assembles from four extruded blocks.
 - The previous flat cut is kept as `ManualTrailer2D.tsx` (not registered).
 
+## Final polish (23 Dec 2026), 36.3 s
+- Original score written for this cut: `scripts/tf_trailer_score.py` → `public/audio/tf_trailer_score.wav` (numpy synthesis, D minor, 90 BPM, one beat = 20 frames). Every hit is on a picture event: the hook, tape rewind, the pulse gating out for the shatter, the lock, scan, stamp, one kick per topic card, a riser into silence, then the logo hit. No third-party music.
+- The plan continues the apply output (no second command), ending on a typed `Enter a value: yes`; the "can't change in place" label sits in the empty row under the plan.
+- Hook opens on "The database is gone." over the flash-forward, then the tape rewind.
+- The state file uses the real `instances[].attributes` nesting; the lock screens use the CLI wording.
+- Topic montage: one hard cut per card, on the kick, each card snapping in with its own push-in (the camera no longer flies through the cards).
+- Handheld drift and a rim light on the camera, stronger whip blur, a light sweep and drifting motes on the logo reveal.
+
 ## Post caption (Instagram / TikTok), 1980s manual trailer
 
 The plan was right there.

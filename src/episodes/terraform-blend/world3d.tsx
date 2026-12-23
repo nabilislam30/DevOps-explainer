@@ -204,18 +204,23 @@ export const camAt = (f: number, keys: CamKey[]) => {
   return { pos: new THREE.Vector3(v(1), v(2), v(3)), target: new THREE.Vector3(v(4), v(5), v(6)), fov: v(7) };
 };
 
-export const Rig: React.FC<{ keys: CamKey[]; shake?: [number, number] }> = ({ keys, shake = [0, 0] }) => {
+// Slow, layered sine drift that reads as a hand-held camera
+const drift = (f: number, seed: number) => Math.sin(f * 0.043 + seed) * 0.6 + Math.sin(f * 0.091 + seed * 2.1) * 0.3 + Math.sin(f * 0.17 + seed * 3.7) * 0.1;
+
+export const Rig: React.FC<{ keys: CamKey[]; shake?: [number, number]; handheld?: number }> = ({ keys, shake = [0, 0], handheld = 1 }) => {
   const f = useCurrentFrame();
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const light = useRef<THREE.DirectionalLight>(null);
+  const rim = useRef<THREE.DirectionalLight>(null);
   const { pos, target, fov } = camAt(f, keys);
   useLayoutEffect(() => {
     camera.fov = fov;
     camera.near = 0.1;
     camera.far = 400;
-    camera.position.copy(pos);
-    camera.lookAt(target);
-    camera.rotateZ(shake[1] * 0.002);
+    const k = 0.045 * handheld;
+    camera.position.set(pos.x + drift(f, 1) * k, pos.y + drift(f, 2) * k, pos.z + drift(f, 3) * k * 0.5);
+    camera.lookAt(target.x + drift(f, 4) * k * 0.4, target.y + drift(f, 5) * k * 0.4, target.z);
+    camera.rotateZ(shake[1] * 0.002 + drift(f, 6) * 0.004 * handheld);
     camera.translateX(shake[0] * 0.004);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
@@ -225,8 +230,16 @@ export const Rig: React.FC<{ keys: CamKey[]; shake?: [number, number] }> = ({ ke
       l.target.position.copy(target);
       l.target.updateMatrixWorld();
     }
+    const r = rim.current;
+    if (r) {
+      r.position.set(target.x + 8, target.y + 6, target.z - 10);
+      r.target.position.copy(target);
+      r.target.updateMatrixWorld();
+    }
   });
   return (
+    <>
+    <directionalLight ref={rim} intensity={0.55} color="#CFE0F5" />
     <directionalLight
       ref={light}
       intensity={1.25}
@@ -241,6 +254,7 @@ export const Rig: React.FC<{ keys: CamKey[]; shake?: [number, number] }> = ({ ke
       shadow-camera-far={60}
       shadow-bias={-0.0006}
     />
+    </>
   );
 };
 

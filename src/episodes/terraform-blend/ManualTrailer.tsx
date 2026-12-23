@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { ThreeCanvas } from "@remotion/three";
 import * as THREE from "three";
 import { Audio } from "@remotion/media";
-import { AbsoluteFill, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, interpolate, random, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { BACK, CL } from "../../components/anim";
 import { Sfx } from "../../components/EpisodeShell";
 import { BRAND } from "../../brand";
@@ -42,7 +42,7 @@ const X = 72;
 
 const OUTE = (t: number) => 1 - Math.pow(1 - t, 3);
 const DB_A: [number, number, number] = [3.7, 0, 1.4];
-const PWY = 1.44;
+const PWY = 4.0 - (140 + 130 * 6 + 65) * 0.003; // the password line on the state file
 
 // events (global frames)
 const EV = {
@@ -63,6 +63,9 @@ const IMPACTS: { at: number; amp: number; flash: number }[] = [
   { at: EV.lockShut, amp: 8, flash: 0.18 },
   { at: EV.scanHit, amp: 6, flash: 0.14 },
   { at: EV.stamp, amp: 12, flash: 0.25 },
+  { at: S.montage[0], amp: 0, flash: 0.3 },
+  { at: S.build[0], amp: 0, flash: 0.3 },
+  ...MORE.slice(1).map((_, i) => ({ at: S.montage[0] + (i + 1) * WORD, amp: 4, flash: 0.1 })),
   ...EV.drops.map((d) => ({ at: d + 10, amp: 5, flash: 0 })),
   { at: S.reveal[0] + 36, amp: 8, flash: 0.14 },
   { at: S.reveal[0] + 82, amp: 5, flash: 0.1 },
@@ -73,15 +76,18 @@ const shatterT = (f: number) => {
   if (f < 30) return interpolate(f, [0, 28], [0.32, 0.62], CL); // flash-forward, slow motion
   if (f < 48) return interpolate(f, [30, 46], [0.62, 0], { ...CL, easing: (t) => t * t }); // rewind
   if (f < EV.shatter) return 0;
-  return interpolate(f, [EV.shatter, EV.shatter + 40], [0.03, 1.4], CL);
+  return interpolate(f, [EV.shatter, EV.shatter + 5, EV.shatter + 24, EV.shatter + 42], [0.03, 0.3, 0.5, 1.4], CL);
 };
 
 // ---------------- camera path (one take, with cuts into the montage and the build) ----------------
+// one hard cut per card, on the kick: each card gets its own push-in, the camera never flies through a card
+const cardAt = (i: number) => S.montage[0] + i * WORD;
 const MONTAGE_KEYS: CamKey[] = MORE.flatMap((_, i) => {
-  const f0 = S.montage[0] + 1 + i * WORD;
+  const z = -i * 14;
+  const side = i % 2 === 0 ? 1 : -1;
   return [
-    [f0 + 4, 200, 1.7, -i * 14 + 9.0, 200, 1.7, -i * 14, 34] as CamKey,
-    [f0 + 15, 200, 1.7, -i * 14 + 8.5, 200, 1.7, -i * 14, 34] as CamKey,
+    [cardAt(i) + (i === 0 ? 1 : 0), 200 + side * 0.55, 1.95, z + 10.6, 200, 1.7, z, 34] as CamKey,
+    [cardAt(i) + WORD - 1, 200 + side * 0.12, 1.75, z + 8.3, 200, 1.7, z, 34] as CamKey,
   ];
 });
 const KEYS: CamKey[] = [
@@ -90,10 +96,11 @@ const KEYS: CamKey[] = [
   [30, 2.6, 2.5, 8.4, 3.7, 0.9, 1.4, 34],
   [48, 4.4, 3.8, 11.5, 1.6, 1.2, 0.6, 34],
   [70, 0.4, 2.2, 9.6, 0, 1.55, 0.7, 30],
-  [96, 0.0, 1.9, 8.6, 0, 1.55, 0.7, 30],
-  [112, 0.0, 1.8, 8.0, 0, 1.6, 0.7, 30],
-  [150, 0.35, 1.6, 6.2, 0.35, 1.5, 0.7, 30],
-  [174, 0.4, 1.55, 5.9, 0.4, 1.5, 0.7, 30],
+  [96, 0.0, 1.9, 9.6, 0, 1.6, 0.7, 30],
+  [112, 0.0, 1.85, 9.3, 0, 1.62, 0.7, 30],
+  [142, 0.0, 1.85, 8.7, 0, 1.66, 0.7, 30],
+  [158, 0.0, 1.8, 9.0, 0.0, 1.62, 0.7, 30],
+  [174, 0.0, 1.7, 9.15, 0.0, 1.55, 0.7, 30],
   [190, 5.2, 4.2, 11.5, 3.0, 1.0, 0.8, 34],
   [232, 6.0, 3.4, 10.0, 3.5, 1.0, 1.2, 34],
   [258, 6.6, 3.0, 9.0, 3.7, 1.0, 1.4, 34],
@@ -111,41 +118,43 @@ const KEYS: CamKey[] = [
   [574, 70.0, 3.6, 11.4, 70, 1.1, 0.4, 34],
   [604, 70.2, 3.3, 10.4, 70, 1.0, 0.6, 34],
   [640, 70.4, 3.0, 9.8, 70, 1.0, 0.6, 34],
-  [641, 200, 1.7, 11.5, 200, 1.7, 0, 34],
   ...MONTAGE_KEYS,
-  [800, 200, 1.7, -7 * 14 + 8.3, 200, 1.7, -98, 34],
+  [800, 200 - 0.12, 1.75, -7 * 14 + 8.2, 200, 1.7, -98, 34],
   [801, 300.2, 4.6, 11.8, 300, 1.15, -0.6, 34],
   [840, 300.9, 5.6, 10.8, 300, 0.9, -0.3, 34],
   [910, 299.3, 5.2, 10.4, 300, 0.9, -0.3, 34],
 ];
 
 // camera speed → horizontal motion blur for whip moves (cuts excluded)
-const CUTS = [640, 800];
+const CUTS = [640, 800, ...MORE.slice(1).map((_, i) => cardAt(i + 1) - 1)];
 const camSpeed = (f: number) => {
   if (CUTS.includes(f)) return 0;
   return camAt(f, KEYS).pos.distanceTo(camAt(f + 1, KEYS).pos);
 };
-const WHIP = [10, 24, 44, 70];
+const WHIP = [6, 12, 18, 24];
 
 // ---------------- station A: computer + database ----------------
 
-type L = { segs: Seg[]; at: number }[];
+type L = { segs: Seg[]; at: number; type?: boolean }[];
 const typedLines = (f: number, lines: L, first = 1.6) =>
   lines.map((l, i) => {
     const full = l.segs.map((s) => s[0]).join("").length;
-    return { segs: l.segs, chars: i === 0 ? Math.max(0, Math.floor((f - l.at) * first)) : f >= l.at ? full : 0 };
+    const typing = i === 0 || l.type;
+    return { segs: l.segs, chars: typing ? Math.min(full, Math.max(0, Math.floor((f - l.at) * first))) : f >= l.at ? full : 0 };
   });
 
 const W_ = COL.text;
 const PLAN: L = [
-  { segs: [["$ terraform plan", COL.green, true]], at: 100 },
+  { segs: [["$ terraform apply", COL.dim, true]], at: 0 },
   { segs: [], at: 0 },
-  { segs: [["  # aws_db_instance.orders must be replaced", W_, true]], at: 112 },
-  { segs: [["-", COL.hot, true], ["/", W_], ["+", COL.green, true], [' resource "aws_db_instance" "orders" {', W_]], at: 115 },
-  { segs: [["      ~ storage_encrypted = false -> true ", W_], ["# forces replacement", COL.hot, true]], at: 118 },
-  { segs: [["    }", W_]], at: 121 },
+  { segs: [["  # aws_db_instance.orders must be replaced", W_, true]], at: 104 },
+  { segs: [["-", COL.hot, true], ["/", W_], ["+", COL.green, true], [' resource "aws_db_instance" "orders" {', W_]], at: 107 },
+  { segs: [["      ~ storage_encrypted = false -> true ", W_], ["# forces replacement", COL.hot, true]], at: 110 },
+  { segs: [["    }", W_]], at: 113 },
   { segs: [], at: 0 },
-  { segs: [["Plan: 1 to add, 0 to change, ", W_], ["1 to destroy.", COL.hot, true]], at: 126 },
+  { segs: [["Plan: 1 to add, 0 to change, ", W_], ["1 to destroy.", COL.hot, true]], at: 118 },
+  { segs: [], at: 0 },
+  { segs: [["  Enter a value: ", W_], ["yes", COL.hot, true]], at: 152, type: true },
 ];
 const APPLY: L = [
   { segs: [["$ terraform apply", COL.green, true]], at: 54 },
@@ -165,19 +174,19 @@ const StationA: React.FC = () => {
   const f = useCurrentFrame();
   const screen = useCanvasTex(2048, 1456, (ctx) => {
     if (f < 96) drawTerm(ctx, 2048, 1456, typedLines(f, APPLY, 1.1), { size: 96, frame: f, cursor: true });
-    else if (f < 178) drawTerm(ctx, 2048, 1456, typedLines(f, PLAN, 1.4), { size: 52, pad: 80, lh: 96, frame: f, hi: 4, hiP: ease(f, 136, 146), cursor: true });
+    else if (f < 178) drawTerm(ctx, 2048, 1456, typedLines(f, PLAN, 1.1), { size: 52, pad: 80, lh: 96, frame: f, hi: 4, hiP: ease(f, 132, 142), cursor: true });
     else drawTerm(ctx, 2048, 1456, typedLines(f, DESTROY), { size: 96, frame: f, cursor: true });
-    if (f >= 142 && f < 178) {
-      const s = popIn(f, 142, 10);
+    if (f >= 138 && f < 178) {
+      const s = popIn(f, 138, 10);
       ctx.save();
-      ctx.translate(1080, 700);
+      ctx.translate(1120, 666);
       ctx.scale(s, s);
       ctx.fillStyle = COL.red;
-      ctx.fillRect(0, 0, 820, 110);
+      ctx.fillRect(0, 0, 760, 76);
       ctx.fillStyle = COL.card;
-      ctx.font = '700 58px "IBM Plex Mono"';
+      ctx.font = '700 50px "IBM Plex Mono"';
       ctx.textBaseline = "middle";
-      ctx.fillText("CAN'T CHANGE IN PLACE", 34, 57);
+      ctx.fillText("CAN'T CHANGE IN PLACE", 30, 40);
       ctx.restore();
     }
   });
@@ -203,9 +212,11 @@ const StationB: React.FC = () => {
       728,
       typedLines(f, [
         { segs: [["$ terraform apply", COL.green, true]], at: 268 },
-        { segs: [["Acquiring state lock...", COL.green]], at: 286 },
+        { segs: [["Acquiring state lock.", COL.green]], at: 286 },
+        { segs: [["This may take a few", COL.green]], at: 288 },
+        { segs: [["moments...", COL.green]], at: 290 },
       ]),
-      { size: 58, frame: f, cursor: true },
+      { size: 50, frame: f, cursor: true },
     ),
   );
   const scr2 = useCanvasTex(1024, 728, (ctx) =>
@@ -215,10 +226,10 @@ const StationB: React.FC = () => {
       728,
       typedLines(f, [
         { segs: [["$ terraform apply", COL.green, true]], at: 274 },
-        { segs: [["Error acquiring", COL.hot, true]], at: EV.lockShut + 2 },
+        { segs: [["Error: Error acquiring", COL.hot, true]], at: EV.lockShut + 2 },
         { segs: [["the state lock", COL.hot, true]], at: EV.lockShut + 2 },
       ]),
-      { size: 58, frame: f, cursor: true },
+      { size: 50, frame: f, cursor: true },
     ),
   );
   const doc = useCanvasTex(600, 760, (ctx) =>
@@ -305,25 +316,26 @@ const StationC: React.FC = () => {
 
 // ---------------- station D: secrets in state ----------------
 
-const STATE = ['"type": "aws_db_instance",', '"name": "orders",', '"attributes": {', '  "engine": "postgres",', '  "username": "admin",', '  "password": "Sup3rS3cret!",', '  "port": 5432', "}"];
+const STATE = ['"type": "aws_db_instance",', '"name": "orders",', '"instances": [{', '  "attributes": {', '    "engine": "postgres",', '    "username": "admin",', '    "password": "Sup3rS3cret!",', '    "port": 5432,'];
+const PW = 6;
 const StationD: React.FC = () => {
   const f = useCurrentFrame();
   const hit = ease(f, EV.scanHit, EV.scanHit + 6);
-  const scan = interpolate(f, [420, EV.scanHit - 2], [0, 5], { ...CL, easing: (t) => 1 - (1 - t) * (1 - t) });
+  const scan = interpolate(f, [420, EV.scanHit - 2], [0, PW], { ...CL, easing: (t) => 1 - (1 - t) * (1 - t) });
   const doc = useCanvasTex(1000, 1300, (ctx) =>
     drawCard(ctx, 1000, 1300, () => {
       ctx.fillStyle = COL.red;
       ctx.font = '700 40px "IBM Plex Mono"';
       ctx.fillText("terraform.tfstate", 60, 90);
       STATE.forEach((l, i) => {
-        const red = i === 5 && hit > 0.5;
+        const red = i === PW && hit > 0.5;
         const y = 140 + 130 * i + 65;
         if (red) {
           ctx.fillStyle = "rgba(217,70,47,0.16)";
           ctx.fillRect(30, y - 60, 940, 120);
         }
-        ctx.fillStyle = red ? COL.red : `rgba(30,62,102,${hit > 0.5 && i !== 5 ? 0.4 : 1})`;
-        ctx.font = `${red ? 700 : 500} 50px "IBM Plex Mono"`;
+        ctx.fillStyle = red ? COL.red : `rgba(30,62,102,${hit > 0.5 && i !== PW ? 0.4 : 1})`;
+        ctx.font = `${red ? 700 : 500} 46px "IBM Plex Mono"`;
         ctx.textBaseline = "middle";
         ctx.fillText(l, 60, y);
       });
@@ -433,9 +445,9 @@ const StationF: React.FC = () => {
   const card = useCanvasTex(1200, 560, (ctx) =>
     drawCard(ctx, 1200, 560, () => {
       ctx.fillStyle = COL.navy;
-      ctx.font = '700 56px "IBM Plex Mono"';
-      ctx.fillText("+ aws_s3_bucket_acl", 60, 150);
-      ctx.fillText('  "uploads"', 60, 240);
+      ctx.font = '700 54px "IBM Plex Mono"';
+      ctx.fillText("# aws_s3_bucket_acl.uploads", 60, 150);
+      ctx.fillText("  will be created", 60, 240);
       ctx.fillStyle = COL.red;
       ctx.fillText('+ acl = "public-read"', 60, 400);
     }),
@@ -489,12 +501,20 @@ const WordCard: React.FC<{ i: number }> = ({ i }) => {
       ctx.fillText(word, 640, 330);
     }),
   );
-  return <Card w={2.3} h={1.03} tex={tex} position={[200, 1.7, -i * 14]} />;
+  // each card snaps in on its cut
+  const f = useCurrentFrame();
+  const t = interpolate(f, [S.montage[0] + i * WORD, S.montage[0] + i * WORD + 7], [0, 1], { ...CL, easing: Easing.out(Easing.cubic) });
+  const side = i % 2 === 0 ? 1 : -1;
+  return (
+    <group position={[200, 1.7, -i * 14]} scale={0.86 + 0.14 * t} rotation={[0, side * 0.22 * (1 - t), side * -0.03 * (1 - t)]}>
+      <Card w={2.3} h={1.03} tex={tex} position={[0, 0, 0]} />
+    </group>
+  );
 };
 
 // ---------------- station G: code becomes infrastructure ----------------
 
-const CODE = ['resource "aws_vpc" "main"', 'resource "aws_subnet" "app"', 'resource "aws_instance" "web"', 'resource "aws_db_instance" "orders"'];
+const CODE = ['resource "aws_vpc" "main" { … }', 'resource "aws_subnet" "app" { … }', 'resource "aws_instance" "web" { … }', 'resource "aws_db_instance" "orders" { … }'];
 const Dust: React.FC<{ at: number; position: [number, number, number]; r: number }> = ({ at, position, r }) => {
   const f = useCurrentFrame();
   const t = (f - at) / 16;
@@ -535,7 +555,7 @@ const StationG: React.FC = () => {
           ctx.fillRect(40, 150 + i * 120, 1320, 100);
         }
         ctx.fillStyle = COL.navy;
-        ctx.font = '700 58px "IBM Plex Mono"';
+        ctx.font = '700 52px "IBM Plex Mono"';
         ctx.textBaseline = "middle";
         ctx.fillText(l, 60, 200 + i * 120);
       });
@@ -647,14 +667,11 @@ const Caption: React.FC<{ at: number; children: React.ReactNode }> = ({ at, chil
 const HookOverlay: React.FC = () => {
   const f = useCurrentFrame();
   const rw = interpolate(f, [30, 38], [0, 1], CL) * interpolate(f, [44, 48], [1, 0], CL);
-  const typed = Math.floor(Math.max(0, f - 4) * 1.8);
-  const TAG = "FRIDAY, 5:01 P.M.";
   return (
     <>
       <AbsoluteFill style={{ background: COL.navy, opacity: interpolate(f, [2, 5, 28], [0, 0.35, 0.12], CL) * (f < 30 ? 1 : 0), mixBlendMode: "multiply" }} />
       <AbsoluteFill style={{ opacity: rw, backgroundImage: "repeating-linear-gradient(180deg, rgba(255,255,255,0) 0 46px, rgba(255,255,255,0.55) 46px 52px, rgba(11,22,38,0.3) 52px 60px, rgba(255,255,255,0) 60px 140px)", backgroundPosition: `0 ${f * 70}px`, mixBlendMode: "screen" }} />
       <div style={{ position: "absolute", right: X, top: 200, fontFamily: MONO, fontWeight: 700, fontSize: 70, color: COL.navy, letterSpacing: -8, opacity: rw > 0.05 ? (Math.floor(f / 3) % 2 ? 1 : 0.35) : 0 }}>◀◀</div>
-      <div style={{ position: "absolute", left: X, top: 210, padding: "10px 18px", background: "rgba(23,51,86,0.92)", fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 6, color: COL.hot, opacity: f < 30 ? 1 : 1 - rw }}>{TAG.slice(0, typed)}</div>
     </>
   );
 };
@@ -668,12 +685,38 @@ const FLY: [number, number, number, number][] = [
   [8, 4, -7, 2.8],
 ];
 const LOGO_MAT = new THREE.MeshStandardMaterial({ color: COL.purple, roughness: 0.35, metalness: 0.25, emissive: "#2A1440", emissiveIntensity: 0.6 });
+// Slow-drifting motes of light for depth behind the logo
+const MOTES = Array.from({ length: 70 }, (_, i) => ({
+  x: (random(`mx${i}`) - 0.5) * 9,
+  y: (random(`my${i}`) - 0.5) * 12,
+  z: -1 - random(`mz${i}`) * 7,
+  s: 0.02 + random(`ms${i}`) * 0.05,
+  v: 0.006 + random(`mv${i}`) * 0.012,
+}));
+const MOTE_GEO = new THREE.SphereGeometry(1, 10, 8);
+const MOTE_MAT = new THREE.MeshBasicMaterial({ color: "#E9E1F7", transparent: true, opacity: 0.35, depthWrite: false });
+const Motes: React.FC = () => {
+  const f = useCurrentFrame();
+  const mesh = useMemo(() => new THREE.InstancedMesh(MOTE_GEO, MOTE_MAT, MOTES.length), []);
+  const o = useMemo(() => new THREE.Object3D(), []);
+  MOTES.forEach((m, i) => {
+    const y = ((m.y + f * m.v + 6) % 12) - 6;
+    o.position.set(m.x + Math.sin(f * 0.02 + i) * 0.15, y, m.z);
+    o.scale.setScalar(m.s);
+    o.updateMatrix();
+    mesh.setMatrixAt(i, o.matrix);
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  return <primitive object={mesh} />;
+};
+
 const LogoRig: React.FC = () => {
   const f = useCurrentFrame();
   const settle = interpolate(f, [0, 60, 120], [0.5, 0.06, 0], { ...CL, easing: OUTE });
   return (
     <>
-      <Rig keys={[[0, 0, 0.2, 13, 0, 0.0, 0, 30], [60, 0, 0.1, 10.6, 0, 0, 0, 30], [120, 0, 0, 10.2, 0, 0, 0, 30]]} />
+      <Rig keys={[[0, 0, 0.2, 13, 0, 0.0, 0, 30], [60, 0, 0.1, 10.6, 0, 0, 0, 30], [120, 0, 0, 10.2, 0, 0, 0, 30]]} handheld={0.6} />
+      <Motes />
       <group position={[0, 1.75, 0]} rotation={[0, settle, 0]} scale={0.55}>
         {LOGO_GEOS.map((g, i) => {
           const t = interpolate(f, [EV.logo[i], EV.logo[i] + 14], [0, 1], { ...CL, easing: OUTE });
@@ -700,6 +743,8 @@ const Reveal: React.FC = () => {
           <directionalLight position={[3, 5, 6]} intensity={2.0} />
           <directionalLight position={[-6, -2, 3]} intensity={0.9} color="#9FB8FF" />
           <pointLight position={[0, 2, 3]} intensity={6 * ease(f, 36, 44)} color="#C9A2FF" distance={10} />
+          {/* a light sweeps across the logo once it has landed */}
+          <pointLight position={[interpolate(f, [38, 76], [-4.5, 4.5], CL), 2.4, 2.2]} intensity={10 * interpolate(f, [38, 46, 68, 76], [0, 1, 1, 0], CL)} color="#FFFFFF" distance={6} />
           <LogoRig />
         </ThreeCanvas>
       </AbsoluteFill>
@@ -780,50 +825,53 @@ const Finish: React.FC = () => {
 
 // ---------------- sound ----------------
 
+// Score: scripts/tf_trailer_score.py (synthesised to the same cue sheet). Effects sit on top.
 const ManualAudio: React.FC = () => (
   <>
-    <Audio name="Music bed" src={staticFile("audio/music.wav")} volume={(fr) => interpolate(fr, [0, 8, S.build[1] - 36, S.reveal[0] + 4, S.reveal[0] + 36, MANUAL_FRAMES - 40, MANUAL_FRAMES], [0, 0.34, 0.34, 0.06, 0.42, 0.42, 0], CL)} />
-    <Sfx at={EV.hookHit} src="boom" volume={0.7} dur={48} />
+    <Audio name="Score" src={staticFile("audio/tf_trailer_score.wav")} volume={0.92} />
+    <Sfx at={EV.hookHit} src="glitch" volume={0.3} dur={20} />
     <Sfx at={30} src="glitch" volume={0.35} dur={20} />
-    <Sfx at={32} src="whoosh" volume={0.45} dur={25} />
+    <Sfx at={34} src="whoosh" volume={0.4} dur={25} />
     {[56, 59, 62, 65, 68].map((a) => (
       <Sfx key={`c${a}`} at={a} src="click" volume={0.3} dur={8} />
     ))}
-    {[112, 115, 118, 121, 126].map((a) => (
-      <Sfx key={`t${a}`} at={a} src="tick" volume={0.25} dur={8} />
+    {[104, 107, 110, 113, 118].map((a) => (
+      <Sfx key={`t${a}`} at={a} src="tick" volume={0.22} dur={8} />
     ))}
-    <Sfx at={142} src="click" volume={0.45} dur={10} />
+    <Sfx at={132} src="tick" volume={0.4} dur={10} />
+    <Sfx at={138} src="click" volume={0.45} dur={10} />
+    {[152, 155, 158, 161, 164, 167].map((a) => (
+      <Sfx key={`y${a}`} at={a} src="click" volume={0.32} dur={8} />
+    ))}
+    <Sfx at={171} src="stamp" volume={0.32} dur={14} />
     <Sfx at={176} src="whoosh" volume={0.45} dur={25} />
-    <Sfx at={EV.shatter - 1} src="boom" volume={0.8} dur={48} />
-    <Sfx at={EV.shatter + 2} src="glitch" volume={0.25} dur={20} />
-    <Sfx at={EV.rise + 10} src="kick" volume={0.45} dur={18} />
-    {(["lock", "drift", "secret", "graph", "policy", "montage", "build"] as B[]).map((b) => (
-      <Sfx key={b} at={S[b][0] - 2} src="whoosh" volume={0.42} dur={25} />
+    <Sfx at={EV.shatter} src="glitch" volume={0.28} dur={20} />
+    <Sfx at={EV.rise + 12} src="kick" volume={0.4} dur={18} />
+    {(["lock", "drift", "secret", "graph", "policy"] as B[]).map((b) => (
+      <Sfx key={b} at={S[b][0] - 2} src="whoosh" volume={0.4} dur={25} />
     ))}
-    <Sfx at={EV.lockShut} src="lock" volume={0.7} dur={20} />
-    <Sfx at={EV.lockShut + 2} src="denied" volume={0.35} dur={20} />
-    <Sfx at={EV.grow} src="riser" volume={0.25} dur={18} />
+    <Sfx at={S.montage[0] - 3} src="whoosh" volume={0.45} dur={25} />
+    <Sfx at={S.build[0] - 3} src="whoosh" volume={0.45} dur={25} />
+    <Sfx at={EV.lockShut} src="lock" volume={0.75} dur={20} />
+    <Sfx at={EV.lockShut + 2} src="denied" volume={0.3} dur={20} />
+    <Sfx at={EV.grow} src="riser" volume={0.22} dur={18} />
     <Sfx at={EV.grow + 20} src="tick" volume={0.45} dur={10} />
+    {[426, 434, 442, 450].map((a) => (
+      <Sfx key={`s${a}`} at={a} src="tick" volume={0.16} dur={8} />
+    ))}
     <Sfx at={EV.scanHit} src="denied" volume={0.45} dur={20} />
     {EV.graph.map((a) => (
-      <Sfx key={`g${a}`} at={a + 8} src="kick" volume={0.35} dur={18} />
+      <Sfx key={`g${a}`} at={a + 8} src="kick" volume={0.3} dur={18} />
     ))}
-    <Sfx at={EV.stamp} src="stamp" volume={0.75} dur={20} />
-    <Sfx at={EV.stamp} src="boom" volume={0.3} dur={40} />
-    {MORE.map((_, i) => (
-      <Sfx key={`m${i}`} at={S.montage[0] + i * WORD + 4} src="kick" volume={0.5} dur={18} />
-    ))}
+    <Sfx at={EV.stamp} src="stamp" volume={0.8} dur={20} />
     {EV.drops.map((a) => (
-      <Sfx key={`d${a}`} at={a + 10} src="boom" volume={0.3} dur={30} />
+      <Sfx key={`d${a}`} at={a + 10} src="boom" volume={0.28} dur={30} />
     ))}
-    <Sfx at={S.reveal[0] - 84} src="riser" volume={0.6} dur={90} />
     {EV.logo.map((a) => (
       <Sfx key={`lb${a}`} at={S.reveal[0] + a + 13} src="kick" volume={0.5} dur={18} />
     ))}
-    <Sfx at={S.reveal[0] + 36} src="boom" volume={0.6} dur={48} />
-    <Sfx at={S.reveal[0] + 58} src="whoosh" volume={0.25} dur={25} />
-    <Sfx at={S.reveal[0] + 82} src="boom" volume={0.4} dur={48} />
-    <Sfx at={S.end[0] + 12} src="ding" volume={0.3} dur={40} />
+    <Sfx at={S.reveal[0] + 58} src="whoosh" volume={0.22} dur={25} />
+    <Sfx at={S.end[0] + 12} src="ding" volume={0.28} dur={40} />
   </>
 );
 
@@ -844,7 +892,7 @@ const OVERLAYS: [B, React.ReactNode][] = [
 const WorldLayer: React.FC = () => {
   const f = useCurrentFrame();
   const { sx, sy } = impactState(f);
-  const blur = Math.min(50, camSpeed(f) * 9);
+  const blur = Math.min(50, camSpeed(f) * 12);
   const id = blur < 6 ? null : blur < 18 ? WHIP[0] : blur < 34 ? WHIP[1] : blur < 56 ? WHIP[2] : WHIP[3];
   return (
     <AbsoluteFill style={{ transform: `translate(${sx}px, ${sy}px) scale(1.02)`, filter: id ? `url(#whip${id})` : undefined }}>
@@ -878,6 +926,9 @@ export const ManualTrailer: React.FC<{ handle?: string }> = ({ handle = BRAND.so
     </Sequence>
     <Sequence name="hook" from={S.hook[0]} durationInFrames={S.hook[1] - S.hook[0]}>
       <HookOverlay />
+    </Sequence>
+    <Sequence name="title hook" from={S.hook[0]} durationInFrames={33}>
+      <Title tag="FRIDAY, 5:01 P.M." lines={["The database is gone."]} at={0} />
     </Sequence>
     {OVERLAYS.map(([b, node]) => (
       <Sequence key={b} name={`title ${b}`} from={S[b][0]} durationInFrames={S[b][1] - S[b][0]}>
