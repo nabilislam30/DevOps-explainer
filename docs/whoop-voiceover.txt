@@ -1,19 +1,25 @@
-Adam's WHOOP says his stress is high today. It can tell because it spent his first nights learning what normal looks like for him.
+Adam's WHOOP is telling him his stress levels are high.
 
-WHOOP says Recovery calibrates to your body after your first 4 Recoveries.
+He's moving house tomorrow, he was up at 2am in the morning packing everything, and his manager's just brought his deadline forward.
 
-Each night while he sleeps, the strap reads his heart rate variability and resting heart rate, because his body is quiet then and the signal is cleaner.
+I mean, I can understand why.
 
-It does that with light. 3 green LEDs shine into his wrist, and every heartbeat pushes a wave of blood under them. Blood soaks up some of that light, so the sensors catch each beat in what's bouncing back. The gaps between those beats are his heart rate variability.
+But how does a strap around his wrist know? See those little green lights underneath?
 
-Those nights become his baseline. Every morning the app compares new readings with it and scores his Recovery from 0 to 100%.
+Every time his heart beats, more blood flows through his wrist, absorbing some of that light. By measuring how much bounces back, WHOOP picks up his heartbeat.
 
-Then he moves house. Late nights, a deadline and an inbox that won't stop.
+Now, sixty beats a minute means one beat every second, right?
 
-Stress Monitor watches through the day, checking his heart rate and HRV against his HRV baseline from the last 14 days and his usual resting heart rate. It reads movement too, so a run doesn't count.
+Well… not quite. The gap between beats changes slightly. That's called heart rate variability, or HRV.
 
-His heart rate creeps up and his HRV drops, so the score climbs towards 3, its peak.
+Every night, WHOOP tracks Adam's HRV and resting heart rate while he sleeps, gradually learning what's normal for him.
 
-Next morning his Recovery is red. Health Monitor marks his resting heart rate with an exclamation mark, because it's outside his typical range.
+Throughout the day, it compares his readings with his fourteen-day baseline, taking movement into account.
 
-He isn't ill. Today doesn't look like Adam, and the strap only knows that because it learned him first.
+After all, you'd expect his heart rate to go up if he was carrying boxes upstairs.
+
+Except Adam's been sitting at his desk for the past hour. His heart rate's up, his HRV's down, and his stress score's approaching three, the highest it can go.
+
+The next morning, his Recovery goes red, and WHOOP flags his resting heart rate because it's higher than usual.
+
+WHOOP doesn't know Adam's moving house. It just knows what's normal for him… And this isn't it.

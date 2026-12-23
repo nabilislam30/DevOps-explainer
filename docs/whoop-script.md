@@ -1,34 +1,59 @@
-# WHOOP: how it learns your normal (script v3, 22 Dec 2026). The final Case Files episode.
+# WHOOP: how it learns your normal (v4, the user's own script and recording, 23 Dec 2026). The final Case Files episode.
 
 For Instagram / TikTok only. Composition: `CaseFile-Whoop-InstagramTikTok` (number it when posted).
 Code: `src/episodes/whoop/`, Blender scene: `blender/whoop_swarm.py`, timing estimate: `scripts/whoop/est_timing.py`.
 
-li-human (humanize.py, then detect.py; repeated phrase and specificity fixed by hand): **73.6 PASS** (burstiness
-66.7, specificity 67.6, slop 100, fingerprint 100, voice 64.5). These are local heuristics, not GPTZero or similar.
-v3 (trimmed to about 90 s at the user's request): 243 words, about 85 s of voice-over at 2.87 words a second, about
-90.5 s with the closing card. v2 added the sensor line (how the strap sees a heartbeat).
+This is the user's own script, recorded by the user (23 Dec). Captions show it word for word; where the delivery
+differs slightly ("while he's asleep", "approaches 3", "one beat per second"), the caption shows the script's words. The
+script's "his Recovery's goes red" is shown as "his Recovery goes red", which is what was said.
 
-Adam's WHOOP says his stress is high today. It can tell because it spent his first nights learning what normal looks like for him.
+li-human (humanize.py, then detect.py) on this script: **44.4 FLAGGED** (burstiness 49.2, specificity 15.4, slop 100,
+fingerprint 87.4, voice 66.7). Specificity is low because the numbers are spelled out (sixty, fourteen, three). The
+recording was already made, so nothing was changed for the score; flow comes first. These are local heuristics, not
+GPTZero or similar. (The earlier v3 script scored 73.6 PASS; it is kept in git history.)
 
-WHOOP says Recovery calibrates to your body after your first 4 Recoveries.
+Voice-over: 95.8 s raw, 79.9 s cleaned (scripts/whoop/vo/: denoise.py, cut.py, build_vo.py; word timing with
+faster-whisper small.en, run on the Mac mini because huggingface.co is blocked in the cloud container). Noise floor
+-72 dB to -94 dB; breaths, mouth clicks and long pauses cut, gaps 0.36 s after sentences and 0.2 s after commas;
+polish chain (high-pass, EQ, gentle compression, de-click, de-ess), -16.5 LUFS, true peak -1.7 dBTP.
 
-Each night while he sleeps, the strap reads his heart rate variability and resting heart rate, because his body is quiet then and the signal is cleaner.
+Adam's WHOOP is telling him his stress levels are high.
 
-It does that with light. 3 green LEDs shine into his wrist, and every heartbeat pushes a wave of blood under them. Blood soaks up some of that light, so the sensors catch each beat in what's bouncing back. The gaps between those beats are his heart rate variability.
+He's moving house tomorrow, he was up at 2am in the morning packing everything, and his manager's just brought his deadline forward.
 
-Those nights become his baseline. Every morning the app compares new readings with it and scores his Recovery from 0 to 100%.
+I mean, I can understand why.
 
-Then he moves house. Late nights, a deadline and an inbox that won't stop.
+But how does a strap around his wrist know? See those little green lights underneath?
 
-Stress Monitor watches through the day, checking his heart rate and HRV against his HRV baseline from the last 14 days and his usual resting heart rate. It reads movement too, so a run doesn't count.
+Every time his heart beats, more blood flows through his wrist, absorbing some of that light. By measuring how much bounces back, WHOOP picks up his heartbeat.
 
-His heart rate creeps up and his HRV drops, so the score climbs towards 3, its peak.
+Now, sixty beats a minute means one beat every second, right?
 
-Next morning his Recovery is red. Health Monitor marks his resting heart rate with an exclamation mark, because it's outside his typical range.
+Well… not quite. The gap between beats changes slightly. That's called heart rate variability, or HRV.
 
-He isn't ill. Today doesn't look like Adam, and the strap only knows that because it learned him first.
+Every night, WHOOP tracks Adam's HRV and resting heart rate while he sleeps, gradually learning what's normal for him.
+
+Throughout the day, it compares his readings with his fourteen-day baseline, taking movement into account.
+
+After all, you'd expect his heart rate to go up if he was carrying boxes upstairs.
+
+Except Adam's been sitting at his desk for the past hour. His heart rate's up, his HRV's down, and his stress score's approaching three, the highest it can go.
+
+The next morning, his Recovery goes red, and WHOOP flags his resting heart rate because it's higher than usual.
+
+WHOOP doesn't know Adam's moving house. It just knows what's normal for him… And this isn't it.
 
 ## Sources
+
+- 60 beats a minute is one a second on average, but the time between beats varies slightly; that variation is heart
+  rate variability (HRV): WHOOP Locker, "Heart rate variability"; standard physiology.
+- WHOOP tracks HRV and resting heart rate during sleep and learns the wearer's normal: WHOOP Support, "How is Recovery
+  calculated?"; WHOOP developer docs (Recovery).
+- Through the day, Stress Monitor compares heart rate and HRV with a personal 14-day baseline and uses motion data so
+  exercise doesn't read as stress; scale 0-3 (3 = highest): WHOOP Support, "Get to Know the Stress Monitor".
+- Recovery shown in red when low; Health Monitor flags a metric outside the wearer's typical range: WHOOP Support /
+  The Locker, "Health Monitor feature".
+- Scenario (moving house tomorrow, up at 2am packing, deadline brought forward, sitting at his desk) is illustrative.
 
 - Sensor: WHOOP 4.0 measures with photoplethysmography (PPG). Its sensor has 5 LEDs (3 green, 1 red, 1 infrared) and
   4 photodiodes; green light is used for heart rate, red and infrared for blood oxygen. Light goes into the skin, each
