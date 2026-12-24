@@ -28,6 +28,7 @@ The first trailer's "one field" was `identifier = "db" -> "db-v2" # forces repla
 
 ## Final polish (23 Dec 2026), 36.3 s
 - Original score written for this cut: `scripts/tf_trailer_score.py` → `public/audio/tf_trailer_score.wav` (numpy synthesis, D minor, 90 BPM, one beat = 20 frames). Every hit is on a picture event: the hook, tape rewind, the pulse gating out for the shatter, the lock, scan, stamp, one kick per topic card, a riser into silence, then the logo hit. No third-party music.
+- Less music (24 Dec 2026): the score is now a sparse bed (one bass note per beat, a quiet pad, a kick per bar, no hats or claps) under the picture hits, mixed about 4 dB lower so the sound effects carry the trailer. No voice-over: the scene titles tell the story.
 - The plan continues the apply output (no second command), ending on a typed `Enter a value: yes`; the "can't change in place" label sits in the empty row under the plan.
 - Hook opens on "The database is gone." over the flash-forward, then the tape rewind.
 - The state file uses the real `instances[].attributes` nesting; the lock screens use the CLI wording.

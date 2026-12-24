@@ -964,7 +964,7 @@ const Finish: React.FC = () => {
 // Score: scripts/tf_trailer_score.py (synthesised to the same cue sheet). Effects sit on top.
 const ManualAudio: React.FC = () => (
   <>
-    <Audio name="Score" src={staticFile("audio/tf_trailer_score.wav")} volume={0.92} />
+    <Audio name="Score" src={staticFile("audio/tf_trailer_score.wav")} volume={0.6} />
     <Sfx at={EV.hookHit} src="glitch" volume={0.3} dur={20} />
     <Sfx at={30} src="glitch" volume={0.35} dur={20} />
     <Sfx at={34} src="whoosh" volume={0.4} dur={25} />

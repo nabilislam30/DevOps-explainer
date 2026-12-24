@@ -186,29 +186,22 @@ add(braam(D2 * 1.5, 2.2, bright=1200), sec(2), pan=0.3, gain=0.25)
 add(pad([D2, D2 * 1.5], 1.2, gain=0.25, cutoff=500, attack=0.05, release=0.3), sec(2))
 add(tape_rewind(0.62), sec(30), gain=0.55)
 
-# 2. the pulse: 8th-note bass, pad per bar, hats from the plan, kicks from the lock
+# 2. a sparse bed under the story (kept light so the effects carry it): one bass note per beat,
+#    a quiet pad per bar, a kick on each bar's downbeat. No hats or claps.
 L0, R0 = L.copy(), R.copy()
 L[:] = 0
 R[:] = 0
 start, stop = S["apply"], S["montage"]
 bar = 4 * BEAT
-for k, f in enumerate(range(start, stop, BEAT // 2)):
-    b = (f - start) // bar % 4
-    accent = 1.0 if (f - start) % BEAT == 0 else 0.62
-    prog = (f - start) / (stop - start)
-    add(pluck(ROOTS[b], gain=0.42 * accent * (0.75 + 0.45 * prog), cutoff=420 + 500 * prog), sec(f))
-for bi, f in enumerate(range(start, stop, bar)):
-    prog = (f - start) / (stop - start)
-    add(pad(CHORDS[(f - start) // bar % 4], sec(bar) + 0.6, gain=0.16 + 0.12 * prog, cutoff=700 + 900 * prog), sec(f), pan=-0.15)
-for f in range(S["field"], stop, BEAT // 4):
-    prog = (f - S["field"]) / (stop - S["field"])
-    add(hat(gain=0.05 + 0.08 * prog, length=0.04 if (f % (BEAT // 2)) else 0.07), sec(f), pan=0.35)
 for f in range(start, stop, BEAT):
-    if f < S["lock"] and (f - start) % bar:
-        continue
-    add(kick(gain=0.42 if f >= S["lock"] else 0.3), sec(f))
-for f in range(S["drift"] + BEAT, stop, 2 * BEAT):
-    add(clap(gain=0.22), sec(f), pan=-0.1)
+    b = (f - start) // bar % 4
+    prog = (f - start) / (stop - start)
+    add(pluck(ROOTS[b], gain=0.26 * (0.8 + 0.4 * prog), cutoff=380 + 300 * prog), sec(f))
+for f in range(start, stop, bar):
+    prog = (f - start) / (stop - start)
+    add(pad(CHORDS[(f - start) // bar % 4], sec(bar) + 0.6, gain=0.09 + 0.06 * prog, cutoff=650 + 500 * prog), sec(f), pan=-0.15)
+for f in range(S["lock"], stop, bar):
+    add(kick(gain=0.3), sec(f))
 # the pulse drops out for the shatter and comes back when the new database rises
 g = gate(sec(SHATTER - 3), sec(224))
 pulse_L, pulse_R = L * g, R * g
@@ -226,27 +219,21 @@ add(sub_boom(1.0, 100, 45), sec(SCAN), gain=0.3)
 add(braam(ROOTS[1], 1.6, bright=1500), sec(STAMP), gain=0.5)
 add(sub_boom(1.4, 80, 35), sec(STAMP), gain=0.55)
 
-# 3. montage: full drums, one kick per card
+# 3. montage: one kick per card (the cuts land on them), a low note and a quiet pad
 for i, f in enumerate(range(S["montage"], S["build"], BEAT)):
-    add(kick(gain=0.62), sec(f))
-    if i % 2 == 1:
-        add(clap(gain=0.34), sec(f), pan=-0.1)
-    for q in range(4):
-        add(hat(gain=0.1 if q % 2 else 0.06), sec(f + q * BEAT / 4), pan=0.35)
-    for e in range(2):
-        b = (f - S["montage"]) // (4 * BEAT) % 4
-        add(pluck(ROOTS[b], gain=0.5 if e == 0 else 0.32, cutoff=900), sec(f + e * BEAT / 2))
+    add(kick(gain=0.5), sec(f))
+    b = (f - S["montage"]) // (4 * BEAT) % 4
+    add(pluck(ROOTS[b], gain=0.28, cutoff=700), sec(f))
 for f in range(S["montage"], S["build"], 4 * BEAT):
     b = (f - S["montage"]) // (4 * BEAT) % 4
-    add(pad(CHORDS[b], sec(4 * BEAT) + 0.5, gain=0.3, cutoff=1700), sec(f), pan=0.15)
+    add(pad(CHORDS[b], sec(4 * BEAT) + 0.5, gain=0.14, cutoff=1300), sec(f), pan=0.15)
 
 # 4. build: drums carry on, a riser climbs into a breath of silence before the reveal
-for f in range(S["build"], S["build"] + 80, BEAT):
-    add(kick(gain=0.55), sec(f))
-    add(pluck(D2, gain=0.45, cutoff=800), sec(f))
-    add(pluck(D2, gain=0.3, cutoff=800), sec(f + BEAT / 2))
-add(pad([D2 * 2, D2 * 2.4, D2 * 3], sec(S["reveal"] - S["build"]) - 0.1, gain=0.22, cutoff=1400, attack=2.0, release=0.15), sec(S["build"]))
-add(riser(sec(S["reveal"] - 4 - (S["build"] + 16))), sec(S["build"] + 16), gain=0.55)
+for f in range(S["build"], S["build"] + 80, 2 * BEAT):
+    add(kick(gain=0.4), sec(f))
+    add(pluck(D2, gain=0.3, cutoff=700), sec(f))
+add(pad([D2 * 2, D2 * 2.4, D2 * 3], sec(S["reveal"] - S["build"]) - 0.1, gain=0.14, cutoff=1400, attack=2.0, release=0.15), sec(S["build"]))
+add(riser(sec(S["reveal"] - 4 - (S["build"] + 16))), sec(S["build"] + 16), gain=0.4)
 
 # 5. reveal: the logo lands on the big hit, then a long D minor chord
 # a reversed swell sucks into the hit while the logo blocks fly in
