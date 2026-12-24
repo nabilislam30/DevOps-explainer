@@ -44,3 +44,9 @@ The plan was right there.
 
 Terraform and the Terraform logo are trademarks of HashiCorp. Not affiliated with or endorsed by HashiCorp.
 Terminal output shortened; scenes are illustrations. Animation, 3D and music: @devwithnabil.
+
+## Cover (Instagram / TikTok)
+`videos/terraform-deep-dive/style-trailers/TerraformTrailer-Manual80s-thumbnail-Social.png`, rendered from the
+`TerraformTrailer-Manual80s-Cover` composition at frame 18 (the flash-forward, the database blown apart). Text is the
+trailer's own words and sits between y 470 and 1420, inside the 4:5 and 1:1 grid crops. Official Terraform mark;
+the disclaimer is in the post caption.

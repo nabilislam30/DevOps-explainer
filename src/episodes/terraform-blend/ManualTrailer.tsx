@@ -1104,3 +1104,42 @@ export const ManualTrailer: React.FC<{ handle?: string }> = ({ handle = BRAND.so
     <ManualAudio />
   </AbsoluteFill>
 );
+
+// ---------------- cover (Instagram / TikTok) ----------------
+// A frame of the trailer's own 3D world with the title over it. Registered as a composition the length of the
+// trailer, so the background is picked with --frame (Freeze does not reach inside the 3D canvas).
+// All text sits between y 460 and 1440 so it survives the Instagram grid crop.
+export const COVER_FRAME = 18; // the flash-forward: the database blown apart in slow motion
+export const ManualTrailerCover: React.FC<{ text?: boolean }> = ({ text = true }) => (
+  <AbsoluteFill style={{ background: COL.cream }}>
+    <AbsoluteFill>
+      <World shake={[0, 0]} />
+    </AbsoluteFill>
+    {text && <CoverText />}
+  </AbsoluteFill>
+);
+const CoverText: React.FC = () => (
+  <>
+    {/* darken the top two-thirds so the type reads, keep the cubes bright below */}
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(6,12,24,0.9) 0%, rgba(6,12,24,0.78) 36%, rgba(6,12,24,0.2) 56%, rgba(6,12,24,0) 70%, rgba(6,12,24,0.5) 100%)" }} />
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.45) 100%)" }} />
+    <div style={{ position: "absolute", top: 470, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "12px 26px 12px 18px", background: "rgba(6,12,24,0.85)", border: `2px solid ${COL.red}`, boxShadow: `6px 6px 0 ${COL.red}` }}>
+        <TerraformMark size={44} />
+        <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 32, letterSpacing: 6, color: COL.cream }}>TERRAFORM DEEP DIVE</span>
+      </div>
+    </div>
+    <div style={{ position: "absolute", top: 600, left: X, right: X, fontFamily: PLEX, fontWeight: 700, letterSpacing: -2.5, lineHeight: 1.02, textShadow: "0 6px 30px rgba(0,0,0,0.85)" }}>
+      <div style={{ fontSize: 104, color: COL.cream }}>One small change.</div>
+      <div style={{ display: "flex", gap: 16, marginTop: 34, marginBottom: 30 }}>
+        <div style={{ width: 210, height: 12, background: COL.red }} />
+        <div style={{ width: 120, height: 12, background: COL.red }} />
+      </div>
+      <div style={{ fontSize: 150, color: COL.red, letterSpacing: -5 }}>The database</div>
+      <div style={{ fontSize: 150, color: COL.red, letterSpacing: -5 }}>is gone.</div>
+    </div>
+    <div style={{ position: "absolute", top: 1356, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+      <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 8, color: COL.navy, background: COL.cream, padding: "14px 30px", boxShadow: `8px 8px 0 ${COL.red}` }}>COMING SOON</div>
+    </div>
+  </>
+);

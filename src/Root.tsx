@@ -23,7 +23,7 @@ import { TerraformTrailer, TF_TRAILER_FRAMES } from "./episodes/terraform-traile
 import { TerraformBlend, TF_BLEND_FRAMES } from "./episodes/terraform-blend/TerraformBlend";
 import { TerraformRefCut, TF_REFCUT_FRAMES } from "./episodes/terraform-blend/TerraformRefCut";
 import { ComicTrailer } from "./episodes/terraform-blend/ComicTrailer";
-import { ManualTrailer, MANUAL_FRAMES } from "./episodes/terraform-blend/ManualTrailer";
+import { ManualTrailer, ManualTrailerCover, MANUAL_FRAMES } from "./episodes/terraform-blend/ManualTrailer";
 import { TRAILER_FRAMES as TF_STYLE_TRAILER_FRAMES } from "./episodes/terraform-blend/trailerData";
 import { PS_FRAMES, sceneLength } from "./episodes/playstation/timing";
 import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
@@ -143,6 +143,7 @@ export const RemotionRoot: React.FC = () => {
           durationInFrames={MANUAL_FRAMES}
           defaultProps={{ handle: BRAND.socialHandle }}
         />
+        <Composition id="TerraformTrailer-Manual80s-Cover" component={ManualTrailerCover} width={1080} height={1920} fps={30} durationInFrames={MANUAL_FRAMES} defaultProps={{ text: true }} />
       </Folder>
 
       {/* Case File #001 is voiced: one cut per end-card handle */}
