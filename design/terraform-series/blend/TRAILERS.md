@@ -39,6 +39,7 @@ The first trailer's "one field" was `identifier = "db" -> "db-v2" # forces repla
 ## Post caption (Instagram / TikTok), 1980s manual trailer
 
 Read the plan before you type yes.
+Terraform Deep Dive is coming soon, for engineers and non-engineers alike.
 
 #terraform #infrastructureascode #devops #aws #cloudengineering #platformengineering #techexplained #devwithnabil
 
