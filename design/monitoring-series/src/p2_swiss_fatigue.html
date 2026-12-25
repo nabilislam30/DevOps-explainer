@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css"><script src="common.js"></script>
+<style>
+body{background:#0D0D0D;color:#F4F4F1;font-family:"Inter Tight"}
+.top{left:70px;right:70px;top:110px;display:flex;justify-content:space-between;font:700 22px "Inter Tight";letter-spacing:.06em;border-top:4px solid #F4F4F1;padding-top:16px}
+.title{left:66px;top:220px;font:900 132px/0.9 "Inter Tight";letter-spacing:-.05em}
+.title span{color:#E2231A}
+.dots{left:70px;top:690px;width:940px;display:grid;grid-template-columns:repeat(16,1fr);gap:14px}
+.dots i{display:block;aspect-ratio:1;border-radius:50%;background:#F4F4F1}
+.dots i.r{background:#E2231A;transform:scale(1.25);box-shadow:0 0 0 10px rgba(226,35,26,.18)}
+.copy{left:70px;width:560px;top:1360px;font:500 34px/1.3 "Inter Tight";border-top:2px solid #F4F4F1;padding-top:18px}
+.copy b{font-weight:800}
+.side{left:690px;width:320px;top:1360px;font:500 22px/1.45 "Plex Mono";color:#A9A9A4;border-top:2px solid #F4F4F1;padding-top:18px}
+</style></head><body>
+<div class="abs top"><span>MONITORING DEEP DIVE</span><span>ALERT FATIGUE</span></div>
+<div class="abs title">Hundreds<br>of alerts.<br><span>One mattered.</span></div>
+<div class="abs dots" id="dots"></div>
+<div class="abs copy"><b>Noise trains people to ignore the pager.</b> Every alert should need a human, right now.</div>
+<div class="abs side">IF NO ONE ACTS ON IT,<br>DELETE IT OR MAKE IT<br>A TICKET.</div>
+<script>
+const r=rng(12);
+document.getElementById('dots').innerHTML=Array.from({length:16*10},(_,i)=>i===105?'<i class="r"></i>':`<i style="opacity:${(0.18+0.5*r()).toFixed(2)}"></i>`).join('');
+</script></body></html>

@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css"><script src="d3.min.js"></script><script src="common.js"></script>
+<style>
+body{background:#EEF0EE;font-family:"Inter Tight";color:#16222B}
+.brand{left:70px;top:110px;font:600 22px "Plex Mono";letter-spacing:.18em;color:#5D6E79}
+.head{left:70px;right:70px;top:180px}
+.kicker{font:600 26px "Inter Tight";letter-spacing:.3em;color:#5D6E79;text-transform:uppercase}
+.title{font:400 94px/1 "Fraunces";letter-spacing:-.015em;margin-top:18px}
+.title i{font-style:italic;color:#C8321F}
+.frame{left:50px;right:50px;top:500px;height:640px;border:2px solid #16222B;background:#F6F7F5;overflow:hidden}
+.prof{left:50px;right:50px;top:1170px;height:330px}
+.ph{display:flex;justify-content:space-between;font:700 20px "Inter Tight";letter-spacing:.18em;margin-bottom:12px}
+</style></head><body>
+<div class="abs brand">MONITORING DEEP DIVE · SURVEY SHEET</div>
+<div class="abs head">
+  <div class="kicker">Distributed tracing</div>
+  <div class="title">Follow one request<br><i>up the mountain.</i></div>
+</div>
+<div class="abs frame"><svg id="m" width="980" height="640"></svg></div>
+<div class="abs prof"><div class="ph"><span>ROUTE PROFILE · ONE TRACE</span><span style="color:#5D6E79">ILLUSTRATIVE</span></div><svg id="p" width="980" height="290"></svg></div>
+<script>
+const s = d3.select('#m'), N = makeNoise(44);
+const peak = (x,y,cx,cy,r,h)=>h*Math.exp(-((x-cx)**2+(y-cy)**2)/(2*r*r));
+const elev = (x,y)=> 200*N(x/230,y/230,5) + peak(x,y,700,230,120,520) + peak(x,y,300,470,160,120);
+const cs = contourPaths(elev,99,65,10,d3.range(20,800,20));
+s.append('g').selectAll('path').data(cs).join('path').attr('d',d=>d.d).attr('fill','none').attr('stroke','#2F5F73')
+  .attr('stroke-width',d=>d.value%100===0?1.6:0.7).attr('opacity',d=>d.value%100===0?0.85:0.5);
+// route
+const wp = [[90,560,'gateway'],[250,470,'auth'],[430,400,'orders'],[700,230,'payments']];
+const route = d3.line().curve(d3.curveCatmullRom)([[90,560],[170,520],[250,470],[340,450],[430,400],[520,330],[600,300],[700,230]]);
+s.append('path').attr('d',route).attr('fill','none').attr('stroke','#F6F7F5').attr('stroke-width',14).attr('stroke-linecap','round');
+s.append('path').attr('d',route).attr('fill','none').attr('stroke','#16222B').attr('stroke-width',5).attr('stroke-dasharray','2 12').attr('stroke-linecap','round');
+const seg = d3.line().curve(d3.curveCatmullRom)([[430,400],[520,330],[600,300],[700,230]]);
+s.append('path').attr('d',seg).attr('fill','none').attr('stroke','#C8321F').attr('stroke-width',6).attr('stroke-linecap','round');
+wp.forEach(([x,y,n],i)=>{
+  s.append('circle').attr('cx',x).attr('cy',y).attr('r',13).attr('fill',i===3?'#C8321F':'#16222B').attr('stroke','#F6F7F5').attr('stroke-width',5);
+  s.append('text').attr('x',x+(i===3?-22:20)).attr('y',y+(i===3?-22:-16)).attr('text-anchor',i===3?'end':'start').attr('font-family','Fraunces').attr('font-style','italic').attr('font-size',32).attr('fill','#16222B').attr('paint-order','stroke').attr('stroke','#F6F7F5').attr('stroke-width',8).text(n);
+});
+// profile = span waterfall
+const p = d3.select('#p');
+const spans=[['gateway',0,501,'#16222B'],['auth',12,38,'#2F5F73'],['orders',52,449,'#2F5F73'],['payments',91,410,'#C8321F']];
+const x = d3.scaleLinear().domain([0,520]).range([190,960]);
+spans.forEach(([n,st,d,c],i)=>{
+  const y = 10+i*66;
+  p.append('text').attr('x',0).attr('y',y+34).attr('font-family','Plex Mono').attr('font-size',24).attr('font-weight',500).attr('fill','#16222B').text(n);
+  p.append('rect').attr('x',x(st)).attr('y',y+8).attr('width',x(st+d)-x(st)).attr('height',38).attr('rx',6).attr('fill',c).attr('opacity',i===0?0.14:1);
+  const short = d<80; p.append('text').attr('x',short? x(st+d)+12 : x(st+d)-12).attr('y',y+35).attr('text-anchor',short?'start':'end').attr('font-family','Plex Mono').attr('font-size',22).attr('font-weight',600).attr('fill',(i===0||short)?'#16222B':'#fff').text(d+' ms');
+});
+p.append('line').attr('x1',190).attr('x2',960).attr('y1',282).attr('y2',282).attr('stroke','#16222B');
+addFinish({grain:.02,vignette:.18});
+</script></body></html>

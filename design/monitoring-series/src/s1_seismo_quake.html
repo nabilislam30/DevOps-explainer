@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css"><script src="d3.min.js"></script><script src="common.js"></script>
+<style>
+body{background:linear-gradient(180deg,#E9E8E4 0%,#D9D8D3 45%,#B9B8B2 100%);font-family:"Inter Tight";color:#1B1F22}
+.brand{left:70px;top:110px;font:600 22px "Plex Mono";letter-spacing:.18em;color:#6B6F72}
+.head{left:70px;right:70px;top:180px}
+.kicker{font:600 26px "Inter Tight";letter-spacing:.32em;color:#6B6F72;text-transform:uppercase}
+.title{font:400 90px/1.02 "Instrument Serif";margin-top:20px;letter-spacing:-.005em}
+.title i{color:#C8321F}
+.card{left:70px;top:1290px;width:600px;padding:28px 32px;border-radius:18px;background:#16191C;color:#E6E8EA;font:500 26px/1.55 "Plex Mono";box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.card .h{display:flex;align-items:center;gap:14px;font:700 24px "Inter Tight";letter-spacing:.14em;color:#FF6B57;margin-bottom:14px}
+.card .h i{width:14px;height:14px;border-radius:50%;background:#FF6B57;box-shadow:0 0 0 6px rgba(255,107,87,.2)}
+.card .k{color:#8D969D}
+.plate{right:70px;top:1300px;width:300px;padding:20px 24px;border-radius:10px;background:linear-gradient(160deg,#8C9096,#5E6369);color:#F0F1F2;font:600 18px/1.6 "Plex Mono";letter-spacing:.1em;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 20px rgba(0,0,0,.25)}
+</style></head><body>
+<div class="abs brand">MONITORING DEEP DIVE · OBSERVATORY</div>
+<div class="abs head">
+  <div class="kicker">Station: checkout-api</div>
+  <div class="title">Every tremor is recorded.<br><i>Only a quake wakes someone.</i></div>
+</div>
+<svg id="d" class="abs" width="1080" height="820" style="left:0;top:470px"></svg>
+<div class="abs card"><div class="h"><i></i>ALERT FIRING</div>
+<span class="k">alert:</span> HighLatency<br><span class="k">expr: </span> p99 &gt; 500ms<br><span class="k">for:  </span> 5m</div>
+<div class="abs plate">CHANNEL<br>P99 LATENCY<br>DRUM 1 · 24H</div>
+<script>
+const s = d3.select('#d'), defs = s.append('defs');
+const X0=90, X1=990, CY=400, R=300;
+// drum shading
+const g = defs.append('linearGradient').attr('id','cyl').attr('x1',0).attr('y1',0).attr('x2',0).attr('y2',1);
+[[0,'#8E8D88'],[.18,'#D9D8D2'],[.42,'#FBFAF7'],[.6,'#F2F1EC'],[.85,'#BDBCB6'],[1,'#6E6D69']].forEach(([o,c])=>g.append('stop').attr('offset',o).attr('stop-color',c));
+// axle + frame
+s.append('rect').attr('x',30).attr('y',CY-16).attr('width',1020).attr('height',32).attr('rx',16).attr('fill','#3A3E42');
+s.append('ellipse').attr('cx',X0).attr('cy',CY).attr('rx',40).attr('ry',R).attr('fill','#4A4F54');
+s.append('rect').attr('x',X0).attr('y',CY-R).attr('width',X1-X0).attr('height',2*R).attr('fill','url(#cyl)');
+s.append('ellipse').attr('cx',X1).attr('cy',CY).attr('rx',40).attr('ry',R).attr('fill','#5A5F64');
+s.append('ellipse').attr('cx',X1).attr('cy',CY).attr('rx',26).attr('ry',R-24).attr('fill','#41464B');
+// traces
+const r = rng(4); const PEN = 720;
+for(let th=-80; th<=80; th+=6.5){
+  const t = th*Math.PI/180, yb = CY - R*Math.sin(t), fs = Math.cos(t);
+  const now = Math.abs(th-0.5)<3.3;
+  const pts=[]; const end = now? PEN : X1-6;
+  for(let x=X0+10;x<=end;x+=2){
+    let a = (r()-.5)*7 + Math.sin(x/9+th)*1.5;
+    if(now){ const q = Math.exp(-((x-610)**2)/(2*36*36)); a += Math.sin(x/4.2)*120*q + (r()-.5)*40*q; }
+    pts.push([x, yb + a*fs]);
+  }
+  s.append('path').attr('d',d3.line()(pts)).attr('fill','none').attr('stroke',now?'#C8321F':'#1F2326').attr('stroke-width',now?2.6:1.5).attr('opacity',0.25+0.75*fs*fs);
+}
+// hour ticks along top of visible paper
+// pen arm
+s.append('path').attr('d',`M1040,40 L${PEN+70},${CY-170} L${PEN+6},${CY-4}`).attr('fill','none').attr('stroke','#2A2E31').attr('stroke-width',10).attr('stroke-linecap','round').attr('stroke-linejoin','round');
+s.append('circle').attr('cx',1040).attr('cy',40).attr('r',22).attr('fill','#2A2E31');
+s.append('circle').attr('cx',PEN+70).attr('cy',CY-170).attr('r',10).attr('fill','#55595D');
+s.append('path').attr('d',`M${PEN+6},${CY-4} l10,-18 l8,6z`).attr('fill','#C8321F');
+// drop shadow under drum
+s.insert('ellipse',':first-child').attr('cx',540).attr('cy',CY+R+70).attr('rx',520).attr('ry',40).attr('fill','rgba(0,0,0,.18)');
+addFinish({grain:.03,vignette:.35});
+</script></body></html>

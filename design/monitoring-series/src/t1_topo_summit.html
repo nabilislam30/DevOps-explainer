@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css"><script src="d3.min.js"></script><script src="common.js"></script>
+<style>
+body{background:#EEF0EE;font-family:"Inter Tight";color:#16222B}
+.brand{left:70px;top:110px;font:600 22px "Plex Mono";letter-spacing:.18em;color:#5D6E79}
+.head{left:70px;right:70px;top:180px}
+.kicker{font:600 26px "Inter Tight";letter-spacing:.3em;color:#5D6E79;text-transform:uppercase}
+.title{font:400 94px/1 "Fraunces";letter-spacing:-.015em;margin-top:18px}
+.title i{font-style:italic;color:#C8321F}
+.frame{left:50px;right:50px;top:500px;height:880px;border:2px solid #16222B;background:#F6F7F5;overflow:hidden}
+.legend{left:70px;right:70px;top:1410px;display:flex;justify-content:space-between;align-items:flex-start;font:500 22px/1.5 "Plex Mono";color:#3F4F5A}
+.legend b{display:block;font:700 20px "Inter Tight";letter-spacing:.18em;color:#16222B;margin-bottom:6px}
+.sw{display:inline-block;width:40px;height:0;border-top:3px solid #C8321F;vertical-align:middle;margin-right:10px}
+.sw.c{border-top:2px solid #2F5F73}
+</style></head><body>
+<div class="abs brand">MONITORING DEEP DIVE · SURVEY SHEET</div>
+<div class="abs head">
+  <div class="kicker">Latency survey · checkout</div>
+  <div class="title">The average<br><i>hides the summit.</i></div>
+</div>
+<div class="abs frame"><canvas id="hs" width="980" height="880" style="position:absolute;left:0;top:0;opacity:.55"></canvas><svg id="m" style="position:absolute;left:0;top:0" width="980" height="880"></svg></div>
+<div class="abs legend">
+  <div><b>KEY</b><span class="sw c"></span>contour = 25 ms<br><span class="sw"></span>SLO line, 300 ms</div>
+  <div style="text-align:right"><b>READING</b>P50 sits in the valley.<br>P99 is the peak users feel.</div>
+</div>
+<script>
+const s = d3.select('#m'), N = makeNoise(21);
+const peak = (x,y,cx,cy,r,h)=>h*Math.exp(-((x-cx)**2+(y-cy)**2)/(2*r*r));
+const elev = (x,y)=> 40 + 260*N(x/240,y/240,5) + peak(x,y,640,330,110,820) + peak(x,y,520,440,210,160) + peak(x,y,260,640,130,180) + peak(x,y,820,700,90,150);
+(function(){const c=document.getElementById('hs').getContext('2d'),im=c.createImageData(980,880);
+for(let y=0;y<880;y+=2)for(let x=0;x<980;x+=2){const dx=elev(x+2,y)-elev(x-2,y),dy=elev(x,y+2)-elev(x,y-2);let l=(-dx*0.7-dy*0.7)/40;l=Math.max(-1,Math.min(1,l));
+const v=l<0?[40,70,90,Math.min(150,-l*150)]:[255,255,255,Math.min(120,l*120)];for(let j=0;j<2;j++)for(let i=0;i<2;i++){const k=((y+j)*980+x+i)*4;im.data.set(v,k);}}
+c.putImageData(im,0,0);})();
+const cs = contourPaths(elev, 99, 89, 10, d3.range(25,1300,25));
+s.append('g').selectAll('path').data(cs).join('path').attr('d',d=>d.d).attr('fill','none')
+  .attr('stroke',d=>d.value===300?'#C8321F':'#2F5F73').attr('stroke-width',d=>d.value===300?3.5:(d.value%100===0?1.7:0.7)).attr('opacity',d=>d.value===300?1:(d.value%100===0?0.9:0.6));
+// hachure fill above SLO
+const over = contourPaths(elev,99,89,10,[300]);
+const defs = s.append('defs');
+const pat = defs.append('pattern').attr('id','h').attr('width',10).attr('height',10).attr('patternUnits','userSpaceOnUse').attr('patternTransform','rotate(45)');
+pat.append('line').attr('x1',0).attr('y1',0).attr('x2',0).attr('y2',10).attr('stroke','#C8321F').attr('stroke-width',1.4).attr('opacity',.35);
+s.append('path').attr('d',over[0].d).attr('fill','url(#h)');
+// grid ticks
+for(let x=0;x<=980;x+=140){s.append('line').attr('x1',x).attr('x2',x).attr('y1',0).attr('y2',14).attr('stroke','#16222B');s.append('line').attr('x1',x).attr('x2',x).attr('y1',866).attr('y2',880).attr('stroke','#16222B');}
+for(let y=0;y<=880;y+=140){s.append('line').attr('y1',y).attr('y2',y).attr('x1',0).attr('x2',14).attr('stroke','#16222B');s.append('line').attr('y1',y).attr('y2',y).attr('x1',966).attr('x2',980).attr('stroke','#16222B');}
+const lab=(x,y,t,o={})=>s.append('text').attr('x',x).attr('y',y).attr('font-family',o.f||'Fraunces').attr('font-style',o.i===false?'normal':'italic').attr('font-weight',o.w||400).attr('font-size',o.sz||30).attr('fill',o.c||'#16222B').attr('text-anchor',o.a||'start').attr('letter-spacing',o.ls||0).attr('paint-order','stroke').attr('stroke','#F6F7F5').attr('stroke-width',8).text(t);
+// summit marker
+s.append('path').attr('d','M640,312 l16,28 h-32z').attr('fill','#C8321F');
+lab(670,300,'P99 Summit',{sz:40,w:600});
+lab(670,338,'1.2 s',{f:'Plex Mono',i:false,sz:24,c:'#C8321F',w:600});
+// valley marker
+s.append('circle').attr('cx',170).attr('cy',300).attr('r',9).attr('fill','none').attr('stroke','#16222B').attr('stroke-width',3);
+lab(190,292,'P50 Valley',{sz:34});
+lab(190,326,'120 ms',{f:'Plex Mono',i:false,sz:22,c:'#2F5F73',w:600});
+lab(300,800,'MEAN  ·  190 ms',{f:'Inter Tight',i:false,sz:22,w:700,ls:'.2em',c:'#5D6E79'});
+// north arrow -> time
+s.append('text').attr('x',900).attr('y',830).attr('font-family','Inter Tight').attr('font-weight',700).attr('font-size',22).attr('letter-spacing','.2em').attr('fill','#16222B').attr('text-anchor','end').text('SHEET 1 · ILLUSTRATIVE');
+addFinish({grain:.02,vignette:.18});
+</script></body></html>

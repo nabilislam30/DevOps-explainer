@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css"><script src="d3.min.js"></script><script src="common.js"></script>
+<style>
+body{background:#7E97AD;font-family:"Inter Tight";color:#0F1D2A}
+.brand{left:70px;top:110px;font:600 22px "Plex Mono";letter-spacing:.18em;color:#24384B}
+.head{left:70px;right:70px;top:180px}
+.kicker{font:600 26px "Inter Tight";letter-spacing:.28em;color:#24384B;text-transform:uppercase}
+.title{font:400 92px/1 "Fraunces";letter-spacing:-.015em;margin-top:18px;color:#0E1A26}
+.title i{font-style:italic}
+.lower{left:70px;right:70px;top:1395px;font:400 36px/1.32 "Inter Tight";color:#E6EEF4}
+.lower b{font-weight:600;color:#fff}
+.foot{left:70px;top:1530px;font:500 20px "Plex Mono";color:#8FA6BA;letter-spacing:.06em}
+</style></head><body>
+<svg id="s" class="abs" width="1080" height="1920" style="left:0;top:0"></svg>
+<div class="abs brand">MONITORING DEEP DIVE · PAPER CITY</div>
+<div class="abs head">
+  <div class="kicker">28 Feb 2017 · S3 us-east-1</div>
+  <div class="title">The sign said<br><i>all was well.</i></div>
+</div>
+<div class="abs lower"><b>S3 went down for hours.</b> The status page couldn't be updated, because it depended on S3.</div>
+<div class="abs foot">SOURCE: AWS SUMMARY OF THE S3 SERVICE DISRUPTION, 2017</div>
+<script>
+const s = d3.select('#s'), defs = s.append('defs');
+// sky with back-light
+const sky = defs.append('radialGradient').attr('id','sky').attr('cx','50%').attr('cy','52%').attr('r','65%');
+[[0,'#F3F6F8'],[.25,'#C9D7E2'],[.6,'#8DA5BA'],[1,'#5B748B']].forEach(([o,c])=>sky.append('stop').attr('offset',o).attr('stop-color',c));
+s.append('rect').attr('width',1080).attr('height',1920).attr('fill','url(#sky)');
+// paper texture + shadow filter
+const f = defs.append('filter').attr('id','paper').attr('x','-10%').attr('y','-10%').attr('width','120%').attr('height','130%');
+f.append('feTurbulence').attr('type','fractalNoise').attr('baseFrequency','0.85').attr('numOctaves',3).attr('seed',3).attr('result','n');
+f.append('feColorMatrix').attr('in','n').attr('type','matrix').attr('values','0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.7 0.42').attr('result','na');
+f.append('feComposite').attr('in','na').attr('in2','SourceGraphic').attr('operator','in').attr('result','tex');
+f.append('feMerge').html('<feMergeNode in="SourceGraphic"/><feMergeNode in="tex"/>');
+const sh = defs.append('filter').attr('id','sh').attr('x','-10%').attr('y','-20%').attr('width','120%').attr('height','140%');
+sh.append('feDropShadow').attr('dx',0).attr('dy',-10).attr('stdDeviation',16).attr('flood-color','#06121D').attr('flood-opacity',.45);
+function layer(fill, build){ const g = s.append('g').attr('filter','url(#sh)'); const inner = g.append('g').attr('filter','url(#paper)'); build(inner, fill); return g; }
+function hills(base, amp, seed){ const N = makeNoise(seed); const pts=[[0,1920]]; for(let x=0;x<=1080;x+=12) pts.push([x, base - amp*N(x/260+seed,1,3)]); pts.push([1080,1920]); return d3.line().curve(d3.curveBasis)(pts); }
+// far hills
+const rim=(p)=>p.attr('stroke','rgba(255,255,255,.45)').attr('stroke-width',2.5);
+layer('#C7D4DE',(g,c)=>rim(g.append('path').attr('d',hills(860,220,13)).attr('fill',c)));
+layer('#AABDCC',(g,c)=>rim(g.append('path').attr('d',hills(960,180,2)).attr('fill',c)));
+layer('#8EA5B8',(g,c)=>rim(g.append('path').attr('d',hills(1030,120,21)).attr('fill',c)));
+// paper city: server towers, some fallen
+layer('#5E7A92',(g,c)=>{
+  const r = rng(8); const blds=[]; const scaleH=1.25;
+  for(let x=60;x<1040;x+=0){ const w=60+r()*70, h=(160+r()*300); blds.push([x,w,h]); x+=w+10+r()*20; }
+  blds.forEach(([x,w,h],i)=>{
+    const fallen = [2,5,6,9].includes(i);
+    const base = 1110;
+    const ang = fallen ? (i%2? -24: 31) : 0, hh = fallen? h*0.7 : h;
+    const b = g.append('g').attr('transform',`translate(${x+w/2},${base}) rotate(${ang})`);
+    b.append('rect').attr('x',-w/2).attr('y',-hh).attr('width',w).attr('height',hh).attr('fill',c);
+    for(let yy=-hh+22; yy<-16; yy+=26) for(let xx=-w/2+12; xx<w/2-14; xx+=22)
+      b.append('rect').attr('x',xx).attr('y',yy).attr('width',10).attr('height',8).attr('fill', fallen? '#3E5A72' : (r()<.75?'#DDE7EE':'#4A667E'));
+  });
+  g.append('rect').attr('x',0).attr('y',1100).attr('width',1080).attr('height',900).attr('fill',c);
+});
+// mid hills
+layer('#3E5A73',(g,c)=>rim(g.append('path').attr('d',hills(1190,80,5)).attr('fill',c)));
+// foreground with sign
+layer('#1F3447',(g,c)=>{
+  rim(g.append('path').attr('d',hills(1290,60,9)).attr('fill',c));
+});
+// the status sign (paper card on a stick)
+const sign = s.append('g').attr('filter','url(#sh)').attr('transform','translate(540,1130) rotate(-3) scale(1.12)');
+const sg = sign.append('g').attr('filter','url(#paper)');
+sg.append('rect').attr('x',-8).attr('y',60).attr('width',16).attr('height',130).attr('fill','#13202C');
+sg.append('rect').attr('x',-260).attr('y',-70).attr('width',520).attr('height',150).attr('rx',18).attr('fill','#F4F6F7');
+sg.append('circle').attr('cx',-190).attr('cy',5).attr('r',40).attr('fill','#2E9E5B');
+sg.append('path').attr('d','M-208,6 l12,13 l24,-27').attr('fill','none').attr('stroke','#fff').attr('stroke-width',9).attr('stroke-linecap','round').attr('stroke-linejoin','round');
+sg.append('text').attr('x',-130).attr('y',-6).attr('font-family','Inter Tight').attr('font-weight',800).attr('font-size',36).attr('fill','#13202C').text('All systems');
+sg.append('text').attr('x',-130).attr('y',38).attr('font-family','Inter Tight').attr('font-weight',800).attr('font-size',36).attr('fill','#13202C').text('operational');
+// dark ground for caption
+const gr = defs.append('linearGradient').attr('id','gr').attr('x1',0).attr('x2',0).attr('y1',0).attr('y2',1);
+gr.append('stop').attr('offset',0).attr('stop-color','#1F3447').attr('stop-opacity',0);
+gr.append('stop').attr('offset',1).attr('stop-color','#0E1B27').attr('stop-opacity',1);
+s.append('rect').attr('y',1300).attr('width',1080).attr('height',620).attr('fill','url(#gr)');
+addFinish({grain:.02,vignette:.45});
+</script></body></html>

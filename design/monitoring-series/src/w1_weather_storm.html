@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css"><script src="d3.min.js"></script><script src="common.js"></script>
+<style>
+body{background:#0B1724;font-family:"Inter Tight";color:#EEF3F8}
+.desk{left:70px;top:190px;right:70px}
+.kicker{font:600 26px "Inter Tight";letter-spacing:.32em;color:#9DB4CC;text-transform:uppercase}
+.title{font:800 104px/0.95 "Inter Tight";letter-spacing:-.02em;margin-top:22px}
+.title em{font-style:normal;color:#FF5A48}
+.chip{display:inline-flex;align-items:center;gap:14px;margin-top:30px;padding:14px 22px;border-radius:14px;background:rgba(255,90,72,.14);border:1.5px solid rgba(255,90,72,.55);font:600 28px "Plex Mono";color:#FFD9D3;letter-spacing:.02em}
+.chip i{width:14px;height:14px;border-radius:50%;background:#FF5A48;box-shadow:0 0 0 6px rgba(255,90,72,.2)}
+.temp{position:absolute;transform:translate(-50%,-50%);padding:10px 16px;border-radius:14px;font:700 40px "Inter Tight";color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.lower{left:70px;right:70px;bottom:420px;padding:34px 38px;border-radius:26px;background:rgba(10,20,32,.78);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08)}
+.lower .k{font:600 24px "Plex Mono";color:#8FA8C2;letter-spacing:.12em}
+.lower .t{font:500 44px/1.22 "Inter Tight";margin-top:14px}
+.legend{right:70px;top:560px;width:210px;padding:22px;border-radius:18px;background:rgba(10,20,32,.7);border:1px solid rgba(255,255,255,.08);font:500 22px "Plex Mono";color:#B8C9DA}
+.legend b{display:block;font:600 20px "Inter Tight";letter-spacing:.2em;color:#8FA8C2;margin-bottom:12px}
+.bar{height:16px;border-radius:8px;background:linear-gradient(90deg,#2C6E8F,#4E9AB8,#E8EEF2,#FF8A6B,#FF4A3A);margin:10px 0 6px}
+.row{display:flex;justify-content:space-between}
+.brand{left:70px;top:110px;font:600 22px "Plex Mono";letter-spacing:.18em;color:#6F89A3}
+</style></head><body>
+<svg id="map" class="abs" width="1080" height="1920" style="left:0;top:0"></svg>
+<div class="abs brand">MONITORING DEEP DIVE · THE OUTAGE FORECAST</div>
+<div class="abs desk">
+  <div class="kicker">Severe weather warning</div>
+  <div class="title">CPU storm<br>over <em>the edge</em></div>
+  <div class="chip"><i></i>2 JULY 2019 · 13:42 UTC</div>
+</div>
+<div class="abs legend"><b>CPU LOAD</b><div class="bar"></div><div class="row"><span>40%</span><span>100%</span></div></div>
+<div class="abs lower">
+  <div class="k">CLOUDFLARE · GLOBAL NETWORK</div>
+  <div class="t">One regular expression in a firewall rule pushed CPUs to nearly 100% across the whole network.</div>
+</div>
+<script>
+const svg = d3.select('#map'), N = makeNoise(11), L = makeNoise(5);
+// land masses
+const land = contourPaths((x,y)=> L(x/520+3, y/520+1, 5) + 0.18*Math.sin(y/700), 109, 193, 10, [0.6]);
+const defs = svg.append('defs');
+const g1 = defs.append('radialGradient').attr('id','sea').attr('cx','55%').attr('cy','52%').attr('r','70%');
+g1.append('stop').attr('offset','0').attr('stop-color','#16304A');
+g1.append('stop').attr('offset','1').attr('stop-color','#08121D');
+svg.append('rect').attr('width',1080).attr('height',1920).attr('fill','url(#sea)');
+// heat field: CPU load, storm centre at (560,1060)
+const heat = (x,y)=>{
+  const d1 = Math.hypot(x-540,(y-990)*0.9), d2 = Math.hypot(x-250,y-760), d3_ = Math.hypot(x-880,y-1400);
+  return 0.35 + 0.62*Math.exp(-(d1*d1)/(2*190*190)) + 0.12*Math.exp(-(d2*d2)/(2*260*260)) + 0.1*Math.exp(-(d3_*d3_)/(2*200*200)) + 0.08*(N(x/300,y/300)-0.5);
+};
+const color = d3.scaleLinear().domain([0.4,0.6,0.75,0.88,1]).range(['#1E5470','#3F88A8','#C9D6DE','#FF8A6B','#FF3D2E']).clamp(true);
+// land filled, tinted by heat (clip)
+defs.append('clipPath').attr('id','landclip').selectAll('path').data(land).join('path').attr('d',d=>d.d);
+const bands = contourPaths(heat,109,193,10,d3.range(0.3,1.05,0.04));
+const lg = svg.append('g').attr('clip-path','url(#landclip)');
+lg.selectAll('path').data(bands).join('path').attr('d',d=>d.d).attr('fill',d=>color(d.value)).attr('opacity',0.92);
+svg.append('g').selectAll('path').data(land).join('path').attr('d',d=>d.d).attr('fill','none').attr('stroke','rgba(255,255,255,.35)').attr('stroke-width',2);
+// isobars (pressure) – white hairlines
+const pres = (x,y)=> -heat(x,y) + 0.06*Math.sin(x/260+y/400);
+const iso = contourPaths(pres,109,193,10,d3.range(-1.05,-0.2,0.065));
+svg.append('g').selectAll('path').data(iso).join('path').attr('d',d=>d.d).attr('fill','none')
+  .attr('stroke','rgba(240,246,252,.55)').attr('stroke-width',1.6);
+// fronts: occluded front curving round the low
+function front(pts, kind){
+  const line = d3.line().curve(d3.curveCatmullRom)(pts);
+  const p = svg.append('path').attr('d',line).attr('fill','none').attr('stroke',kind==='cold'?'#5DA4F0':'#FF5A48').attr('stroke-width',5);
+  const el = p.node(), len = el.getTotalLength();
+  for(let s=30; s<len-20; s+=62){
+    const a = el.getPointAtLength(s), b = el.getPointAtLength(s+1), ang = Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+    const g = svg.append('g').attr('transform',`translate(${a.x},${a.y}) rotate(${ang})`);
+    if(kind==='cold') g.append('path').attr('d','M-14,0 L0,-24 L14,0Z').attr('fill','#5DA4F0');
+    else g.append('path').attr('d','M-14,0 A14,14 0 0 1 14,0Z').attr('fill','#FF5A48');
+  }
+}
+front([[540,990],[660,1080],[720,1180],[760,1260]],'cold');
+front([[540,990],[700,930],[880,920],[1080,960]],'warm');
+// L and H marks
+svg.append('text').attr('x',540).attr('y',1022).attr('text-anchor','middle').attr('font-family','Inter Tight').attr('font-weight',900).attr('font-size',92).attr('fill','#FFFFFF').attr('stroke','#B3261A').attr('stroke-width',6).attr('stroke-width',4).attr('paint-order','stroke').text('L');
+svg.append('text').attr('x',930).attr('y',1680).attr('text-anchor','middle').attr('font-family','Inter Tight').attr('font-weight',900).attr('font-size',72).attr('fill','#7FB9E6').attr('stroke','#0B1724').attr('stroke-width',4).attr('paint-order','stroke').text('H');
+// temperature-style readings
+[[330,860,'98%','#E8412F'],[700,800,'97%','#E8412F'],[300,1120,'99%','#D93424'],[860,1110,'96%','#F0644B']].forEach(([x,y,t,c])=>{
+  const d=document.createElement('div');d.className='temp';d.style.left=x+'px';d.style.top=y+'px';d.style.background=c;d.textContent=t;document.body.appendChild(d);
+});
+addFinish({grain:.025,vignette:.6});
+</script></body></html>

@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css"><script src="d3.min.js"></script><script src="common.js"></script>
+<style>
+body{background:radial-gradient(ellipse 80% 60% at 50% 50%,#2A3239,#12171B 70%,#0A0D10);font-family:"Inter Tight";color:#E9F0F4}
+.brand{left:70px;top:110px;font:600 22px "Plex Mono";letter-spacing:.18em;color:#8296A4}
+.head{left:70px;right:70px;top:180px}
+.kicker{font:600 26px "Inter Tight";letter-spacing:.32em;color:#A8BAC6;text-transform:uppercase}
+.title{font:300 96px/1 "Fraunces";margin-top:18px}
+.title i{font-style:italic;color:#FF6B5B}
+.strip{left:-40px;width:1160px;top:640px;height:600px;transform:rotate(-5deg);background:#F1F2EF;box-shadow:0 50px 90px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.4)}
+.strip:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,0) 20%,rgba(0,0,0,0) 80%,rgba(0,0,0,.07))}
+.lower{left:70px;right:70px;top:1330px;font:400 38px/1.3 "Inter Tight";color:#C7D3DB}
+.lower b{color:#fff;font-weight:600}
+.foot{left:70px;top:1500px;font:500 20px "Plex Mono";color:#6E8290;letter-spacing:.06em}
+</style></head><body>
+<div class="abs brand">MONITORING DEEP DIVE · VITAL SIGNS</div>
+<div class="abs head">
+  <div class="kicker">4 October 2021</div>
+  <div class="title">Six hours<br><i>without a pulse.</i></div>
+</div>
+<div class="abs strip"><svg id="s" width="1160" height="600"></svg></div>
+<div class="abs lower"><b>Facebook vanished from the internet.</b> The tools engineers needed to fix it were cut off too.</div>
+<div class="abs foot">SOURCES: ENGINEERING.FB.COM, 5 OCT 2021 · BLOG.CLOUDFLARE.COM, 4 OCT 2021</div>
+<script>
+const s = d3.select('#s');
+// grid
+for(let x=0;x<=1160;x+=20) s.append('line').attr('x1',x).attr('x2',x).attr('y1',0).attr('y2',600).attr('stroke',x%100===0?'#9FB3C4':'#D3DDE5').attr('stroke-width',x%100===0?1.4:0.8);
+for(let y=0;y<=600;y+=20) s.append('line').attr('y1',y).attr('y2',y).attr('x1',0).attr('x2',1160).attr('stroke',y%100===0?'#9FB3C4':'#D3DDE5').attr('stroke-width',y%100===0?1.4:0.8);
+// header print
+const t = (x,y,txt,sz=20,w=500,c='#2B3A47')=>s.append('text').attr('x',x).attr('y',y).attr('font-family','Plex Mono').attr('font-size',sz).attr('font-weight',w).attr('fill',c).text(txt);
+s.append('rect').attr('x',60).attr('y',36).attr('width',600).attr('height',74).attr('fill','#F1F2EF');
+t(76,66,'PATIENT  facebook.com',22,600);
+t(76,96,'LEAD  DNS ANSWERS / S',20,500,'#4E6070');
+// trace: heartbeat then flat at x=640
+const r = rng(9), pts=[];
+for(let x=40;x<=1160;x+=2){
+  let y=380;
+  if(x<640){const p=((x-40)%120)/120; y = 380 - (p>.40&&p<.45?(p-.40)*3600:p>.45&&p<.50?(0.50-p)*3600:0) + (p>.50&&p<.54?(p-.50)*1500:p>.54&&p<.58?(0.58-p)*1500:0) - (p>.66&&p<.80?24*Math.sin((p-.66)/.14*Math.PI):0);}
+  else y = 380 + (r()-.5)*1.2;
+  pts.push([x,y]);
+}
+s.append('path').attr('d',d3.line()(pts)).attr('fill','none').attr('stroke','#141B21').attr('stroke-width',3.4).attr('stroke-linejoin','round');
+// annotation
+s.append('line').attr('x1',640).attr('x2',640).attr('y1',150).attr('y2',540).attr('stroke','#D8392B').attr('stroke-width',3).attr('stroke-dasharray','10 8');
+s.append('rect').attr('x',656).attr('y',150).attr('width',300).attr('height',96).attr('rx',8).attr('fill','#D8392B');
+t(674,190,'~15:40 UTC',30,600,'#fff');
+t(674,226,'BGP routes withdrawn',20,500,'#FFE3DE');
+t(820,470,'NO SIGNAL',26,600,'#D8392B');
+addFinish({grain:.03,vignette:.5});
+</script></body></html>

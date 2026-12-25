@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css"><script src="d3.min.js"></script><script src="common.js"></script>
+<style>
+body{background:radial-gradient(ellipse 90% 60% at 50% 42%,#33434F 0%,#1C252D 55%,#0E1418 100%);font-family:"Inter Tight";color:#E9F0F4}
+.brand{left:70px;top:110px;font:600 22px "Plex Mono";letter-spacing:.18em;color:#8296A4}
+.head{left:70px;right:70px;top:180px}
+.kicker{font:600 26px "Inter Tight";letter-spacing:.32em;color:#A8BAC6;text-transform:uppercase}
+.title{font:300 92px/1 "Fraunces";letter-spacing:-.01em;margin-top:18px}
+.title i{font-style:italic;color:#FF6B5B}
+/* monitor */
+.mon{left:60px;right:60px;top:520px;height:880px;border-radius:44px;background:linear-gradient(160deg,#C9D2D8,#8D9AA3 40%,#5F6C75);padding:22px;box-shadow:0 60px 120px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.6)}
+.scr{position:relative;width:100%;height:100%;border-radius:28px;background:radial-gradient(ellipse 120% 90% at 30% 20%,#14202A,#070C10);overflow:hidden;box-shadow:inset 0 0 0 2px #050809,inset 0 30px 60px rgba(255,255,255,.04)}
+.glass{position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,0) 30%);pointer-events:none}
+.bar{position:absolute;left:0;right:0;top:0;height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font:500 22px "Plex Mono";color:#8EA3B2;border-bottom:1px solid rgba(255,255,255,.07)}
+.alarm{position:absolute;left:24px;right:24px;top:84px;height:70px;border-radius:14px;background:#D8392B;display:flex;align-items:center;gap:16px;padding:0 22px;font:700 30px "Inter Tight";letter-spacing:.06em;color:#fff}
+.alarm .dot{width:18px;height:18px;border-radius:50%;background:#fff}
+.ch{position:absolute;left:24px;right:24px;height:146px}
+.lab{position:absolute;left:0;top:0;font:600 20px "Plex Mono";letter-spacing:.14em}
+.val{position:absolute;right:0;top:4px;text-align:right;font:600 76px/1 "Inter Tight"}
+.val small{display:block;font:500 18px "Plex Mono";letter-spacing:.12em;opacity:.75;margin-top:6px}
+.lower{left:70px;right:70px;top:1440px;font:400 36px/1.32 "Inter Tight";color:#C7D3DB}
+.lower b{color:#fff;font-weight:600}
+.foot{left:70px;top:1556px;font:500 20px "Plex Mono";color:#6E8290;letter-spacing:.06em}
+</style></head><body>
+<div class="abs brand">MONITORING DEEP DIVE · VITAL SIGNS</div>
+<div class="abs head">
+  <div class="kicker">Bed 3 · checkout-api</div>
+  <div class="title">Watch the patient,<br><i>not the machine.</i></div>
+</div>
+<div class="abs mon"><div class="scr" id="scr">
+  <div class="bar"><span>WARD: PROD-EU · BED 3</span><span>14:06:52 UTC</span></div>
+  <div class="alarm"><span class="dot"></span>ALARM · P99 LATENCY HIGH</div>
+  <div class="glass"></div>
+</div></div>
+<div class="abs lower"><b>Golden signals are vital signs.</b> Page a human when users feel pain, not when a disk looks busy.</div>
+<div class="abs foot">READINGS ILLUSTRATIVE</div>
+<script>
+const scr = document.getElementById('scr');
+const chans = [
+  {lab:'LATENCY · P99',col:'#FF6B5B',val:'840',unit:'MS',kind:'spike'},
+  {lab:'TRAFFIC',col:'#7FD3C8',val:'12.1k',unit:'REQ / S',kind:'pulse'},
+  {lab:'ERRORS',col:'#E9F0F4',val:'2.3%',unit:'5XX RATE',kind:'noise'},
+  {lab:'SATURATION',col:'#79A8E8',val:'71%',unit:'CPU',kind:'wave'},
+];
+const W = 620, H = 120;
+chans.forEach((c,k)=>{
+  const top = 180 + k*160;
+  const d = document.createElement('div'); d.className='ch'; d.style.top = top+'px';
+  const pts=[]; const r = rng(k*31+5);
+  for(let x=0;x<=W;x+=2){
+    let y=0.5;
+    if(c.kind==='pulse'){const p=(x%104)/104; y = 0.62 - (p>.42&&p<.47? (p-.42)*14 : p>.47&&p<.52? (0.52-p)*14 : 0) + (p>.6&&p<.72?-0.08*Math.sin((p-.6)/.12*Math.PI):0);}
+    if(c.kind==='wave') y = 0.5+0.22*Math.sin(x/38)+0.04*(r()-.5);
+    if(c.kind==='noise') y = 0.7 - 0.06*r() - (x>420? 0.18*Math.min(1,(x-420)/80):0) - (x>420?0.12*r():0);
+    if(c.kind==='spike'){ const t = Math.max(0,(x-380)/240); y = 0.78 - 0.05*r() - 0.62*Math.pow(t,1.6) - (t>0?0.05*r():0);}
+    pts.push([x, 10 + y*H]);
+  }
+  const line = d3.line().curve(d3.curveCatmullRom)(pts);
+  d.innerHTML = `<div class="lab" style="color:${c.col}">${c.lab}</div>
+  <svg style="position:absolute;left:0;top:26px" width="${W}" height="${H+20}">
+    <path d="${line}" fill="none" stroke="${c.col}" stroke-width="4" stroke-linejoin="round" opacity=".95"/>
+    <line x1="0" x2="${W}" y1="${H+18}" y2="${H+18}" stroke="rgba(255,255,255,.06)"/>
+  </svg>
+  <div class="val" style="color:${c.col}">${c.val}<small>${c.unit}</small></div>`;
+  scr.insertBefore(d, scr.querySelector('.glass'));
+});
+addFinish({grain:.03,vignette:.5});
+</script></body></html>

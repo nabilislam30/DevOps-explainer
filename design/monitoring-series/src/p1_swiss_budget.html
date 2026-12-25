@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+body{background:#F4F4F1;color:#0D0D0D;font-family:"Archivo"}
+.gridlines{position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);background-size:117.5px 100%;background-position:70px 0}
+.top{left:70px;right:70px;top:110px;display:flex;justify-content:space-between;font:700 22px "Inter Tight";letter-spacing:.06em;border-top:4px solid #0D0D0D;padding-top:16px}
+.num{left:54px;top:270px;font:900 330px/0.8 "Inter Tight";letter-spacing:-.06em}
+.num span{color:#E2231A}
+.lab{left:70px;top:560px;font:800 64px/1 "Inter Tight";letter-spacing:-.02em}
+.eq{left:70px;top:700px;width:520px;font:500 38px/1.25 "Inter Tight"}
+.eq b{font-weight:800}
+.side{left:660px;top:700px;width:350px;font:500 24px/1.4 "Inter Tight";color:#3A3A3A;border-top:2px solid #0D0D0D;padding-top:14px}
+.month{left:70px;right:70px;top:1010px}
+.month .cap{display:flex;justify-content:space-between;font:700 22px "Inter Tight";letter-spacing:.06em;margin-bottom:14px}
+.days{display:grid;grid-template-columns:repeat(10,1fr);gap:10px}
+.days div{height:92px;background:#0D0D0D}
+.days div.burn{background:linear-gradient(90deg,#0D0D0D 0 55%,#E2231A 55%)}
+.days div.red{background:#E2231A}
+.leg{left:70px;right:70px;top:1360px;display:flex;gap:40px;font:600 24px "Inter Tight"}
+.leg i{display:inline-block;width:26px;height:26px;vertical-align:-5px;margin-right:12px}
+.big{left:70px;right:70px;top:1440px;font:800 48px/1.05 "Inter Tight";letter-spacing:-.02em;border-top:4px solid #0D0D0D;padding-top:20px}
+</style></head><body>
+<div class="gridlines"></div>
+<div class="abs top"><span>MONITORING DEEP DIVE</span><span>SLO · ERROR BUDGET</span></div>
+<div class="abs num">99.9<span>%</span></div>
+<div class="abs lab">is a promise.</div>
+<div class="abs eq">The other 0.1% is your <b>error budget</b>: 43 min 12 s of failure in every 30 days.</div>
+<div class="abs side">Spend it on releases and experiments. When it runs out, reliability work comes first.</div>
+<div class="abs month"><div class="cap"><span>30-DAY WINDOW · ILLUSTRATIVE</span><span>BUDGET LEFT: 18 MIN</span></div><div class="days" id="days"></div></div>
+<div class="abs leg"><span><i style="background:#0D0D0D"></i>Within SLO</span><span><i style="background:#E2231A"></i>Budget spent</span></div>
+<div class="abs big">Ship fast while there is budget.<br>Slow down when there isn't.</div>
+<script>
+const red=[4,13,21], burn=[22];
+document.getElementById('days').innerHTML=Array.from({length:30},(_,i)=>`<div class="${red.includes(i)?'red':burn.includes(i)?'burn':''}" style="${i>22?'opacity:.12':''}"></div>`).join('');
+</script></body></html>
