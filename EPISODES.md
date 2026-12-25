@@ -16,6 +16,17 @@ The system-design case files are finished. The last two were posted:
 - **WHOOP (#012, the final episode).** How it learns your normal baseline and flags when something is off.
 Not made: Tesla FSD.
 
+## Terraform Deep Dive (current focus)
+- **Trailer posted (25 Dec)** on Instagram/TikTok: the 3D 1980s computer-manual cut, 36 s, no voice-over.
+  Video, cover and caption: `videos/terraform-deep-dive/style-trailers/` and `design/terraform-series/blend/TRAILERS.md`.
+  Code: `src/episodes/terraform-blend/ManualTrailer.tsx`. Posted as rendered, so the reveal still reads
+  "For engineers and non-engineers alike."
+- Next: the clips themselves (`design/terraform-series/README.md`).
+
+## Kubernetes (not out yet)
+- Draft direction: neon glitch-retro (`design/kubernetes-series/LOOK.md`), to be refined before launch.
+  Terraform comes first.
+
 ## Talking avatar of the user (Terraform, Kubernetes and later)
 - The user wants their own avatar on screen, talking about the topic: avatar standing on
   one side, a clean animated diagram on the other, captions underneath.
