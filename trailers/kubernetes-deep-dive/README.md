@@ -11,6 +11,20 @@ Each trailer has a LinkedIn cut (@nabilislam) and an Instagram and TikTok cut (@
 
 These are not Remotion compositions. Each trailer is one HTML page animated with GSAP. Headless Chromium steps through it frame by frame, and a Python script synthesises the original score from the same timing sheet.
 
+## Look
+
+The trailers use the same retro look as the *Kubernetes Explained* shorts:
+
+- **Type:** a pixel mono font (Workbench) for terminal text and captions, and chunky italic 3D titles (Saira Condensed) with scanline stripes and a blue extrusion. Space Grotesk is used for small print.
+- **Backdrop:** a synthwave grid floor with a horizon glow.
+- **CRT effects:** scanlines, film grain, a vignette, and a red/cyan chromatic fringe on text.
+- **Transitions:** VHS tracking glitches: slices shift sideways, the RGB channels split, and teal bands appear.
+- **Pods:** a pod is a cube of glowing pixel squares that can shatter, scatter and re-form. It shatters at the 3:07 AM crash.
+
+The score adds a retro synth layer on top of the sound design: a pulse-wave arpeggio, a saw bass, an 80s gated snare and a saw pad.
+
+All randomness is seeded, so every render is identical.
+
 ## Build
 
 ```bash

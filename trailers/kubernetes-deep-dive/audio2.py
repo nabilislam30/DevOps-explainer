@@ -383,6 +383,87 @@ put(pop(1100), ck + .45, .18); put(chime(1760, .7), ck + .5, .05)
 typing(fl + .6, int(sys.argv[3]) if len(sys.argv) > 3 else 12, 18, .16)
 
 
+# ---------- retro synthwave layer: pulse-wave arpeggio, saw bass, gated snare, saw pad ----------
+# Own random stream, so the sound design above stays exactly as it was.
+rr = np.random.default_rng(100 + PART)
+AR = np.zeros(N)                      # arpeggio bus (gets a ping-pong echo)
+
+
+def pulse(f, d, duty=.25, dec=7.0):
+    t = t_axis(d)
+    s = np.where((f * t) % 1.0 < duty, 1.0, -1.0) + (1 - 2 * duty)
+    s = np.repeat(s[::4], 4)[:len(t)]            # sample-and-hold: lo-fi chip edge
+    return s * env(len(t), .002, d, dec)
+
+
+def saw(f, d):
+    t = t_axis(d)
+    return 2 * ((f * t) % 1.0) - 1
+
+
+def bassnote(f, d):
+    s = (saw(f, d) + saw(f * 1.006, d)) * env(int(d * SR), .004, d, 2.5)
+    return lp_fast(s, 420)
+
+
+def gsnare():
+    d = .3; t = t_axis(d)
+    body = np.sin(2 * np.pi * 185 * t) * env(len(t), .001, .07, 4)
+    nz = bp_fast(rr.standard_normal(len(t)), 900, 7000) * env(len(t), .001, .1, 3)
+    tail = bp_fast(rr.standard_normal(len(t)), 500, 6000) * .4 * np.clip((.22 - t) / .02, 0, 1)   # gated reverb: holds, then cuts
+    return np.tanh((body + nz + tail) * 1.3)
+
+
+def sawpad(at, d, freqs, gain=.06, att=1.2, rel=1.5, cut=1400):
+    t = t_axis(d); s = np.zeros(len(t))
+    for fr in freqs:
+        for det in (-.25, 0.0, .3):
+            s += 2 * (((fr + det) * t + rr.random()) % 1.0) - 1
+    s = lp_fast(s / len(freqs) / 3, cut)
+    put(s * np.minimum(1, t / att) * np.clip((d - t) / rel, 0, 1), at, gain)
+
+
+def chord(r, minor=True):
+    return [r, r * (1.189 if minor else 1.26), r * 1.498, r * 2]
+
+
+def arp(a, b, step, base, prog, bar=2.0, gain=.06, pat=(0, 1, 2, 3, 1, 2, 3, 2), dur=.11, ramp=None):
+    k = 0
+    for s in np.arange(a, b - 1e-6, step):
+        semi, minor = prog[int((s - a) // bar) % len(prog)]
+        notes = chord(base * 2 ** (semi / 12), minor)
+        g = gain if ramp is None else gain * (ramp[0] + (ramp[1] - ramp[0]) * (s - a) / max(b - a, 1e-6))
+        sig = pulse(notes[pat[k % len(pat)]], dur)
+        i = int(s * SR); n = min(len(sig), N - i)
+        if n > 0: AR[i:i + n] += sig[:n] * g
+        k += 1
+
+
+PROG = [(0, True), (-4, False), (-2, False), (0, True)]      # i - VI - VII - i
+base = root * 8                                              # D4 (part 1) / C4 (part 2)
+if PART == 1:
+    arp(T['scale'] + .5, T['two'], .25, base, [(0, True)], gain=.05, ramp=(.3, 1.0))
+    arp(T['two'], T['p1'] - .1, .125, base, [(-2, False)], gain=.06)
+else:
+    for s in np.arange(T['nobody'], T['p2'] - .1, .25): put(bassnote(root * 2, .2), s, .10)
+    arp(T['recap'] + 1.5, T['p2'] - .1, .125, base, [(0, True)], gain=.05, ramp=(.4, 1.0))
+sawpad(T['p1' if PART == 1 else 'p2'], 3.0, chord(base / 2, True)[:3], .07, .05, 1.2)
+# montage + assemble: 16th arp, 8th bass, gated snare on 2 and 4 (120 bpm, locked to the taiko grid)
+arp(M0, lock, .125, base, PROG, gain=.055)
+for j, s in enumerate(np.arange(M0, lock - 1e-6, .25)):
+    semi, _ = PROG[int((s - M0) // 2.0) % 4]
+    put(bassnote(root * 2 * 2 ** (semi / 12), .22), s, .11)
+for s in np.arange(M0 + .5, lock - 1e-6, 1.0): put(gsnare(), s, .13)
+sawpad(lock, 3.0, chord(base / 2, True)[:3], .08, .05, 1.5)
+# end cards: warm saw pad and a slow, soft arp
+sawpad(lg + .4, DUR - lg - .4, chord(base / 2, True)[:3], .06, 1.5, 2.0, 1100)
+arp(T['soon'], DUR - .8, .25, base, [(0, True), (-4, False)], gain=.035, pat=(0, 2, 1, 3, 2, 1))
+# ping-pong echo on the arp bus
+dL, dR = int(.1875 * SR), int(.375 * SR)
+L += AR * .9; R += AR * .9
+L[dL:] += AR[:-dL] * .30; R[dR:] += AR[:-dR] * .22
+
+
 def gate(a, b, floor=0.0, ramp=.05):
     ia, ib = int(a * SR), int(b * SR); rr = int(ramp * SR)
     g = np.ones(N); g[ia:ib] = floor

@@ -31,7 +31,7 @@ const PAGE = process.env.PAGE || 'part.html', PART = process.env.PART || '1';
     const f0 = Math.round(+a * FPS), f1 = Math.round(+b * FPS);
     for (let x = 0; x < f0 / FPS; x += 0.5) await seek(x);
     const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-r', String(FPS), out], { stdio: ['pipe', 'inherit', 'inherit'] });
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(FPS), out], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let f = f0; f < f1; f++) {
       await seek(f / FPS);
       const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
