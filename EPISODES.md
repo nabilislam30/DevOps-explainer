@@ -31,8 +31,11 @@ Not made: Tesla FSD.
 16 clips in four seasons. Each opens on a real, documented incident and teaches the observability concept behind it
 (golden signals, synthetic checks, dead man's switch, alert fatigue, on-call, out-of-band access, staged rollouts,
 Prometheus, tracing, SLOs, postmortems). Every fact checked against the original postmortem or official docs.
-The look must be new: not the Terraform comic or 80s manual, not the retro Kubernetes design. Style frames are being
-made in `design/observability-series/`.
+The look must be new: not the Terraform comic or 80s manual, not the retro Kubernetes design. Style frames: `design/observability-series/`.
+- Look chosen: **Observatory** (seismograph drum), 25 Dec. 10 s motion test in `videos/observability-deep-dive/style-tests/`.
+- **Pilot (25 Dec): GitLab 2017 silent backups → dead man's switch.** Rendered without a voice-over (captions on
+  estimated timings), 74 s. Script (li-human 74.0 PASS), sources and post caption: `docs/observability/01-gitlab-backups.md`.
+  Next: the user records the voice-over; then Whisper timings replace `vo.ts` and the bed is remixed under it.
 
 ## Talking avatar of the user (Terraform, Kubernetes and later)
 - The user wants their own avatar on screen, talking about the topic: avatar standing on
