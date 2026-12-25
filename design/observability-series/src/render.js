@@ -1,5 +1,5 @@
 // Renders every src/*.html frame to frames/<name>.png at 1080x1920.
-// Usage: node design/monitoring-series/src/render.js [name ...]
+// Usage: node design/observability-series/src/render.js [name ...]
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 (async () => {

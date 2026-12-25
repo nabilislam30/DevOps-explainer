@@ -1,4 +1,6 @@
-# Monitoring Deep Dive: style frames (exploration, 25 Dec 2026)
+# Observability Deep Dive: style frames (exploration, 25 Dec 2026)
+
+The series was renamed from "Monitoring Deep Dive" to "Observability Deep Dive" on 25 Dec 2026. "Monitoring" still appears inside frames where it names a concept (for example synthetic monitoring).
 
 16 clips in four seasons, for Instagram and TikTok (1080x1920). Each clip opens on a real incident, then teaches the
 monitoring idea behind it. This folder has six visual directions, with eleven still frames between them.
@@ -13,8 +15,8 @@ vidIQ had 23 credits after claiming the daily 20 (one image costs 12) and Higgsf
 generated and nothing was spent. Every frame is hand-built HTML/SVG (d3 contours and seeded noise), rendered with
 Playwright. All text is real type, so it is legible and spelled exactly as written.
 
-    node design/monitoring-series/src/render.js            # all frames -> frames/*.png
-    node design/monitoring-series/src/render.js w1_weather_storm   # one frame
+    node design/observability-series/src/render.js            # all frames -> frames/*.png
+    node design/observability-series/src/render.js w1_weather_storm   # one frame
 
 Fonts are in `fonts/`, woff2 from npm `@fontsource/*` (all SIL OFL): Inter Tight, IBM Plex Mono, IBM Plex Sans
 Condensed, Fraunces, Instrument Serif, Archivo, JetBrains Mono. `src/d3.min.js` is d3 v7.9 (ISC licence).
