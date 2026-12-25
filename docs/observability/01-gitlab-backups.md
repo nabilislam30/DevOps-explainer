@@ -5,9 +5,30 @@ estimated timings. When the voice-over is recorded, run it through `scripts/tube
 loudnorm -16 LUFS / -1.5 dBTP), replace `src/episodes/observability/gitlab/vo.ts` with the Whisper word timings, re-run
 `scripts/observability/gitlab_score.py`, and remix the bed about 14 dB under the voice.
 
-- Video: `videos/observability-deep-dive/ObservabilityPilot-GitLab-DeadMansSwitch-NoVoice-InstagramTikTok.mp4` (74.3 s, 1080x1920, -16.0 LUFS)
+- Video (v2): `videos/observability-deep-dive/ObservabilityPilot-GitLab-DeadMansSwitch-v2-NoVoice-InstagramTikTok.mp4` (74.6 s, 1080x1920, -16.0 LUFS)
 - Composition: `Observability-Pilot-GitLab` (`src/episodes/observability/gitlab/GitLabPilot.tsx`, shared kit `src/episodes/observability/kit.tsx`)
 - Timings: `scripts/observability/gitlab_est_timing.py` (2.9 words a second, the house pace). Sound bed: `scripts/observability/gitlab_score.py`
+
+## v2 visuals (25 Dec, after feedback)
+
+User on v1: couldn't tell it was GitLab or about a database ("just a typeform"), not enough motion, not cinematic.
+v2 keeps the script and rebuilds every shot around the real objects, with a moving camera in each:
+1. GitLab.com in a browser (official logo) pulling back to an empty row of recent backups, "NO RECENT BACKUP".
+2. db1.cluster.gitlab.com (primary) and db2 (secondary) as database servers with data streaming between them; the stream
+   jams red at "broken"; the engineer's terminal types the wipe; the prompt shows db1; camera snaps to db1 as it drains
+   (−300 GB, STOPPED). The terminal is marked as a reconstruction: the exact command wasn't published (the path is the
+   Omnibus default data directory).
+3. A dive into the S3 bucket, "Objects (0)", EMPTY.
+4. cron → pg_dump 9.2 → PostgreSQL 9.6: each run shatters at the version check, the log shows pg_dump's
+   "aborting because of server version mismatch", warning emails bounce off the mail server, REJECTED.
+5. A timeline of the evening with the ~17:20 snapshot flash and the ~23:30 deletion, the lost window shaded; the 18 h
+   restore (staging copy → production, ~60 Mbps disks, source A); ~5,000 projects / ~5,000 comments / ~700 new accounts.
+6. Backup job checks in with Prometheus; nightly runs scroll past; two go silent; "49 h ago"; a phone gets paged
+   (example rule, labelled).
+7. "last success" counter with a 48 h page threshold; end card with logos and disclaimer.
+Whip transitions with motion blur between shots, drifting grid and dust for parallax, captions moved to a lower band.
+Logos: GitLab from about.gitlab.com/press/press-kit (public/brand/gitlab-*.svg), Prometheus from prometheus.io
+(public/brand/prometheus-logo.svg), unaltered.
 
 ## Script (v7, li-human PASS)
 
@@ -49,6 +70,7 @@ Source C: Prometheus docs, Alerting, "Batch jobs", https://prometheus.io/docs/pr
 | down for about 18 hours | A: "Problem 1: GitLab.com was down for about 18 hours." |
 | changes to roughly 5,000 projects lost for good; "CHANGES LOST 17:20 TO 00:00 UTC" | A: "we lost modifications to database data ... between 17:20 and 00:00 UTC on January 31. Our best estimate is that it affected roughly 5,000 projects, 5,000 comments and 700 new user accounts." |
 | dead man's switch: page when the check-in doesn't arrive | C: "For batch jobs it makes sense to page if the batch job has not succeeded recently enough ... at least enough time for 2 full runs of the batch job." (The on-screen "silent for 48h" rule for a daily job follows this and is labelled EXAMPLE RULE.) |
+| 18 h restore: staging copy to production, ~60 Mbps disks | A: "Copying the data from the staging to the production host took around 18 hours. These disks are network disks and are throttled to a really low number (around 60Mbps)" |
 | "the key metric of a batch job is the last time it succeeded" | B, verbatim: "The key metric of a batch job is the last time it succeeded." |
 
 Not claimed: how long the backups had been failing (the postmortem doesn't say), the exact command typed, or who the
@@ -60,5 +82,6 @@ Some failures make no sound at all.
 
 #observability #devops #sre #monitoring #postmortem #devwithnabil
 
-Based on GitLab's public postmortem (10 Feb 2017) and the Prometheus docs. Not affiliated with or endorsed by GitLab
-or the Prometheus project. Scenes are illustrations; the alert rule shown is an example.
+Based on GitLab's public postmortem (10 Feb 2017) and the Prometheus docs. GitLab and Prometheus logos are used only to
+identify them; not affiliated with or endorsed by GitLab Inc. or the Prometheus project. Scenes are illustrations; the
+terminal is a reconstruction and the alert rule shown is an example.
