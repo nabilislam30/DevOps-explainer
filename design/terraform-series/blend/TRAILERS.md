@@ -38,9 +38,9 @@ The first trailer's "one field" was `identifier = "db" -> "db-v2" # forces repla
 
 ## Post caption (Instagram / TikTok), 1980s manual trailer
 
-The plan was right there.
+Read the plan before you type yes.
 
-#terraform #infrastructureascode #devops #cloudengineering #techexplained #devwithnabil
+#terraform #infrastructureascode #devops #aws #cloudengineering #platformengineering #techexplained #devwithnabil
 
 Terraform and the Terraform logo are trademarks of HashiCorp. Not affiliated with or endorsed by HashiCorp.
 Terminal output shortened; scenes are illustrations. Animation, 3D and music: @devwithnabil.
