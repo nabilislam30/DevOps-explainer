@@ -99,3 +99,18 @@ fact check.
    number cards inside either one.
 2. Build a 10-second motion test of the chosen direction in Remotion, using the same SVG approach as these frames.
 3. If Paper City is chosen, build it in Blender on the Mac mini (one shot at a time) rather than in HTML.
+
+## Motion test: Observatory (25 Dec 2026)
+
+`videos/observability-deep-dive/style-tests/Observatory-StyleTest-InstagramTikTok.mp4` (10 s, 1080x1920, 30 fps).
+Composition `Observatory-StyleTest` in `src/episodes/observability/ObservatoryTest.tsx`.
+
+- **0 to 1 s:** the drum fades in on a slow push-in. The series line, station and "Every tremor is recorded." reveal word by word.
+- **1 to 5 s:** the paper slides left under a fixed pen and the red row records small tremors. A bolt on the end cap shows the drum turning.
+- **5 to 6 s:** the quake reaches the pen (frame 168). The needle swings and the camera shakes slightly.
+- **6 s:** the alert card springs in (frame 182) and its rule lines type on.
+- **7 to 10 s:** "Only a quake wakes someone." reveals in red, then the channel plate appears. The paper keeps moving to the end.
+
+Sound: `scripts/observatory_test_score.py` (numpy), with a low drone, the drum clock ticking, the pen scratching (louder
+in the quake), a sub rumble on the quake and a soft two-note chime on the alert. Measured on the MP4: -16.0 LUFS,
+-2.6 dBTP. No voice-over, so there are no captions in this test. The alert rule and readings are illustrative.

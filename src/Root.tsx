@@ -33,6 +33,7 @@ import { NATS_FRAMES, NatsEpisode } from "./episodes/nats/NatsEpisode";
 import { FIGMA_FRAMES, FigmaEpisode } from "./episodes/figma/FigmaEpisode";
 import { AutoscalingStory, STORY_FRAMES } from "./episodes/k8s/ep01-autoscaling/AutoscalingStory";
 import { K8sRetroTest, K8S_RETRO_FRAMES } from "./episodes/k8s/retro/K8sRetroTest";
+import { ObservatoryTest, OBSERVATORY_FRAMES } from "./episodes/observability/ObservatoryTest";
 import { PaletteCard } from "./components/PaletteCard";
 import { CdnScene as LCdn } from "./episodes/live/scenes/CdnScene";
 import { HookScene as LHook } from "./episodes/live/scenes/HookScene";
@@ -324,6 +325,7 @@ export const RemotionRoot: React.FC = () => {
           defaultProps={{ palette: "royalIndigo" as const }}
         />
         <Composition id="K8sRetro-StyleTest" component={K8sRetroTest} width={1080} height={1920} fps={30} durationInFrames={K8S_RETRO_FRAMES} />
+        <Composition id="Observatory-StyleTest" component={ObservatoryTest} width={1080} height={1920} fps={30} durationInFrames={OBSERVATORY_FRAMES} />
       </Folder>
 
       <Folder name="Branding">
