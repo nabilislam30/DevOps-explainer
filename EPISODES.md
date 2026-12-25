@@ -27,6 +27,13 @@ Not made: Tesla FSD.
 - Draft direction: neon glitch-retro (`design/kubernetes-series/LOOK.md`), to be refined before launch.
   Terraform comes first.
 
+## Next series: Observability Deep Dive (named 25 Dec)
+16 clips in four seasons. Each opens on a real, documented incident and teaches the observability concept behind it
+(golden signals, synthetic checks, dead man's switch, alert fatigue, on-call, out-of-band access, staged rollouts,
+Prometheus, tracing, SLOs, postmortems). Every fact checked against the original postmortem or official docs.
+The look must be new: not the Terraform comic or 80s manual, not the retro Kubernetes design. Style frames are being
+made in `design/observability-series/`.
+
 ## Talking avatar of the user (Terraform, Kubernetes and later)
 - The user wants their own avatar on screen, talking about the topic: avatar standing on
   one side, a clean animated diagram on the other, captions underneath.
