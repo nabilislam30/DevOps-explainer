@@ -22,20 +22,20 @@ done
 
 # 3. Video, in segments rendered four at a time (boundaries are whole frames at 30 fps).
 cat > seg/jobs.txt <<EOF
-1 seg/p1_a.mp4 0 14.5 $LI
-1 seg/p1_b.mp4 14.5 29.0 $LI
-1 seg/p1_c.mp4 29.0 43.6 $LI
-1 seg/p1_d.mp4 43.6 50.0 $LI
-1 seg/p1_e.mp4 50.0 56.4 $LI
-1 seg/p1_f_li.mp4 56.4 62.2 $LI
-1 seg/p1_f_tt.mp4 56.4 62.2 $TT
-2 seg/p2_a.mp4 0 14.3 $LI
-2 seg/p2_b.mp4 14.3 28.6 $LI
-2 seg/p2_c.mp4 28.6 43.0 $LI
-2 seg/p2_d.mp4 43.0 50.1 $LI
-2 seg/p2_e.mp4 50.1 57.5 $LI
-2 seg/p2_f_li.mp4 57.5 63.3 $LI
-2 seg/p2_f_tt.mp4 57.5 63.3 $TT
+1 seg/p1_a.mp4 0 14.0 $LI
+1 seg/p1_b.mp4 14.0 28.0 $LI
+1 seg/p1_c.mp4 28.0 42.0 $LI
+1 seg/p1_d.mp4 42.0 52.0 $LI
+1 seg/p1_e.mp4 52.0 61.8 $LI
+1 seg/p1_f_li.mp4 61.8 67.6 $LI
+1 seg/p1_f_tt.mp4 61.8 67.6 $TT
+2 seg/p2_a.mp4 0 14.0 $LI
+2 seg/p2_b.mp4 14.0 28.0 $LI
+2 seg/p2_c.mp4 28.0 42.0 $LI
+2 seg/p2_d.mp4 42.0 52.4 $LI
+2 seg/p2_e.mp4 52.4 62.4 $LI
+2 seg/p2_f_li.mp4 62.4 68.2 $LI
+2 seg/p2_f_tt.mp4 62.4 68.2 $TT
 EOF
 xargs -P 4 -L 1 sh -c 'PART=$0 node render.js video $1 $2 $3 $4 > $1.log 2>&1 && echo "rendered $1"' < seg/jobs.txt
 if grep -l "PAGE ERROR" seg/*.log; then echo "page errors above"; exit 1; fi

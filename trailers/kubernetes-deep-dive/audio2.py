@@ -181,20 +181,53 @@ def typing(at, n, cps, gain=.2):
 
 DM = [36.71, 55.0, 73.42, 87.31]
 
+# ---------- cinematic layer: impacts, metal hits, monitor beeps (own random stream) ----------
+r2 = np.random.default_rng(300 + PART)
+POST = []     # sounds added after the ducks, so they ring out of the silence
+DUCK = []     # (start, end, level): the whole mix dips here
+
+
+def post(sig, at, gain=1.0, pan=0.0):
+    POST.append((sig, at, gain, pan))
+
+
+def impact(d=1.8):
+    t = t_axis(d)
+    f = 34 + 75 * np.exp(-t * 14)
+    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(t), .002, .9, 3)
+    crack = bp_fast(r2.standard_normal(len(t)), 180, 4200) * env(len(t), .001, .045, 4) * .8
+    tail = lp_fast(r2.standard_normal(len(t)), 800) * env(len(t), .01, d * .6, 4) * .3
+    return np.tanh((sub * 1.25 + crack + tail) * 1.5)
+
+
+def clang(d=2.6):
+    t = t_axis(d)
+    s = sum(g * np.sin(2 * np.pi * f * t + g) * np.exp(-t * k) for f, g, k in [(196, 1, 1.6), (293.5, .7, 2.2), (431, .5, 2.9), (612, .35, 3.6), (1047, .2, 5.5)])
+    n = hp_fast(r2.standard_normal(len(t)), 1800) * env(len(t), .001, .07, 4) * .35
+    return np.tanh((s * .55 + n) * 1.3)
+
+
+def beep(d=.13, f=1000, sustain=False):
+    t = t_axis(d)
+    s = np.sign(np.sin(2 * np.pi * f * t)) * .35 + np.sin(2 * np.pi * f * t) * .65
+    e = np.minimum(1, t / .004) * np.clip((d - t) / (.25 if sustain else .02), 0, 1)
+    return lp_fast(s * e, 5000)
+
 # ---------- per-episode sound design (offsets from the card's start) ----------
 def ecg_times(t0):
-    pts = [(0, 150)]; x = 0
+    """Ep 5 heart monitor: the same points as ECG in part.html. Returns the four spike times and the flatline start."""
+    def beat(x0, up, dn):
+        return [(x0 + 30, 300), (x0 + 45, 282), (x0 + 60, 300), (x0 + 76, 300), (x0 + 88, 330), (x0 + 100, up), (x0 + 114, dn), (x0 + 128, 300), (x0 + 150, 300), (x0 + 170, 264), (x0 + 190, 300)]
+    A = [(-70, 300), (40, 300)]
     for b in range(3):
-        for dx, y in [(70, 150), (90, 135), (110, 150), (130, 150), (145, 40), (162, 230), (178, 150), (215, 150), (235, 128), (255, 150)]:
-            pts.append((x + dx, y))
-        x += 255
-    pts.append((940, 150))
+        A += beat(40 + b * 200, 60, 480)
+    A += beat(640, 210, 370)
     cum = [0.0]
-    for (a, b), (c, d) in zip(pts, pts[1:]):
+    for (a, b), (c, d) in zip(A, A[1:]):
         cum.append(cum[-1] + math.hypot(c - a, d - b))
-    EL = cum[-1]
-    spikes = [t0 + .1 + 1.9 * cum[1 + b * 10 + 4] / EL for b in range(3)]
-    return spikes, t0 + .1 + 1.9 * (EL - 175) / EL
+    LA, LB = cum[-1], 1050 - A[-1][0]
+    v = (LA + LB) / 2.3; a0 = t0 + .15
+    return [a0 + cum[2 + b * 11 + 5] / v for b in range(4)], a0 + LA / v
 
 
 def ep_sfx(i, t, d):
@@ -214,9 +247,14 @@ def ep_sfx(i, t, d):
         for k in range(3): put(pop(900 + k * 150), t + .4 + k * .1, .18, (k - 1) / 2)
     elif i == 5:
         spikes, ef = ecg_times(t)
-        for s in spikes: put(chime(1320, .15), s, .14)
-        put(np.sin(2 * np.pi * 1320 * t_axis(1.0)) * np.minimum(1, (1.0 - t_axis(1.0)) / .3), ef, .09)
-        put(boom(1.6, 52, 30), ef, .5)
+        for k, s in enumerate(spikes):
+            put(beep(.13), s, .16 if k < 3 else .1)
+            put(heartbeat(), s - .02, .7 if k < 3 else .4)
+        # the music drops away under the flatline, which holds to the end of the card
+        DUCK.append((ef + .05, t + d - .1, .22))
+        fl = t + d - .1 - ef
+        post(beep(fl, sustain=True), ef, .14)
+        post(boom(2.2, 50, 28), ef, .75); post(impact(2.0), ef, .5)
     elif i == 6:
         put(pop(700), t + .05, .18); put(pop(760), t + .13, .18)
         put(pop(1100), t + .5, .2, .5)
@@ -285,6 +323,13 @@ if PART == 1:
     put(boom(2.5, 50, 30), .05, .28)
     for i in range(30): put(tick(1200 + (i % 6) * 180, .05), T['scale'] + .1 + i * .035, .07, (i % 6 - 2.5) / 3)
     for i in range(30): put(tick(2400, .03), T['scale'] + .7 + i * .018, .03, rng.uniform(-.6, .6))
+    # the city powers up: a rising hum and a spray of relay ticks as the lights run to the horizon
+    put(sweep(3.2, 45, 180) * .7, T['scale'] + .5, .12)
+    for i in range(70): put(tick(1800 + r2.random() * 2400, .025), T['scale'] + .6 + (i / 70) ** 1.4 * 3.2, .035, r2.uniform(-.8, .8))
+    put(impact(2.0), T['scale'] + 1.1, .55)
+    put(impact(2.0), T['massive'] + .3, .6)
+    for k in range(7): put(whoosh(.5, lo=300, hi=5000), T['massive'] + .5 + k * .45, .1, (-1) ** k * .6)
+    put(impact(1.8), T['two'] + .1, .55)
     put(whoosh(.9), T['massive'] - .45, .25)
     for k, s in enumerate(np.arange(T['massive'], T['split'], .5)): put(taiko(.8), s, .25 + k * .04)
     put(riser(T['split'] - T['massive']), T['massive'], .28)
@@ -297,13 +342,14 @@ if PART == 1:
 else:
     pad(0.0, T['recap'] + .3, DM[:3], .10, 2.0)
     put(boom(2.5, 50, 30), 1.5, .38)
+    put(impact(2.0), 1.32, .6); put(impact(1.8), 1.65, .5); put(impact(1.6), 3.47, .45); put(impact(1.4), 6.08, .35)
     typing(.35, 16, 26, .22)
     typing(T['nobody'] + .15, 36, 34, .16)
     for s in np.arange(2.0, T['recap'], 1.0): put(tick(1900, .05), s, .18)
     put(boom(2.0, 46, 30), T['nobody'] + 1.45, .45)
     put(whoosh(.8), T['recap'] - .4, .22)
     put(chime(587.33, 1.6), T['recap'] + .2, .1); put(chime(739.99, 1.6), T['recap'] + .26, .08)
-    put(boom(1.6, 48, 30), T['recap'] + 1.5, .45)
+    put(boom(1.6, 48, 30), T['recap'] + 1.75, .45); put(impact(1.8), T['recap'] + 1.8, .55)
     put(riser(T['p2'] - T['recap'] - 1.5), T['recap'] + 1.5, .3)
     put(whoosh(.6, rev=True), T['p2'] - .6, .3)
     put(braam(4.0, 32.70), T['p2'], 1.1)
@@ -322,11 +368,15 @@ for k, i, at, d in T['cards']:
         put(braam(1.6, root * (1, 1.122, 1.189)[i % 3]), at, .42)
         put(chime(587.33 * (1, 1.122, 1.335)[i % 3], 1.2), at + .1, .06)
     elif k == 'e':
-        put(taiko(.8), at, .42)
+        put(taiko(.8), at, .3)
     elif k == 'f':
-        put(taiko(1.2), at, .55); put(boom(1.4, 58, 34), at, .3)
+        put(taiko(1.2), at, .4); put(boom(1.4, 58, 34), at, .3)
     else:
         put(braam(2.0, root), at, .6)
+    if k == 's':
+        put(clang(2.4), at + .08, .2); put(impact(1.8), at + .08, .5)
+    else:
+        put(impact(1.6), at + .12, .42 if k == 'e' else .5)
     if k != 's':
         ep_sfx(i, at, d)
 
@@ -334,6 +384,8 @@ for k, i, at, d in T['cards']:
 a, lock = T['asm'], T['lock']
 put(whoosh(.8), a - .4, .25)
 for kk in range(12): put(tick(1600 + kk * 90, .05), a + .35 + kk * .055, .16, rng.uniform(-.6, .6))
+for kk in range(12): put(thunk(), a + .24 + kk * .07, .2, (kk % 4 - 1.5) / 2.5)
+put(impact(2.0), lock, .55)
 put(riser(lock - a), a, .32)
 put(braam(4.0, root), lock, .95)
 put(chime(587.33, 3.0), lock + .2, .08); put(chime(880, 3.0), lock + .3, .06)
@@ -350,11 +402,12 @@ else:
     s = T['sus']
     put(whoosh(.8), s - .4, .25)
     for i in range(5): put(taiko(1.0), s + T['susLead'] + i * T['susStep'], .45, (i - 2) / 3)
-    put(braam(2.0, 36.71), T['killer'], .7)
+    put(braam(2.0, 36.71), T['killer'], .7); put(impact(2.0), T['killer'] + .05, .65)
     put(riser(T['black'] - T['killer'] - .2), T['killer'] + .2, .4)
 
 lg = T['logo']
-put(braam(6.0, 36.71), lg, 1.0)
+put(braam(6.0, 36.71), lg, 1.0); put(impact(2.4), lg + .05, .6)
+put(impact(1.6), lg + .76, .35); put(impact(1.4), T['soon'] + .26, .3); put(impact(1.6), T['soon'] + .56, .38)
 put(chime(293.66, 5.0), lg + .15, .12); put(chime(440.0, 5.0), lg + .25, .08)
 pad(lg + 1.0, DUR - lg - 1.0, [36.71, 55.0, 73.42, 110.0], .13, 2.0)
 put(whoosh(.9), T['soon'] - .45, .22); put(chime(587.33, 3.0), T['soon'] + .4, .08)
@@ -476,7 +529,13 @@ if PART == 1:
     g = gate(T['black1'], lg - .005, 0.0, .03)
 else:
     g = gate(T['black'], lg - .005, 0.0, .03)
+pt = T['p1' if PART == 1 else 'p2']
+DUCK.append((pt - .32, pt - .035, .06))      # the riser sucks out to near-silence, then the title hits
+for a0, b0, lev in DUCK:
+    g = g * gate(a0, b0, lev, .04)
 L *= g; R *= g
+for sig, at, gain, pan in POST:
+    put(sig, at, gain, pan)
 fo = int(1.2 * SR); L[-fo:] *= np.linspace(1, 0, fo); R[-fo:] *= np.linspace(1, 0, fo)
 mix = np.stack([L, R], 1)
 mix = np.tanh(mix / (np.abs(mix).max() + 1e-9) * 1.4) * .9

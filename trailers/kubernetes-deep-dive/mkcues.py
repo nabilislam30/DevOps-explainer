@@ -1,7 +1,8 @@
 """Writes cues1.js and cues2.js: one timing sheet per trailer, shared by the page and the score."""
 import json, os
 
-D = {'s': 1.0, 'e': 1.5, 'f': 2.9, 'x': 1.9}   # season card, episode, featured episode, finale episode
+D = {'s': 1.0, 'e': 2.0, 'f': 3.0, 'x': 2.5}   # season card, episode, featured episode, finale episode
+HERO = {5: 3.5}                                 # the heartbeat monitor gets a little longer
 
 
 def build(part):
@@ -19,8 +20,9 @@ def build(part):
     t = m0
     cards = []
     for k, i in plan:
-        cards.append([k, i, round(t, 3), D[k]])
-        t += D[k]
+        d = HERO.get(i, D[k]) if k != 's' else D[k]
+        cards.append([k, i, round(t, 3), d])
+        t += d
     T['M0'] = m0
     T['M1'] = round(t, 3)
     T['cards'] = cards
