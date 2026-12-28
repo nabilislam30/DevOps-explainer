@@ -37,6 +37,14 @@ The look must be new: not the Terraform comic or 80s manual, not the retro Kuber
   voice-over (captions on estimated timings), 75 s. Script (li-human 74.0 PASS), sources and post caption: `docs/observability/01-gitlab-backups.md`.
   Next: the user records the voice-over; then Whisper timings replace `vo.ts` and the bed is remixed under it.
 
+## New series: Interview Questions (pilot 28 Dec)
+- Cinematic DevOps interview questions, 30 to 45 s, Instagram/TikTok. Format: face-cam intro slot, interview-room hook
+  with the question, "what they're really testing", the answer animated (terminal with example output), the common
+  wrong answer struck through, a one-line takeaway, face-cam outro slot.
+- Reusable template: `src/episodes/interview/` (see `docs/interview/01-crashloopbackoff.md`).
+- #01 CrashLoopBackOff: pilot rendered without a voice-over (li-human 75.0 PASS), 44.8 s. Next: the user films the
+  face-cam intro/outro and records the voice-over.
+
 ## Talking avatar of the user (Terraform, Kubernetes and later)
 - The user wants their own avatar on screen, talking about the topic: avatar standing on
   one side, a clean animated diagram on the other, captions underneath.
