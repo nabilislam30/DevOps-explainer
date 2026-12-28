@@ -23,9 +23,13 @@ Not made: Tesla FSD.
   "For engineers and non-engineers alike."
 - Next: the clips themselves (`design/terraform-series/README.md`).
 
-## Kubernetes (not out yet)
-- Draft direction: neon glitch-retro (`design/kubernetes-series/LOOK.md`), to be refined before launch.
-  Terraform comes first.
+## Kubernetes (not out yet) → now the Kubernetes Interview Questions series (28 Dec)
+- The old Kubernetes Explained lessons and the retro look are retired. The series is rebuilt in the Interview Questions
+  template: 24 episodes in 2 parts and 6 seasons, plus Ep 0 (the CrashLoopBackOff pilot) as the trailer.
+- Full plan, fact-checked against the Kubernetes docs: `docs/interview/kubernetes-series-plan.md` (question, hook title,
+  answer, wrong answer, takeaway and sources for every episode, plus the 3:07 AM clock).
+- Standalone episodes; story in the background only; corner tag `K8S · PART n · Sn · EP n`; 30–45 s (about 60 s for
+  Ep 9, 12, 20, 24).
 
 ## Next series: Observability Deep Dive (named 25 Dec)
 16 clips in four seasons. Each opens on a real, documented incident and teaches the observability concept behind it
