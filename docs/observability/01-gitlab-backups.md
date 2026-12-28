@@ -26,6 +26,10 @@ v2 keeps the script and rebuilds every shot around the real objects, with a movi
 6. Backup job checks in with Prometheus; nightly runs scroll past; two go silent; "49 h ago"; a phone gets paged
    (example rule, labelled).
 7. "last success" counter with a 48 h page threshold; end card with logos and disclaimer.
+v2 polish (28 Dec): every shot re-framed to fill the stage (camera centred on the middle of the frame, harder
+push-ins); the pg_dump scene rebuilt as a vertical flow for 9:16 (cron → pg_dump → PostgreSQL down the left, failed runs,
+log and mail server on the right, shards on each crash); bigger restore numbers and end-card logos; captions raised;
+the series line shown only over the opening; the wrong-host beat keeps the whole command in frame.
 Whip transitions with motion blur between shots, drifting grid and dust for parallax, captions moved to a lower band.
 Logos: GitLab from about.gitlab.com/press/press-kit (public/brand/gitlab-*.svg), Prometheus from prometheus.io
 (public/brand/prometheus-logo.svg), unaltered.

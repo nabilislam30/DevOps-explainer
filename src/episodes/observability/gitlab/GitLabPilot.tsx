@@ -26,7 +26,7 @@ const ez = Easing.inOut(Easing.cubic);
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 // ---------------- camera rig ----------------
-// keys: [frame, focusX, focusY, scale]; the focus point is centred at (540, 700) on screen.
+// keys: [frame, focusX, focusY, scale]; the focus point is centred at (540, 760), the middle of the stage above the captions.
 type Key = [number, number, number, number];
 const cam = (f: number, keys: Key[]) => {
   let k = 0;
@@ -52,7 +52,7 @@ const Shot: React.FC<{ from: number; to: number; keys: Key[]; shake?: (f: number
   const blur = (1 - tin) * 18 + tout * 18;
   return (
     <AbsoluteFill style={{ filter: blur > 0.3 ? `blur(${blur}px)` : undefined, opacity: Math.min(1, tin * 1.4) * Math.min(1, (1 - tout) * 1.4) }}>
-      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(${540 - c.fx * c.s + d.x + sx + whip}px, ${700 - c.fy * c.s + d.y + sy}px) scale(${c.s})` }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(${540 - c.fx * c.s + d.x + sx + whip}px, ${760 - c.fy * c.s + d.y + sy}px) scale(${c.s})` }}>
         {children}
       </div>
     </AbsoluteFill>
@@ -99,7 +99,7 @@ const Captions: React.FC = () => {
   const start = FLAT.findIndex((x) => x.at >= ch.from - 1);
   const words = ch.words.map((w, i) => FLAT[start + i] ?? { w, at: ch.from, sec: "hook" as Sec });
   return (
-    <div style={{ position: "absolute", top: 1395, left: 80, right: 80, textAlign: "center", font: "700 58px/1.14 ObsSans", letterSpacing: -0.8, color: C.ink, textShadow: "0 2px 18px rgba(233,232,228,.9)" }}>
+    <div style={{ position: "absolute", top: 1345, left: 80, right: 80, textAlign: "center", font: "700 60px/1.14 ObsSans", letterSpacing: -0.8, color: C.ink, textShadow: "0 2px 18px rgba(233,232,228,.9)" }}>
       {words.map((w, i) => {
         const t = r01(f, w.at - 2, w.at + 6);
         return (
@@ -118,7 +118,7 @@ const Hook: React.FC = () => {
   const f = useCurrentFrame();
   const from = 0, to = S.replica;
   const stamp = at("hook", "nobody");
-  const keys: Key[] = [[0, 540, 520, 1.9], [70, 540, 560, 1.25], [150, 540, 720, 1.0], [to, 540, 740, 1.06]];
+  const keys: Key[] = [[0, 540, 540, 2.0], [70, 540, 560, 1.4], [150, 540, 740, 1.12], [to, 540, 760, 1.2]];
   return (
     <Shot from={from} to={to} keys={keys}>
       <Browser x={110} y={260} w={860} h={560} url="gitlab.com" opacity={r01(f, 0, 12)}>
@@ -155,8 +155,8 @@ const Replica: React.FC = () => {
   const broken = at("replica", "broken"), wipe = at("replica", "wipe"), primary = at("replica", "primary,");
   const gb0 = at("replica", "300"), gb1 = at("replica", "stop");
   const keys: Key[] = [
-    [from, 540, 560, 1.0], [broken, 560, 540, 1.1], [wipe - 6, 540, 560, 1.0], [wipe + 30, 540, 980, 1.0],
-    [primary - 4, 540, 1010, 1.05], [primary + 8, 330, 1010, 1.45], [gb0 - 4, 330, 1000, 1.3], [gb0 + 14, DB1.x + 150, 560, 1.35], [gb1 + 10, DB1.x + 170, 580, 1.25], [to, 540, 700, 1.0],
+    [from, 540, 560, 1.25], [broken, 600, 540, 1.4], [wipe - 6, 540, 560, 1.25], [wipe + 30, 540, 1060, 1.12],
+    [primary - 4, 540, 1060, 1.15], [primary + 8, 540, 1030, 1.16], [gb0 - 4, 540, 1030, 1.14], [gb0 + 14, DB1.x + 150, 560, 1.65], [gb1 + 10, DB1.x + 170, 580, 1.5], [to, 540, 700, 1.2],
   ];
   const drain = r01(f, gb0, gb1, Easing.in(Easing.quad));
   const level1 = 0.88 - 0.86 * drain;
@@ -222,7 +222,7 @@ const Bucket3: React.FC = () => {
   const f = useCurrentFrame();
   const from = S.bucket, to = S.why;
   const empty = at("bucket", "empty.");
-  const keys: Key[] = [[from, 540, 640, 0.85], [empty - 6, 540, 560, 1.85], [empty + 4, 540, 640, 1.05], [to, 560, 760, 1.0]];
+  const keys: Key[] = [[from, 540, 640, 1.1], [empty - 6, 540, 560, 2.1], [empty + 4, 540, 720, 1.28], [to, 540, 740, 1.22]];
   return (
     <Shot from={from} to={to} keys={keys} shake={(g) => Math.exp(-((g - empty) ** 2) / 20) * 0.7}>
       <Bucket x={240} y={380} w={600} h={520} />
@@ -238,55 +238,73 @@ const Bucket3: React.FC = () => {
 };
 
 // ---------------- 4. why: pg_dump 9.2 vs PostgreSQL 9.6, and the bounced warnings ----------------
+// Vertical layout for 9:16: cron -> pg_dump -> PostgreSQL down the left; failed runs, the log and the mail server on the right.
 
 const Why: React.FC = () => {
   const f = useCurrentFrame();
   const from = S.why, to = S.restore;
   const vers = at("why", "older"), failed = at("why", "failed."), mail = at("why", "each"), rej = at("why", "rejected");
-  // the world is wide: cron box -> pg_dump -> database, then the mail server below
   const keys: Key[] = [
-    [from, 250, 450, 1.25], [vers, 620, 450, 1.2], [failed, 900, 460, 1.15], [mail - 4, 640, 700, 0.82], [rej + 10, 640, 780, 0.9], [to, 640, 760, 0.86],
+    [from, 290, 560, 1.45], [vers - 4, 280, 760, 1.4], [vers + 30, 300, 860, 1.4], [failed, 540, 760, 1.12], [mail - 4, 550, 820, 1.1], [rej + 10, 640, 980, 1.2], [to, 560, 780, 1.12],
   ];
-  // a backup run travels along the pipe and shatters at the version check
+  const COLX = 90, COLW = 320;
+  const RUN_Y0 = 470, RUN_Y1 = 880;
   const run = (k: number) => r01(f, from + 8 + k * 26, from + 30 + k * 26, Easing.inOut(Easing.quad));
+  const crash = (k: number) => from + 30 + k * 26;
+  const verBadge = (txt: string, d: number) => (
+    <span style={{ display: "inline-block", marginTop: 8, padding: "4px 14px", borderRadius: 8, background: f >= vers ? C.red : C.ink, color: "#fff", font: "700 30px ObsMono", transform: `scale(${1 + 0.3 * Math.exp(-((f - vers - d) ** 2) / 30)})` }}>{txt}</span>
+  );
   return (
-    <Shot from={from} to={to} keys={keys} shake={(g) => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].reduce((s, k) => s + Math.exp(-((g - (from + 30 + k * 26)) ** 2) / 8) * 0.25, 0)}>
+    <Shot from={from} to={to} keys={keys} shake={(g) => Array.from({ length: 10 }, (_, k) => Math.exp(-((g - crash(k)) ** 2) / 8) * 0.25).reduce((x, y) => x + y, 0)}>
       {/* cron */}
-      <div style={{ position: "absolute", left: 60, top: 330, width: 260, height: 230, borderRadius: 18, background: C.card, color: C.cardText, padding: 22, boxShadow: "0 30px 60px rgba(0,0,0,.35)" }}>
+      <div style={{ position: "absolute", left: COLX, top: 270, width: COLW, height: 190, borderRadius: 18, background: C.card, color: C.cardText, padding: 24, boxShadow: "0 30px 60px rgba(0,0,0,.35)" }}>
         <div style={{ font: "700 20px ObsSans", letterSpacing: ".2em", color: C.cardDim }}>CRON</div>
-        <div style={{ font: "600 30px ObsMono", marginTop: 14 }}>backup job</div>
-        <div style={{ font: "500 22px ObsMono", color: C.cardDim, marginTop: 10 }}>every 24 h</div>
-        <div style={{ position: "absolute", right: 20, top: 20, width: 46, height: 46, borderRadius: 23, border: "3px solid #8D969D" }}>
-          <div style={{ position: "absolute", left: 20, top: 6, width: 3, height: 18, background: "#E6E8EA", transformOrigin: "50% 100%", transform: `rotate(${f * 12}deg)` }} />
+        <div style={{ font: "600 32px ObsMono", marginTop: 12 }}>backup job</div>
+        <div style={{ font: "500 23px ObsMono", color: C.cardDim, marginTop: 8 }}>every 24 h</div>
+        <div style={{ position: "absolute", right: 22, top: 22, width: 50, height: 50, borderRadius: 25, border: "3px solid #8D969D" }}>
+          <div style={{ position: "absolute", left: 22, top: 6, width: 3, height: 20, background: "#E6E8EA", transformOrigin: "50% 100%", transform: `rotate(${f * 12}deg)` }} />
         </div>
       </div>
+      <Arrow x1={COLX + COLW / 2} y1={465} x2={COLX + COLW / 2} y2={555} o={0.8} />
       {/* pg_dump */}
-      <div style={{ position: "absolute", left: 470, top: 350, width: 300, height: 190, borderRadius: 18, background: "#F4F3EF", border: `4px solid ${C.ink}`, padding: 22, boxShadow: "0 30px 60px rgba(0,0,0,.25)" }}>
+      <div style={{ position: "absolute", left: COLX, top: 565, width: COLW, height: 190, borderRadius: 18, background: "#F4F3EF", border: `4px solid ${C.ink}`, padding: 24, boxShadow: "0 30px 60px rgba(0,0,0,.25)" }}>
         <div style={{ font: "700 20px ObsSans", letterSpacing: ".2em", color: C.dim }}>BACKUP TOOL</div>
-        <div style={{ font: "600 40px ObsMono", marginTop: 14 }}>pg_dump</div>
-        <div style={{ display: "inline-block", marginTop: 8, padding: "4px 12px", borderRadius: 8, background: f >= vers ? C.red : C.ink, color: "#fff", font: "700 28px ObsMono", transform: `scale(${1 + 0.25 * Math.exp(-((f - vers) ** 2) / 30)})` }}>9.2</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <div style={{ font: "600 42px ObsMono", marginTop: 8 }}>pg_dump</div>
+          {verBadge("9.2", 0)}
+        </div>
       </div>
+      <Arrow x1={COLX + COLW / 2} y1={760} x2={COLX + COLW / 2} y2={890} color={f >= vers ? C.red : C.ink} dash={f >= vers} o={0.8} />
+      <div style={{ position: "absolute", left: COLX + COLW / 2 + 26, top: 770, font: "italic 400 90px/1 ObsSerif", color: C.red, opacity: r01(f, vers + 4, vers + 12), transform: `scale(${1.6 - 0.6 * r01(f, vers + 4, vers + 12)})` }}>≠</div>
       {/* database */}
-      <DbCylinder id="pg" x={900} y={300} w={220} h={300} level={0.85} />
-      <div style={{ position: "absolute", left: 860, top: 640, width: 300, textAlign: "center" }}>
-        <div style={{ font: "600 28px ObsMono" }}>PostgreSQL</div>
-        <div style={{ display: "inline-block", marginTop: 8, padding: "4px 12px", borderRadius: 8, background: f >= vers ? C.red : C.ink, color: "#fff", font: "700 28px ObsMono", transform: `scale(${1 + 0.25 * Math.exp(-((f - vers - 6) ** 2) / 30)})` }}>9.6</div>
+      <DbCylinder id="pg" x={COLX + 50} y={900} w={220} h={290} level={0.85} />
+      <div style={{ position: "absolute", left: COLX, top: 1235, width: COLW, textAlign: "center" }}>
+        <span style={{ font: "600 30px ObsMono", marginRight: 12 }}>PostgreSQL</span>
+        {verBadge("9.6", 6)}
       </div>
-      <Arrow x1={330} y1={445} x2={460} y2={445} o={0.8} />
-      <Arrow x1={780} y1={445} x2={890} y2={445} color={f >= vers ? C.red : C.ink} dash={f >= vers} o={0.8} />
-      <div style={{ position: "absolute", left: 805, top: 360, font: "italic 400 80px ObsSerif", color: C.red, opacity: r01(f, vers + 4, vers + 12), transform: `scale(${1.6 - 0.6 * r01(f, vers + 4, vers + 12)})` }}>≠</div>
-      {/* backup runs: packets that die at the check */}
+      {/* each backup run travels down and shatters at the version check */}
       {Array.from({ length: 10 }, (_, k) => {
         const p = run(k);
         if (p <= 0 || p >= 1) return null;
-        const x = interpolate(p, [0, 0.5, 1], [320, 640, 860]);
-        return <div key={k} style={{ position: "absolute", left: x - 16, top: 429, width: 32, height: 32, borderRadius: 8, background: p > 0.85 ? C.red : "#2F4A5C", transform: `scale(${p > 0.85 ? 1.4 : 1}) rotate(${p * 90}deg)` }} />;
+        const y = interpolate(p, [0, 1], [RUN_Y0, RUN_Y1]);
+        const hit = p > 0.86;
+        return <div key={k} style={{ position: "absolute", left: COLX + COLW / 2 - 18, top: y - 18, width: 36, height: 36, borderRadius: 8, background: hit ? C.red : "#2F4A5C", transform: `scale(${hit ? 1.5 : 1}) rotate(${p * 120}deg)`, boxShadow: hit ? "0 0 0 10px rgba(200,50,31,.18)" : undefined }} />;
       })}
-      {/* failed runs pile up */}
-      <div style={{ position: "absolute", left: 60, top: 600, width: 260, display: "flex", flexWrap: "wrap", gap: 8 }}>
+      {Array.from({ length: 10 }, (_, k) => {
+        // shards flying off each crash
+        const t = r01(f, crash(k), crash(k) + 14);
+        if (t <= 0 || t >= 1) return null;
+        return [0, 1, 2, 3, 4].map((j) => {
+          const ang = -0.6 + j * 0.55 + random(`sh${k}${j}`) * 0.3;
+          return <div key={`${k}-${j}`} style={{ position: "absolute", left: COLX + COLW / 2 + Math.cos(ang) * 120 * t - 6, top: RUN_Y1 - Math.sin(ang) * 80 * t + 60 * t * t - 6, width: 12, height: 12, background: C.red, opacity: 1 - t, transform: `rotate(${t * 300}deg)` }} />;
+        });
+      })}
+      {/* right column: failed runs, the log, the mail server */}
+      <div style={{ position: "absolute", left: 500, top: 270, font: "700 20px ObsSans", letterSpacing: ".2em", color: C.dim }}>FAILED RUNS</div>
+      <div style={{ position: "absolute", left: 500, top: 305, width: 500, display: "flex", flexWrap: "wrap", gap: 10 }}>
         {Array.from({ length: 10 }, (_, k) => (
-          <div key={k} style={{ opacity: r01(f, from + 30 + k * 26, from + 36 + k * 26), transform: `scale(${r01(f, from + 30 + k * 26, from + 38 + k * 26, Easing.out(Easing.back(2)))})` }}>
-            <svg width={44} height={44} viewBox="0 0 44 44">
+          <div key={k} style={{ opacity: r01(f, crash(k), crash(k) + 6), transform: `scale(${r01(f, crash(k), crash(k) + 8, Easing.out(Easing.back(2)))})` }}>
+            <svg width={52} height={52} viewBox="0 0 44 44">
               <circle cx={22} cy={22} r={19} fill="none" stroke={C.red} strokeWidth={3} />
               <path d="M15,15 L29,29 M29,15 L15,29" stroke={C.red} strokeWidth={3.5} strokeLinecap="round" />
             </svg>
@@ -294,28 +312,28 @@ const Why: React.FC = () => {
         ))}
       </div>
       <Terminal
-        x={470}
-        y={700}
-        w={700}
+        x={500}
+        y={460}
+        w={510}
         title="backup log"
         opacity={r01(f, vers + 8, vers + 20)}
         lines={[{ t: "pg_dump: aborting because of server version mismatch", at: vers + 14, color: C.redSoft, cps: 2.6 }]}
       />
-      {/* warning emails to the mail server, bounced */}
-      <div style={{ position: "absolute", left: 420, top: 1040, width: 440, height: 130, borderRadius: 16, background: "linear-gradient(160deg,#8C9096,#5E6369)", color: "#F0F1F2", padding: "22px 26px", boxShadow: "0 20px 40px rgba(0,0,0,.3)", opacity: r01(f, mail - 8, mail + 6) }}>
-        <div style={{ font: "700 20px ObsSans", letterSpacing: ".2em" }}>RECEIVING MAIL SERVER</div>
-        <div style={{ font: "500 22px ObsMono", marginTop: 10, opacity: 0.85 }}>failure alerts → on-call inbox</div>
+      <div style={{ position: "absolute", left: 540, top: 900, width: 470, borderRadius: 16, background: "linear-gradient(160deg,#8C9096,#5E6369)", color: "#F0F1F2", padding: "24px 28px", boxShadow: "0 20px 40px rgba(0,0,0,.3)", opacity: r01(f, mail - 8, mail + 6) }}>
+        <div style={{ font: "700 21px ObsSans", letterSpacing: ".2em" }}>RECEIVING MAIL SERVER</div>
+        <div style={{ font: "500 23px ObsMono", marginTop: 10, opacity: 0.9 }}>failure alerts → on-call</div>
       </div>
       {Array.from({ length: 7 }, (_, i) => {
         const go = r01(f, mail + i * 5, mail + i * 5 + 24, Easing.inOut(Easing.cubic));
-        const back = r01(f, Math.max(rej, mail + i * 5 + 24) + i * 2, Math.max(rej, mail + i * 5 + 24) + i * 2 + 22, Easing.in(Easing.quad));
+        const t0 = Math.max(rej, mail + i * 5 + 24) + i * 2;
+        const back = r01(f, t0, t0 + 22, Easing.in(Easing.quad));
         if (go <= 0 || back >= 1) return null;
-        const sx = 190, sy = 560, tx = 520 + i * 40, ty = 1020;
-        const x = interpolate(go, [0, 1], [sx, tx]) - back * (220 + i * 40);
-        const y = interpolate(go, [0, 1], [sy, ty]) - Math.sin(go * Math.PI) * 160 - back * 260 + back * back * 420;
-        return <Envelope key={i} x={x} y={y} s={1.3} color={back > 0 ? "#F3D6D1" : "#F4F3EF"} opacity={1 - back * 0.9} rot={back * -120} />;
+        const sx = COLX + COLW, sy = 360, tx = 600 + i * 55, ty = 880;
+        const x = interpolate(go, [0, 1], [sx, tx]) + back * (120 + i * 30);
+        const y = interpolate(go, [0, 1], [sy, ty]) - Math.sin(go * Math.PI) * 120 - back * 200 + back * back * 520;
+        return <Envelope key={i} x={x} y={y} s={1.4} color={back > 0 ? "#F3D6D1" : "#F4F3EF"} opacity={1 - back * 0.9} rot={back * 140} />;
       })}
-      <Stamp x={640} y={1240} text="REJECTED" at={rej + 2} size={48} rot={-3} />
+      <Stamp x={775} y={1120} text="REJECTED" at={rej + 2} size={50} rot={-3} />
     </Shot>
   );
 };
@@ -328,8 +346,8 @@ const Restore: React.FC = () => {
   const snap = at("restore", "snapshot"), lost = at("restore", "earlier,"), down = at("restore", "18"), proj = at("restore", "5,000");
   const T0 = 15.5, T1 = 24.5, tx = (h: number) => 80 + ((h - T0) / (T1 - T0)) * 1600; // timeline world is 1760 px wide
   const keys: Key[] = [
-    [from, tx(16), 420, 1.0], [snap, tx(17.3), 420, 1.2], [lost - 6, tx(21.5), 420, 0.95], [lost + 18, tx(20.5), 430, 0.62],
-    [down - 6, 540, 780, 1.0], [proj - 8, 540, 860, 1.0], [proj + 10, 540, 980, 0.96], [to, 540, 960, 1.0],
+    [from, tx(16), 430, 1.35], [snap, tx(17.3), 420, 1.55], [lost - 6, tx(21.5), 420, 1.2], [lost + 18, tx(20.67), 440, 0.85],
+    [down - 6, 540, 820, 1.2], [proj - 8, 540, 900, 1.15], [proj + 10, 540, 1000, 1.15], [to, 540, 990, 1.18],
   ];
   const flash = Math.exp(-((f - snap - 4) ** 2) / 6);
   const head = interpolate(f, [from, lost], [tx(16), tx(24.2)], clamp);
@@ -377,8 +395,8 @@ const Restore: React.FC = () => {
         <div style={{ font: "500 20px ObsMono", color: C.cardDim, marginTop: 12 }}>network disks throttled to ~60 Mbps</div>
       </div>
       <div style={{ position: "absolute", left: 90, top: 880, display: "flex", alignItems: "baseline", gap: 22, opacity: r01(f, down, down + 10) }}>
-        <Logo name="gitlab-tanuki" w={90} style={{ alignSelf: "center" }} />
-        <div style={{ font: "400 150px/1 ObsSerif", color: C.ink }}>18 h</div>
+        <Logo name="gitlab-tanuki" w={110} style={{ alignSelf: "center" }} />
+        <div style={{ font: "400 180px/1 ObsSerif", color: C.ink }}>18 h</div>
         <div style={{ font: "700 22px ObsSans", letterSpacing: ".22em", color: C.dim }}>GITLAB.COM DOWN</div>
       </div>
       <div style={{ position: "absolute", left: 90, right: 90, top: 1090, display: "flex", justifyContent: "space-between" }}>
@@ -402,7 +420,7 @@ const Fix: React.FC = () => {
   const f = useCurrentFrame();
   const from = S.fix, to = S.quote;
   const checks = at("fix", "checks"), miss = at("fix", "doesn't"), paged = at("fix", "paged."), know = at("fix", "you'll");
-  const keys: Key[] = [[from, 540, 520, 1.15], [checks, 540, 600, 1.0], [miss, 560, 700, 0.95], [paged - 6, 700, 900, 1.05], [paged + 8, 760, 930, 1.3], [know + 10, 620, 820, 1.0], [to, 600, 800, 1.0]];
+  const keys: Key[] = [[from, 540, 430, 1.12], [checks, 540, 560, 1.15], [miss, 540, 760, 1.12], [paged - 6, 690, 1000, 1.3], [paged + 8, 690, 1025, 1.62], [know + 10, 560, 820, 1.18], [to, 560, 800, 1.2]];
   const period = 22;
   const lastPulse = Math.floor((miss - 8 - (from + 10)) / period);
   const nPulses = Math.max(0, Math.min(lastPulse + 1, Math.floor((f - (from + 10)) / period) + 1));
@@ -461,7 +479,7 @@ const Quote: React.FC = () => {
   const f = useCurrentFrame();
   const from = S.quote, to = GITLAB_END_START;
   const key = at("quote", "last");
-  const keys: Key[] = [[from, 540, 700, 0.9], [to, 540, 700, 1.12]];
+  const keys: Key[] = [[from, 540, 640, 1.15], [to, 540, 650, 1.34]];
   const secs = 2 * 3600 + 14 * 60 + Math.floor((f - from) / 3);
   const hh = Math.floor(secs / 3600), mm = Math.floor((secs % 3600) / 60), ss = secs % 60;
   return (
@@ -499,15 +517,15 @@ const End: React.FC = () => {
   const s = interpolate(f, [s0, s0 + 120], [1.06, 1], clamp);
   return (
     <AbsoluteFill style={{ opacity: r01(f, s0 - 8, s0 + 6), transform: `scale(${s})` }}>
-      <div style={{ position: "absolute", left: 80, right: 80, top: 420 }}>
+      <div style={{ position: "absolute", left: 80, right: 80, top: 560 }}>
         <div style={{ font: "600 24px ObsMono", letterSpacing: ".22em", color: C.dim, opacity: t(0) }}>OBSERVABILITY DEEP DIVE · PILOT</div>
         <div style={{ font: "400 160px/0.95 ObsSerif", color: C.ink, marginTop: 30, opacity: t(6), transform: `translateY(${(1 - t(6)) * 40}px)` }}>Dead man&apos;s</div>
         <div style={{ font: "italic 400 160px/0.95 ObsSerif", color: C.red, opacity: t(12), transform: `translateY(${(1 - t(12)) * 40}px)` }}>switch.</div>
         <div style={{ font: "600 32px ObsSans", color: C.ink, marginTop: 56, opacity: t(22) }}>@devwithnabil</div>
       </div>
       <div style={{ position: "absolute", left: 80, right: 80, top: 1120, display: "flex", alignItems: "center", gap: 28, opacity: t(26) }}>
-        <Logo name="gitlab-tanuki" w={70} />
-        <Logo name="prometheus-logo" w={58} />
+        <Logo name="gitlab-tanuki" w={120} />
+        <Logo name="prometheus-logo" w={96} />
       </div>
       <div style={{ position: "absolute", left: 80, right: 80, top: 1220, font: "500 19px/1.6 ObsMono", color: C.dim, opacity: t(28) }}>
         <div>Facts: GitLab postmortem (10 Feb 2017), Prometheus docs.</div>
@@ -520,9 +538,9 @@ const End: React.FC = () => {
 
 const Brand: React.FC = () => {
   const f = useCurrentFrame();
-  if (f >= GITLAB_END_START) return null;
+  if (f >= 100) return null; // series line only over the opening; the end card carries it after
   return (
-    <div style={{ position: "absolute", left: 70, right: 70, top: 96, display: "flex", justifyContent: "space-between", font: "600 20px ObsMono", letterSpacing: ".18em", color: C.dim, opacity: r01(f, 0, 14) * (1 - r01(f, GITLAB_END_START - 10, GITLAB_END_START)) }}>
+    <div style={{ position: "absolute", left: 70, right: 70, top: 96, display: "flex", justifyContent: "space-between", font: "600 20px ObsMono", letterSpacing: ".18em", color: C.dim, opacity: r01(f, 0, 14) * (1 - r01(f, 80, 96)) }}>
       <span>OBSERVABILITY DEEP DIVE</span>
       <span>PILOT</span>
     </div>
