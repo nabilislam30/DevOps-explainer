@@ -38,7 +38,7 @@ re-rendered as the trailer (a one-line prop change and three timestamps).
 
 ## Season 1 · How Kubernetes thinks
 
-### Ep 1 · "Five phases"
+### Ep 1 · "Five phases" (built 29 Dec: `docs/interview/k8s01-pod-phases.md`, li-human 73.4 PASS)
 - **Question:** What phases can a pod be in?
 - **Answer:** Pending, Running, Succeeded, Failed, Unknown. That's all of them.
 - **Wrong answer:** "CrashLoopBackOff is a phase."

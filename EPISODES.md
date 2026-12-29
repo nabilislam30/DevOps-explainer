@@ -28,6 +28,7 @@ Not made: Tesla FSD.
   template: 24 episodes in 2 parts and 6 seasons, plus Ep 0 (the CrashLoopBackOff pilot) as the trailer.
 - Full plan, fact-checked against the Kubernetes docs: `docs/interview/kubernetes-series-plan.md` (question, hook title,
   answer, wrong answer, takeaway and sources for every episode, plus the 3:07 AM clock).
+- Ep 1 "Five phases" rendered without a voice-over (29 Dec, 43.6 s, li-human 73.4 PASS): `docs/interview/k8s01-pod-phases.md`.
 - Standalone episodes; story in the background only; corner tag `K8S · PART n · Sn · EP n`; 30–45 s (about 60 s for
   Ep 9, 12, 20, 24).
 
