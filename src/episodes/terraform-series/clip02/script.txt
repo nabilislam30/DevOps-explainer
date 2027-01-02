@@ -1,0 +1,27 @@
+He asked for 3 servers, and he's about to pay for 6.
+
+His script says create 3 servers. He runs it, and up they come.
+
+Then the wifi drops. He can't tell if it finished, so he runs it again. Now there are 6.
+
+That's the imperative way. A script is a list of steps, and the computer repeats them every time you ask.
+
+Terraform is declarative. You write down what you want to end up with, which here is a count of 3.
+
+It checks what's already running in AWS, compares that with your file, and only builds what's missing.
+
+So he runs terraform apply and gets his 3 servers. He runs it again, and it says no changes.
+
+The word for that is idempotent. He could run it 100 times and he'd still have 3.
+
+If somebody deletes one by accident, the next apply spots the gap and puts it back.
+
+It works like a sat nav. You give it a destination, and if you take a wrong turn, it finds a new route from where you are.
+
+When he needs 5 servers, he changes the 3 to a 5. Terraform adds the other 2.
+
+It only looks after what's in its own records, though. Build a server by hand, and Terraform won't know it's there.
+
+A script follows your steps. Terraform gets you to the result.
+
+Next time, how to read any Terraform file, even if you've never written code.

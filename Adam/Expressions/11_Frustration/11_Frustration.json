@@ -1,0 +1,35 @@
+{
+  "number": 11,
+  "name": "Frustration",
+  "clip": "11_Frustration",
+  "controls": {
+    "browDown": 1.0,
+    "browOuterDownLeft": 0.1,
+    "browOuterDownRight": 0.18,
+    "browPinch": 0.8,
+    "eyeSqueeze": 1.0,
+    "noseSneer": 0.85,
+    "cheekSquint": 0.8,
+    "mouthSmile": 0.18,
+    "mouthStretch": 0.32,
+    "mouthUpperUp": 0.68,
+    "mouthLowerDown": 0.16,
+    "mouthCornerOpen": 0.6,
+    "mouthLeft": 0.05
+  },
+  "gaze_degrees": {
+    "to_his_left": 0,
+    "up": 0,
+    "turned_in": 7
+  },
+  "head_degrees": {
+    "nod_down": 0,
+    "tip_to_his_left": -3.8,
+    "turn_to_his_left": 2.7
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.0,
+  "chest_forward_degrees": 0.0
+}

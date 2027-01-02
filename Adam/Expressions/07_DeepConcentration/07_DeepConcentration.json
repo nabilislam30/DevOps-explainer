@@ -1,0 +1,28 @@
+{
+  "number": 7,
+  "name": "Deep concentration",
+  "clip": "07_DeepConcentration",
+  "controls": {
+    "browDown": 1.0,
+    "browPinch": 0.9,
+    "eyeBlink": 0.1,
+    "eyeSquint": 0.2,
+    "mouthPress": 0.25,
+    "mouthPucker": 0.12
+  },
+  "gaze_degrees": {
+    "to_his_left": -1,
+    "up": 2,
+    "turned_in": 12
+  },
+  "head_degrees": {
+    "nod_down": 19,
+    "tip_to_his_left": 0,
+    "turn_to_his_left": 3
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.05,
+  "head_to_his_left": 0.0,
+  "chest_forward_degrees": 0.0
+}

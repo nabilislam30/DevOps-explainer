@@ -278,7 +278,7 @@ const KEY_POS: V3[] = [];
 for (let r = 0; r < 4; r++) for (let c = 0; c < 14; c++) KEY_POS.push([-1.25 + c * 0.192 + (r % 2) * 0.05, 0.11, -0.3 + r * 0.2]);
 
 export const SCREEN = { w: 2.25, h: 1.6, y: 1.67, z: 0.735 };
-export const Computer: React.FC<{ position?: V3; rotation?: V3; scale?: number; screen: THREE.Texture }> = ({ position, rotation, scale = 1, screen }) => {
+export const Computer: React.FC<{ position?: V3; rotation?: V3; scale?: number; screen: THREE.Texture; keyboard?: boolean }> = ({ position, rotation, scale = 1, screen, keyboard = true }) => {
   const keys = useMemo(() => {
     const m = new THREE.InstancedMesh(PC.key, lambert(COL.navyKey), KEY_POS.length);
     const o = new THREE.Object3D();
@@ -299,10 +299,10 @@ export const Computer: React.FC<{ position?: V3; rotation?: V3; scale?: number; 
         <planeGeometry args={[SCREEN.w, SCREEN.h]} />
         <meshBasicMaterial map={screen} toneMapped={false} />
       </mesh>
-      <group position={[0, 0, 2.0]}>
+      {keyboard && <group position={[0, 0, 2.0]}>
         <Solid geo={PC.kb} position={[0, 0.08, 0]} />
         <primitive object={keys} />
-      </group>
+      </group>}
     </group>
   );
 };

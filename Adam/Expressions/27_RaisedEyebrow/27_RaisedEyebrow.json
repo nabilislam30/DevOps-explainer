@@ -1,0 +1,38 @@
+{
+  "number": 27,
+  "name": "Raised eyebrow",
+  "clip": "27_RaisedEyebrow",
+  "controls": {
+    "browUpLeft": 0.0,
+    "browUpRight": 0.36,
+    "browOuterUpLeft": 0.0,
+    "browOuterUpRight": 0.76,
+    "browDownLeft": 0.78,
+    "browDownRight": 0.18,
+    "browOuterDownLeft": 1.0,
+    "browOuterDownRight": 0.0,
+    "browPinch": 0.12,
+    "eyeWideLeft": 0.0,
+    "eyeWideRight": 0.35,
+    "eyeSquintLeft": 0.15,
+    "eyeSquintRight": 0.0,
+    "mouthPress": 0.25,
+    "mouthFrown": 0.05,
+    "mouthPucker": 0.24
+  },
+  "gaze_degrees": {
+    "to_his_left": 1,
+    "up": 0,
+    "turned_in": 12
+  },
+  "head_degrees": {
+    "nod_down": -2,
+    "tip_to_his_left": 0.9,
+    "turn_to_his_left": 0.9
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": -0.02,
+  "chest_forward_degrees": 0.0
+}

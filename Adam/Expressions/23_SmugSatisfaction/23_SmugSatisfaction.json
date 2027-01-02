@@ -1,0 +1,37 @@
+{
+  "number": 23,
+  "name": "Smug satisfaction",
+  "clip": "23_SmugSatisfaction",
+  "controls": {
+    "browUpLeft": 1.0,
+    "browUpRight": 0.0,
+    "browOuterUpLeft": 0.4,
+    "browOuterUpRight": 0.0,
+    "browInnerUpLeft": 0.15,
+    "browInnerUpRight": 0.15,
+    "browDownLeft": 0.0,
+    "browDownRight": 0.24,
+    "eyeBlinkLeft": 0.38,
+    "eyeBlinkRight": 0.44,
+    "mouthSmileLeft": 0.92,
+    "mouthSmileRight": 0.3,
+    "mouthPress": 0.25,
+    "mouthDimpleLeft": 0.4,
+    "mouthDimpleRight": 0.0
+  },
+  "gaze_degrees": {
+    "to_his_left": -4,
+    "up": 1,
+    "turned_in": 11
+  },
+  "head_degrees": {
+    "nod_down": -10.4,
+    "tip_to_his_left": -8.8,
+    "turn_to_his_left": 9
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.06,
+  "chest_forward_degrees": 0.0
+}

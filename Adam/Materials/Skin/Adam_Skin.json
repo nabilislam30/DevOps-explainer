@@ -1,0 +1,37 @@
+{
+  "mouth": {
+    "used_for": "mouth lining and tongue",
+    "colour": "vertex colours (layer Col)",
+    "roughness": 0.42,
+    "specular": 0.12,
+    "subsurface": 0.0
+  },
+  "skin": {
+    "used_for": "face, ears, neck, arms",
+    "colour": "vertex colours (layer Col)",
+    "roughness": 0.58,
+    "specular": 0.1,
+    "subsurface": 0.1
+  },
+  "tear": {
+    "used_for": "tear on his left cheek",
+    "colour": "vertex colours (layer Col)",
+    "roughness": 0.04,
+    "specular": 0.6,
+    "subsurface": 0.0
+  },
+  "wash": {
+    "used_for": "blush and tired shade, fades out at its edge",
+    "colour": "vertex colours (layer Col)",
+    "roughness": 0.6,
+    "specular": 0.08,
+    "subsurface": 0.0
+  },
+  "white": {
+    "used_for": "teeth",
+    "colour": "vertex colours (layer Col)",
+    "roughness": 0.7,
+    "specular": 0.25,
+    "subsurface": 0.0
+  }
+}

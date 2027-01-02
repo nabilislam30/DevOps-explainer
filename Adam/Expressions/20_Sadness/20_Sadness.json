@@ -1,0 +1,32 @@
+{
+  "number": 20,
+  "name": "Sadness",
+  "clip": "20_Sadness",
+  "controls": {
+    "browInnerUp": 0.9,
+    "browDown": 0.56,
+    "browOuterDown": 0.34,
+    "browPinch": 0.3,
+    "mouthFrown": 1.0,
+    "jawOpen": 0.24,
+    "mouthStretch": 0.12,
+    "mouthUpperUp": 0.03,
+    "chinRaise": 0.1,
+    "tear": 1.0
+  },
+  "gaze_degrees": {
+    "to_his_left": 0,
+    "up": 2,
+    "turned_in": 10
+  },
+  "head_degrees": {
+    "nod_down": 1,
+    "tip_to_his_left": -1.2,
+    "turn_to_his_left": 1.8
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.03,
+  "head_to_his_left": 0.0,
+  "chest_forward_degrees": 0.0
+}

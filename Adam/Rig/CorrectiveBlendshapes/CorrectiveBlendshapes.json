@@ -1,0 +1,8 @@
+{
+  "browLidLeft": "browDown x (1 - how shut the eye is): a low brow presses on the upper lid",
+  "browLidRight": "browDown x (1 - how shut the eye is): a low brow presses on the upper lid",
+  "cheekLidLeft": "cheekSquint x (1 - how shut the eye is): a raised cheek pushes the lower lid up",
+  "cheekLidRight": "cheekSquint x (1 - how shut the eye is): a raised cheek pushes the lower lid up",
+  "eyeBlinkMidLeft": "4 x eyeBlink x (1 - eyeBlink): keeps a half-closed lid level and wrapped round the eyeball",
+  "eyeBlinkMidRight": "4 x eyeBlink x (1 - eyeBlink): keeps a half-closed lid level and wrapped round the eyeball"
+}

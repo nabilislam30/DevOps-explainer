@@ -1,0 +1,9 @@
+{
+  "hair": {
+    "used_for": "hair, brows and lashes",
+    "colour": "vertex colours (layer Col)",
+    "roughness": 0.6,
+    "specular": 0.07,
+    "subsurface": 0.0
+  }
+}

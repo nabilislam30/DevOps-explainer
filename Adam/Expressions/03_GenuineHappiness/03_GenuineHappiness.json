@@ -1,0 +1,30 @@
+{
+  "number": 3,
+  "name": "Genuine happiness",
+  "clip": "03_GenuineHappiness",
+  "controls": {
+    "browUp": 0.14,
+    "browOuterUp": 0.16,
+    "eyeSquint": 0.3,
+    "cheekSquint": 0.8,
+    "mouthSmile": 1.0,
+    "mouthUpperUp": 0.58,
+    "mouthLowerDown": 0.27,
+    "mouthCornerOpen": 0.06
+  },
+  "gaze_degrees": {
+    "to_his_left": 1,
+    "up": 2,
+    "turned_in": 9
+  },
+  "head_degrees": {
+    "nod_down": -2.5,
+    "tip_to_his_left": 0,
+    "turn_to_his_left": 1
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.0,
+  "chest_forward_degrees": 0.0
+}

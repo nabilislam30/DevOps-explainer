@@ -1,0 +1,37 @@
+{
+  "number": 13,
+  "name": "Nervousness",
+  "clip": "13_Nervousness",
+  "controls": {
+    "browInnerUp": 0.62,
+    "browDownLeft": 0.54,
+    "browDownRight": 0.62,
+    "browPinch": 0.3,
+    "eyeWide": 0.2,
+    "mouthSmileLeft": 0.28,
+    "mouthSmileRight": 0.0,
+    "mouthFrownLeft": 0.0,
+    "mouthFrownRight": 0.18,
+    "mouthStretch": 0.18,
+    "mouthUpperUpLeft": 0.34,
+    "mouthUpperUpRight": 0.16,
+    "mouthLowerDownLeft": 0.2,
+    "mouthLowerDownRight": 0.12,
+    "mouthCornerOpen": 0.15
+  },
+  "gaze_degrees": {
+    "to_his_left": -29,
+    "up": 6,
+    "turned_in": 4
+  },
+  "head_degrees": {
+    "nod_down": -1.5,
+    "tip_to_his_left": -1.5,
+    "turn_to_his_left": 0
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.0,
+  "chest_forward_degrees": 0.0
+}

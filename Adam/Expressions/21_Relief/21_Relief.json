@@ -1,0 +1,32 @@
+{
+  "number": 21,
+  "name": "Relief",
+  "clip": "21_Relief",
+  "controls": {
+    "browUpLeft": 0.42,
+    "browUpRight": 0.32,
+    "browInnerUp": 0.22,
+    "browOuterDown": 0.12,
+    "eyeBlink": 1.0,
+    "mouthSmileLeft": 0.6,
+    "mouthSmileRight": 0.62,
+    "mouthLowerDown": 0.12,
+    "jawOpen": 0.33,
+    "cheekSquint": 0.1
+  },
+  "gaze_degrees": {
+    "to_his_left": 0,
+    "up": 0,
+    "turned_in": 7
+  },
+  "head_degrees": {
+    "nod_down": -19,
+    "tip_to_his_left": -4.7,
+    "turn_to_his_left": 3.6
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.03,
+  "chest_forward_degrees": 0.0
+}

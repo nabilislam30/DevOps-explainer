@@ -1,0 +1,30 @@
+{
+  "number": 24,
+  "name": "Realisation",
+  "clip": "24_Realisation",
+  "controls": {
+    "browUpLeft": 0.86,
+    "browUpRight": 0.8,
+    "eyeWide": 0.95,
+    "mouthSmileLeft": 0.62,
+    "mouthSmileRight": 0.46,
+    "jawOpen": 0.55,
+    "mouthPucker": 0.08,
+    "mouthUpperUp": 0.04
+  },
+  "gaze_degrees": {
+    "to_his_left": 0,
+    "up": -2,
+    "turned_in": 11
+  },
+  "head_degrees": {
+    "nod_down": -3.4,
+    "tip_to_his_left": 0,
+    "turn_to_his_left": 0.9
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.0,
+  "chest_forward_degrees": 0.0
+}

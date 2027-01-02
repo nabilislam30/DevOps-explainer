@@ -1,0 +1,33 @@
+{
+  "number": 17,
+  "name": "Fear",
+  "clip": "17_Fear",
+  "controls": {
+    "browInnerUpLeft": 0.66,
+    "browInnerUpRight": 0.74,
+    "browOuterDown": 0.06,
+    "browPinch": 0.32,
+    "eyeWide": 1.0,
+    "irisSmall": 0.6,
+    "mouthFrown": 0.52,
+    "mouthStretch": 0.55,
+    "mouthUpperUp": 0.34,
+    "mouthLowerDown": 0.52,
+    "mouthCornerOpen": 0.45
+  },
+  "gaze_degrees": {
+    "to_his_left": 22,
+    "up": 0,
+    "turned_in": 8
+  },
+  "head_degrees": {
+    "nod_down": -8,
+    "tip_to_his_left": 0,
+    "turn_to_his_left": 7.8
+  },
+  "shoulders_up_degrees": 1.5,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.05,
+  "head_to_his_left": -0.03,
+  "chest_forward_degrees": 0.0
+}

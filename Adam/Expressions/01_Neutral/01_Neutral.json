@@ -1,0 +1,21 @@
+{
+  "number": 1,
+  "name": "Neutral",
+  "clip": "01_Neutral",
+  "controls": {},
+  "gaze_degrees": {
+    "to_his_left": 0,
+    "up": 0,
+    "turned_in": 7
+  },
+  "head_degrees": {
+    "nod_down": 0,
+    "tip_to_his_left": 0,
+    "turn_to_his_left": 0
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.0,
+  "chest_forward_degrees": 0.0
+}

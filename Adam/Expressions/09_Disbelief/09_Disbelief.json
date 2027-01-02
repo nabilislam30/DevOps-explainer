@@ -1,0 +1,38 @@
+{
+  "number": 9,
+  "name": "Disbelief",
+  "clip": "09_Disbelief",
+  "controls": {
+    "browUpLeft": 0.85,
+    "browUpRight": 0.0,
+    "browOuterUpLeft": 0.14,
+    "browOuterUpRight": 0.0,
+    "browInnerUpLeft": 0.0,
+    "browInnerUpRight": 0.55,
+    "browDownLeft": 0.0,
+    "browDownRight": 0.52,
+    "browPinchLeft": 0.1,
+    "browPinchRight": 0.2,
+    "eyeWide": 0.95,
+    "irisSmall": 0.35,
+    "mouthFrown": 0.6,
+    "jawOpen": 0.46,
+    "mouthPucker": 0.3,
+    "mouthLeft": 0.12
+  },
+  "gaze_degrees": {
+    "to_his_left": 0,
+    "up": 0,
+    "turned_in": 12
+  },
+  "head_degrees": {
+    "nod_down": -6.8,
+    "tip_to_his_left": -6.7,
+    "turn_to_his_left": 4
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.05,
+  "chest_forward_degrees": 0.0
+}

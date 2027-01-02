@@ -1,0 +1,31 @@
+{
+  "number": 18,
+  "name": "Exhaustion",
+  "clip": "18_Exhaustion",
+  "controls": {
+    "browUp": 0.12,
+    "browInnerUp": 0.25,
+    "browOuterDown": 0.2,
+    "eyeBlink": 0.54,
+    "tired": 1.0,
+    "mouthFrown": 0.42,
+    "jawOpen": 0.44,
+    "mouthPucker": 0.14,
+    "mouthLowerDown": 0.05
+  },
+  "gaze_degrees": {
+    "to_his_left": 0,
+    "up": -9,
+    "turned_in": 10
+  },
+  "head_degrees": {
+    "nod_down": 5,
+    "tip_to_his_left": 6.9,
+    "turn_to_his_left": 3.7
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.08,
+  "head_to_his_left": -0.04,
+  "chest_forward_degrees": 2
+}

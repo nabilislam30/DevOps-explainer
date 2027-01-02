@@ -1,0 +1,31 @@
+{
+  "number": 22,
+  "name": "Confidence",
+  "clip": "22_Confidence",
+  "controls": {
+    "browDownLeft": 0.62,
+    "browDownRight": 0.66,
+    "browOuterDownLeft": 0.52,
+    "browOuterDownRight": 0.58,
+    "browPinch": 0.1,
+    "eyeSquint": 0.08,
+    "mouthSmileLeft": 0.74,
+    "mouthSmileRight": 0.62,
+    "mouthPress": 0.25
+  },
+  "gaze_degrees": {
+    "to_his_left": 1,
+    "up": 1,
+    "turned_in": 11
+  },
+  "head_degrees": {
+    "nod_down": 0,
+    "tip_to_his_left": 0,
+    "turn_to_his_left": 0
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.0,
+  "chest_forward_degrees": -1
+}

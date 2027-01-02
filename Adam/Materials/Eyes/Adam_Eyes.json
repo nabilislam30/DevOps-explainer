@@ -1,0 +1,16 @@
+{
+  "eye": {
+    "used_for": "eyeball, iris and pupil",
+    "colour": "vertex colours (layer Col)",
+    "roughness": 0.45,
+    "specular": 0.06,
+    "subsurface": 0.0
+  },
+  "glint": {
+    "used_for": "catchlight",
+    "colour": "vertex colours (layer Col)",
+    "roughness": 0.3,
+    "specular": 0.4,
+    "subsurface": 0.0
+  }
+}

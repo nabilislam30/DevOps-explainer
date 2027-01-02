@@ -1,0 +1,38 @@
+{
+  "number": 5,
+  "name": "Curiosity",
+  "clip": "05_Curiosity",
+  "controls": {
+    "browUpLeft": 0.92,
+    "browUpRight": 0.0,
+    "browInnerUpLeft": 0.0,
+    "browInnerUpRight": 0.32,
+    "browDownLeft": 0.0,
+    "browDownRight": 0.5,
+    "browOuterDownLeft": 0.05,
+    "browOuterDownRight": 0.15,
+    "browPinchLeft": 0.15,
+    "browPinchRight": 0.1,
+    "eyeWideLeft": 0.25,
+    "eyeWideRight": 0.1,
+    "jawOpen": 0.25,
+    "mouthPucker": 0.32,
+    "mouthLeft": 0.25,
+    "mouthFrown": 0.15
+  },
+  "gaze_degrees": {
+    "to_his_left": 19,
+    "up": 7,
+    "turned_in": 6
+  },
+  "head_degrees": {
+    "nod_down": -2,
+    "tip_to_his_left": -16,
+    "turn_to_his_left": 5.3
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.06,
+  "chest_forward_degrees": 0.0
+}

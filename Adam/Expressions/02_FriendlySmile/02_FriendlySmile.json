@@ -1,0 +1,27 @@
+{
+  "number": 2,
+  "name": "Friendly smile",
+  "clip": "02_FriendlySmile",
+  "controls": {
+    "mouthSmileLeft": 0.86,
+    "mouthSmileRight": 0.84,
+    "mouthPress": 0.25,
+    "cheekSquint": 0.15,
+    "browOuterUp": 0.08
+  },
+  "gaze_degrees": {
+    "to_his_left": 0,
+    "up": 1,
+    "turned_in": 9
+  },
+  "head_degrees": {
+    "nod_down": 0,
+    "tip_to_his_left": 0,
+    "turn_to_his_left": 0.7
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.0,
+  "chest_forward_degrees": 0.0
+}

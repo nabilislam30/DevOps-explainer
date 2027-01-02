@@ -1,0 +1,34 @@
+{
+  "number": 12,
+  "name": "Embarrassment",
+  "clip": "12_Embarrassment",
+  "controls": {
+    "browUpLeft": 0.22,
+    "browUpRight": 0.1,
+    "browInnerUp": 0.48,
+    "browDownLeft": 0.55,
+    "browDownRight": 0.42,
+    "eyeBlinkLeft": 0.24,
+    "eyeBlinkRight": 0.31,
+    "cheekSquint": 0.25,
+    "mouthSmileLeft": 0.98,
+    "mouthSmileRight": 0.62,
+    "mouthPress": 0.25,
+    "blush": 1.0
+  },
+  "gaze_degrees": {
+    "to_his_left": -15,
+    "up": -14,
+    "turned_in": 10
+  },
+  "head_degrees": {
+    "nod_down": 13,
+    "tip_to_his_left": -5.8,
+    "turn_to_his_left": -4.8
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.06,
+  "head_to_his_left": 0.02,
+  "chest_forward_degrees": 0.0
+}

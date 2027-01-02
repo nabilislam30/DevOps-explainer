@@ -1,0 +1,35 @@
+{
+  "number": 29,
+  "name": "Uncontrollable laughter",
+  "clip": "29_UncontrollableLaughter",
+  "controls": {
+    "browUpLeft": 0.3,
+    "browUpRight": 0.2,
+    "browDown": 0.4,
+    "browOuterDown": 0.12,
+    "eyeLaugh": 1.0,
+    "cheekSquint": 1.0,
+    "mouthSmile": 1.0,
+    "mouthStretch": 0.25,
+    "mouthUpperUp": 0.62,
+    "mouthLowerDown": 0.2,
+    "mouthCornerOpen": 0.12,
+    "jawOpen": 0.88,
+    "noseSneer": 0.25
+  },
+  "gaze_degrees": {
+    "to_his_left": 0,
+    "up": 0,
+    "turned_in": 7
+  },
+  "head_degrees": {
+    "nod_down": -16,
+    "tip_to_his_left": -4.3,
+    "turn_to_his_left": 0.3
+  },
+  "shoulders_up_degrees": 1.5,
+  "shoulders_raised": 0.0,
+  "head_lowered": -0.02,
+  "head_to_his_left": 0.0,
+  "chest_forward_degrees": -2
+}

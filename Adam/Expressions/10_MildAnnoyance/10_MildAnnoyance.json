@@ -1,0 +1,31 @@
+{
+  "number": 10,
+  "name": "Mild annoyance",
+  "clip": "10_MildAnnoyance",
+  "controls": {
+    "browDownLeft": 0.78,
+    "browDownRight": 0.82,
+    "browOuterDown": 0.46,
+    "browPinch": 0.62,
+    "eyeBlink": 0.38,
+    "mouthFrown": 0.18,
+    "mouthPress": 0.25,
+    "mouthPucker": 0.18,
+    "mouthLeft": 0.1
+  },
+  "gaze_degrees": {
+    "to_his_left": 1,
+    "up": 13,
+    "turned_in": 11
+  },
+  "head_degrees": {
+    "nod_down": -1.3,
+    "tip_to_his_left": -3.3,
+    "turn_to_his_left": 3.6
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.03,
+  "chest_forward_degrees": 0.0
+}

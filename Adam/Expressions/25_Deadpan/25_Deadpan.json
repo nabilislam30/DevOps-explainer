@@ -1,0 +1,27 @@
+{
+  "number": 25,
+  "name": "Deadpan",
+  "clip": "25_Deadpan",
+  "controls": {
+    "browDown": 0.42,
+    "browOuterDown": 0.55,
+    "eyeBlink": 0.43,
+    "mouthPress": 0.25,
+    "mouthPucker": 0.22
+  },
+  "gaze_degrees": {
+    "to_his_left": 1,
+    "up": 4,
+    "turned_in": 11
+  },
+  "head_degrees": {
+    "nod_down": 0,
+    "tip_to_his_left": 0,
+    "turn_to_his_left": 0.5
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.0,
+  "chest_forward_degrees": 0.0
+}

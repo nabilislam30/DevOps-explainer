@@ -1,0 +1,36 @@
+{
+  "number": 8,
+  "name": "Suspicion",
+  "clip": "08_Suspicion",
+  "controls": {
+    "browOuterUpLeft": 0.3,
+    "browOuterUpRight": 0.0,
+    "browDownLeft": 0.8,
+    "browDownRight": 1.0,
+    "browOuterDownLeft": 0.0,
+    "browOuterDownRight": 0.95,
+    "browPinch": 0.45,
+    "eyeBlinkLeft": 0.1,
+    "eyeBlinkRight": 0.27,
+    "eyeSquintLeft": 0.25,
+    "eyeSquintRight": 0.4,
+    "mouthFrown": 0.2,
+    "mouthPress": 0.25,
+    "mouthPucker": 0.12
+  },
+  "gaze_degrees": {
+    "to_his_left": 25,
+    "up": 4,
+    "turned_in": 3
+  },
+  "head_degrees": {
+    "nod_down": -2,
+    "tip_to_his_left": -6.4,
+    "turn_to_his_left": 11
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.0,
+  "chest_forward_degrees": 0.0
+}

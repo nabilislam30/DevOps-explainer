@@ -1,0 +1,27 @@
+If you can fill in a form, you can read Terraform.
+
+The language is called HCL, short for HashiCorp Configuration Language. Every file is made of blocks, and they all have the same shape.
+
+The first word tells you what kind of block it is. This one's a resource, which is something you want built.
+
+Next comes the type. Here, aws_instance means a virtual server on AWS.
+
+Then it gets a nickname. He's called his web, so the rest of the code can point to it.
+
+Everything between the curly brackets is a setting, with its name on the left and your answer on the right. He's picked a t3.micro, a small server with 2 virtual CPUs and 1 GB of memory.
+
+Text goes in quotes. Numbers don't, and neither do true and false.
+
+There are 4 more blocks you'll keep seeing. The provider block says which cloud you're using.
+
+A data block looks up something that already exists, a variable is a blank you fill in later, and an output shows you the answer at the end.
+
+Say the live site needs 8 GB and the test site only needs 1. He swaps the size for var.size, and the same file covers both.
+
+You can split your code into 2 files or 20. Terraform reads every .tf file in the folder as if it were one.
+
+Miss a quote on line 3, and terraform validate points straight at it.
+
+So pick a block, name it, and fill in the settings. That's how you read almost any Terraform file.
+
+Next time, what terraform init is really downloading.

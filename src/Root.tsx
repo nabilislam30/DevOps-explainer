@@ -24,6 +24,9 @@ import { TerraformBlend, TF_BLEND_FRAMES } from "./episodes/terraform-blend/Terr
 import { TerraformRefCut, TF_REFCUT_FRAMES } from "./episodes/terraform-blend/TerraformRefCut";
 import { ComicTrailer } from "./episodes/terraform-blend/ComicTrailer";
 import { ManualTrailer, ManualTrailerCover, MANUAL_FRAMES } from "./episodes/terraform-blend/ManualTrailer";
+import { Episode01 as TerraformEpisode01, EPISODE_01_FRAMES } from "./episodes/terraform-series/Episode01";
+import { Declarative, DECLARATIVE_FRAMES } from "./episodes/terraform-series/clip02/Declarative";
+import { Anatomy, ANATOMY_FRAMES } from "./episodes/terraform-series/clip03/Anatomy";
 import { TRAILER_FRAMES as TF_STYLE_TRAILER_FRAMES } from "./episodes/terraform-blend/trailerData";
 import { PS_FRAMES, sceneLength } from "./episodes/playstation/timing";
 import { ApplePayEpisode } from "./episodes/applepay/ApplePayEpisode";
@@ -147,6 +150,9 @@ export const RemotionRoot: React.FC = () => {
           durationInFrames={MANUAL_FRAMES}
           defaultProps={{ handle: BRAND.socialHandle }}
         />
+        <Composition id="Terraform01-WhyIaC-InstagramTikTok" component={TerraformEpisode01} width={1080} height={1920} fps={30} durationInFrames={EPISODE_01_FRAMES} />
+        <Composition id="Terraform02-Declarative-InstagramTikTok" component={Declarative} width={1080} height={1920} fps={30} durationInFrames={DECLARATIVE_FRAMES} />
+        <Composition id="Terraform03-ReadAnyFile-InstagramTikTok" component={Anatomy} width={1080} height={1920} fps={30} durationInFrames={ANATOMY_FRAMES} />
         <Composition id="TerraformTrailer-Manual80s-Cover" component={ManualTrailerCover} width={1080} height={1920} fps={30} durationInFrames={MANUAL_FRAMES} defaultProps={{ text: true }} />
       </Folder>
 

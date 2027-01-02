@@ -1,0 +1,228 @@
+{
+  "mesh": "Adam_head",
+  "range": [
+    0,
+    1
+  ],
+  "left_right": "Left and Right are his own left and right",
+  "asked_for": {
+    "BrowInnerUp": [
+      "browInnerUpLeft",
+      "browInnerUpRight"
+    ],
+    "BrowOuterUp": [
+      "browOuterUpLeft",
+      "browOuterUpRight"
+    ],
+    "BrowDown": [
+      "browDownLeft",
+      "browDownRight"
+    ],
+    "EyeBlink": [
+      "eyeBlinkLeft",
+      "eyeBlinkRight"
+    ],
+    "EyeSquint": [
+      "eyeSquintLeft",
+      "eyeSquintRight"
+    ],
+    "EyeWide": [
+      "eyeWideLeft",
+      "eyeWideRight"
+    ],
+    "EyeLookUp": [
+      "eyeLookUpLeft",
+      "eyeLookUpRight"
+    ],
+    "EyeLookDown": [
+      "eyeLookDownLeft",
+      "eyeLookDownRight"
+    ],
+    "EyeLookIn": [
+      "eyeLookInLeft",
+      "eyeLookInRight"
+    ],
+    "EyeLookOut": [
+      "eyeLookOutLeft",
+      "eyeLookOutRight"
+    ],
+    "CheekSquint": [
+      "cheekSquintLeft",
+      "cheekSquintRight"
+    ],
+    "CheekPuff": [
+      "cheekPuffLeft",
+      "cheekPuffRight"
+    ],
+    "NoseSneer": [
+      "noseSneerLeft",
+      "noseSneerRight"
+    ],
+    "JawOpen": [
+      "jawOpen"
+    ],
+    "JawForward": [
+      "jawForward"
+    ],
+    "JawLeft": [
+      "jawLeft"
+    ],
+    "JawRight": [
+      "jawRight"
+    ],
+    "MouthSmile": [
+      "mouthSmileLeft",
+      "mouthSmileRight"
+    ],
+    "MouthFrown": [
+      "mouthFrownLeft",
+      "mouthFrownRight"
+    ],
+    "MouthDimple": [
+      "mouthDimpleLeft",
+      "mouthDimpleRight"
+    ],
+    "MouthStretch": [
+      "mouthStretchLeft",
+      "mouthStretchRight"
+    ],
+    "MouthPress": [
+      "mouthPressLeft",
+      "mouthPressRight"
+    ],
+    "MouthPucker": [
+      "mouthPuckerLeft",
+      "mouthPuckerRight"
+    ],
+    "MouthFunnel": [
+      "mouthFunnelLeft",
+      "mouthFunnelRight"
+    ],
+    "MouthRollUpper": [
+      "mouthRollUpperLeft",
+      "mouthRollUpperRight"
+    ],
+    "MouthRollLower": [
+      "mouthRollLowerLeft",
+      "mouthRollLowerRight"
+    ],
+    "MouthUpperUp": [
+      "mouthUpperUpLeft",
+      "mouthUpperUpRight"
+    ],
+    "MouthLowerDown": [
+      "mouthLowerDownLeft",
+      "mouthLowerDownRight"
+    ],
+    "MouthClose": [
+      "mouthClose"
+    ],
+    "ChinRaise": [
+      "chinRaiseLeft",
+      "chinRaiseRight"
+    ],
+    "LipCornerPull": [
+      "lipCornerPullLeft",
+      "lipCornerPullRight"
+    ],
+    "LipCornerDepress": [
+      "lipCornerDepressLeft",
+      "lipCornerDepressRight"
+    ]
+  },
+  "all": [
+    "blush",
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUpLeft",
+    "browInnerUpRight",
+    "browOuterDownLeft",
+    "browOuterDownRight",
+    "browOuterUpLeft",
+    "browOuterUpRight",
+    "browPinchLeft",
+    "browPinchRight",
+    "browUpLeft",
+    "browUpRight",
+    "cheekPuffLeft",
+    "cheekPuffRight",
+    "cheekSquintLeft",
+    "cheekSquintRight",
+    "chinRaiseLeft",
+    "chinRaiseRight",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "eyeLaughLeft",
+    "eyeLaughRight",
+    "eyeLookDownLeft",
+    "eyeLookDownRight",
+    "eyeLookInLeft",
+    "eyeLookInRight",
+    "eyeLookOutLeft",
+    "eyeLookOutRight",
+    "eyeLookUpLeft",
+    "eyeLookUpRight",
+    "eyeSqueezeLeft",
+    "eyeSqueezeRight",
+    "eyeSquintLeft",
+    "eyeSquintRight",
+    "eyeWideLeft",
+    "eyeWideRight",
+    "irisSmall",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "lipCornerDepressLeft",
+    "lipCornerDepressRight",
+    "lipCornerPullLeft",
+    "lipCornerPullRight",
+    "mouthClose",
+    "mouthCornerOpenLeft",
+    "mouthCornerOpenRight",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnelLeft",
+    "mouthFunnelRight",
+    "mouthLeft",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthPuckerLeft",
+    "mouthPuckerRight",
+    "mouthRight",
+    "mouthRollLowerLeft",
+    "mouthRollLowerRight",
+    "mouthRollUpperLeft",
+    "mouthRollUpperRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "noseSneerLeft",
+    "noseSneerRight",
+    "tear",
+    "tired"
+  ],
+  "speech": [
+    "viseme_CH",
+    "viseme_DD",
+    "viseme_E",
+    "viseme_FF",
+    "viseme_I",
+    "viseme_O",
+    "viseme_PP",
+    "viseme_RR",
+    "viseme_SS",
+    "viseme_TH",
+    "viseme_U",
+    "viseme_aa",
+    "viseme_kk",
+    "viseme_nn"
+  ]
+}

@@ -13,3 +13,6 @@ __pycache__/
 # third-party footage (e.g. official trailers) is never committed: the repo is public
 public/broll/
 videos/case-files/*Fortnite*trailer*
+
+# contains the supplied reference images: kept on this computer only (the repo is public)
+Adam/Renders/Comparisons/

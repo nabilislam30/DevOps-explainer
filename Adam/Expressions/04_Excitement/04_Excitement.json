@@ -1,0 +1,29 @@
+{
+  "number": 4,
+  "name": "Excitement",
+  "clip": "04_Excitement",
+  "controls": {
+    "browUp": 0.88,
+    "eyeWide": 0.85,
+    "cheekSquint": 0.15,
+    "mouthSmile": 0.9,
+    "mouthLowerDown": 0.2,
+    "mouthUpperUp": 0.06,
+    "jawOpen": 0.7
+  },
+  "gaze_degrees": {
+    "to_his_left": 1,
+    "up": -3,
+    "turned_in": 9
+  },
+  "head_degrees": {
+    "nod_down": -7,
+    "tip_to_his_left": 0,
+    "turn_to_his_left": 1.6
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": 0.0,
+  "chest_forward_degrees": 0.0
+}

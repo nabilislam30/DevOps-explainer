@@ -1,0 +1,27 @@
+Your cloud was built by clicking. That's the problem.
+
+Infrastructure as code means you describe your servers, networks and databases in a text file, and a tool builds them for you.
+
+Say someone sets up a website by hand in the AWS console, one page at a time. Then they leave.
+
+Now the team needs an identical copy to test on, but nobody knows every setting that was picked.
+
+They miss port 5432 in the firewall. The new server can't reach its database.
+
+It's like copying a house without the plans.
+
+With Terraform, those settings live in a file called main.tf. This block is the firewall rule, and there's port 5432.
+
+You run terraform plan, and it lists everything it's about to create.
+
+If that looks right, you run terraform apply, and Terraform asks AWS to build it.
+
+When you need a test site, you run the same code with its own settings, and port 5432 is already open.
+
+Git keeps every change, so you can see who opened it, and when.
+
+If somebody deletes the lot, you rebuild it from main.tf and restore the data from a backup.
+
+Clicking gets you one setup. Code lets you build it again.
+
+Next time, why running Terraform twice doesn't build everything twice.

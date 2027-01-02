@@ -1,0 +1,32 @@
+{
+  "number": 6,
+  "name": "Confusion",
+  "clip": "06_Confusion",
+  "controls": {
+    "browInnerUpLeft": 0.22,
+    "browInnerUpRight": 0.12,
+    "browDownLeft": 0.98,
+    "browDownRight": 0.84,
+    "browOuterDown": 0.22,
+    "browPinch": 0.85,
+    "jawOpen": 0.27,
+    "mouthPucker": 0.15,
+    "mouthFrown": 0.35,
+    "mouthRight": 0.08
+  },
+  "gaze_degrees": {
+    "to_his_left": 0.5,
+    "up": 3,
+    "turned_in": 12
+  },
+  "head_degrees": {
+    "nod_down": 4,
+    "tip_to_his_left": 11.8,
+    "turn_to_his_left": -0.5
+  },
+  "shoulders_up_degrees": 0.0,
+  "shoulders_raised": 0.0,
+  "head_lowered": 0.0,
+  "head_to_his_left": -0.08,
+  "chest_forward_degrees": 0.0
+}
